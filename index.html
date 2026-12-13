@@ -17,11 +17,17 @@
       --accent-gold: #f59e0b;
       --text-main: #f1f5f9;
       --font-family: Arial, "Segoe UI", Tahoma, sans-serif;
-      --font-size-base: 16px;
+      --font-size-base: 18px;
       --font-weight-base: 400;
       --custom-bg-image: none;
       --custom-bg-overlay: 0.82;
     }
+    .text-xs{font-size:.85rem!important;line-height:1.5}
+    .text-sm{font-size:1rem!important;line-height:1.6}
+    .text-base{font-size:1.1rem!important}
+    .text-lg{font-size:1.25rem!important}
+    .text-xl{font-size:1.45rem!important}
+    input,select,textarea,button{font-size:1rem}
     body {
       font-family: var(--font-family);
       background-color: var(--bg-main);
@@ -1189,7 +1195,7 @@
             <div>
               <label class="block text-xs text-slate-400 mb-1">كلمة المرور للضيوف</label>
               <div class="relative">
-                <input id="guestPassInput" type="password" value="Welcome2026!" class="w-full pl-10 pr-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm" />
+                <input id="guestPassInput" type="password" class="w-full pl-10 pr-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm" />
                 <button type="button" id="toggleGuestPassVis" class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white" title="إظهار/إخفاء كلمة المرور">
                   <i data-lucide="eye" class="w-4 h-4"></i>
                 </button>
@@ -2220,7 +2226,7 @@
             <button type="button" id="authForgotPassLink" class="text-xs text-cyan-400 hover:text-cyan-300 font-bold">نسيت كلمة المرور؟</button>
           </div>
           <div class="relative">
-            <input id="authPassword" type="password" value="Admin@2026" required placeholder="••••••••" class="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm" />
+            <input id="authPassword" type="password" required placeholder="••••••••" class="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm" />
             <button type="button" data-toggle-pass="authPassword" class="pass-eye-btn absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"><i data-lucide="eye" class="w-4 h-4"></i></button>
           </div>
         </div>
