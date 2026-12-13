@@ -498,17 +498,13 @@
       </div>
 
       <div class="flex items-center gap-2 sm:gap-3">
-        <!-- Quick Account / Tier Switcher -->
         <div class="flex items-center gap-2 bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5">
           <i data-lucide="crown" class="w-4 h-4 text-amber-400 shrink-0"></i>
-          <select id="accountSwitcher" class="bg-transparent text-xs sm:text-sm font-bold text-slate-100 focus:outline-none cursor-pointer" title="تبديل الحساب لمعاينة صلاحيات الباقات">
-            <option value="provider" class="bg-slate-900">حسين الشهيب (مزود الخدمة — الذهبية مجاناً)</option>
-            <option value="gold" class="bg-slate-900">مشترك تجريبي — الباقة الذهبية</option>
-            <option value="silver" class="bg-slate-900">مشترك تجريبي — الباقة الفضية</option>
-            <option value="basic" class="bg-slate-900">مشترك تجريبي — الباقة الأساسية</option>
-            <option value="free" class="bg-slate-900">مشترك تجريبي — الباقة المجانية</option>
-          </select>
+          <span id="currentUserLabel" class="text-xs sm:text-sm font-bold text-slate-100">زائر</span>
         </div>
+        <button id="logoutBtn" class="hidden px-3 py-2 rounded-xl bg-rose-900/60 hover:bg-rose-800 text-rose-200 text-xs sm:text-sm font-bold items-center gap-1.5 border border-rose-700 transition" title="تسجيل الخروج">
+          <i data-lucide="log-out" class="w-4 h-4"></i><span>خروج</span>
+        </button>
 
         <button id="goPublicLandingBtn" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 text-xs sm:text-sm font-bold flex items-center gap-1.5 border border-slate-700 transition" title="عرض واجهة الزوار والخدمات المجانية">
           <i data-lucide="home" class="w-4 h-4"></i>
@@ -1743,9 +1739,9 @@
         <div id="adminLockedNotice" class="hidden glass-card rounded-2xl p-8 text-center space-y-3 border-amber-500/40">
           <i data-lucide="lock" class="w-10 h-10 text-amber-400 mx-auto"></i>
           <h3 class="text-lg font-bold text-white">هذه اللوحة حصرية لمزود الخدمة (halshuhiyb)</h3>
-          <p class="text-sm text-slate-400">قم بالتبديل إلى حساب مزود الخدمة من القائمة العلوية للوصول إلى إدارة الإعلانات والأسعار والمشتركين.</p>
+          <p class="text-sm text-slate-400">سجّل الدخول بحساب مالك النظام للوصول إلى إدارة الإعلانات والأسعار والمشتركين.</p>
           <button id="switchToProviderBtn" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm">
-            الدخول كـ حسين الشهيب (مزود الخدمة)
+            تسجيل الدخول كمالك النظام
           </button>
         </div>
 
@@ -3088,7 +3084,9 @@
       const tier = getEffectiveTier();
       const tierInfo = state.pricing[tier];
 
-      document.getElementById('accountSwitcher').value = state.currentAccount;
+      (function(){var u=firebase.auth().currentUser;var l=document.getElementById('currentUserLabel');
+      if(l) l.textContent=u?(u.email===window.NG_OWNER_EMAIL?'حسين الشهيب — مالك النظام 👑':u.email):'زائر';
+      var b=document.getElementById('logoutBtn'); if(b){b.classList.toggle('hidden',!u);b.classList.toggle('flex',!!u);}})();
       document.getElementById('planBadgeText').textContent = isProvider ? 'مزود الخدمة — الذهبية' : tierInfo.name;
       document.getElementById('planStatusTag').textContent = isProvider ? 'مجاني دائم' : (tier === 'free' ? 'محدود' : 'نشط');
       document.getElementById('planUserDisplay').textContent = isProvider ? 'halshuhiyb (Super Admin)' : `حساب معاينة (${tierInfo.name})`;
@@ -5427,21 +5425,7 @@
         btn.addEventListener('click', () => switchTab(btn.dataset.jump));
       });
 
-      // Account Switcher
-      document.getElementById('accountSwitcher').addEventListener('change', e => {
-        state.currentAccount = e.target.value;
-        saveState();
-        applyAccountUI();
-        showToast('تم تبديل وضع الحساب لمعاينة صلاحيات الباقة');
-      });
-
-      document.getElementById('switchToProviderBtn').addEventListener('click', () => {
-        state.currentAccount = 'provider';
-        saveState();
-        applyAccountUI();
-        showToast('مرحباً بك يا حسين الشهيب — تم تفعيل صلاحيات مزود الخدمة');
-      });
-
+      document.getElementById('switchToProviderBtn')?.addEventListener('click',()=>openModalEl('authLoginModal'));
       // Ad Carousel controls
       document.getElementById('adPrevBtn').addEventListener('click', () => {
         const activeAds = state.ads.filter(a => a.active);
@@ -6363,6 +6347,9 @@
       document.getElementById('pubEnterDashboardBtn').addEventListener('click', enterDash);
       document.getElementById('heroStartBtn').addEventListener('click', enterDash);
       document.getElementById('goPublicLandingBtn').addEventListener('click', () => showPublicView(true));
+      document.getElementById('logoutBtn').addEventListener('click', async () => {
+        await firebase.auth().signOut(); state.currentAccount='free'; applyAccountUI(); showPublicView(true);
+        showToast('تم تسجيل خروجك بأمان. إلى اللقاء يا حسين 🌿','تسجيل الخروج'); });
 
       const openLoginFromLanding = () => {
         openModalEl('authLoginModal');
