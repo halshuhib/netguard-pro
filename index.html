@@ -167,7 +167,7 @@
         </div>
 
         <div class="flex items-center gap-2">
-          <span class="text-xs text-slate-400 font-bold">v1.2.6</span><button id="pubRefreshBtn" class="p-2 rounded-xl bg-slate-900 text-cyan-300 font-bold border border-slate-700/80" title="تحديث">🔄</button><button id="pubThemeCycleBtn" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 text-xs font-bold flex items-center gap-1.5 border border-slate-700/80 transition" title="تبديل الثيم">
+          <span class="text-xs text-slate-400 font-bold">v1.2.7</span><button id="pubRefreshBtn" class="p-2 rounded-xl bg-slate-900 text-cyan-300 font-bold border border-slate-700/80" title="تحديث">🔄</button><button id="pubThemeCycleBtn" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 text-xs font-bold flex items-center gap-1.5 border border-slate-700/80 transition" title="تبديل الثيم">
             <i data-lucide="palette" class="w-4 h-4"></i>
             <span class="hidden sm:inline">الثيم</span>
           </button>
@@ -500,7 +500,7 @@
       <div class="flex items-center gap-2 sm:gap-3">
         <div class="flex items-center gap-2 bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5">
           <i data-lucide="crown" class="w-4 h-4 text-amber-400 shrink-0"></i>
-          <span class="text-xs text-slate-400" title="رقم الإصدار">v<span id="appVersionLabel">1.2.6</span></span><button id="refreshAppBtn" class="text-cyan-300 font-bold" title="تحديث">🔄</button><span id="currentUserLabel" class="text-xs sm:text-sm font-bold text-slate-100">زائر</span>
+          <span class="text-xs text-slate-400" title="رقم الإصدار">v<span id="appVersionLabel">1.2.7</span></span><button id="refreshAppBtn" class="text-cyan-300 font-bold" title="تحديث">🔄</button><span id="currentUserLabel" class="text-xs sm:text-sm font-bold text-slate-100">زائر</span>
         </div>
         <button id="logoutBtn" class="hidden px-3 py-2 rounded-xl bg-rose-900/60 hover:bg-rose-800 text-rose-200 text-xs sm:text-sm font-bold items-center gap-1.5 border border-rose-700 transition" title="تسجيل الخروج">
           <i data-lucide="log-out" class="w-4 h-4"></i><span>خروج</span>
@@ -4758,6 +4758,22 @@
     // =========================================================================
     // PUBLIC VISITOR LANDING PAGE ENGINE & FREE VISITOR TOOLS
     // =========================================================================
+    function ngSyncSessionUI(){
+      const u=firebase.auth().currentUser;
+      const pubLogin=document.getElementById('pubLoginBtn');
+      const pubUser=document.getElementById('pubUserLabel');
+      const pubOut=document.getElementById('pubLogoutBtn');
+      const hero=document.getElementById('heroStartBtn');
+      if(pubLogin) pubLogin.style.display=u?'none':'';
+      if(pubUser){ pubUser.style.display=u?'':'none';
+        pubUser.textContent=u?(u.email===window.NG_OWNER_EMAIL?'حسين الشهيب — مالك النظام 👑':u.email):''; }
+      if(pubOut) pubOut.style.display=u?'':'none';
+      if(hero) hero.textContent=u?'الذهاب إلى لوحة التحكم':'ابدأ الآن مجاناً';
+      const lbl=document.getElementById('currentUserLabel');
+      if(lbl) lbl.textContent=u?(u.email===window.NG_OWNER_EMAIL?'حسين الشهيب — مالك النظام 👑':u.email):'زائر';
+      const out=document.getElementById('logoutBtn');
+      if(out){ out.classList.toggle('hidden',!u); out.classList.toggle('flex',!!u); }
+    }
     function showPublicView(showPublic) {
       if(!showPublic && !firebase.auth().currentUser){
         document.getElementById('publicLandingView').classList.remove('hidden');
@@ -4768,7 +4784,7 @@
       }
       document.getElementById('publicLandingView').classList.toggle('hidden', !showPublic);
       document.getElementById('appShellView').classList.toggle('hidden', showPublic);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      ngSyncSessionUI(); window.scrollTo({ top: 0, behavior: 'smooth' });
       if (!showPublic) {
         setTimeout(() => Object.values(charts).forEach(c => c && c.resize && c.resize()), 80);
       } else {
@@ -4832,6 +4848,8 @@
 
         grid.querySelectorAll('[data-pub-pick]').forEach(btn => {
           btn.addEventListener('click', () => {
+            if(!firebase.auth().currentUser){ openModalEl('registerModal');
+              showToast('أنشئ حسابك أولاً بالباقة المجانية، ثم رقِّ اشتراكك بشروط الدفع 🌿','ابدأ مجاناً'); return; }
             showPublicView(false);
             switchTab('pricing');
             openCheckoutModal(btn.dataset.pubPick);
@@ -6402,7 +6420,7 @@
         showToast(`تم إرسال الحملة الدعائية «${title}» بنجاح إلى ${matched.length} مشترك عبر (${channel}).`, 'تم إرسال الحملة');
       });
 
-      window.APP_VERSION='1.2.6';
+      window.APP_VERSION='1.2.7';
       document.addEventListener('DOMContentLoaded',()=>{
         ['regFullName','regMobile','regEmail','regPassword'].forEach(id=>{
           const el=document.getElementById(id); if(el) el.value=''; }); });
