@@ -167,7 +167,7 @@
         </div>
 
         <div class="flex items-center gap-2">
-          <span class="text-xs text-slate-400 font-bold">v1.2.9</span><button id="pubRefreshBtn" class="p-2 rounded-xl bg-slate-900 text-cyan-300 font-bold border border-slate-700/80" title="تحديث">🔄</button><button id="pubThemeCycleBtn" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 text-xs font-bold flex items-center gap-1.5 border border-slate-700/80 transition" title="تبديل الثيم">
+          <span class="text-xs text-slate-400 font-bold">v1.3.0</span><button id="pubRefreshBtn" class="p-2 rounded-xl bg-slate-900 text-cyan-300 font-bold border border-slate-700/80" title="تحديث">🔄</button><button id="pubThemeCycleBtn" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 text-xs font-bold flex items-center gap-1.5 border border-slate-700/80 transition" title="تبديل الثيم">
             <i data-lucide="palette" class="w-4 h-4"></i>
             <span class="hidden sm:inline">الثيم</span>
           </button>
@@ -500,7 +500,7 @@
       <div class="flex items-center gap-2 sm:gap-3">
         <div class="flex items-center gap-2 bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5">
           <i data-lucide="crown" class="w-4 h-4 text-amber-400 shrink-0"></i>
-          <span class="text-xs text-slate-400" title="رقم الإصدار">v<span id="appVersionLabel">1.2.9</span></span><button id="refreshAppBtn" class="text-cyan-300 font-bold" title="تحديث">🔄</button><span id="currentUserLabel" class="text-xs sm:text-sm font-bold text-slate-100">زائر</span>
+          <span class="text-xs text-slate-400" title="رقم الإصدار">v<span id="appVersionLabel">1.3.0</span></span><button id="refreshAppBtn" class="text-cyan-300 font-bold" title="تحديث">🔄</button><span id="currentUserLabel" class="text-xs sm:text-sm font-bold text-slate-100">زائر</span>
         </div>
         <button id="logoutBtn" class="hidden px-3 py-2 rounded-xl bg-rose-900/60 hover:bg-rose-800 text-rose-200 text-xs sm:text-sm font-bold items-center gap-1.5 border border-rose-700 transition" title="تسجيل الخروج">
           <i data-lucide="log-out" class="w-4 h-4"></i><span>خروج</span>
@@ -2536,6 +2536,17 @@
     </div>
   </div>
 
+  <div id="logoutConfirmModal" class="fixed inset-0 z-[60] bg-black/70 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="glass-card rounded-2xl max-w-sm w-full p-6 space-y-4 border border-rose-500/40 text-center">
+      <div class="text-4xl">⚠️</div>
+      <h3 class="text-lg font-bold text-white">تأكيد تسجيل الخروج</h3>
+      <p class="text-sm text-slate-300">هل أنت متأكد أنك تريد تسجيل الخروج من حسابك؟ ستحتاج لإدخال بريدك وكلمة مرورك عند العودة.</p>
+      <div class="flex gap-2 justify-center">
+        <button id="confirmLogoutBtn" class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold">نعم، سجّل خروجي</button>
+        <button id="cancelLogoutBtn" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold border border-slate-700">إلغاء</button>
+      </div>
+    </div>
+  </div>
   <!-- MODAL: Pair New Modem Wizard -->
   <div id="addModemModal" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden items-center justify-center p-4">
     <div class="glass-card rounded-2xl max-w-lg w-full p-6 space-y-4 border border-cyan-500/40 max-h-[90vh] overflow-y-auto">
@@ -6423,7 +6434,7 @@
         showToast(`تم إرسال الحملة الدعائية «${title}» بنجاح إلى ${matched.length} مشترك عبر (${channel}).`, 'تم إرسال الحملة');
       });
 
-      window.APP_VERSION='1.2.9';
+      window.APP_VERSION='1.3.0';
       document.addEventListener('DOMContentLoaded',()=>{
         ['regFullName','regMobile','regEmail','regPassword'].forEach(id=>{
           const el=document.getElementById(id); if(el) el.value=''; }); });
@@ -6468,9 +6479,13 @@
       }
       document.getElementById('refreshAppBtn')?.addEventListener('click',()=>location.reload(true));
       document.getElementById('pubRefreshBtn')?.addEventListener('click',()=>location.reload(true));
-      document.getElementById('pubLogoutBtn')?.addEventListener('click',async()=>{
-        await firebase.auth().signOut(); state.currentAccount='free'; applyAccountUI(); showPublicView(true);
+      document.getElementById('cancelLogoutBtn')?.addEventListener('click',()=>closeModalEl('logoutConfirmModal'));
+      document.getElementById('confirmLogoutBtn')?.addEventListener('click',async()=>{
+        closeModalEl('logoutConfirmModal');
+        await firebase.auth().signOut(); state.currentAccount='free';
+        applyAccountUI(); showPublicView(true);
         showToast('تم تسجيل خروجك بأمان 🌿','تسجيل الخروج'); });
+      document.getElementById('pubLogoutBtn')?.addEventListener('click',()=>openModalEl('logoutConfirmModal'));
       async function ngCheckUpdate(){ try{
         const r=await fetch(location.pathname+'?vcheck='+Date.now(),{cache:'no-store'});
         const t=await r.text(); const m=t.match(/APP_VERSION='([0-9.]+)'/);
@@ -6488,9 +6503,7 @@
         openModalEl('registerModal');
         showToast('أنشئ حسابك وستُفعَّل لك الباقة المجانية تلقائياً، والترقية لاحقاً بشروط الدفع 🌿','ابدأ مجاناً'); });
       document.getElementById('goPublicLandingBtn').addEventListener('click', () => showPublicView(true));
-      document.getElementById('logoutBtn').addEventListener('click', async () => {
-        await firebase.auth().signOut(); state.currentAccount='free'; applyAccountUI(); showPublicView(true);
-        showToast('تم تسجيل خروجك بأمان. إلى اللقاء يا حسين 🌿','تسجيل الخروج'); });
+      document.getElementById('logoutBtn').addEventListener('click', () => openModalEl('logoutConfirmModal'));
 
       const openLoginFromLanding = () => {
         openModalEl('authLoginModal');
