@@ -500,7 +500,7 @@
       <div class="flex items-center gap-2 sm:gap-3">
         <div class="flex items-center gap-2 bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5">
           <i data-lucide="crown" class="w-4 h-4 text-amber-400 shrink-0"></i>
-          <span class="text-xs text-slate-400" title="رقم الإصدار">v<span id="appVersionLabel">1.1.0</span></span><button id="refreshAppBtn" class="text-cyan-300 font-bold" title="تحديث">🔄</button><span id="currentUserLabel" class="text-xs sm:text-sm font-bold text-slate-100">زائر</span>
+          <span class="text-xs text-slate-400" title="رقم الإصدار">v<span id="appVersionLabel">1.2.0</span></span><button id="refreshAppBtn" class="text-cyan-300 font-bold" title="تحديث">🔄</button><span id="currentUserLabel" class="text-xs sm:text-sm font-bold text-slate-100">زائر</span>
         </div>
         <button id="logoutBtn" class="hidden px-3 py-2 rounded-xl bg-rose-900/60 hover:bg-rose-800 text-rose-200 text-xs sm:text-sm font-bold items-center gap-1.5 border border-rose-700 transition" title="تسجيل الخروج">
           <i data-lucide="log-out" class="w-4 h-4"></i><span>خروج</span>
@@ -1746,6 +1746,25 @@
         </div>
 
         <div id="adminWorkspace" class="space-y-6">
+          <div class="glass-card rounded-2xl p-5 space-y-4 border-emerald-500/40">
+            <h3 class="font-bold text-white text-lg">🏦 حسابات استلام التحويل — بنكية ومحافظ رقمية</h3>
+            <p class="text-sm text-slate-400">تظهر للمشترك في فاتورته ليحوّل إليها ويرفق تأكيد التحويل، ولا يُفعَّل اشتراكه إلا بعد تأكدك من الاستلام.</p>
+            <div class="grid sm:grid-cols-3 gap-2">
+              <input id="setBankName" placeholder="اسم البنك" class="px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white">
+              <input id="setAccountName" placeholder="اسم صاحب الحساب" class="px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white">
+              <input id="setIban" placeholder="الآيبان SA…" dir="ltr" class="px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white">
+            </div>
+            <p class="font-bold text-cyan-300">📱 محافظ رقمية برقم الجوال (STC Pay / urpay / برق وغيرها)</p>
+            <div class="grid sm:grid-cols-2 gap-2">
+              <input id="setWallet1Name" placeholder="اسم المحفظة ١" class="px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white">
+              <input id="setWallet1Mobile" placeholder="رقم جوال المحفظة ١" dir="ltr" class="px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white">
+              <input id="setWallet2Name" placeholder="اسم المحفظة ٢" class="px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white">
+              <input id="setWallet2Mobile" placeholder="رقم جوال المحفظة ٢" dir="ltr" class="px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white">
+              <input id="setWallet3Name" placeholder="اسم المحفظة ٣" class="px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white">
+              <input id="setWallet3Mobile" placeholder="رقم جوال المحفظة ٣" dir="ltr" class="px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white">
+            </div>
+            <button id="savePaymentSettingsBtn" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold">حفظ حسابات الاستلام</button>
+          </div>
           <!-- Paid Ad Banner Manager -->
           <div class="glass-card rounded-2xl p-5 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
@@ -2503,7 +2522,7 @@
         <p>اسم الحساب: <b id="payAccountName">—</b></p>
         <p class="flex items-center gap-2">الآيبان: <b id="payIban" dir="ltr" class="font-mono">—</b>
           <button type="button" id="copyIbanBtn" class="px-2 py-1 rounded-lg bg-cyan-500/20 text-cyan-300 text-xs font-bold">نسخ</button></p>
-        <p class="text-slate-400 text-xs">اكتب رقم الفاتورة في ملاحظة التحويل، ثم أرفق صورة تأكيد التحويل أدناه. يُفعَّل اشتراكك بعد تأكدنا من استلام المبلغ.</p>
+        <div id="payWallets" class="space-y-1"></div><p class="text-slate-400 text-xs">أو حوّل لأي محفظة رقمية أعلاه برقم الجوال. اكتب رقم الفاتورة في ملاحظة التحويل، ثم أرفق صورة تأكيد التحويل أدناه. يُفعَّل اشتراكك بعد تأكدنا من استلام المبلغ.</p>
       </div>
       <div>
         <label class="block text-xs text-slate-400 font-bold mb-1">صورة تأكيد التحويل (إلزامية)</label>
@@ -2855,9 +2874,24 @@
     let state = loadState(); state.currentAccount='free';
     firebase.auth().onAuthStateChanged(async u=>{ if(u){ await ngLoadCloudState(u);
       try{ const ps=await firebase.firestore().collection('platform').doc('paymentSettings').get();
-        if(ps.exists){ const d=ps.data();
+        if(ps.exists){ const d=ps.data(); window.NG_PAY=d;
           ['payBankName','payAccountName','payIban'].forEach((id,i)=>{
-            const el=document.getElementById(id); if(el) el.textContent=[d.bankName,d.accountName,d.iban][i]||'—'; }); } }catch(e){}
+            const el=document.getElementById(id); if(el) el.textContent=[d.bankName,d.accountName,d.iban][i]||'—'; });
+          const wl=document.getElementById('payWallets');
+          if(wl){ wl.innerHTML=''; (d.wallets||[]).filter(w=>w.name&&w.mobile).forEach(w=>{
+            const row=document.createElement('p');
+            row.innerHTML='📱 <b></b>: <b dir="ltr" class="font-mono"></b> ';
+            row.querySelectorAll('b')[0].textContent=w.name;
+            row.querySelectorAll('b')[1].textContent=w.mobile;
+            const cp=document.createElement('button'); cp.type='button';
+            cp.className='px-2 py-1 rounded-lg bg-cyan-500/20 text-cyan-300 text-xs font-bold'; cp.textContent='نسخ الرقم';
+            cp.onclick=()=>{navigator.clipboard?.writeText(w.mobile);showToast('نُسخ رقم المحفظة 🌿');};
+            row.appendChild(cp); wl.appendChild(row); }); }
+          ['setBankName','setAccountName','setIban'].forEach((id,i)=>{
+            const el=document.getElementById(id); if(el) el.value=[d.bankName,d.accountName,d.iban][i]||''; });
+          (d.wallets||[]).forEach((w,i)=>{ const n=document.getElementById('setWallet'+(i+1)+'Name');
+            const m=document.getElementById('setWallet'+(i+1)+'Mobile');
+            if(n)n.value=w.name||''; if(m)m.value=w.mobile||''; }); } }catch(e){}
       try{ const mine=await firebase.firestore().collection('payments').where('uid','==',u.uid).get();
         mine.forEach(doc=>{ const d=doc.data();
           if(d.status==='approved'&&u.email!==window.NG_OWNER_EMAIL) state.currentAccount=d.tier; }); }catch(e){}
@@ -6361,21 +6395,27 @@
         showToast(`تم إرسال الحملة الدعائية «${title}» بنجاح إلى ${matched.length} مشترك عبر (${channel}).`, 'تم إرسال الحملة');
       });
 
-      window.APP_VERSION='1.1.0';
+      window.APP_VERSION='1.2.0';
+      document.addEventListener('DOMContentLoaded',()=>{
+        const btn=document.getElementById('savePaymentSettingsBtn'); if(!btn) return;
+        btn.onclick=async()=>{ const u=firebase.auth().currentUser;
+          if(!u||u.email!==window.NG_OWNER_EMAIL){ showToast('حفظ حسابات الاستلام لمالك النظام فقط 🌿','لحظة من فضلك'); return; }
+          const wallets=[1,2,3].map(i=>({name:document.getElementById('setWallet'+i+'Name').value.trim(),
+            mobile:document.getElementById('setWallet'+i+'Mobile').value.trim()})).filter(w=>w.name&&w.mobile);
+          try{ await firebase.firestore().collection('platform').doc('paymentSettings').set({
+            bankName:document.getElementById('setBankName').value.trim(),
+            accountName:document.getElementById('setAccountName').value.trim(),
+            iban:document.getElementById('setIban').value.trim().replace(/\s/g,''),wallets});
+            showToast('حُفظت حسابات الاستلام وستظهر للمشتركين في فواتيرهم 🌿','تم الحفظ');
+          }catch(e){ showToast('تعذر الحفظ: '+e.code,'لحظة من فضلك'); } }; });
       async function ngRenderPendingPayments(){
         const host=document.getElementById('adminWorkspace'); if(!host||document.getElementById('pendingPaymentsBox')) return;
         const box=document.createElement('div'); box.id='pendingPaymentsBox';
         box.className='glass-card rounded-2xl p-5 space-y-3';
         box.innerHTML='<h3 class="font-bold text-white">💳 طلبات دفع بانتظار تأكيد الاستلام</h3><div id="pendingPaymentsList" class="space-y-3 text-sm">جارٍ التحميل…</div>'+
-        '<div class="grid sm:grid-cols-3 gap-2"><input id="setBankName" placeholder="اسم البنك" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm"><input id="setAccountName" placeholder="اسم الحساب" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm"><input id="setIban" placeholder="الآيبان SA…" dir="ltr" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm"></div>'+
-        '<button id="savePaymentSettingsBtn" class="px-4 py-2 rounded-xl bg-cyan-500 text-slate-950 font-bold text-sm">حفظ بيانات حساب التحويل</button>';
+'';
         host.prepend(box);
-        document.getElementById('savePaymentSettingsBtn').onclick=async()=>{
-          await firebase.firestore().collection('platform').doc('paymentSettings').set({
-            bankName:document.getElementById('setBankName').value.trim(),
-            accountName:document.getElementById('setAccountName').value.trim(),
-            iban:document.getElementById('setIban').value.trim().replace(/\s/g,'')});
-          showToast('حُفظت بيانات حساب التحويل وستظهر للمشتركين في فواتيرهم 🌿','تم الحفظ'); };
+
         try{ const snap=await firebase.firestore().collection('payments').where('status','==','pending').get();
           const list=document.getElementById('pendingPaymentsList');
           if(snap.empty){ list.textContent='لا طلبات معلقة الآن 🌿'; return; }
