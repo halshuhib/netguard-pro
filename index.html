@@ -500,7 +500,7 @@
       <div class="flex items-center gap-2 sm:gap-3">
         <div class="flex items-center gap-2 bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5">
           <i data-lucide="crown" class="w-4 h-4 text-amber-400 shrink-0"></i>
-          <span id="currentUserLabel" class="text-xs sm:text-sm font-bold text-slate-100">زائر</span>
+          <span class="text-xs text-slate-400" title="رقم الإصدار">v<span id="appVersionLabel">1.0.0</span></span><button id="refreshAppBtn" class="text-cyan-300 font-bold" title="تحديث">🔄</button><span id="currentUserLabel" class="text-xs sm:text-sm font-bold text-slate-100">زائر</span>
         </div>
         <button id="logoutBtn" class="hidden px-3 py-2 rounded-xl bg-rose-900/60 hover:bg-rose-800 text-rose-200 text-xs sm:text-sm font-bold items-center gap-1.5 border border-rose-700 transition" title="تسجيل الخروج">
           <i data-lucide="log-out" class="w-4 h-4"></i><span>خروج</span>
@@ -6342,8 +6342,18 @@
         showToast(`تم إرسال الحملة الدعائية «${title}» بنجاح إلى ${matched.length} مشترك عبر (${channel}).`, 'تم إرسال الحملة');
       });
 
+      window.APP_VERSION='1.0.0';
+      document.getElementById('refreshAppBtn')?.addEventListener('click',()=>location.reload(true));
+      async function ngCheckUpdate(){ try{
+        const r=await fetch(location.pathname+'?vcheck='+Date.now(),{cache:'no-store'});
+        const t=await r.text(); const m=t.match(/APP_VERSION='([0-9.]+)'/);
+        if(m&&m[1]!==window.APP_VERSION) showToast('تتوفر نسخة جديدة '+m[1]+' — اضغط زر 🔄 أعلى الصفحة للتحديث.','نسخة جديدة 🌿');
+      }catch(e){} }
+      setTimeout(ngCheckUpdate,4000); setInterval(ngCheckUpdate,3600000);
       // Public Landing <-> Dashboard Switching
-      const enterDash = () => showPublicView(false);
+      const enterDash = () => { if(!firebase.auth().currentUser){ openModalEl('authLoginModal');
+        showToast('لوحة التحكم لأصحاب الحسابات فقط — سجّل الدخول أو أنشئ حسابك أولاً 🌿','لحظة من فضلك'); return; }
+        showPublicView(false); };
       document.getElementById('pubEnterDashboardBtn').addEventListener('click', enterDash);
       document.getElementById('heroStartBtn').addEventListener('click', enterDash);
       document.getElementById('goPublicLandingBtn').addEventListener('click', () => showPublicView(true));
