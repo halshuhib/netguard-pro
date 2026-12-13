@@ -500,13 +500,13 @@
       <div class="flex items-center gap-2 sm:gap-3">
         <div class="flex items-center gap-2 bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5">
           <i data-lucide="crown" class="w-4 h-4 text-amber-400 shrink-0"></i>
-          <span class="text-xs text-slate-400" title="رقم الإصدار">v<span id="appVersionLabel">1.2.0</span></span><button id="refreshAppBtn" class="text-cyan-300 font-bold" title="تحديث">🔄</button><span id="currentUserLabel" class="text-xs sm:text-sm font-bold text-slate-100">زائر</span>
+          <span class="text-xs text-slate-400" title="رقم الإصدار">v<span id="appVersionLabel">1.2.1</span></span><button id="refreshAppBtn" class="text-cyan-300 font-bold" title="تحديث">🔄</button><span id="currentUserLabel" class="text-xs sm:text-sm font-bold text-slate-100">زائر</span>
         </div>
         <button id="logoutBtn" class="hidden px-3 py-2 rounded-xl bg-rose-900/60 hover:bg-rose-800 text-rose-200 text-xs sm:text-sm font-bold items-center gap-1.5 border border-rose-700 transition" title="تسجيل الخروج">
           <i data-lucide="log-out" class="w-4 h-4"></i><span>خروج</span>
         </button>
 
-        <button id="goPublicLandingBtn" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 text-xs sm:text-sm font-bold flex items-center gap-1.5 border border-slate-700 transition" title="عرض واجهة الزوار والخدمات المجانية">
+        <button id="goPublicLandingBtn" style="display:flex!important" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 text-xs sm:text-sm font-bold flex items-center gap-1.5 border border-slate-700 transition" title="عرض واجهة الزوار والخدمات المجانية">
           <i data-lucide="home" class="w-4 h-4"></i>
           <span class="hidden md:inline">واجهة الزوار</span>
         </button>
@@ -6395,7 +6395,7 @@
         showToast(`تم إرسال الحملة الدعائية «${title}» بنجاح إلى ${matched.length} مشترك عبر (${channel}).`, 'تم إرسال الحملة');
       });
 
-      window.APP_VERSION='1.2.0';
+      window.APP_VERSION='1.2.1';
       document.addEventListener('DOMContentLoaded',()=>{
         const btn=document.getElementById('savePaymentSettingsBtn'); if(!btn) return;
         btn.onclick=async()=>{ const u=firebase.auth().currentUser;
@@ -6447,7 +6447,10 @@
         showToast('لوحة التحكم لأصحاب الحسابات فقط — سجّل الدخول أو أنشئ حسابك أولاً 🌿','لحظة من فضلك'); return; }
         showPublicView(false); };
       document.getElementById('pubEnterDashboardBtn').addEventListener('click', enterDash);
-      document.getElementById('heroStartBtn').addEventListener('click', enterDash);
+      document.getElementById('heroStartBtn').addEventListener('click', () => {
+        if(firebase.auth().currentUser){ showPublicView(false); return; }
+        openModalEl('registerModal');
+        showToast('أنشئ حسابك وستُفعَّل لك الباقة المجانية تلقائياً، والترقية لاحقاً بشروط الدفع 🌿','ابدأ مجاناً'); });
       document.getElementById('goPublicLandingBtn').addEventListener('click', () => showPublicView(true));
       document.getElementById('logoutBtn').addEventListener('click', async () => {
         await firebase.auth().signOut(); state.currentAccount='free'; applyAccountUI(); showPublicView(true);
