@@ -167,7 +167,7 @@
         </div>
 
         <div class="flex items-center gap-2">
-          <span class="text-xs text-slate-400 font-bold">v1.2.3</span><button id="pubRefreshBtn" class="p-2 rounded-xl bg-slate-900 text-cyan-300 font-bold border border-slate-700/80" title="تحديث">🔄</button><button id="pubThemeCycleBtn" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 text-xs font-bold flex items-center gap-1.5 border border-slate-700/80 transition" title="تبديل الثيم">
+          <span class="text-xs text-slate-400 font-bold">v1.2.4</span><button id="pubRefreshBtn" class="p-2 rounded-xl bg-slate-900 text-cyan-300 font-bold border border-slate-700/80" title="تحديث">🔄</button><button id="pubThemeCycleBtn" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 text-xs font-bold flex items-center gap-1.5 border border-slate-700/80 transition" title="تبديل الثيم">
             <i data-lucide="palette" class="w-4 h-4"></i>
             <span class="hidden sm:inline">الثيم</span>
           </button>
@@ -500,7 +500,7 @@
       <div class="flex items-center gap-2 sm:gap-3">
         <div class="flex items-center gap-2 bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5">
           <i data-lucide="crown" class="w-4 h-4 text-amber-400 shrink-0"></i>
-          <span class="text-xs text-slate-400" title="رقم الإصدار">v<span id="appVersionLabel">1.2.3</span></span><button id="refreshAppBtn" class="text-cyan-300 font-bold" title="تحديث">🔄</button><span id="currentUserLabel" class="text-xs sm:text-sm font-bold text-slate-100">زائر</span>
+          <span class="text-xs text-slate-400" title="رقم الإصدار">v<span id="appVersionLabel">1.2.4</span></span><button id="refreshAppBtn" class="text-cyan-300 font-bold" title="تحديث">🔄</button><span id="currentUserLabel" class="text-xs sm:text-sm font-bold text-slate-100">زائر</span>
         </div>
         <button id="logoutBtn" class="hidden px-3 py-2 rounded-xl bg-rose-900/60 hover:bg-rose-800 text-rose-200 text-xs sm:text-sm font-bold items-center gap-1.5 border border-rose-700 transition" title="تسجيل الخروج">
           <i data-lucide="log-out" class="w-4 h-4"></i><span>خروج</span>
@@ -1712,9 +1712,9 @@
         <div id="managePlansLockedNotice" class="hidden glass-card rounded-2xl p-8 text-center space-y-3 border-amber-500/40">
           <i data-lucide="lock" class="w-10 h-10 text-amber-400 mx-auto"></i>
           <h3 class="text-lg font-bold text-white">إدارة الباقات مخصّصة لمزود الخدمة (حسين الشهيب)</h3>
-          <p class="text-sm text-slate-400">انتقل إلى حساب مزود الخدمة من القائمة العلوية لتعديل الباقات وخصائصها.</p>
+          <p class="text-sm text-slate-400">سجّل الدخول بحساب مالك النظام لتعديل الباقات وخصائصها.</p>
           <button id="plansSwitchProviderBtn" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm">
-            الدخول كـ مزود الخدمة (halshuhiyb)
+            تسجيل الدخول كمالك النظام
           </button>
         </div>
 
@@ -2895,8 +2895,8 @@
       try{ const mine=await firebase.firestore().collection('payments').where('uid','==',u.uid).get();
         mine.forEach(doc=>{ const d=doc.data();
           if(d.status==='approved'&&u.email!==window.NG_OWNER_EMAIL) state.currentAccount=d.tier; }); }catch(e){}
-      if(u.email===window.NG_OWNER_EMAIL) ngRenderPendingPayments();
-      state.currentAccount = u.email===window.NG_OWNER_EMAIL?'provider':'free';
+      if(u.email===window.NG_OWNER_EMAIL){ state.currentAccount='provider'; ngRenderPendingPayments(); }
+      else if(!['basic','silver','gold'].includes(state.currentAccount)) state.currentAccount='free';
       if(typeof applyAccountUI==='function') applyAccountUI(); } });
     let adTimer = null;
     let charts = {};
@@ -5481,6 +5481,7 @@
       });
 
       document.getElementById('switchToProviderBtn')?.addEventListener('click',()=>openModalEl('authLoginModal'));
+      document.getElementById('plansSwitchProviderBtn')?.addEventListener('click',()=>openModalEl('authLoginModal'));
       // Ad Carousel controls
       document.getElementById('adPrevBtn').addEventListener('click', () => {
         const activeAds = state.ads.filter(a => a.active);
@@ -5843,7 +5844,7 @@
           state.currentAccount = cred.user.email===window.NG_OWNER_EMAIL ? 'provider' : 'free';
           saveState(); applyAccountUI(); closeModalEl('authLoginModal'); showPublicView(false);
           showToast('تم تسجيل الدخول بنجاح — أهلاً بك في شبكتي برو','تسجيل الدخول');
-        }catch(err){ showToast('تعذر الدخول: تأكد من البريد وكلمة المرور ثم حاول مجدداً.','لحظة من فضلك'); }
+        }catch(err){ showToast(err.code==='auth/invalid-credential'||err.code==='auth/wrong-password'?'كلمة المرور غير صحيحة لهذا البريد.':err.code==='auth/user-not-found'?'لا حساب بهذا البريد، أنشئ حساباً أولاً.':'تعذر الدخول ('+err.code+') — حاول مجدداً.','لحظة من فضلك'); }
       });
 
       // Register Modal (Create New Account)
@@ -5879,10 +5880,7 @@
       });
       document.getElementById('loginForm').addEventListener('submit', e => {
         e.preventDefault();
-        const user = document.getElementById('loginEmail').value.trim().toLowerCase();
-        if (user.includes('halshuhiyb')) {
-          state.currentAccount = 'provider';
-        }
+
         saveState();
         applyAccountUI();
         closeModalEl('loginModal');
@@ -6149,12 +6147,7 @@
       });
 
       // Manage Plans Page Listeners
-      document.getElementById('plansSwitchProviderBtn').addEventListener('click', () => {
-        state.currentAccount = 'provider';
-        saveState();
-        applyAccountUI();
-      });
-      document.getElementById('saveAllPlansBtn').addEventListener('click', () => {
+            document.getElementById('saveAllPlansBtn').addEventListener('click', () => {
         const keys = ['free', 'basic', 'silver', 'gold'];
         keys.forEach(k => {
           const p = state.pricing[k];
@@ -6402,7 +6395,7 @@
         showToast(`تم إرسال الحملة الدعائية «${title}» بنجاح إلى ${matched.length} مشترك عبر (${channel}).`, 'تم إرسال الحملة');
       });
 
-      window.APP_VERSION='1.2.3';
+      window.APP_VERSION='1.2.4';
       document.addEventListener('DOMContentLoaded',()=>{
         ['regFullName','regMobile','regEmail','regPassword'].forEach(id=>{
           const el=document.getElementById(id); if(el) el.value=''; }); });
@@ -6462,7 +6455,8 @@
         if(firebase.auth().currentUser){ showPublicView(false); return; }
         openModalEl('registerModal');
         showToast('أنشئ حسابك وستُفعَّل لك الباقة المجانية تلقائياً، والترقية لاحقاً بشروط الدفع 🌿','ابدأ مجاناً'); });
-      document.getElementById('goPublicLandingBtn').addEventListener('click', () => showPublicView(true));
+      document.getElementById('goPublicLandingBtn').addEventListener('click', () => { showPublicView(true);
+        if(firebase.auth().currentUser) showToast('أنت ما زلت مسجلاً دخولك، وزر لوحة التحكم يعيدك لحسابك دون بيانات دخول 🌿','واجهة الزوار'); });
       document.getElementById('logoutBtn').addEventListener('click', async () => {
         await firebase.auth().signOut(); state.currentAccount='free'; applyAccountUI(); showPublicView(true);
         showToast('تم تسجيل خروجك بأمان. إلى اللقاء يا حسين 🌿','تسجيل الخروج'); });
