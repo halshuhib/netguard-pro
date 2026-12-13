@@ -167,7 +167,7 @@
         </div>
 
         <div class="flex items-center gap-2">
-          <span class="text-xs text-slate-400 font-bold">v1.3.0</span><button id="pubRefreshBtn" class="p-2 rounded-xl bg-slate-900 text-cyan-300 font-bold border border-slate-700/80" title="تحديث">🔄</button><button id="pubThemeCycleBtn" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 text-xs font-bold flex items-center gap-1.5 border border-slate-700/80 transition" title="تبديل الثيم">
+          <span class="text-xs text-slate-400 font-bold">v1.3.1</span><button id="pubRefreshBtn" class="p-2 rounded-xl bg-slate-900 text-cyan-300 font-bold border border-slate-700/80" title="تحديث">🔄</button><button id="pubThemeCycleBtn" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 text-xs font-bold flex items-center gap-1.5 border border-slate-700/80 transition" title="تبديل الثيم">
             <i data-lucide="palette" class="w-4 h-4"></i>
             <span class="hidden sm:inline">الثيم</span>
           </button>
@@ -500,7 +500,7 @@
       <div class="flex items-center gap-2 sm:gap-3">
         <div class="flex items-center gap-2 bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5">
           <i data-lucide="crown" class="w-4 h-4 text-amber-400 shrink-0"></i>
-          <span class="text-xs text-slate-400" title="رقم الإصدار">v<span id="appVersionLabel">1.3.0</span></span><button id="refreshAppBtn" class="text-cyan-300 font-bold" title="تحديث">🔄</button><span id="currentUserLabel" class="text-xs sm:text-sm font-bold text-slate-100">زائر</span>
+          <span class="text-xs text-slate-400" title="رقم الإصدار">v<span id="appVersionLabel">1.3.1</span></span><button id="refreshAppBtn" class="text-cyan-300 font-bold" title="تحديث">🔄</button><span id="currentUserLabel" class="text-xs sm:text-sm font-bold text-slate-100">زائر</span>
         </div>
         <button id="logoutBtn" class="hidden px-3 py-2 rounded-xl bg-rose-900/60 hover:bg-rose-800 text-rose-200 text-xs sm:text-sm font-bold items-center gap-1.5 border border-rose-700 transition" title="تسجيل الخروج">
           <i data-lucide="log-out" class="w-4 h-4"></i><span>خروج</span>
@@ -2908,7 +2908,7 @@
           if(d.status==='approved'&&u.email!==window.NG_OWNER_EMAIL) state.currentAccount=d.tier; }); }catch(e){}
       if(u.email===window.NG_OWNER_EMAIL){ state.currentAccount='provider'; try{ngRenderPendingPayments();}catch(e){} }
       else if(!['basic','silver','gold'].includes(state.currentAccount)) state.currentAccount='free';
-      if(typeof applyAccountUI==='function') applyAccountUI(); if(typeof ngSyncSessionUI==='function') ngSyncSessionUI(); }
+      if(typeof applyAccountUI==='function') applyAccountUI(); } if(typeof ngSyncSessionUI==='function') ngSyncSessionUI();
       const pubLogin=document.getElementById('pubLoginBtn');
       const pubUser=document.getElementById('pubUserLabel');
       const pubOut=document.getElementById('pubLogoutBtn');
@@ -6434,7 +6434,7 @@
         showToast(`تم إرسال الحملة الدعائية «${title}» بنجاح إلى ${matched.length} مشترك عبر (${channel}).`, 'تم إرسال الحملة');
       });
 
-      window.APP_VERSION='1.3.0';
+      window.APP_VERSION='1.3.1';
       document.addEventListener('DOMContentLoaded',()=>{
         ['regFullName','regMobile','regEmail','regPassword'].forEach(id=>{
           const el=document.getElementById(id); if(el) el.value=''; }); });
