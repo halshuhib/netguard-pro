@@ -5,6 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>شبكتي برو | NetGuard Pro — منصة إدارة الشبكات المنزلية (حسين الشهيب)</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script>
+    // تنقية كل HTML يُعرض: يمنع حقن XSS من أي اسم أو نص مدخل
+    (function(){var d=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');
+      Object.defineProperty(Element.prototype,'innerHTML',{get:d.get,set:function(v){
+        d.set.call(this, window.DOMPurify?DOMPurify.sanitize(String(v==null?'':v)):'');}});})();
+    firebase.initializeApp({apiKey:"AIzaSyCQn4_1kDLx8zMziViefPHgoYUcWTX5bZY",authDomain:"netguard-pro-5e206.firebaseapp.com",projectId:"netguard-pro-5e206",storageBucket:"netguard-pro-5e206.firebasestorage.app",messagingSenderId:"309429648497",appId:"1:309429648497:web:3c4d28f05003e6de2befd0"});
+    window.NG_OWNER_EMAIL='halshuhiyb@gmail.com';
+  </script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <style>
@@ -2802,13 +2814,7 @@
       unsupportedRouters: [
         { id: 'ur1', model: 'ZTE F660 v7 (ألياف)', ip: '192.168.1.1', reportedBy: 'فهد العتيبي', date: '2026-12-12', status: 'قيد الدراسة للتطوير' }
       ],
-      subscribers: [
-        { id: 'u0', name: 'حسين يوسف الشهيب (halshuhiyb)', mobile: '0500000000', email: 'halshuhiyb@gmail.com', tier: 'gold', cycle: 'دائم (مزود الخدمة)', status: 'مجاني دائم', archived: false, locked: true },
-        { id: 'u1', name: 'خالد الدوسري', mobile: '0551234567', email: 'khalid@example.sa', tier: 'gold', cycle: 'سنوي', status: 'نشط', archived: false, locked: false },
-        { id: 'u2', name: 'سارة القحطاني', mobile: '0549876543', email: 'sara@example.sa', tier: 'silver', cycle: 'شهري', status: 'نشط', archived: false, locked: false },
-        { id: 'u3', name: 'فهد العتيبي', mobile: '0563344556', email: 'fahad@example.sa', tier: 'basic', cycle: 'أسبوعي', status: 'مؤرشف', archived: true, locked: false },
-        { id: 'u4', name: 'نورة الشمري', mobile: '0537788990', email: 'noura@example.sa', tier: 'free', cycle: 'مجاني', status: 'محدود', archived: false, locked: false }
-      ],
+      subscribers: [],
       activeScene: 'normal',
       alertsConfig: {
         enabled: false,
@@ -2831,10 +2837,7 @@
         invitedCount: 3,
         freeDaysEarned: 21
       },
-      invoices: [
-        { id: 'INV-2026-1042', date: '2026-12-01', tierName: 'الباقة الذهبية', cycle: 'سنوي', method: 'مدى Mada', amount: 0, note: 'مزود الخدمة — مجاني دائم' },
-        { id: 'INV-2026-0988', date: '2026-11-15', tierName: 'الباقة الفضية', cycle: 'شهري', method: 'Apple Pay', amount: 39, note: 'بدون ضريبة' }
-      ],
+      invoices: [],
       taxConfig: {
         enabled: false,
         vatRate: 15,
@@ -2844,19 +2847,13 @@
         address: 'المنطقة الشرقية، المملكة العربية السعودية',
         phase: 'phase1'
       },
-      financeTransactions: [
-        { id: 'FIN-101', date: '2026-12-12', type: 'subscription', desc: 'اشتراك باقة ذهبية سنوي — خالد الدوسري', method: 'مدى Mada', amount: 531 },
-        { id: 'FIN-102', date: '2026-12-10', type: 'ad_revenue', desc: 'بنر إعلاني مدفوع — شريك الألياف السريعة', method: 'تحويل بنكي', amount: 850 },
-        { id: 'FIN-103', date: '2026-12-08', type: 'ad_revenue', desc: 'بنر إعلاني مدفوع — متجر أجهزة 5G', method: 'تحويل بنكي', amount: 650 },
-        { id: 'FIN-104', date: '2026-12-06', type: 'subscription', desc: 'مبيعات اشتراكات عبر كود المشهور TECH20', method: 'Apple Pay', amount: 702 },
-        { id: 'FIN-105', date: '2026-12-04', type: 'subscription', desc: 'مبيعات اشتراكات عبر كود المشهور SARA15', method: 'STC Pay', amount: 468 },
-        { id: 'FIN-106', date: '2026-12-02', type: 'expense', desc: 'استضافة Firebase وقواعد بيانات Cloud Firestore', method: 'مدى Mada', amount: 145 },
-        { id: 'FIN-107', date: '2026-12-01', type: 'expense', desc: 'تجديد النطاق وشهادة الأمان وخدمات DNS', method: 'مدى Mada', amount: 95 },
-        { id: 'FIN-108', date: '2026-11-28', type: 'commission', desc: 'تسوية عمولة شهر نوفمبر — أبو فهد للتقنية', method: 'تحويل بنكي', amount: 120 }
-      ]
+      financeTransactions: []
     };
 
-    let state = loadState();
+    let state = loadState(); state.currentAccount='free';
+    firebase.auth().onAuthStateChanged(async u=>{ if(u){ await ngLoadCloudState(u);
+      state.currentAccount = u.email===window.NG_OWNER_EMAIL?'provider':'free';
+      if(typeof applyAccountUI==='function') applyAccountUI(); } });
     let adTimer = null;
     let charts = {};
     let pendingCheckoutTier = null;
@@ -2898,10 +2895,23 @@
       return base;
     }
 
+    let ngSyncTimer=null;
     function saveState() {
-      try {
-        localStorage.setItem('netguard_pro_state_v1', JSON.stringify(state));
-      } catch (e) {}
+      try { localStorage.setItem('netguard_pro_state_v1', JSON.stringify(state)); } catch (e) {}
+      const u=firebase.auth().currentUser; if(!u) return;
+      clearTimeout(ngSyncTimer);
+      ngSyncTimer=setTimeout(()=>{ try{
+        const payload=JSON.stringify(state); if(payload.length>800000) return;
+        firebase.firestore().collection('tenants').doc(u.uid).set(
+          {email:u.email,state:payload,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true})
+          .catch(err=>console.warn('sync',err.code));
+      }catch(e){} },1200);
+    }
+    async function ngLoadCloudState(u){
+      try{ const doc=await firebase.firestore().collection('tenants').doc(u.uid).get();
+        if(doc.exists&&doc.data().state){ const cloud=JSON.parse(doc.data().state);
+          Object.assign(state,cloud); }
+      }catch(e){ console.warn('load',e.code); }
     }
 
     function showToast(msg, title = 'إشعار النظام') {
@@ -5779,21 +5789,17 @@
         setAccountTab('recover');
         openModalEl('loginModal');
       });
-      document.getElementById('authLoginForm').addEventListener('submit', e => {
+      document.getElementById('authLoginForm').addEventListener('submit', async e => {
         e.preventDefault();
-        const user = document.getElementById('authUsername').value.trim().toLowerCase();
-        if (user.includes('halshuhiyb')) {
-          state.currentAccount = 'provider';
-          showToast('أهلاً بك يا حسين الشهيب — تم تسجيل الدخول بحساب مزود الخدمة (الذهبية مجاناً للأبد)', 'تسجيل الدخول');
-        } else {
-          state.currentAccount = 'free';
-          document.getElementById('loginEmail').value = user;
-          showToast('تم تسجيل الدخول بنجاح — أهلاً بك في شبكتي برو', 'تسجيل الدخول');
-        }
-        saveState();
-        applyAccountUI();
-        closeModalEl('authLoginModal');
-        showPublicView(false);
+        const email=document.getElementById('authUsername').value.trim().toLowerCase();
+        const pass=document.getElementById('authPassword').value;
+        try{
+          const cred=await firebase.auth().signInWithEmailAndPassword(email,pass);
+          await ngLoadCloudState(cred.user);
+          state.currentAccount = cred.user.email===window.NG_OWNER_EMAIL ? 'provider' : 'free';
+          saveState(); applyAccountUI(); closeModalEl('authLoginModal'); showPublicView(false);
+          showToast('تم تسجيل الدخول بنجاح — أهلاً بك في شبكتي برو','تسجيل الدخول');
+        }catch(err){ showToast('تعذر الدخول: تأكد من البريد وكلمة المرور ثم حاول مجدداً.','لحظة من فضلك'); }
       });
 
       // Register Modal (Create New Account)
@@ -5802,20 +5808,21 @@
         closeModalEl('registerModal');
         openModalEl('authLoginModal');
       });
-      document.getElementById('registerForm').addEventListener('submit', e => {
+      document.getElementById('registerForm').addEventListener('submit', async e => {
         e.preventDefault();
-        const fullName = document.getElementById('regFullName').value.trim();
-        const mobile = document.getElementById('regMobile').value.trim();
-        const email = document.getElementById('regEmail').value.trim();
-        document.getElementById('accFullName').value = fullName;
-        document.getElementById('accMobile').value = mobile;
-        document.getElementById('loginEmail').value = email;
-        state.currentAccount = email.toLowerCase().includes('halshuhiyb') ? 'provider' : 'free';
-        saveState();
-        applyAccountUI();
-        closeModalEl('registerModal');
-        showPublicView(false);
-        showToast(`مرحباً بك يا ${fullName} — تم إنشاء حسابك بنجاح وتفعيل الباقة المجانية.`, 'تم إنشاء الحساب');
+        const fullName=document.getElementById('regFullName').value.trim();
+        const mobile=document.getElementById('regMobile').value.trim();
+        const email=document.getElementById('regEmail').value.trim().toLowerCase();
+        const pass=document.getElementById('regPassword').value;
+        try{
+          const cred=await firebase.auth().createUserWithEmailAndPassword(email,pass);
+          await cred.user.updateProfile({displayName:fullName});
+          await firebase.firestore().collection('tenants').doc(cred.user.uid).set(
+            {email,mobile,fullName,createdAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+          state.currentAccount = email===window.NG_OWNER_EMAIL ? 'provider' : 'free';
+          saveState(); applyAccountUI(); closeModalEl('registerModal'); showPublicView(false);
+          showToast('مرحباً بك يا '+fullName+' — تم إنشاء حسابك وتفعيل الباقة المجانية.','تم إنشاء الحساب');
+        }catch(err){ showToast(err.code==='auth/email-already-in-use'?'هذا البريد مسجل من قبل، سجّل الدخول به.':'تعذر إنشاء الحساب: تأكد من البيانات وكلمة مرور 6 أحرف فأكثر.','لحظة من فضلك'); }
       });
 
       // Dashboard Account Settings Modal
