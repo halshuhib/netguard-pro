@@ -1,7 +1,8 @@
 @echo off
 chcp 65001 >nul
 title Hisn Al-Shabaka Assistant - مساعد حِصن الشبكة
-powershell -NoProfile -ExecutionPolicy Bypass -Command "$c=Get-Content -LiteralPath '%~f0' -Raw -Encoding UTF8; iex ($c -split '#PSSTART',2)[1]"
+set "HISN_SELF=%~f0"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$c=Get-Content -LiteralPath $env:HISN_SELF -Raw -Encoding UTF8; iex (($c -split ('#PS'+'START'),2)[1])"
 pause
 exit /b
 #PSSTART
