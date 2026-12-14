@@ -3238,6 +3238,25 @@
       return fresh.length;
     }
     window.ngShowNoticesOnce=ngShowNoticesOnce;
+    // v1.7.0: حالة الفاتورة في سجل المشترك تتبع طلب الدفع الحقيقي؛
+    // المرفوضة تُوسم مرتجعة ولا تُحتسب إيراداً، والمعتمدة لا تُمس.
+    function ngSyncInvoiceStatuses(payDocs){
+      if(!Array.isArray(state.invoices)) state.invoices=[];
+      let changed=false;
+      (payDocs||[]).forEach(doc=>{ const d=typeof doc.data==='function'?doc.data():doc; if(!d||!d.invoiceId)return;
+        let inv=state.invoices.find(x=>x.id===d.invoiceId);
+        if(!inv){ inv={id:d.invoiceId,date:(d.createdAt&&d.createdAt.toDate?d.createdAt.toDate():new Date()).toISOString().slice(0,10),
+          tierName:d.tierName||d.tier||'',cycle:d.cycle||'monthly',method:'تحويل بنكي',amount:Number(d.amount||0),note:''};
+          state.invoices.unshift(inv); changed=true; }
+        const st=d.status||'pending';
+        if(inv.status!==st){ inv.status=st; changed=true; }
+        inv.returned=(st==='rejected'||st==='refunded');
+        if(d.note&&inv.note!==d.note){ inv.note=d.note; changed=true; }
+      });
+      if(changed){ saveState(); if(typeof renderPromoAndInvoices==='function')renderPromoAndInvoices(); }
+      return state.invoices;
+    }
+    window.ngSyncInvoiceStatuses=ngSyncInvoiceStatuses;
     firebase.auth().onAuthStateChanged(async u=>{ if(u){ await ngLoadCloudState(u);
       try{ await ngLoadPaymentSettings(u); }catch(e){ showToast('تعذر جلب حسابات الاستلام: '+ngErr(e),'لحظة من فضلك'); }
       try{ const mine=await firebase.firestore().collection('payments').where('uid','==',u.uid).get();
@@ -3248,6 +3267,7 @@
           if(d.status==='refunded') notices.push({key:'pay:'+doc.id+':refunded',msg:'تم استرداد اشتراكك وتحويل المبلغ لحسابك 🌿',title:'استرداد'}); });
         try{ const rr=await firebase.firestore().collection('refundRequests').where('uid','==',u.uid).get();
           rr.forEach(doc=>{ const d=doc.data(); if(d.note&&(d.status==='rejected'||d.status==='compensated'||d.status==='cancelled'||d.status==='refunded')) notices.push({key:'fin:'+doc.id+':'+d.status+':'+String(d.note).slice(0,120),msg:d.note,title:'طلبك المالي'}); }); }catch(e){}
+        ngSyncInvoiceStatuses(docs);
         ngShowNoticesOnce(notices);
         if(u.email!==window.NG_OWNER_EMAIL&&typeof ngSubState==='function'){ const sub=ngSubState(docs);
           try{ const td=await firebase.firestore().collection('tenants').doc(u.uid).get();
@@ -3416,6 +3436,7 @@
           if(merged.taxConfig.vatNumber==='300000000000003')merged.taxConfig.vatNumber='';
           if(merged.taxConfig.crNumber==='2050123456')merged.taxConfig.crNumber='';
           merged.appearance = Object.assign(structuredClone(DEFAULT_STATE.appearance), parsed.appearance || {});
+          merged.appliedPromoCode=''; // v1.7.0: الافتراضي بلا خصم دائماً — لا اختيار تلقائي لأي كود
           const lp=merged.userProfile||{};
           if(String(lp.email||'').toLowerCase()===window.NG_OWNER_EMAIL && lp.mobile==='0500000000')
             merged.userProfile={fullName:'',mobile:'',email:''};
@@ -3436,10 +3457,11 @@
       // v1.5.0: لا حالة حساسة على الجهاز دون جلسة مسجلة
       if(!u){ try{ localStorage.removeItem('netguard_pro_state_v1'); }catch(e){} return; }
       ngSanitizeGateway(state); ngSanitizeDevices(state);
-      try { localStorage.setItem('netguard_pro_state_v1', JSON.stringify(state)); } catch (e) {}
+      const ngSnapshot=Object.assign({},state,{appliedPromoCode:''}); // v1.7.0: الكوبون اختيار جلسة فقط ولا يُحفظ
+      try { localStorage.setItem('netguard_pro_state_v1', JSON.stringify(ngSnapshot)); } catch (e) {}
       clearTimeout(ngSyncTimer);
       ngSyncTimer=setTimeout(()=>{ try{
-        const payload=JSON.stringify(state); if(payload.length>800000){if(!window.__ngSyncWarned){window.__ngSyncWarned=1;showToast('حجم بياناتك تجاوز حد المزامنة — خفّف الصور أو البيانات ثم احفظ مجدداً.','لحظة من فضلك');}return;}
+        const payload=JSON.stringify(Object.assign({},state,{appliedPromoCode:''})); if(payload.length>800000){if(!window.__ngSyncWarned){window.__ngSyncWarned=1;showToast('حجم بياناتك تجاوز حد المزامنة — خفّف الصور أو البيانات ثم احفظ مجدداً.','لحظة من فضلك');}return;}
         firebase.firestore().collection('tenants').doc(u.uid).set(
           {email:u.email,state:payload,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true})
           .catch(err=>{console.warn('sync',err.code);if(!window.__ngSyncWarned){window.__ngSyncWarned=1;showToast('تعذرت مزامنة بياناتك سحابياً  — بياناتك محفوظة على هذا الجهاز، تحقق من اتصالك.','لحظة من فضلك');}});
@@ -3448,7 +3470,7 @@
     async function ngLoadCloudState(u){
       try{ const doc=await firebase.firestore().collection('tenants').doc(u.uid).get();
         if(doc.exists&&doc.data().state){ const cloud=JSON.parse(doc.data().state);
-          Object.assign(state,cloud); state.promoCodes=(state.promoCodes||[]).map(c=>['TECH20','SARA15','KHALID25','RAMADAN20','SAUDI96'].includes(c.code)?Object.assign({},c,{uses:0,revenue:0}):c); ngSanitizeGateway(state); ngSanitizeDevices(state); state.userProfile=ngSanitizeProfile(cloud.userProfile,u);
+          Object.assign(state,cloud); state.appliedPromoCode=''; // v1.7.0: بلا خصم افتراضياً عند كل دخول state.promoCodes=(state.promoCodes||[]).map(c=>['TECH20','SARA15','KHALID25','RAMADAN20','SAUDI96'].includes(c.code)?Object.assign({},c,{uses:0,revenue:0}):c); ngSanitizeGateway(state); ngSanitizeDevices(state); state.userProfile=ngSanitizeProfile(cloud.userProfile,u);
           state.subscribers=(state.subscribers||[]).filter(x=>String(x.email||'').toLowerCase()!==window.NG_OWNER_EMAIL&&!x.locked);
           state.financeTransactions=(state.financeTransactions||[]).filter(t=>!(t.source==='payment'&&String(t.desc||'').includes(window.NG_OWNER_EMAIL)));
           if(u.email===window.NG_OWNER_EMAIL&&window.ngSyncLegacyCoupons)window.ngSyncLegacyCoupons(false); }
@@ -4586,7 +4608,7 @@
       if(k==='free') return '';
       const codes=(state.promoCodes||[]).filter(c=>promoCurrentlyValid(c)&&promoAppliesToTier(c,k));
       const esc=v=>String(v).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-      const opts=['<option value="">بلا كود خصم</option>'].concat(codes.map(c=>
+      const opts=[`<option value="" ${state.appliedPromoCode?'':'selected'}>بلا كود خصم</option>`].concat(codes.map(c=>
         `<option value="${esc(c.code)}" ${state.appliedPromoCode===c.code?'selected':''}>${esc(c.code)} — خصم ${Number(c.discountPct)||0}%</option>`)).join('');
       return `<label class="block mt-3 text-xs font-bold text-amber-300">🎟️ كود الخصم
         <select data-card-coupon="${k}" onchange="ngPickCardCoupon(this)" class="mt-1 w-full px-3 py-2 rounded-xl bg-slate-900 border border-amber-500/40 text-white text-xs font-bold">${opts}</select>
@@ -4968,18 +4990,19 @@
       // Invoices list
       const invList = document.getElementById('invoicesHistoryList');
       if (invList) {
-        invList.innerHTML = (state.invoices || []).map(inv => `
-          <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between gap-2">
+        const NG_INV_ST={pending:['⏳ قيد المراجعة','bg-amber-500/20 text-amber-300'],approved:['✅ معتمدة','bg-emerald-500/20 text-emerald-300'],rejected:['↩️ مرتجعة — مرفوضة','bg-rose-500/20 text-rose-300'],refunded:['↩️ مرتجعة — مستردة','bg-rose-500/20 text-rose-300'],cancelled:['معتمدة — ملغي التجديد','bg-emerald-500/20 text-emerald-300']};
+        invList.innerHTML = (state.invoices || []).map(inv => { const st=NG_INV_ST[inv.status]||NG_INV_ST.pending; const ret=inv.returned||inv.status==='rejected'||inv.status==='refunded'; return `
+          <div class="p-3 rounded-xl bg-slate-900/90 border ${ret?'border-rose-500/40':'border-slate-800'} flex items-center justify-between gap-2">
             <div>
-              <p class="font-bold text-white">${inv.tierName} <span class="text-cyan-400">(${inv.cycle})</span></p>
-              <p class="text-[11px] text-slate-400">${inv.id} • ${inv.date} • ${inv.method}</p>
+              <p class="font-bold text-white">${inv.tierName} <span class="text-cyan-400">(${inv.cycle})</span> <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${st[1]}">${st[0]}</span></p>
+              <p class="text-[11px] text-slate-400">${inv.id} • ${inv.date} • ${inv.method}${ret?' • مرتجع لا يُحتسب إيراداً':''}</p>
+              ${inv.note?`<p class="text-[11px] text-slate-500">${String(inv.note).replace(/[<>&]/g,'')}</p>`:''}
             </div>
             <div class="text-left shrink-0 flex items-center gap-2">
-              <strong class="text-emerald-400">${inv.amount} ر.س</strong>
+              <strong class="${ret?'text-rose-300 line-through':'text-emerald-400'}">${ret?'−':''}${inv.amount} ر.س</strong>
               <button type="button" data-view-invoice="${inv.id}" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold">عرض</button>
             </div>
-          </div>
-        `).join('');
+          </div>`; }).join('') || '<p class="text-slate-400 text-center py-4">لا فواتير بعد 🌿</p>';
 
         invList.querySelectorAll('[data-view-invoice]').forEach(btn => {
           btn.addEventListener('click', () => {
@@ -6598,7 +6621,7 @@
           if(!Array.isArray(state.invoices)) state.invoices=[];
           state.invoices.unshift({id:invId,date:new Date().toISOString().slice(0,10),
             tierName:state.pricing[pendingCheckoutTier].name,cycle:effCycle,
-            method:'تحويل بنكي',amount:finalAmount,note:quote?('ترقية نسبية من '+quote.fromTierName+' — '+quote.remainingDays+' يوم متبقٍ — الانتهاء كما هو — قيد المراجعة'):'قيد المراجعة — بانتظار تأكيد الاستلام'});
+            method:'تحويل بنكي',amount:finalAmount,status:'pending',returned:false,note:quote?('ترقية نسبية من '+quote.fromTierName+' — '+quote.remainingDays+' يوم متبقٍ — الانتهاء كما هو — قيد المراجعة'):'قيد المراجعة — بانتظار تأكيد الاستلام'});
           if(typeof ngAudit==='function') ngAudit(quote?'upgrade_proration_submitted':'payment_submitted',invId,finalAmount);
           saveState(); renderPromoAndInvoices();
           const cm=document.getElementById('checkoutModal'); cm.classList.add('hidden'); cm.classList.remove('flex');
@@ -6671,11 +6694,7 @@
         applyPromoCodeValue(document.getElementById('pubPromoInput').value);
       });
 
-      // Auto-activate promo code when visitor arrives from a Social Media link (?promo=CODE)
-      try {
-        const urlPromo = new URLSearchParams(window.location.search).get('promo');
-        if (urlPromo) applyPromoCodeValue(urlPromo, true);
-      } catch (e) {}
+      // v1.7.0: لا تفعيل تلقائي لأي كود خصم — الافتراضي بلا خصم حتى يختار العميل بنفسه
 
       document.getElementById('copyReferralBtn')?.addEventListener('click', () => {
         const val = document.getElementById('referralLinkInput').value;
@@ -7338,7 +7357,7 @@
         showToast(`تم إرسال الحملة الدعائية «${title}» بنجاح إلى ${matched.length} مشترك عبر (${channel}).`, 'تم إرسال الحملة');
       });
 
-      window.APP_VERSION='1.6.9';
+      window.APP_VERSION='1.7.0';
       document.querySelectorAll('[data-app-version]').forEach(el=>{el.textContent='v'+window.APP_VERSION;});
       // حقل كود الخصم فارغ دائماً رغم ملء المتصفح التلقائي
       (function(){ var touched=new WeakSet();
@@ -9163,7 +9182,7 @@
   (function(){
     var OWNER='halshuhiyb@gmail.com';
     var ACCOUNTS={
-      '1010':'النقدية والمحافظ','2020':'إيرادات مؤجلة — تعويضات',
+      '1010':'النقدية والمحافظ','1090':'حساب وسيط — فواتير مرتجعة','2020':'إيرادات مؤجلة — تعويضات',
       '4010':'إيرادات الاشتراكات','4020':'إيرادات الإعلانات',
       '4030':'خصومات ممنوحة','4040':'مردودات الاشتراكات',
       '5010':'مصروفات تشغيلية','5020':'عمولات مشاهير','5030':'تعويضات مشتركين'};
@@ -9208,6 +9227,13 @@
             audit:auditRef(p.invoiceId,['payment_approved','upgrade_proration_approved']),
             lines:lines});
         }
+        if(p.status==='rejected'){
+          entries.push({key:'returned:'+(p.id||p.invoiceId),
+            date:ts(p.reviewedAt)||ts(p.createdAt),
+            desc:'فاتورة مرتجعة — طلب دفع مرفوض'+(p.note?' ('+p.note+')':'')+' — دون إيراد ودون نقدية — '+(p.email||''),
+            invoice:p.invoiceId||'',subNo:subNo,email:p.email||'',
+            audit:auditRef(p.invoiceId,['payment_rejected','payment_duplicate_rejected']),
+            lines:[line('4040',amt,0),line('1090',0,amt)]});}
         if(p.status==='refunded'){
           entries.push({key:'refund:'+(p.id||p.invoiceId),
             date:ts(p.refundedAt)||ts(p.reviewedAt)||ts(p.createdAt),
