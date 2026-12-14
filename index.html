@@ -438,7 +438,7 @@
             <span class="font-bold text-white">لديك كود خصم من حساباتنا في التواصل الاجتماعي؟</span>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <input id="pubPromoInput" name="ng-promo-code" type="text" value="" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="أدخل كود الخصم" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs font-mono uppercase w-52" />
+            <input id="pubPromoInput" data-ng-coupon="1" type="text" value="" autocomplete="off" readonly autocapitalize="characters" spellcheck="false" placeholder="أدخل كود الخصم" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs font-mono uppercase w-52" />
             <button type="button" id="pubApplyPromoBtn" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs">تطبيق الخصم</button>
             <span id="pubAppliedPromoBadge" class="hidden px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs font-bold flex items-center gap-2"></span>
           </div>
@@ -1658,7 +1658,7 @@
             <span class="font-bold text-white">لديك كود خصم موسمي؟</span>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <input id="promoCodeInput" name="ng-promo-code" type="text" value="" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="أدخل كود الخصم" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs font-mono uppercase w-44" />
+            <input id="promoCodeInput" data-ng-coupon="1" type="text" value="" autocomplete="off" readonly autocapitalize="characters" spellcheck="false" placeholder="أدخل كود الخصم" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs font-mono uppercase w-44" />
             <button type="button" id="applyPromoBtn" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs">تطبيق الكود</button>
             <span id="appliedPromoBadge" class="hidden px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs font-bold flex items-center gap-2"></span>
           </div>
@@ -5882,10 +5882,6 @@
           if(pendingCheckoutTier==='free'||!(amt0>0)){ pendingCheckoutTier=null;
             const cm0=document.getElementById('checkoutModal'); cm0.classList.add('hidden'); cm0.classList.remove('flex');
             showToast('لا تصدر فاتورة بمبلغ صفر؛ الباقة المجانية مفعّلة دون تحويل 🌿','باقتك الحالية ✓'); return; } }
-        if(!ngReceiptData && !window.__ngNoReceiptConfirmed){
-          window.__ngNoReceiptConfirmed=true;
-          showToast('لم ترفق صورة الوصل، وهذا مقبول 🌿 اضغط «إرسال الطلب للمراجعة» مرة أخرى للإرسال دون صورة، ثم أرسل إثبات التحويل لواتساب المنصة أو انتظر وصول إشعار التحويل إلينا، وسيُفعَّل اشتراكك بعد تأكدنا من الاستلام.','إرسال دون وصل؟');
-          return; }
         if(ngReceiptData.length>700000){ showToast('صورة التأكيد كبيرة؛ أعد رفعها بجودة أقل 🌿','لحظة من فضلك'); return; }
         try{ const pend=await firebase.firestore().collection('payments').where('uid','==',u.uid).where('status','==','pending').get();
           if(!pend.empty){ showToast('لديك طلب دفع معلق قيد المراجعة؛ انتظر قراره قبل طلب جديد 🌿','طلب معلق موجود'); return; } }
@@ -6623,8 +6619,24 @@
         showToast(`تم إرسال الحملة الدعائية «${title}» بنجاح إلى ${matched.length} مشترك عبر (${channel}).`, 'تم إرسال الحملة');
       });
 
-      window.APP_VERSION='1.4.9';
+      window.APP_VERSION='1.4.10';
       document.querySelectorAll('[data-app-version]').forEach(el=>{el.textContent='v'+window.APP_VERSION;});
+      // حقل كود الخصم فارغ دائماً رغم ملء المتصفح التلقائي
+      (function(){ var touched=new WeakSet();
+        function arm(el){ if(!el||el.__ngCouponArmed) return; el.__ngCouponArmed=true;
+          el.name='ngc-'+Math.random().toString(36).slice(2,10);
+          el.setAttribute('autocomplete','off'); el.readOnly=true;
+          if(!touched.has(el)) el.value='';
+          el.addEventListener('focus',function(){ el.readOnly=false; if(!touched.has(el)) el.value=''; });
+          el.addEventListener('input',function(){ if(el.value) touched.add(el); else touched.delete(el); });
+          el.addEventListener('blur',function(){ if(!el.value){ touched.delete(el); el.readOnly=true; } });
+        }
+        function sweep(){ document.querySelectorAll('[data-ng-coupon]').forEach(function(el){ arm(el); var applied=(typeof state!=='undefined'&&state.appliedPromoCode)||''; if(!touched.has(el)&&document.activeElement!==el&&el.value!==applied) el.value=''; }); }
+        sweep(); [300,1000,2500,5000].forEach(function(ms){ setTimeout(sweep,ms); });
+        document.addEventListener('visibilitychange',function(){ if(!document.hidden) sweep(); });
+        window.addEventListener('pageshow',sweep);
+      })();
+
       ['regFullName','regMobile','regEmail','regPassword'].forEach(id=>{
         const el=document.getElementById(id); if(el) el.value=''; });
       // Receipt modal close: bound directly here (DOM ready) + backdrop + Escape
