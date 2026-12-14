@@ -3411,7 +3411,7 @@
           merged.taxConfig = {enabled:false,vatRate:0,sellerName:'حِصن الشبكة',vatNumber:'',crNumber:'',address:'',phase:''};
           merged.alertsConfig = Object.assign(structuredClone(DEFAULT_STATE.alertsConfig), parsed.alertsConfig || {});
           merged.referral = Object.assign(structuredClone(DEFAULT_STATE.referral), parsed.referral || {});
-          merged.promoCodes=(merged.promoCodes||[]).filter(c=>!['TECH20','SARA15','KHALID25','RAMADAN20','SAUDI96'].includes(c.code));
+          merged.promoCodes=(merged.promoCodes||[]).map(c=>['TECH20','SARA15','KHALID25','RAMADAN20','SAUDI96'].includes(c.code)?Object.assign({},c,{uses:0,revenue:0}):c);
           if(merged.taxConfig.vatNumber==='300000000000003')merged.taxConfig.vatNumber='';
           if(merged.taxConfig.crNumber==='2050123456')merged.taxConfig.crNumber='';
           merged.appearance = Object.assign(structuredClone(DEFAULT_STATE.appearance), parsed.appearance || {});
@@ -3447,7 +3447,7 @@
     async function ngLoadCloudState(u){
       try{ const doc=await firebase.firestore().collection('tenants').doc(u.uid).get();
         if(doc.exists&&doc.data().state){ const cloud=JSON.parse(doc.data().state);
-          Object.assign(state,cloud); ngSanitizeGateway(state); ngSanitizeDevices(state); state.userProfile=ngSanitizeProfile(cloud.userProfile,u);
+          Object.assign(state,cloud); state.promoCodes=(state.promoCodes||[]).map(c=>['TECH20','SARA15','KHALID25','RAMADAN20','SAUDI96'].includes(c.code)?Object.assign({},c,{uses:0,revenue:0}):c); ngSanitizeGateway(state); ngSanitizeDevices(state); state.userProfile=ngSanitizeProfile(cloud.userProfile,u);
           state.subscribers=(state.subscribers||[]).filter(x=>String(x.email||'').toLowerCase()!==window.NG_OWNER_EMAIL&&!x.locked);
           state.financeTransactions=(state.financeTransactions||[]).filter(t=>!(t.source==='payment'&&String(t.desc||'').includes(window.NG_OWNER_EMAIL))); }
       }catch(e){ console.warn('load',e.code); showToast('تعذر تحميل بياناتك السحابية — تعمل الآن بنسخة هذا الجهاز.','لحظة من فضلك'); }
@@ -3688,6 +3688,7 @@
       if(tabId==='notify-admin'&&typeof window.ngReloadNotifyAdmin==='function') window.ngReloadNotifyAdmin();
       if(tabId==='mail'&&typeof window.ngReloadMail==='function') window.ngReloadMail();
       if(tabId==='supported'&&typeof window.ngRenderSupported==='function') window.ngRenderSupported();
+      if(tabId==='promos'&&typeof window.ngSyncLegacyCoupons==='function') window.ngSyncLegacyCoupons(false);
       // Resize charts when visible
       setTimeout(() => {
         Object.values(charts).forEach(c => c && c.resize && c.resize());
@@ -7303,7 +7304,7 @@
         showToast(`تم إرسال الحملة الدعائية «${title}» بنجاح إلى ${matched.length} مشترك عبر (${channel}).`, 'تم إرسال الحملة');
       });
 
-      window.APP_VERSION='1.6.6';
+      window.APP_VERSION='1.6.7';
       document.querySelectorAll('[data-app-version]').forEach(el=>{el.textContent='v'+window.APP_VERSION;});
       // حقل كود الخصم فارغ دائماً رغم ملء المتصفح التلقائي
       (function(){ var touched=new WeakSet();
@@ -8222,27 +8223,32 @@
       return '';
     }
     function valid(c){return !invalidReason(c);}
+    var SEEDED=['TECH20','SARA15','KHALID25','RAMADAN20','SAUDI96'];
     function syncToState(){
       try{
         if(typeof state==='undefined')return;
-        var legacy=(state.promoCodes||[]).filter(function(c){return c.source!=='platform';});
+        var platformCodes={};coupons.forEach(function(c){platformCodes[String(c.code).toUpperCase()]=1;});
+        var legacy=(state.promoCodes||[]).filter(function(c){return c.source!=='platform'&&!platformCodes[String(c.code).toUpperCase()];});
         var platform=coupons.filter(valid).map(function(c){
           return {code:c.code,discountPct:Number(c.pct),targetTier:c.targetTier||'all',active:true,
-            influencer:'حِصن الشبكة',label:c.conditions||'كود خصم',expiresAt:c.expiresAt||'',source:'platform'};});
+            influencer:c.influencer||'حِصن الشبكة',platform:c.platform||'واتساب / عام',commissionPct:Number(c.commissionPct)||0,
+            uses:SEEDED.indexOf(String(c.code).toUpperCase())>=0?0:(Number(c.usedCount)||0),revenue:0,
+            label:c.label||c.conditions||'كود خصم',expiresAt:c.expiresAt||'',source:'platform'};});
         state.promoCodes=platform.concat(legacy);
         if(state.appliedPromoCode&&!state.promoCodes.some(function(c){return c.code===state.appliedPromoCode;}))
           state.appliedPromoCode='';
       }catch(e){}
     }
-    var SEEDED=['TECH20','SARA15','KHALID25','RAMADAN20','SAUDI96'];
     function legacyItems(){
       try{if(typeof state==='undefined')return [];
-        return (state.promoCodes||[]).filter(function(c){return c&&c.source!=='platform'&&c.code&&SEEDED.indexOf(String(c.code).toUpperCase())<0;})
+        return (state.promoCodes||[]).filter(function(c){return c&&c.source!=='platform'&&c.code;})
         .map(function(c){return {code:String(c.code).trim().toUpperCase().replace(/\s+/g,''),
           pct:Number(c.discountPct!=null?c.discountPct:c.pct)||0,
           conditions:String(c.conditions||c.label||(c.influencer?('كود متابعي '+c.influencer):'')).slice(0,200),
           targetTier:c.targetTier||'all',maxUses:Math.max(0,Number(c.maxUses)||0),
-          usedCount:Number(c.usedCount!=null?c.usedCount:c.uses)||0,
+          usedCount:SEEDED.indexOf(String(c.code).toUpperCase())>=0?0:(Number(c.usedCount!=null?c.usedCount:c.uses)||0),
+          influencer:String(c.influencer||'').slice(0,80),platform:String(c.platform||'واتساب / عام').slice(0,40),
+          label:String(c.label||'').slice(0,200),commissionPct:Math.max(0,Number(c.commissionPct)||0),
           startsAt:c.startsAt||'',expiresAt:c.expiresAt||'',
           archived:!!c.archived||c.active===false};})
         .filter(function(c){return /^[A-Z0-9_-]{3,30}$/.test(c.code)&&c.pct>0;});
@@ -8308,7 +8314,7 @@
     function renderBrowse(){
       var list=document.getElementById('couponsList'); if(!list)return;
       list.innerHTML='';
-      var rows=coupons.slice().sort(function(a,b){return (valid(a)?0:1)-(valid(b)?0:1);});
+      var rows=coupons.filter(valid);
       if(!rows.length){
         list.appendChild(el('p','text-slate-400 leading-7',
           couponsError?'تعذر جلب الأكواد الآن ('+couponsError+') — جرّب لاحقاً أو أدخل كودك يدوياً.':
