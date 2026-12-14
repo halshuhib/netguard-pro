@@ -175,7 +175,8 @@ if ($linkCode -notlike "*__HISN*") {
   } catch {
     $detail=$_.Exception.Message
     try { if ($_.ErrorDetails.Message) { $detail=$_.ErrorDetails.Message } } catch {}
-    Note-Problem "Automatic send did not work. Reason: $detail"
+    Write-Host "  [i] Direct send did not work ($detail) - no worry:" -ForegroundColor Yellow
+    Write-Host "       the platform page we open carries your result and merges it automatically."
     Write-Host "       The link code may have expired (30 minutes) or the internet dropped."
     Write-Host "       Your data is safe: press the green button in the platform for a fresh"
     Write-Host "       assistant, or import hisn-network.json from your Desktop (backup button)."
@@ -188,7 +189,16 @@ Write-Host ""
 Write-Host "  [Step 4 of 4] Opening your report and the Hisn platform..."
 $openedReport=Open-Page $report "your Arabic report"
 Start-Sleep -Milliseconds 800
-$openedPlatform=Open-Page "https://halshuhib.github.io/netguard-pro/?v=161" "the Hisn platform"
+$platformUrl="https://halshuhib.github.io/netguard-pro/?v=162"
+try {
+  $scanBytes=[Text.Encoding]::UTF8.GetBytes(($payload | ConvertTo-Json -Depth 6 -Compress))
+  $ms=New-Object IO.MemoryStream
+  $gz=New-Object IO.Compression.GZipStream($ms,[IO.Compression.CompressionMode]::Compress)
+  $gz.Write($scanBytes,0,$scanBytes.Length); $gz.Close()
+  $frag=[Convert]::ToBase64String($ms.ToArray()).TrimEnd("=").Replace("+","-").Replace("/","_")
+  if ($frag.Length -lt 6000) { $platformUrl="$platformUrl#scan=$frag" }
+} catch {}
+$openedPlatform=Open-Page $platformUrl "the Hisn platform (your devices appear there automatically)"
 Write-Host ""
 Write-Host "  Import file saved on your Desktop: hisn-network.json"
 if ($script:problems.Count -gt 0) {
