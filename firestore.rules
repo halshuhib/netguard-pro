@@ -73,6 +73,13 @@ service cloud.firestore {
         && request.resource.data.status in ['new','processing','replied','archived'];
       allow delete: if false;
     }
+    match /platform/coupons {
+      allow read: if true;
+      allow write: if isOwner()
+        && request.resource.data.keys().hasOnly(['items','updatedAt'])
+        && request.resource.data.items is list
+        && request.resource.data.items.size() <= 100;
+    }
     match /platform/paymentSettings {
       allow read: if signedIn();
       allow write: if isOwner();

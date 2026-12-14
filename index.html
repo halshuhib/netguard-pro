@@ -176,7 +176,7 @@
         </div>
 
         <div class="flex items-center gap-2">
-          <span class="text-xs text-slate-400 font-bold" data-app-version>v1.4.4</span><button id="pubRefreshBtn" class="p-2 rounded-xl bg-slate-900 text-cyan-300 font-bold border border-slate-700/80" title="تحديث">🔄</button><button id="pubThemeCycleBtn" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 text-xs font-bold flex items-center gap-1.5 border border-slate-700/80 transition" title="تبديل الثيم">
+          <span class="text-xs text-slate-400 font-bold" data-app-version>v1.4.5</span><button id="pubRefreshBtn" class="p-2 rounded-xl bg-slate-900 text-cyan-300 font-bold border border-slate-700/80" title="تحديث">🔄</button><button id="pubThemeCycleBtn" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 text-xs font-bold flex items-center gap-1.5 border border-slate-700/80 transition" title="تبديل الثيم">
             <i data-lucide="palette" class="w-4 h-4"></i>
             <span class="hidden sm:inline">الثيم</span>
           </button>
@@ -438,7 +438,7 @@
             <span class="font-bold text-white">لديك كود خصم من حساباتنا في التواصل الاجتماعي؟</span>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <input id="pubPromoInput" type="text" placeholder="أدخل كود الخصم (مثال: RAMADAN20)" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs font-mono uppercase w-52" />
+            <input id="pubPromoInput" name="ng-promo-code" type="text" value="" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="أدخل كود الخصم" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs font-mono uppercase w-52" />
             <button type="button" id="pubApplyPromoBtn" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs">تطبيق الخصم</button>
             <span id="pubAppliedPromoBadge" class="hidden px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs font-bold flex items-center gap-2"></span>
           </div>
@@ -515,7 +515,7 @@
       <div class="flex items-center gap-2 sm:gap-3">
         <div class="flex items-center gap-2 bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5">
           <i data-lucide="crown" class="w-4 h-4 text-amber-400 shrink-0"></i>
-          <span class="text-xs text-slate-400" title="رقم الإصدار" data-app-version>v1.4.4</span><button id="refreshAppBtn" class="text-cyan-300 font-bold" title="تحديث">🔄</button><span id="currentUserLabel" class="text-xs sm:text-sm font-bold text-slate-100">زائر</span>
+          <span class="text-xs text-slate-400" title="رقم الإصدار" data-app-version>v1.4.5</span><button id="refreshAppBtn" class="text-cyan-300 font-bold" title="تحديث">🔄</button><span id="currentUserLabel" class="text-xs sm:text-sm font-bold text-slate-100">زائر</span>
         </div>
         <button id="logoutBtn" class="hidden px-3 py-2 rounded-xl bg-rose-900/60 hover:bg-rose-800 text-rose-200 text-xs sm:text-sm font-bold items-center gap-1.5 border border-rose-700 transition" title="تسجيل الخروج">
           <i data-lucide="log-out" class="w-4 h-4"></i><span>خروج</span>
@@ -1652,10 +1652,9 @@
           <div class="flex items-center gap-2 text-sm">
             <i data-lucide="ticket-percent" class="w-5 h-5 text-amber-400"></i>
             <span class="font-bold text-white">لديك كود خصم موسمي؟</span>
-            <span class="text-xs text-slate-400">(جرّب: <code class="text-cyan-300">RAMADAN20</code> أو <code class="text-cyan-300">SAUDI96</code>)</span>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <input id="promoCodeInput" type="text" placeholder="أدخل كود الخصم..." class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs font-mono uppercase w-44" />
+            <input id="promoCodeInput" name="ng-promo-code" type="text" value="" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="أدخل كود الخصم" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs font-mono uppercase w-44" />
             <button type="button" id="applyPromoBtn" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs">تطبيق الكود</button>
             <span id="appliedPromoBadge" class="hidden px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs font-bold flex items-center gap-2"></span>
           </div>
@@ -2941,7 +2940,7 @@
           merged.taxConfig = {enabled:false,vatRate:0,sellerName:'حِصن الشبكة',vatNumber:'',crNumber:'',address:'',phase:''};
           merged.alertsConfig = Object.assign(structuredClone(DEFAULT_STATE.alertsConfig), parsed.alertsConfig || {});
           merged.referral = Object.assign(structuredClone(DEFAULT_STATE.referral), parsed.referral || {});
-          merged.promoCodes=(merged.promoCodes||[]).filter(c=>!['TECH20','SARA15','KHALID25','RAMADAN20'].includes(c.code));
+          merged.promoCodes=(merged.promoCodes||[]).filter(c=>!['TECH20','SARA15','KHALID25','RAMADAN20','SAUDI96'].includes(c.code));
           if(merged.taxConfig.vatNumber==='300000000000003')merged.taxConfig.vatNumber='';
           if(merged.taxConfig.crNumber==='2050123456')merged.taxConfig.crNumber='';
           merged.appearance = Object.assign(structuredClone(DEFAULT_STATE.appearance), parsed.appearance || {});
@@ -6473,7 +6472,7 @@
         showToast(`تم إرسال الحملة الدعائية «${title}» بنجاح إلى ${matched.length} مشترك عبر (${channel}).`, 'تم إرسال الحملة');
       });
 
-      window.APP_VERSION='1.4.4';
+      window.APP_VERSION='1.4.5';
       document.querySelectorAll('[data-app-version]').forEach(el=>{el.textContent='v'+window.APP_VERSION;});
       ['regFullName','regMobile','regEmail','regPassword'].forEach(id=>{
         const el=document.getElementById(id); if(el) el.value=''; });
@@ -7257,6 +7256,219 @@
       });
     }
     if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',watch);else watch();
+  })();
+  </script>
+
+  <!-- Coupons (v1.4.5): owner-managed platform/coupons, browse + apply, no seeded codes -->
+  <div id="couponsModal" class="hidden fixed inset-0 z-50 items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4" role="dialog" aria-modal="true">
+    <div class="w-full max-w-lg max-h-[92vh] overflow-y-auto rounded-2xl bg-slate-900 border border-slate-700 p-5 space-y-3 text-right" dir="rtl">
+      <div class="flex items-center justify-between gap-3">
+        <h3 class="font-bold text-white text-lg">🎟️ أكواد الخصم المتاحة</h3>
+        <button type="button" id="couponsCloseBtn" class="px-3 py-1 rounded-lg bg-slate-800 text-slate-200 font-bold" aria-label="إغلاق">×</button>
+      </div>
+      <div id="couponsList" class="space-y-2 text-sm">جارٍ التحميل…</div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var OWNER='halshuhiyb@gmail.com';
+    var coupons=[], couponsLoaded=false, couponsError='';
+    var TIER_AR={all:'جميع الباقات المدفوعة',basic:'الأساسية فقط',silver:'الفضية فقط',gold:'الذهبية فقط',silver_gold:'الفضية والذهبية فقط'};
+    function popup(msg,title){var o=document.getElementById('systemPopupOverlay');
+      if(o&&document.getElementById('toastMsg')){document.getElementById('popupTitle').textContent=title||'أكواد الخصم';document.getElementById('toastMsg').textContent=msg;o.classList.remove('hidden');o.classList.add('flex');}
+      else alert(msg);}
+    function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+    function today(){return new Date().toISOString().slice(0,10);}
+    function valid(c){
+      if(!c||c.archived)return false;
+      var t=today();
+      if(c.startsAt&&t<c.startsAt)return false;
+      if(c.expiresAt&&t>c.expiresAt)return false;
+      if(Number(c.maxUses)>0&&Number(c.usedCount||0)>=Number(c.maxUses))return false;
+      return Number(c.pct)>0;
+    }
+    function syncToState(){
+      try{
+        if(typeof state==='undefined')return;
+        var legacy=(state.promoCodes||[]).filter(function(c){return c.source!=='platform';});
+        var platform=coupons.filter(valid).map(function(c){
+          return {code:c.code,discountPct:Number(c.pct),targetTier:c.targetTier||'all',active:true,
+            influencer:'حِصن الشبكة',label:c.conditions||'كود خصم',expiresAt:c.expiresAt||'',source:'platform'};});
+        state.promoCodes=platform.concat(legacy);
+        if(state.appliedPromoCode&&!state.promoCodes.some(function(c){return c.code===state.appliedPromoCode;}))
+          state.appliedPromoCode='';
+      }catch(e){}
+    }
+    async function loadCoupons(){
+      couponsError='';
+      try{
+        var doc=await firebase.firestore().collection('platform').doc('coupons').get();
+        coupons=(doc.exists&&Array.isArray(doc.data().items))?doc.data().items:[];
+      }catch(e){coupons=[];couponsError=(e&&e.code)||'خطأ';}
+      couponsLoaded=true;syncToState();
+      try{if(typeof renderPromoAndInvoices==='function')renderPromoAndInvoices();
+          if(typeof renderPricingCards==='function')renderPricingCards();
+          if(typeof renderPublicLanding==='function')renderPublicLanding();}catch(e){}
+      renderBrowse();renderAdmin();
+    }
+    function clearPromoInputs(){
+      ['promoCodeInput','pubPromoInput'].forEach(function(id){
+        var i=document.getElementById(id); if(i){i.value='';i.setAttribute('autocomplete','off');}});
+    }
+    function addBrowseButtons(){
+      [['pubApplyPromoBtn'],['applyPromoBtn']].forEach(function(pair){
+        var apply=document.getElementById(pair[0]); if(!apply||apply.dataset.couponsBtn)return;
+        apply.dataset.couponsBtn='1';
+        var b=el('button','px-4 py-2 rounded-xl bg-slate-800 border border-amber-500/40 text-amber-200 font-bold text-xs','🎟️ استعرض الأكواد');
+        b.type='button';b.onclick=function(){openBrowse();};
+        apply.parentNode.insertBefore(b,apply.nextSibling);});
+    }
+    function openBrowse(){
+      var m=document.getElementById('couponsModal');
+      m.classList.remove('hidden');m.classList.add('flex');
+      if(!couponsLoaded)loadCoupons();else renderBrowse();
+    }
+    function closeBrowse(){var m=document.getElementById('couponsModal');m.classList.add('hidden');m.classList.remove('flex');}
+    function renderBrowse(){
+      var list=document.getElementById('couponsList'); if(!list)return;
+      list.innerHTML='';
+      var rows=coupons.filter(valid);
+      if(!rows.length){
+        list.appendChild(el('p','text-slate-400 leading-7',
+          couponsError?'تعذر جلب الأكواد الآن ('+couponsError+') — قد تحتاج قواعد المنصة الجديدة للنشر أولاً. جرّب لاحقاً أو أدخل كودك يدوياً.':
+          'لا أكواد خصم متاحة حالياً 🌿 تابعنا، وسنعلن الأكواد هنا عند إطلاقها.'));
+        return;}
+      rows.forEach(function(c){
+        var row=el('div','p-3 rounded-xl bg-slate-950 border border-amber-500/25 space-y-1');
+        var head=el('div','flex flex-wrap items-center justify-between gap-2');
+        head.appendChild(el('b','font-mono text-amber-300',c.code));
+        head.appendChild(el('span','px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 text-xs font-bold','خصم '+c.pct+'%'));
+        row.appendChild(head);
+        row.appendChild(el('p','text-xs text-slate-300 leading-6',
+          (c.conditions||'دون شروط إضافية')+' • '+(TIER_AR[c.targetTier]||TIER_AR.all)+
+          (c.startsAt||c.expiresAt?' • السريان: '+(c.startsAt||'الآن')+' ← '+(c.expiresAt||'دون انتهاء'):' • دون مدة انتهاء')+
+          (Number(c.maxUses)>0?' • المتبقي: '+Math.max(0,Number(c.maxUses)-Number(c.usedCount||0))+' من '+c.maxUses:' • استخدام غير محدود')));
+        var use=el('button','px-4 py-2 rounded-xl bg-amber-500 text-slate-950 font-bold text-xs','اختيار وتطبيق');
+        use.type='button';
+        use.onclick=function(){
+          syncToState();
+          ['promoCodeInput','pubPromoInput'].forEach(function(id){var i=document.getElementById(id);if(i)i.value=c.code;});
+          closeBrowse();
+          var apply=document.getElementById('pubApplyPromoBtn')||document.getElementById('applyPromoBtn');
+          if(apply)apply.click();
+        };
+        row.appendChild(use);list.appendChild(row);});
+    }
+    // ---- Owner management ----
+    function field(label,input){var w=el('label','block text-xs text-slate-300');w.appendChild(el('span',null,label));input.className='mt-1 w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-slate-100 text-sm';w.appendChild(input);return w;}
+    function inp(id,type,ph){var i=document.createElement('input');i.id=id;i.type=type||'text';if(ph)i.placeholder=ph;i.autocomplete='off';return i;}
+    async function saveCoupons(next,successMsg){
+      var u=firebase.auth().currentUser;
+      if(!u||u.email!==OWNER){popup('إدارة الأكواد لمالك النظام فقط 🌿','لحظة من فضلك');return false;}
+      try{
+        var ref=firebase.firestore().collection('platform').doc('coupons');
+        await ref.set({items:next,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+        var back=await ref.get();
+        if(!back.exists||!Array.isArray(back.data().items))throw {code:'verify-empty'};
+        coupons=back.data().items;syncToState();renderBrowse();renderAdmin();
+        try{if(typeof renderPromoAndInvoices==='function')renderPromoAndInvoices();
+            if(typeof renderPricingCards==='function')renderPricingCards();
+            if(typeof renderPublicLanding==='function')renderPublicLanding();}catch(e){}
+        popup(successMsg,'تم الحفظ ✓');return true;
+      }catch(e){
+        popup(e&&e.code==='permission-denied'?'رفضت قاعدة البيانات الحفظ؛ تأكد أنك داخل ببريد المالك وأن قواعد platform/coupons منشورة.':
+          'تعذر الحفظ ('+((e&&e.code)||'خطأ غير معروف')+')، أعد المحاولة.','لحظة من فضلك');
+        return false;}
+    }
+    function renderAdmin(){
+      var list=document.getElementById('couponsAdminList'); if(!list)return;
+      list.innerHTML='';
+      if(!coupons.length){list.textContent=couponsError?'تعذر جلب الأكواد: '+couponsError+' — انشر القواعد الجديدة أولاً.':'لا أكواد بعد. أضف أول كود من النموذج أعلاه 🌿';return;}
+      coupons.forEach(function(c,idx){
+        var row=el('div','p-3 rounded-xl bg-slate-900 border border-slate-700 space-y-1'+(c.archived?' opacity-60':''));
+        row.appendChild(el('b','text-slate-100 font-mono',c.code+' — خصم '+c.pct+'%'+(c.archived?' — مؤرشف':valid(c)?' — ساري':' — غير ساري الآن')));
+        row.appendChild(el('p','text-xs text-slate-400 leading-6',
+          (c.conditions||'دون شروط')+' • '+(TIER_AR[c.targetTier]||TIER_AR.all)+
+          ' • '+(c.startsAt||'الآن')+' ← '+(c.expiresAt||'دون انتهاء')+
+          ' • الاستخدام: '+(c.usedCount||0)+(Number(c.maxUses)>0?' / '+c.maxUses:' / غير محدود')));
+        var actions=el('div','flex flex-wrap gap-2');
+        var edit=el('button','px-3 py-1.5 rounded-lg bg-slate-800 text-slate-100 font-bold text-xs border border-slate-600','تعديل');
+        edit.type='button';edit.onclick=function(){
+          document.getElementById('cpCode').value=c.code;
+          document.getElementById('cpPct').value=c.pct;
+          document.getElementById('cpConditions').value=c.conditions||'';
+          document.getElementById('cpTier').value=c.targetTier||'all';
+          document.getElementById('cpMaxUses').value=c.maxUses||0;
+          document.getElementById('cpStarts').value=c.startsAt||'';
+          document.getElementById('cpExpires').value=c.expiresAt||'';
+          document.getElementById('cpCode').focus();};
+        var arch=el('button','px-3 py-1.5 rounded-lg font-bold text-xs '+(c.archived?'bg-emerald-500/20 text-emerald-300':'bg-amber-500/20 text-amber-300'),c.archived?'استعادة':'أرشفة');
+        arch.type='button';arch.onclick=async function(){
+          var next=coupons.map(function(x,i){return i===idx?Object.assign({},x,{archived:!x.archived}):x;});
+          await saveCoupons(next,c.archived?'استُعيد الكود '+c.code+' 🌿':'أُرشف الكود '+c.code+' دون حذف 🌿');};
+        actions.appendChild(edit);actions.appendChild(arch);row.appendChild(actions);list.appendChild(row);});
+    }
+    function ensureAdmin(){
+      var host=document.getElementById('tab-promos')||document.getElementById('adminWorkspace');
+      if(!host||document.getElementById('couponsAdminBox'))return;
+      var box=el('div','glass-card rounded-2xl p-5 space-y-3 border border-amber-500/25');box.id='couponsAdminBox';
+      box.appendChild(el('h3','font-bold text-white','🎟️ أكواد خصم المنصة (تظهر للزوار عند الاستعراض)'));
+      box.appendChild(el('p','text-xs text-slate-400 leading-6','أضف أو عدّل أو أرشف دون حذف. الكود الساري يظهر في «استعرض الأكواد» بنسبته وشروطه ومدته، واختياره يعبّئه ويطبقه. لا أكواد وهمية: ما لا تضيفه هنا لا يعمل.'));
+      var grid=el('div','grid sm:grid-cols-2 lg:grid-cols-3 gap-3');
+      grid.appendChild(field('الكود (إنجليزي)',inp('cpCode','text','مثال: WELCOME15')));
+      var pct=inp('cpPct','number','15');pct.min='1';pct.max='90';
+      grid.appendChild(field('نسبة الخصم % (1–90)',pct));
+      grid.appendChild(field('الشروط (تظهر للزائر)',inp('cpConditions','text','مثال: للاشتراك السنوي فقط')));
+      var tier=document.createElement('select');tier.id='cpTier';
+      Object.keys(TIER_AR).forEach(function(k){var o=document.createElement('option');o.value=k;o.textContent=TIER_AR[k];tier.appendChild(o);});
+      grid.appendChild(field('الباقات المشمولة',tier));
+      var max=inp('cpMaxUses','number','0');max.min='0';
+      grid.appendChild(field('حد الاستخدام (0 = غير محدود)',max));
+      grid.appendChild(field('يبدأ من',inp('cpStarts','date')));
+      grid.appendChild(field('ينتهي في',inp('cpExpires','date')));
+      box.appendChild(grid);
+      var save=el('button','px-5 py-2.5 rounded-xl bg-amber-500 text-slate-950 font-bold text-sm','حفظ الكود');
+      save.type='button';
+      save.onclick=async function(){
+        var code=document.getElementById('cpCode').value.trim().toUpperCase().replace(/\s+/g,'');
+        var pctV=Number(document.getElementById('cpPct').value);
+        var conditions=document.getElementById('cpConditions').value.trim().slice(0,200);
+        var targetTier=document.getElementById('cpTier').value;
+        var maxUses=Math.max(0,Math.floor(Number(document.getElementById('cpMaxUses').value)||0));
+        var startsAt=document.getElementById('cpStarts').value||'';
+        var expiresAt=document.getElementById('cpExpires').value||'';
+        if(!/^[A-Z0-9_-]{3,30}$/.test(code)){popup('الكود 3–30 حرفاً إنجليزياً أو رقماً دون مسافات 🌿','لحظة من فضلك');return;}
+        if(!(pctV>=1&&pctV<=90)){popup('نسبة الخصم بين 1 و90% 🌿','لحظة من فضلك');return;}
+        if(startsAt&&expiresAt&&expiresAt<startsAt){popup('تاريخ الانتهاء قبل تاريخ البدء، راجعهما 🌿','لحظة من فضلك');return;}
+        var existing=coupons.findIndex(function(c){return c.code===code;});
+        var item={code:code,pct:pctV,conditions:conditions,targetTier:targetTier,maxUses:maxUses,
+          usedCount:existing>=0?Number(coupons[existing].usedCount||0):0,
+          startsAt:startsAt,expiresAt:expiresAt,archived:false};
+        var next=existing>=0?coupons.map(function(c,i){return i===existing?item:c;}):[item].concat(coupons);
+        save.disabled=true;
+        var ok=await saveCoupons(next,(existing>=0?'حُدّث الكود ':'أُضيف الكود ')+code+' بخصم '+pctV+'% ✓');
+        save.disabled=false;
+        if(ok){['cpCode','cpPct','cpConditions','cpMaxUses','cpStarts','cpExpires'].forEach(function(id){document.getElementById(id).value='';});}
+      };
+      box.appendChild(save);
+      var list=el('div','space-y-2 text-sm');list.id='couponsAdminList';list.textContent='جارٍ التحميل…';box.appendChild(list);
+      host.appendChild(box);renderAdmin();
+    }
+    document.getElementById('couponsCloseBtn').onclick=closeBrowse;
+    document.getElementById('couponsModal').addEventListener('click',function(e){if(e.target.id==='couponsModal')closeBrowse();});
+    document.addEventListener('keydown',function(e){if(e.key==='Escape')closeBrowse();});
+    function init(){
+      clearPromoInputs();addBrowseButtons();
+      // Browser autofill can refill after load; clear again shortly after, unless user typed a real applied code
+      setTimeout(function(){try{if(typeof state!=='undefined'&&!state.appliedPromoCode)clearPromoInputs();}catch(e){clearPromoInputs();}},800);
+      if(window.firebase&&firebase.firestore)loadCoupons();
+      if(window.firebase&&firebase.auth)firebase.auth().onAuthStateChanged(function(u){
+        if(u&&u.email===OWNER)ensureAdmin();
+        var b=document.getElementById('couponsAdminBox');
+        if(b)b.classList.toggle('hidden',!(u&&u.email===OWNER));
+      });
+    }
+    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
   })();
   </script>
 </body>
