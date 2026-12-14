@@ -2862,6 +2862,15 @@
         <button id="closeCheckoutModal" type="button" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <div id="checkoutSummary" class="p-4 rounded-xl bg-slate-900 border border-slate-800 space-y-2 text-sm"></div>
+      <div class="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 space-y-2 text-sm">
+        <p class="font-bold text-amber-300">🎟️ عندك كود خصم؟ طبّقه هنا قبل التحويل</p>
+        <div class="flex flex-wrap gap-2">
+          <input id="checkoutCouponInput" data-ng-coupon="1" type="text" value="" autocomplete="off" readonly autocapitalize="characters" spellcheck="false" placeholder="أدخل كود الخصم" class="flex-1 min-w-[140px] px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs font-mono uppercase" />
+          <button type="button" id="checkoutCouponApplyBtn" class="px-4 py-2 rounded-xl bg-amber-500 text-slate-950 font-bold text-xs">تطبيق</button>
+          <button type="button" id="checkoutCouponBrowseBtn" class="px-4 py-2 rounded-xl bg-slate-800 border border-amber-500/40 text-amber-200 font-bold text-xs">🎟️ استعرض الأكواد</button>
+        </div>
+        <p id="checkoutCouponNote" class="text-xs text-slate-400">اختر كوداً من الاستعراض أو اكتبه، وسيُعاد حساب إجمالي الفاتورة فوراً قبل أن تحوّل.</p>
+      </div>
       <div class="p-4 rounded-xl bg-cyan-500/10 border border-cyan-500/30 space-y-2 text-sm">
         <p class="font-bold text-cyan-300">حوّل المبلغ إلى حساب مزود الخدمة:</p>
         <p>البنك: <b id="payBankName">—</b></p>
@@ -3449,7 +3458,8 @@
         if(doc.exists&&doc.data().state){ const cloud=JSON.parse(doc.data().state);
           Object.assign(state,cloud); state.promoCodes=(state.promoCodes||[]).map(c=>['TECH20','SARA15','KHALID25','RAMADAN20','SAUDI96'].includes(c.code)?Object.assign({},c,{uses:0,revenue:0}):c); ngSanitizeGateway(state); ngSanitizeDevices(state); state.userProfile=ngSanitizeProfile(cloud.userProfile,u);
           state.subscribers=(state.subscribers||[]).filter(x=>String(x.email||'').toLowerCase()!==window.NG_OWNER_EMAIL&&!x.locked);
-          state.financeTransactions=(state.financeTransactions||[]).filter(t=>!(t.source==='payment'&&String(t.desc||'').includes(window.NG_OWNER_EMAIL))); }
+          state.financeTransactions=(state.financeTransactions||[]).filter(t=>!(t.source==='payment'&&String(t.desc||'').includes(window.NG_OWNER_EMAIL)));
+          if(u.email===window.NG_OWNER_EMAIL&&window.ngSyncLegacyCoupons)window.ngSyncLegacyCoupons(false); }
       }catch(e){ console.warn('load',e.code); showToast('تعذر تحميل بياناتك السحابية — تعمل الآن بنسخة هذا الجهاز.','لحظة من فضلك'); }
     }
 
@@ -4706,7 +4716,7 @@
       if (tierKey === 'free' || !(p.price > 0)) {
         showToast('الباقة المجانية مفعّلة دون فاتورة أو تحويل 🌿','باقتك الحالية ✓'); return false; }
       pendingCheckoutTier = tierKey;
-      window.__ngPendingInvoiceId='INV-'+new Date().getFullYear()+'-'+Date.now().toString(36).toUpperCase();
+      window.__ngPendingInvoiceId=(opts.keepInvoice&&window.__ngPendingInvoiceId)?window.__ngPendingInvoiceId:('INV-'+new Date().getFullYear()+'-'+Date.now().toString(36).toUpperCase());
       window.__ngPendingSubNo=ngSubscriptionNo(u.uid);
       const promo = getActivePromo();
       const discountAmt = (promoAppliesToTier(promo, tierKey) && p.price > 0) ? Math.round(p.price * promo.discountPct / 100) : 0;
@@ -4744,6 +4754,10 @@
       return true;
     }
     window.openCheckoutModal = openCheckoutModal;
+    window.ngRefreshCheckoutInvoice = function(){
+      if(!pendingCheckoutTier) return false;
+      return openCheckoutModal(pendingCheckoutTier,{renew:true,keepInvoice:true});
+    };
 
     // =========================================================================
     // SMART SCENES, WEEKLY FAMILY DIGEST, PROMO CODES, INVOICES & ALERTS (OFF)
@@ -6629,6 +6643,7 @@
         renderPublicLanding();
         showToast(`تم تطبيق كود الخصم «${found.code}» بنسبة ${found.discountPct}% على جميع الباقات المدفوعة!`, 'تم تطبيق الخصم');
       };
+      window.ngApplyPromoCodeValue = applyPromoCodeValue;
 
       document.getElementById('applyPromoBtn')?.addEventListener('click', () => {
         applyPromoCodeValue(document.getElementById('promoCodeInput').value);
@@ -7304,7 +7319,7 @@
         showToast(`تم إرسال الحملة الدعائية «${title}» بنجاح إلى ${matched.length} مشترك عبر (${channel}).`, 'تم إرسال الحملة');
       });
 
-      window.APP_VERSION='1.6.7';
+      window.APP_VERSION='1.6.8';
       document.querySelectorAll('[data-app-version]').forEach(el=>{el.textContent='v'+window.APP_VERSION;});
       // حقل كود الخصم فارغ دائماً رغم ملء المتصفح التلقائي
       (function(){ var touched=new WeakSet();
@@ -8293,7 +8308,7 @@
       renderBrowse();renderAdmin();
     }
     function clearPromoInputs(){
-      ['promoCodeInput','pubPromoInput'].forEach(function(id){
+      ['promoCodeInput','pubPromoInput','checkoutCouponInput'].forEach(function(id){
         var i=document.getElementById(id); if(i){i.value='';i.setAttribute('autocomplete','off');}});
     }
     function addBrowseButtons(){
@@ -8307,14 +8322,24 @@
     function openBrowse(){
       var m=document.getElementById('couponsModal');
       m.classList.remove('hidden');m.classList.add('flex');
-      var list=document.getElementById('couponsList'); if(list)list.textContent='جارٍ جلب الأكواد…';
-      loadCoupons();
+      renderBrowse();
+      var u=window.firebase&&firebase.auth?firebase.auth().currentUser:null;
+      if(u&&u.email===OWNER){migrateLegacy(false).then(function(){loadCoupons();});}
+      else loadCoupons();
     }
+    window.ngOpenCouponsBrowse=openBrowse;
     function closeBrowse(){var m=document.getElementById('couponsModal');m.classList.add('hidden');m.classList.remove('flex');}
+    function unionCoupons(){
+      var seen={},out=[];
+      coupons.forEach(function(c){var k=String(c.code||'').toUpperCase();if(k&&!seen[k]){seen[k]=1;out.push(c);}});
+      legacyItems().forEach(function(c){var k=String(c.code||'').toUpperCase();if(k&&!seen[k]){seen[k]=1;out.push(c);}});
+      return out;
+    }
+    window.ngUnionCoupons=unionCoupons;
     function renderBrowse(){
       var list=document.getElementById('couponsList'); if(!list)return;
       list.innerHTML='';
-      var rows=coupons.filter(valid);
+      var rows=unionCoupons().filter(valid);
       if(!rows.length){
         list.appendChild(el('p','text-slate-400 leading-7',
           couponsError?'تعذر جلب الأكواد الآن ('+couponsError+') — جرّب لاحقاً أو أدخل كودك يدوياً.':
@@ -8336,10 +8361,11 @@
         use.type='button';
         use.onclick=function(){
           syncToState();
-          ['promoCodeInput','pubPromoInput'].forEach(function(id){var i=document.getElementById(id);if(i)i.value=c.code;});
+          ['promoCodeInput','pubPromoInput','checkoutCouponInput'].forEach(function(id){var i=document.getElementById(id);if(i)i.value=c.code;});
           closeBrowse();
-          var apply=document.getElementById('pubApplyPromoBtn')||document.getElementById('applyPromoBtn');
-          if(apply)apply.click();
+          if(window.ngApplyPromoCodeValue)window.ngApplyPromoCodeValue(c.code);
+          if(window.ngRefreshCheckoutInvoice)window.ngRefreshCheckoutInvoice();
+          updateCheckoutCouponNote(c.code);
         };
         row.appendChild(use);list.appendChild(row);});
     }
@@ -8444,8 +8470,34 @@
     document.getElementById('couponsCloseBtn').onclick=closeBrowse;
     document.getElementById('couponsModal').addEventListener('click',function(e){if(e.target.id==='couponsModal')closeBrowse();});
     document.addEventListener('keydown',function(e){if(e.key==='Escape')closeBrowse();});
+    function updateCheckoutCouponNote(code){
+      var note=document.getElementById('checkoutCouponNote'); if(!note)return;
+      var applied=(typeof state!=='undefined'&&state.appliedPromoCode)||'';
+      if(code&&applied===code){
+        var c=unionCoupons().find(function(x){return String(x.code).toUpperCase()===code;});
+        note.textContent='✓ طُبّق كود '+code+(c?' بخصم '+c.pct+'%':'')+' وأُعيد حساب إجمالي الفاتورة أعلاه — حوّل المبلغ الجديد فقط 🌿';
+        note.className='text-xs text-emerald-300 font-bold';
+      }else if(code){
+        note.textContent='الكود '+code+' غير صالح أو غير ساري الآن، فلم يتغير إجمالي الفاتورة.';
+        note.className='text-xs text-rose-300 font-bold';
+      }
+    }
+    function wireCheckoutCoupon(){
+      var browse=document.getElementById('checkoutCouponBrowseBtn');
+      if(browse&&!browse.dataset.wired){browse.dataset.wired='1';browse.onclick=function(){openBrowse();};}
+      var apply=document.getElementById('checkoutCouponApplyBtn');
+      if(apply&&!apply.dataset.wired){apply.dataset.wired='1';apply.onclick=async function(){
+        var input=document.getElementById('checkoutCouponInput');
+        var code=String(input?input.value:'').trim().toUpperCase();
+        if(!code){popup('اكتب كود الخصم أو اختره من «استعرض الأكواد» 🌿','كود الخصم');return;}
+        await loadCoupons(); syncToState();
+        if(window.ngApplyPromoCodeValue)window.ngApplyPromoCodeValue(code);
+        if(window.ngRefreshCheckoutInvoice)window.ngRefreshCheckoutInvoice();
+        updateCheckoutCouponNote(code);
+      };}
+    }
     function init(){
-      clearPromoInputs();addBrowseButtons();
+      clearPromoInputs();addBrowseButtons();wireCheckoutCoupon();
       // Browser autofill can refill after load; clear again shortly after, unless user typed a real applied code
       setTimeout(function(){try{if(typeof state!=='undefined'&&!state.appliedPromoCode)clearPromoInputs();}catch(e){clearPromoInputs();}},800);
       if(window.firebase&&firebase.firestore)loadCoupons();
