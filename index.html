@@ -186,7 +186,7 @@
         </div>
 
         <div class="flex items-center gap-2">
-          <span class="text-xs text-slate-400 font-bold" data-app-version>v1.5.4</span><button id="pubRefreshBtn" class="p-2 rounded-xl bg-slate-900 text-cyan-300 font-bold border border-slate-700/80" title="تحديث">🔄</button><button id="pubThemeCycleBtn" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 text-xs font-bold flex items-center gap-1.5 border border-slate-700/80 transition" title="تبديل الثيم">
+          <span class="text-xs text-slate-400 font-bold" data-app-version>v1.5.5</span><button id="pubRefreshBtn" class="p-2 rounded-xl bg-slate-900 text-cyan-300 font-bold border border-slate-700/80" title="تحديث">🔄</button><button id="pubThemeCycleBtn" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 text-xs font-bold flex items-center gap-1.5 border border-slate-700/80 transition" title="تبديل الثيم">
             <i data-lucide="palette" class="w-4 h-4"></i>
             <span class="hidden sm:inline">الثيم</span>
           </button>
@@ -525,7 +525,7 @@
       <div class="flex items-center gap-2 sm:gap-3">
         <div class="flex items-center gap-2 bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5">
           <i data-lucide="crown" class="w-4 h-4 text-amber-400 shrink-0"></i>
-          <span class="text-xs text-slate-400" title="رقم الإصدار" data-app-version>v1.5.4</span><button id="refreshAppBtn" class="text-cyan-300 font-bold" title="تحديث">🔄</button><span id="currentUserLabel" class="text-xs sm:text-sm font-bold text-slate-100">زائر</span>
+          <span class="text-xs text-slate-400" title="رقم الإصدار" data-app-version>v1.5.5</span><button id="refreshAppBtn" class="text-cyan-300 font-bold" title="تحديث">🔄</button><span id="currentUserLabel" class="text-xs sm:text-sm font-bold text-slate-100">زائر</span>
         </div>
         <button id="notifBellBtn" class="hidden relative px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-100 text-xs sm:text-sm font-bold border border-slate-700 transition" title="تنبيهاتي">🔔<span id="notifBadge" class="hidden absolute -top-1.5 -left-1.5 min-w-[20px] px-1 py-0.5 rounded-full bg-rose-500 text-white text-[11px] font-black"></span></button>
         <button id="mailHeadBtn" class="hidden relative px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-100 text-xs sm:text-sm font-bold border border-slate-700 transition" title="البريد الداخلي">✉️<span id="mailBadge" class="hidden absolute -top-1.5 -left-1.5 min-w-[20px] px-1 py-0.5 rounded-full bg-rose-500 text-white text-[11px] font-black"></span></button>
@@ -2944,7 +2944,7 @@
   </div>
   <script>
     // Returns a Promise<boolean>; resolves true only on explicit confirm.
-    window.ngConfirmAction=function(title,msg,confirmLabel){
+    window.ngConfirmAction=function(title,msg,confirmLabel,cancelLabel){
       return new Promise(function(resolve){
         var o=document.getElementById('ngConfirmOverlay');
         if(!o){resolve(false);return;}
@@ -2952,6 +2952,7 @@
         document.getElementById('ngConfirmMsg').textContent=String(msg==null?'':msg).replace(/\bundefined\b/g,'—').replace(/\bnull\b/g,'—').replace(/\bNaN\b/g,'—');
         var ok=document.getElementById('ngConfirmOkBtn'),cancel=document.getElementById('ngConfirmCancelBtn'),x=document.getElementById('ngConfirmX');
         ok.textContent=confirmLabel||'نعم، تأكيد التنفيذ';
+        cancel.textContent=cancelLabel||'إلغاء';
         function done(v){o.classList.add('hidden');o.classList.remove('flex');
           ok.onclick=cancel.onclick=x.onclick=null;o.onclick=null;
           document.removeEventListener('keydown',onKey,true);resolve(v);}
@@ -7042,7 +7043,7 @@
         showToast(`تم إرسال الحملة الدعائية «${title}» بنجاح إلى ${matched.length} مشترك عبر (${channel}).`, 'تم إرسال الحملة');
       });
 
-      window.APP_VERSION='1.5.4';
+      window.APP_VERSION='1.5.5';
       document.querySelectorAll('[data-app-version]').forEach(el=>{el.textContent='v'+window.APP_VERSION;});
       // حقل كود الخصم فارغ دائماً رغم ملء المتصفح التلقائي
       (function(){ var touched=new WeakSet();
@@ -9618,7 +9619,7 @@
   })();
   </script>
 
-  <!-- Internal portal mail (v1.5.4): owner <-> subscriber, archive never delete -->
+  <!-- Internal portal mail (v1.5.5): owner <-> subscriber, archive never delete -->
   <script>
   (function(){
     var OWNER='halshuhiyb@gmail.com';
@@ -9769,15 +9770,20 @@
           (on?'bg-cyan-500 text-slate-950':'bg-slate-800 text-slate-100 border border-slate-600');});}
     window.ngMailToSubscriber=async function(email,name,uid){
       if(!isOwner()){popup('مراسلة المشتركين من البريد الداخلي لمالك النظام فقط 🌿','لحظة من فضلك');return;}
+      var displayName=name||email||'هذا المشترك';
+      if(window.ngConfirmAction&&!await ngConfirmAction('⚠️ إرسال بريد داخلي',
+        'هل تريد إرسال بريد للمشترك «'+displayName+'»؟','نعم','لا'))return;
+      ['systemPopupOverlay','subDetailModal','reqDetailModal'].forEach(function(id){
+        var m=$(id);if(m){m.classList.add('hidden');m.classList.remove('flex');}});
       if(typeof switchTab==='function')switchTab('mail');
       await load();
       var c=customers.filter(function(x){return (uid&&x.uid===uid)||
         (email&&x.email===String(email).toLowerCase());})[0];
-      if(!c){popup('«'+(name||email||'هذا المشترك')+'» ليس له حساب حقيقي مسجل في المنصة بعد، فلا يصله بريد داخلي. المشتركون الحقيقيون في تبويب «لوحة المشتركين وإدارة الاشتراكات» ومن بطاقتهم زر «✉️ بريد داخلي بالبوابة».','لا حساب لهذا المشترك');return;}
+      if(!c){popup('«'+displayName+'» ليس له حساب حقيقي مسجل في المنصة بعد، فلا يصله بريد داخلي. المشتركون الحقيقيون في تبويب «لوحة المشتركين وإدارة الاشتراكات» ومن بطاقتهم زر «✉️ بريد داخلي بالبوابة».','لا حساب لهذا المشترك');return;}
       $('mailTo').value=c.uid;
       if(!$('mailSubject').value)$('mailSubject').value='رسالة من حِصن الشبكة';
-      $('mailBody').focus();
-      popup('اخترت مراسلة '+(c.name||c.email)+' داخل البوابة ✉️ اكتب رسالتك ثم إرسال.','البريد الداخلي');};
+      $('mailBody').scrollIntoView({behavior:'smooth',block:'center'});
+      $('mailBody').focus();};
     function watch(){
       if(!$('mailList')){setTimeout(watch,500);return;}
       document.querySelectorAll('.mail-filter').forEach(function(b){
