@@ -525,6 +525,7 @@
           <i data-lucide="crown" class="w-4 h-4 text-amber-400 shrink-0"></i>
           <span class="text-xs text-slate-400" title="رقم الإصدار" data-app-version>v1.4.8</span><button id="refreshAppBtn" class="text-cyan-300 font-bold" title="تحديث">🔄</button><span id="currentUserLabel" class="text-xs sm:text-sm font-bold text-slate-100">زائر</span>
         </div>
+        <button id="notifBellBtn" class="hidden relative px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-100 text-xs sm:text-sm font-bold border border-slate-700 transition" title="تنبيهاتي">🔔<span id="notifBadge" class="hidden absolute -top-1.5 -left-1.5 min-w-[20px] px-1 py-0.5 rounded-full bg-rose-500 text-white text-[11px] font-black"></span></button>
         <button id="logoutBtn" class="hidden px-3 py-2 rounded-xl bg-rose-900/60 hover:bg-rose-800 text-rose-200 text-xs sm:text-sm font-bold items-center gap-1.5 border border-rose-700 transition" title="تسجيل الخروج">
           <i data-lucide="log-out" class="w-4 h-4"></i><span>خروج</span>
         </button>
@@ -614,6 +615,10 @@
           <span>الباقات والاشتراكات</span>
         </button>
 
+        <button data-tab="notifications" id="notificationsNavBtn" class="nav-item hidden w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-300 hover:bg-slate-800/70 transition">
+          <span>🔔</span><span>تنبيهاتي</span>
+          <span id="notifNavBadge" class="hidden mr-auto px-2 py-0.5 rounded-full bg-rose-500 text-white text-xs font-black"></span>
+        </button>
         <div class="pt-2 mt-2 border-t border-slate-800 space-y-1">
           <button data-tab="manage-plans" id="managePlansNavBtn" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold text-emerald-300 hover:bg-emerald-500/10 transition">
             <i data-lucide="layers" class="w-4 h-4"></i>
@@ -640,6 +645,9 @@
           <button data-tab="accounting" id="accountingNavBtn" class="nav-item hidden w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold text-emerald-300 hover:bg-emerald-500/10 transition">
             <i data-lucide="book-open" class="w-4 h-4"></i>
             <span>المحاسبة: اليومية والأستاذ</span>
+          </button>
+          <button data-tab="notify-admin" id="notifyAdminNavBtn" class="nav-item hidden w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold text-cyan-300 hover:bg-cyan-500/10 transition">
+            <span>📨</span><span>إرسال تنبيهات للمشتركين</span>
           </button>
           <button data-tab="promos" id="promosNavBtn" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold text-cyan-300 hover:bg-cyan-500/10 transition">
             <i data-lucide="ticket-percent" class="w-4 h-4"></i>
@@ -2142,6 +2150,61 @@
         </div>
       </section>
 
+
+      <section id="tab-notifications" class="tab-panel hidden space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div><h2 class="text-xl font-bold text-cyan-300">🔔 تنبيهاتي</h2>
+          <p class="text-sm text-slate-400">تنبيهات من إدارة حِصن الشبكة داخل حسابك فقط، دون بريد أو واتساب تلقائي.</p></div>
+          <button id="notifReloadBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-100 font-bold text-sm border border-slate-600">🔄 تحديث</button>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" data-notif-filter="all" class="notif-filter px-4 py-2 rounded-xl bg-cyan-500 text-slate-950 font-bold text-sm">الكل</button>
+          <button type="button" data-notif-filter="unread" class="notif-filter px-4 py-2 rounded-xl bg-slate-800 text-slate-100 font-bold text-sm border border-slate-600">غير المقروء</button>
+          <button type="button" data-notif-filter="archived" class="notif-filter px-4 py-2 rounded-xl bg-slate-800 text-slate-100 font-bold text-sm border border-slate-600">المؤرشف</button>
+          <button id="notifReadAllBtn" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-bold text-sm">تعليم الكل كمقروء</button>
+        </div>
+        <p id="notifSummary" class="text-xs text-cyan-200 font-bold"></p>
+        <div id="notifList" class="space-y-3">سجّل الدخول لعرض تنبيهاتك 🌿</div>
+      </section>
+
+      <section id="tab-notify-admin" class="tab-panel hidden space-y-5">
+        <div><h2 class="text-xl font-bold text-cyan-300">📨 إرسال تنبيهات للمشتركين</h2>
+        <p class="text-sm text-slate-400">يصل التنبيه داخل حساب المشترك في البوابة مع شارة غير مقروء. لا إرسال خارجي تلقائي بالبريد أو واتساب.</p></div>
+        <div class="glass-card rounded-2xl p-5 space-y-3 border border-cyan-500/30">
+          <div class="grid md:grid-cols-2 gap-3">
+            <label class="text-xs font-bold text-slate-300">المستلمون
+              <select id="notifyAudience" class="mt-1 w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2.5 text-slate-100 text-sm">
+                <option value="single">مشترك محدد</option><option value="active">الفاعلون (باقة مدفوعة أو هدية سارية)</option>
+                <option value="inactive">غير الفاعلين</option><option value="all" selected>جميع المشتركين</option>
+              </select></label>
+            <label id="notifySingleWrap" class="hidden text-xs font-bold text-slate-300">المشترك
+              <select id="notifySingle" class="mt-1 w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2.5 text-slate-100 text-sm"></select></label>
+            <label class="text-xs font-bold text-slate-300">النوع
+              <select id="notifyType" class="mt-1 w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2.5 text-slate-100 text-sm">
+                <option value="general">عام</option><option value="service">خدمة / صيانة</option><option value="billing">اشتراك ودفع</option>
+                <option value="offer">عرض</option><option value="security">أمان</option>
+              </select></label>
+            <label class="text-xs font-bold text-slate-300">الأولوية
+              <select id="notifyPriority" class="mt-1 w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2.5 text-slate-100 text-sm">
+                <option value="normal">عادية</option><option value="high">عالية</option><option value="urgent">عاجلة</option>
+              </select></label>
+            <label class="text-xs font-bold text-slate-300">مدة الظهور (يوم)
+              <input id="notifyDays" type="number" min="1" max="90" value="30" class="mt-1 w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2.5 text-slate-100 text-sm"></label>
+          </div>
+          <input id="notifyTitle" maxlength="120" placeholder="عنوان التنبيه (3–120 حرفاً)" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2.5 text-slate-100 text-sm">
+          <textarea id="notifyBody" rows="4" maxlength="1000" placeholder="نص التنبيه (3–1000 حرف)" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2.5 text-slate-100 text-sm"></textarea>
+          <p id="notifyCount" class="text-xs text-cyan-200 font-bold leading-6">جارٍ تحميل المشتركين…</p>
+          <div class="flex flex-wrap gap-2">
+            <button id="notifySendBtn" type="button" class="px-5 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-sm">📨 إرسال التنبيه داخل البوابة</button>
+            <button id="notifyReloadBtn" type="button" class="px-4 py-2.5 rounded-xl bg-slate-800 text-slate-100 font-bold text-sm border border-slate-600">🔄 تحديث المشتركين والسجل</button>
+          </div>
+        </div>
+        <div class="glass-card rounded-2xl p-5 space-y-3">
+          <h3 class="font-bold text-white">🗂️ سجل الإرسال</h3>
+          <div id="notifyLog" class="space-y-2 text-sm">جارٍ التحميل…</div>
+        </div>
+      </section>
+
       <section id="tab-promos" class="tab-panel hidden space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -3491,6 +3554,8 @@
       if(tabId==='requests'&&typeof window.ngReloadRequests==='function') window.ngReloadRequests();
       if(tabId==='monitoring'&&typeof window.ngReloadRequests==='function') window.ngReloadRequests();
       if(tabId==='accounting'&&typeof window.ngReloadAccounting==='function') window.ngReloadAccounting();
+      if(tabId==='notifications'&&typeof window.ngReloadNotifications==='function') window.ngReloadNotifications();
+      if(tabId==='notify-admin'&&typeof window.ngReloadNotifyAdmin==='function') window.ngReloadNotifyAdmin();
       // Resize charts when visible
       setTimeout(() => {
         Object.values(charts).forEach(c => c && c.resize && c.resize());
@@ -3557,6 +3622,8 @@
       setNavVis('requests', isProvider);
       setNavVis('monitoring', isProvider);
       setNavVis('accounting', isProvider);
+      setNavVis('notifications', !!firebase.auth().currentUser);
+      setNavVis('notify-admin', isProvider);
       setNavVis('promos', isProvider);
       setNavVis('finance', isProvider);
 
@@ -6945,7 +7012,7 @@
         showToast(`تم إرسال الحملة الدعائية «${title}» بنجاح إلى ${matched.length} مشترك عبر (${channel}).`, 'تم إرسال الحملة');
       });
 
-      window.APP_VERSION='1.5.1';
+      window.APP_VERSION='1.5.2';
       document.querySelectorAll('[data-app-version]').forEach(el=>{el.textContent='v'+window.APP_VERSION;});
       // حقل كود الخصم فارغ دائماً رغم ملء المتصفح التلقائي
       (function(){ var touched=new WeakSet();
@@ -9280,6 +9347,240 @@
           refreshResetBtn();});
       window.ngSafeReset={exportBackup:exportBackup,safeReset:safeReset,
         previewRestore:previewRestore,counts:counts,ser:ser,deser:deser};}
+    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',watch);
+    else watch();
+  })();
+  </script>
+
+  <!-- In-portal notifications (v1.5.2): owner sends, subscriber reads/archives; no external auto-send -->
+  <script>
+  (function(){
+    var OWNER='halshuhiyb@gmail.com';
+    var customers=[], mine=[], filter='all', loadedAdmin=false;
+    var TYPE={general:'عام',service:'خدمة / صيانة',billing:'اشتراك ودفع',offer:'عرض',security:'أمان'};
+    var PRI={normal:'عادية',high:'عالية',urgent:'عاجلة'};
+    var AUD={single:'مشترك محدد',active:'الفاعلون',inactive:'غير الفاعلين',all:'جميع المشتركين'};
+    function $(id){return document.getElementById(id);}
+    function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+    function popup(msg,title){var o=$('systemPopupOverlay');
+      if(o&&$('toastMsg')){$('popupTitle').textContent=title||'التنبيهات';
+        $('toastMsg').textContent=String(msg==null?'حدث خطأ غير متوقع، أعد المحاولة':msg)
+          .replace(/\bundefined\b/g,'خطأ غير معروف').replace(/\bnull\b/g,'—').replace(/\bNaN\b/g,'—');
+        o.classList.remove('hidden');o.classList.add('flex');}
+      else alert(msg);}
+    function err(e){return window.ngErr?ngErr(e):'تعذر الاتصال بقاعدة البيانات، أعد المحاولة';}
+    function user(){return window.firebase&&firebase.auth?firebase.auth().currentUser:null;}
+    function isOwner(){var u=user();return !!u&&u.email===OWNER;}
+    function ts(v){if(!v)return null;if(v.toDate)return v.toDate().getTime();
+      var t=new Date(v).getTime();return isNaN(t)?null:t;}
+    function fmt(v){var t=ts(v);return t?new Date(t).toLocaleString('ar-SA',{timeZone:'Asia/Riyadh'}):'—';}
+    function expired(n){var t=ts(n.expiresAt);return !!t&&t<=Date.now();}
+    function unreadCount(){return mine.filter(function(n){return n.status==='unread'&&!n.archived&&!expired(n);}).length;}
+    function badges(){
+      var c=unreadCount();
+      [['notifBadge'],['notifNavBadge']].forEach(function(x){var b=$(x[0]);if(!b)return;
+        b.textContent=c>99?'99+':String(c);b.classList.toggle('hidden',!c);});
+      var bell=$('notifBellBtn');if(bell)bell.classList.toggle('hidden',!user());
+      var s=$('notifSummary');if(s)s.textContent=user()?('غير المقروء: '+c+' • الكل الظاهر: '+
+        mine.filter(function(n){return !expired(n);}).length):'';
+    }
+    function renderMine(){
+      var list=$('notifList');if(!list)return;list.innerHTML='';
+      if(!user()){list.textContent='سجّل الدخول لعرض تنبيهاتك 🌿';badges();return;}
+      var rows=mine.filter(function(n){
+        if(expired(n)&&filter!=='archived')return false;
+        if(filter==='unread')return n.status==='unread'&&!n.archived;
+        if(filter==='archived')return !!n.archived||n.status==='archived';
+        return !n.archived&&n.status!=='archived';});
+      if(!rows.length){list.appendChild(el('p','text-sm text-slate-400',
+        filter==='archived'?'لا تنبيهات مؤرشفة 🌿':filter==='unread'?'لا تنبيهات غير مقروءة ✓':'لا تنبيهات بعد 🌿'));badges();return;}
+      rows.forEach(function(n){
+        var urgent=n.priority==='urgent',high=n.priority==='high';
+        var card=el('article','glass-card rounded-2xl p-4 space-y-2 border '+
+          (urgent?'border-rose-500/60':high?'border-amber-500/50':'border-slate-700')+
+          (n.status==='unread'&&!n.archived?' bg-cyan-500/5':' opacity-80'));
+        var head=el('div','flex flex-wrap items-center gap-2');
+        head.appendChild(el('strong','text-white',n.title||'تنبيه'));
+        if(n.status==='unread'&&!n.archived)head.appendChild(el('span','px-2 py-0.5 rounded-full bg-rose-500 text-white text-[11px] font-black','جديد'));
+        head.appendChild(el('span','text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-cyan-200 font-bold',
+          (TYPE[n.type]||'عام')+' • أولوية '+(PRI[n.priority]||'عادية')));
+        card.appendChild(head);
+        card.appendChild(el('p','text-sm text-slate-200 leading-7 whitespace-pre-wrap',n.body||''));
+        card.appendChild(el('p','text-[11px] text-slate-500',
+          'أُرسل: '+fmt(n.createdAt)+' • يظهر حتى: '+fmt(n.expiresAt)+
+          (n.readAt?' • قُرئ: '+fmt(n.readAt):'')));
+        var actions=el('div','flex flex-wrap gap-2');
+        if(n.status==='unread'&&!n.archived){
+          var rb=el('button','px-4 py-2 rounded-xl bg-emerald-600 text-white font-bold text-xs','✓ تعليم كمقروء');
+          rb.type='button';rb.onclick=function(){mark(n,{status:'read',readAt:new Date().toISOString()});};
+          actions.appendChild(rb);}
+        if(!n.archived&&n.status!=='archived'){
+          var ab=el('button','px-4 py-2 rounded-xl bg-slate-800 text-slate-100 font-bold text-xs border border-slate-600','أرشفة');
+          ab.type='button';ab.onclick=async function(){
+            if(window.ngConfirmAction&&!await ngConfirmAction('⚠️ أرشفة تنبيه',
+              'ستؤرشف تنبيه «'+(n.title||'')+'» دون حذف، ويبقى في قسم المؤرشف.','نعم، أرشفه'))return;
+            mark(n,{status:'archived',archived:true,
+              readAt:n.readAt||new Date().toISOString()});};
+          actions.appendChild(ab);}
+        else{
+          var ub=el('button','px-4 py-2 rounded-xl bg-slate-800 text-slate-100 font-bold text-xs border border-slate-600','استعادة');
+          ub.type='button';ub.onclick=function(){mark(n,{status:n.readAt?'read':'unread',archived:false});};
+          actions.appendChild(ub);}
+        card.appendChild(actions);list.appendChild(card);});
+      badges();
+    }
+    async function mark(n,patch){
+      try{await firebase.firestore().collection('notifications').doc(n.id).update(patch);
+        Object.assign(n,patch);renderMine();}
+      catch(e){popup('تعذر تحديث التنبيه: '+err(e),'لحظة من فضلك');}
+    }
+    async function loadMine(){
+      var u=user();if(!u){mine=[];renderMine();return;}
+      try{var snap=await firebase.firestore().collection('notifications')
+          .where('uid','==',u.uid).limit(200).get();
+        mine=[];snap.forEach(function(d){var x=d.data();x.id=d.id;mine.push(x);});
+        mine.sort(function(a,b){return (ts(b.createdAt)||0)-(ts(a.createdAt)||0);});
+      }catch(e){var list=$('notifList');
+        if(list)list.textContent='تعذر تحميل التنبيهات: '+err(e)+
+          ' — إن استمر، فقد تحتاج قواعد قاعدة البيانات إلى نشر.';}
+      renderMine();
+    }
+    function recipients(){
+      var a=$('notifyAudience')?$('notifyAudience').value:'all';
+      if(a==='single'){var uid=$('notifySingle')?$('notifySingle').value:'';
+        return customers.filter(function(c){return c.uid===uid;});}
+      if(a==='active')return customers.filter(function(c){return c.active;});
+      if(a==='inactive')return customers.filter(function(c){return !c.active;});
+      return customers.slice();
+    }
+    function countPreview(){
+      var a=$('notifyAudience');if(!a)return;
+      $('notifySingleWrap').classList.toggle('hidden',a.value!=='single');
+      var r=recipients();
+      $('notifyCount').textContent='المستلمون: '+r.length+' مشتركاً ('+(AUD[a.value]||a.value)+')'+
+        ' • إجمالي المشتركين غير المؤرشفين: '+customers.length+
+        ' • الفاعلون: '+customers.filter(function(c){return c.active;}).length+
+        ' • غير الفاعلين: '+customers.filter(function(c){return !c.active;}).length+
+        '. يصل داخل البوابة فقط.';
+    }
+    async function loadAdmin(){
+      if(!isOwner())return;
+      try{
+        var tSnap=await firebase.firestore().collection('tenants').limit(500).get();
+        var pays={};
+        try{var pSnap=await firebase.firestore().collection('payments').get();
+          pSnap.forEach(function(doc){var d=doc.data();
+            if(d.status!=='approved'&&d.status!=='cancelled')return;
+            var exp=d.expiresAt?new Date(d.expiresAt).getTime()+(Number(d.extensionDays)||0)*86400000:null;
+            if(!pays[d.uid]||(exp||Infinity)>(pays[d.uid]||0))pays[d.uid]=exp||Infinity;});
+        }catch(e){}
+        customers=[];
+        tSnap.forEach(function(doc){var d=doc.data(),prof={};
+          try{if(d.state)prof=(JSON.parse(d.state).userProfile)||{};}catch(e){}
+          var email=String(d.email||prof.email||'').toLowerCase();
+          if(email===OWNER||d.subscriptionArchived)return;
+          var gift=d.giftSubscription,giftExp=gift&&gift.expiresAt?ts(gift.expiresAt):null;
+          customers.push({uid:doc.id,name:d.fullName||prof.fullName||'',email:email,
+            subNo:d.subscriptionNo||(window.ngSubscriptionNo?ngSubscriptionNo(doc.id):''),
+            active:!!((pays[doc.id]&&pays[doc.id]>Date.now())||(giftExp&&giftExp>Date.now()))});});
+        customers.sort(function(a,b){return String(a.name||a.email).localeCompare(String(b.name||b.email),'ar');});
+        var sel=$('notifySingle');sel.innerHTML='';
+        customers.forEach(function(c){var o=document.createElement('option');o.value=c.uid;
+          o.textContent=(c.name||'مشترك')+' — '+(c.email||'دون بريد')+' — '+(c.active?'فاعل':'غير فاعل')+
+            (c.subNo?' — '+c.subNo:'');sel.appendChild(o);});
+        loadedAdmin=true;countPreview();await loadLog();
+      }catch(e){$('notifyCount').textContent='تعذر تحميل المشتركين: '+err(e);}
+    }
+    async function loadLog(){
+      var box=$('notifyLog');if(!box||!isOwner())return;
+      try{var snap=await firebase.firestore().collection('notifications').limit(500).get();
+        var groups={};
+        snap.forEach(function(d){var x=d.data(),k=x.batchId||d.id;
+          if(!groups[k])groups[k]={batchId:k,title:x.title,type:x.type,priority:x.priority,
+            audience:x.audience,createdAt:x.createdAt,count:0,read:0};
+          groups[k].count++;if(x.status==='read'||x.readAt)groups[k].read++;});
+        var rows=Object.values(groups).sort(function(a,b){return (ts(b.createdAt)||0)-(ts(a.createdAt)||0);});
+        box.innerHTML='';
+        if(!rows.length){box.textContent='لم يُرسل أي تنبيه بعد 🌿';return;}
+        rows.slice(0,50).forEach(function(g){
+          var row=el('div','p-3 rounded-xl bg-slate-900 border border-slate-700 space-y-1');
+          row.appendChild(el('div','font-bold text-slate-100 text-sm',g.title||'تنبيه'));
+          row.appendChild(el('div','text-xs text-slate-400',
+            fmt(g.createdAt)+' • '+(AUD[g.audience]||g.audience||'—')+
+            ' • المستلمون: '+g.count+' • قرأه: '+g.read+
+            ' • '+(TYPE[g.type]||'عام')+' • أولوية '+(PRI[g.priority]||'عادية')));
+          box.appendChild(row);});
+      }catch(e){box.textContent='تعذر تحميل سجل الإرسال: '+err(e)+
+        ' — إن استمر، فقد تحتاج قواعد قاعدة البيانات إلى نشر.';}
+    }
+    async function send(){
+      if(!isOwner()){popup('إرسال التنبيهات لمالك المنصة فقط 🌿','لحظة من فضلك');return;}
+      if(!loadedAdmin)await loadAdmin();
+      var title=$('notifyTitle').value.trim(),body=$('notifyBody').value.trim();
+      var days=Math.max(1,Math.min(90,Number($('notifyDays').value)||30));
+      var audience=$('notifyAudience').value,rc=recipients();
+      if(title.length<3||title.length>120){popup('اكتب عنواناً من 3 إلى 120 حرفاً 🌿','بيانات ناقصة');return;}
+      if(body.length<3||body.length>1000){popup('اكتب نصاً من 3 إلى 1000 حرف 🌿','بيانات ناقصة');return;}
+      if(!rc.length){popup('لا مستلمين في هذه الفئة بعد 🌿','لحظة من فضلك');return;}
+      if(window.ngConfirmAction&&!await ngConfirmAction('⚠️ إرسال تنبيه داخل البوابة',
+        'سيصل تنبيه «'+title+'» إلى '+rc.length+' مشتركاً ('+(AUD[audience]||audience)+
+        ') داخل حساباتهم ويظهر '+days+' يوماً. لا بريد ولا واتساب تلقائي.','نعم، أرسل التنبيه'))return;
+      var btn=$('notifySendBtn');btn.disabled=true;var old=btn.textContent;btn.textContent='جارٍ الإرسال…';
+      try{
+        var db=firebase.firestore(),batchId='NTF-'+Date.now().toString(36).toUpperCase();
+        var expiresAt=new Date(Date.now()+days*86400000).toISOString();
+        for(var i=0;i<rc.length;i+=400){
+          var batch=db.batch();
+          rc.slice(i,i+400).forEach(function(c){
+            batch.set(db.collection('notifications').doc(),{
+              uid:c.uid,email:c.email||'',subscriptionNo:c.subNo||'',
+              title:title,body:body,type:$('notifyType').value,priority:$('notifyPriority').value,
+              audience:audience,batchId:batchId,displayDays:days,expiresAt:expiresAt,
+              status:'unread',archived:false,readAt:'',sentBy:OWNER,
+              createdAt:firebase.firestore.FieldValue.serverTimestamp()});});
+          await batch.commit();}
+        popup('أُرسل التنبيه داخل البوابة إلى '+rc.length+' مشتركاً ✓\nدفعة: '+batchId+
+          '\nسيظهر بشارة غير مقروء في حساب كل مستلم.','تم الإرسال');
+        $('notifyTitle').value='';$('notifyBody').value='';
+        await loadLog();
+      }catch(e){popup('تعذر إرسال التنبيه: '+err(e)+
+        '\nإن ظهر رفض صلاحية، فانشر قواعد قاعدة البيانات المحدثة أولاً.','لم يُرسل');}
+      finally{btn.disabled=false;btn.textContent=old;}
+    }
+    function watch(){
+      if(!$('notifList')){setTimeout(watch,500);return;}
+      document.querySelectorAll('.notif-filter').forEach(function(b){
+        b.onclick=function(){filter=b.getAttribute('data-notif-filter');
+          document.querySelectorAll('.notif-filter').forEach(function(x){
+            var on=x===b;x.className='notif-filter px-4 py-2 rounded-xl font-bold text-sm '+
+              (on?'bg-cyan-500 text-slate-950':'bg-slate-800 text-slate-100 border border-slate-600');});
+          renderMine();};});
+      $('notifReloadBtn').onclick=loadMine;
+      $('notifReadAllBtn').onclick=async function(){
+        var rows=mine.filter(function(n){return n.status==='unread'&&!n.archived&&!expired(n);});
+        if(!rows.length){popup('لا تنبيهات غير مقروءة ✓','تنبيهاتي');return;}
+        try{var db=firebase.firestore(),now=new Date().toISOString();
+          for(var i=0;i<rows.length;i+=400){var batch=db.batch();
+            rows.slice(i,i+400).forEach(function(n){
+              batch.update(db.collection('notifications').doc(n.id),{status:'read',readAt:now});});
+            await batch.commit();}
+          rows.forEach(function(n){n.status='read';n.readAt=now;});renderMine();
+          popup('عُلّم '+rows.length+' تنبيهاً كمقروء ✓','تنبيهاتي');
+        }catch(e){popup('تعذر تعليم الكل كمقروء: '+err(e),'لحظة من فضلك');}};
+      $('notifBellBtn').onclick=function(){if(typeof switchTab==='function')switchTab('notifications');};
+      $('notifyAudience').onchange=countPreview;
+      $('notifySingle').onchange=countPreview;
+      $('notifySendBtn').onclick=send;
+      $('notifyReloadBtn').onclick=loadAdmin;
+      window.ngReloadNotifications=loadMine;
+      window.ngReloadNotifyAdmin=loadAdmin;
+      if(window.firebase&&firebase.auth)
+        firebase.auth().onAuthStateChanged(function(u){
+          badges();
+          if(u){loadMine();if(u.email===OWNER)loadAdmin();}
+          else{mine=[];customers=[];loadedAdmin=false;renderMine();}});
+      else setTimeout(watch,500);
+    }
     if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',watch);
     else watch();
   })();

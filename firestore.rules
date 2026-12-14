@@ -147,6 +147,36 @@ service cloud.firestore {
         && request.resource.data.status in ['new','processing','replied','archived'];
       allow delete: if false;
     }
+    match /notifications/{id} {
+      // تنبيهات داخل البوابة (v1.5.2): إنشاء مالك فقط، قراءة صاحبها أو المالك،
+      // والمشترك يحدّث حالة القراءة/الأرشفة فقط دون تعديل المحتوى
+      allow create: if isOwner()
+        && request.resource.data.keys().hasOnly(['uid','email','subscriptionNo','title','body','type','priority','audience','batchId','displayDays','expiresAt','status','archived','readAt','sentBy','createdAt'])
+        && request.resource.data.uid is string && request.resource.data.uid.size() > 0 && request.resource.data.uid.size() <= 128
+        && request.resource.data.email is string && request.resource.data.email.size() <= 120
+        && request.resource.data.subscriptionNo is string && request.resource.data.subscriptionNo.size() <= 20
+        && request.resource.data.title is string && request.resource.data.title.size() >= 3 && request.resource.data.title.size() <= 120
+        && request.resource.data.body is string && request.resource.data.body.size() >= 3 && request.resource.data.body.size() <= 1000
+        && request.resource.data.type in ['general','service','billing','offer','security']
+        && request.resource.data.priority in ['normal','high','urgent']
+        && request.resource.data.audience in ['single','active','inactive','all']
+        && request.resource.data.batchId is string && request.resource.data.batchId.size() <= 40
+        && request.resource.data.displayDays is number && request.resource.data.displayDays >= 1 && request.resource.data.displayDays <= 90
+        && request.resource.data.expiresAt is string && request.resource.data.expiresAt.size() <= 40
+        && request.resource.data.status == 'unread'
+        && request.resource.data.archived == false
+        && request.resource.data.readAt == ''
+        && request.resource.data.sentBy == request.auth.token.email
+        && request.resource.data.createdAt == request.time;
+      allow read: if signedIn() && (resource.data.uid == request.auth.uid || isOwner());
+      allow update: if isOwner()
+        || (signedIn() && resource.data.uid == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','archived','readAt'])
+          && request.resource.data.status in ['unread','read','archived']
+          && request.resource.data.archived is bool
+          && request.resource.data.readAt is string && request.resource.data.readAt.size() <= 40);
+      allow delete: if false;
+    }
     match /platform/coupons {
       allow read: if true;
       allow write: if isOwner()
