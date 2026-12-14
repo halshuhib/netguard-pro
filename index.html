@@ -176,7 +176,7 @@
         </div>
 
         <div class="flex items-center gap-2">
-          <span class="text-xs text-slate-400 font-bold">v1.4.0</span><button id="pubRefreshBtn" class="p-2 rounded-xl bg-slate-900 text-cyan-300 font-bold border border-slate-700/80" title="تحديث">🔄</button><button id="pubThemeCycleBtn" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 text-xs font-bold flex items-center gap-1.5 border border-slate-700/80 transition" title="تبديل الثيم">
+          <span class="text-xs text-slate-400 font-bold">v1.4.1</span><button id="pubRefreshBtn" class="p-2 rounded-xl bg-slate-900 text-cyan-300 font-bold border border-slate-700/80" title="تحديث">🔄</button><button id="pubThemeCycleBtn" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 text-xs font-bold flex items-center gap-1.5 border border-slate-700/80 transition" title="تبديل الثيم">
             <i data-lucide="palette" class="w-4 h-4"></i>
             <span class="hidden sm:inline">الثيم</span>
           </button>
@@ -2826,26 +2826,33 @@
     };
 
     let state = loadState(); state.currentAccount='free';
+    async function ngLoadPaymentSettings(u){
+      const ps=await firebase.firestore().collection('platform').doc('paymentSettings').get();
+      const d=ps.exists?ps.data():{};
+      window.NG_PAY=d;
+      ['payBankName','payAccountName','payIban'].forEach((id,i)=>{
+        const el=document.getElementById(id); if(el) el.textContent=[d.bankName,d.accountName,d.iban][i]||'—'; });
+      const wl=document.getElementById('payWallets');
+      if(wl){ wl.innerHTML=''; (d.wallets||[]).filter(w=>w.name&&w.mobile).forEach(w=>{
+        const row=document.createElement('p');
+        row.innerHTML='📱 <b></b>: <b dir="ltr" class="font-mono"></b> ';
+        row.querySelectorAll('b')[0].textContent=w.name;
+        row.querySelectorAll('b')[1].textContent=w.mobile;
+        const cp=document.createElement('button'); cp.type='button';
+        cp.className='px-2 py-1 rounded-lg bg-cyan-500/20 text-cyan-300 text-xs font-bold'; cp.textContent='نسخ الرقم';
+        cp.onclick=()=>{navigator.clipboard?.writeText(w.mobile);showToast('نُسخ رقم المحفظة 🌿');};
+        row.appendChild(cp); wl.appendChild(row); }); }
+      const isOwner=!!u&&u.email===window.NG_OWNER_EMAIL;
+      ['setBankName','setAccountName','setIban'].forEach((id,i)=>{
+        const el=document.getElementById(id); if(el) el.value=isOwner?([d.bankName,d.accountName,d.iban][i]||''):''; });
+      for(let i=0;i<3;i++){ const w=isOwner?((d.wallets||[])[i]||{}):{};
+        const n=document.getElementById('setWallet'+(i+1)+'Name');
+        const m=document.getElementById('setWallet'+(i+1)+'Mobile');
+        if(n)n.value=w.name||''; if(m)m.value=w.mobile||''; }
+      return !!(d.bankName||d.iban||(d.wallets||[]).some(w=>w.name&&w.mobile));
+    }
     firebase.auth().onAuthStateChanged(async u=>{ if(u){ await ngLoadCloudState(u);
-      try{ const ps=await firebase.firestore().collection('platform').doc('paymentSettings').get();
-        if(ps.exists){ const d=ps.data(); window.NG_PAY=d;
-          ['payBankName','payAccountName','payIban'].forEach((id,i)=>{
-            const el=document.getElementById(id); if(el) el.textContent=[d.bankName,d.accountName,d.iban][i]||'—'; });
-          const wl=document.getElementById('payWallets');
-          if(wl){ wl.innerHTML=''; (d.wallets||[]).filter(w=>w.name&&w.mobile).forEach(w=>{
-            const row=document.createElement('p');
-            row.innerHTML='📱 <b></b>: <b dir="ltr" class="font-mono"></b> ';
-            row.querySelectorAll('b')[0].textContent=w.name;
-            row.querySelectorAll('b')[1].textContent=w.mobile;
-            const cp=document.createElement('button'); cp.type='button';
-            cp.className='px-2 py-1 rounded-lg bg-cyan-500/20 text-cyan-300 text-xs font-bold'; cp.textContent='نسخ الرقم';
-            cp.onclick=()=>{navigator.clipboard?.writeText(w.mobile);showToast('نُسخ رقم المحفظة 🌿');};
-            row.appendChild(cp); wl.appendChild(row); }); }
-          ['setBankName','setAccountName','setIban'].forEach((id,i)=>{
-            const el=document.getElementById(id); if(el) el.value=[d.bankName,d.accountName,d.iban][i]||''; });
-          (d.wallets||[]).forEach((w,i)=>{ const n=document.getElementById('setWallet'+(i+1)+'Name');
-            const m=document.getElementById('setWallet'+(i+1)+'Mobile');
-            if(n)n.value=w.name||''; if(m)m.value=w.mobile||''; }); } }catch(e){ showToast('تعذر جلب حسابات الاستلام: '+e.code,'لحظة من فضلك'); }
+      try{ await ngLoadPaymentSettings(u); }catch(e){ showToast('تعذر جلب حسابات الاستلام: '+e.code,'لحظة من فضلك'); }
       try{ const mine=await firebase.firestore().collection('payments').where('uid','==',u.uid).get();
         const docs=[]; mine.forEach(doc=>{ docs.push(doc); const d=doc.data();
           if(d.status==='rejected'&&d.note) showToast('رُفض طلب دفع سابق: '+d.note,'طلب دفع مرفوض');
@@ -4028,6 +4035,10 @@
       `;
       document.getElementById('checkoutModal').classList.remove('hidden');
       document.getElementById('checkoutModal').classList.add('flex');
+      const cu=firebase.auth().currentUser;
+      if(cu&&typeof ngLoadPaymentSettings==='function'){
+        ngLoadPaymentSettings(cu).then(ok=>{ if(!ok) showToast('حسابات الاستلام غير مهيأة بعد؛ لا تحوّل حتى تظهر هنا وتواصل مع مزود الخدمة 🌿','لحظة من فضلك'); })
+        .catch(e=>showToast('تعذر جلب حسابات الاستلام: '+e.code,'لحظة من فضلك')); }
     }
 
     // =========================================================================
@@ -5655,7 +5666,7 @@
 
       // Checkout modal
       document.getElementById('closeCheckoutModal').addEventListener('click', () => {
-        document.getElementById('checkoutModal').classList.add('hidden');
+        const m=document.getElementById('checkoutModal'); m.classList.add('hidden'); m.classList.remove('flex');
       });
       document.querySelectorAll('.pay-method-btn').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -5704,7 +5715,7 @@
             method:'تحويل بنكي',amount:p.price,note:'قيد المراجعة — بانتظار تأكيد الاستلام'});
           if(typeof ngAudit==='function') ngAudit('payment_submitted',invId,p.price);
           saveState(); renderPromoAndInvoices();
-          document.getElementById('checkoutModal').classList.add('hidden');
+          const cm=document.getElementById('checkoutModal'); cm.classList.add('hidden'); cm.classList.remove('flex');
           showToast('وصلنا تأكيد تحويلك برقم فاتورة '+invId+'، وسيُفعَّل اشتراكك فور تأكدنا من استلام المبلغ 🌿','طلبك قيد المراجعة');
         }catch(err){ showToast('تعذر إرسال الطلب: '+err.code,'لحظة من فضلك'); }
       });
@@ -6402,7 +6413,7 @@
         showToast(`تم إرسال الحملة الدعائية «${title}» بنجاح إلى ${matched.length} مشترك عبر (${channel}).`, 'تم إرسال الحملة');
       });
 
-      window.APP_VERSION='1.4.0';
+      window.APP_VERSION='1.4.1';
       document.addEventListener('DOMContentLoaded',()=>{
         ['regFullName','regMobile','regEmail','regPassword'].forEach(id=>{
           const el=document.getElementById(id); if(el) el.value=''; }); });
