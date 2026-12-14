@@ -544,10 +544,10 @@
         <!-- Current Plan Pill -->
         <div id="sidebarPlanCard" class="mb-4 p-3 rounded-xl bg-gradient-to-br from-amber-500/15 to-slate-900 border border-amber-500/30">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-amber-300" id="planBadgeText">مزود الخدمة — الذهبية</span>
-            <span class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold" id="planStatusTag">مجاني دائم</span>
+            <span class="text-xs font-bold text-amber-300" id="planBadgeText">الباقة المجانية</span>
+            <span class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold" id="planStatusTag">محدود</span>
           </div>
-          <p class="text-xs text-slate-300 mt-1" id="planUserDisplay">halshuhiyb@netguard.sa</p>
+          <p class="text-xs text-slate-300 mt-1" id="planUserDisplay">زائر</p>
         </div>
 
         <button data-tab="dashboard" class="nav-item active w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-300 hover:bg-slate-800/70 transition">
@@ -1209,7 +1209,7 @@
             </div>
             <div>
               <label class="block text-xs text-slate-400 mb-1">اسم شبكة الضيوف (SSID)</label>
-              <input id="guestSsidInput" type="text" value="AlShuhiyb_Guest_5G" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm" />
+              <input id="guestSsidInput" type="text" value="" placeholder="اسم شبكة الضيوف" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm" />
             </div>
             <div>
               <label class="block text-xs text-slate-400 mb-1">كلمة المرور للضيوف</label>
@@ -1673,7 +1673,7 @@
             </div>
             <p class="text-xs text-slate-300 leading-relaxed">شارك رابط دعوتك الخاص مع عائلتك وأصدقائك، وعند اشتراك كل صديق تحصل تلقائياً على <strong>7 أيام مجانية</strong> تُضاف لرصيد اشتراكك.</p>
             <div class="flex items-center gap-2">
-              <input id="referralLinkInput" type="text" readonly value="https://halshuhib.github.io/home-net/?ref=NG-HUSSEIN26" class="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-cyan-300 text-xs font-mono" />
+              <input id="referralLinkInput" type="text" readonly value="" placeholder="يظهر بعد تسجيل الدخول" class="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-cyan-300 text-xs font-mono" />
               <button type="button" id="copyReferralBtn" class="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs shrink-0">نسخ الرابط</button>
             </div>
             <div class="grid grid-cols-2 gap-3 text-center">
@@ -1739,7 +1739,7 @@
           <div>
             <h2 class="text-xl font-bold text-amber-300 flex items-center gap-2">
               <i data-lucide="crown" class="w-6 h-6"></i>
-              <span>لوحة مزود الخدمة — حسين الشهيب (halshuhiyb)</span>
+              <span>لوحة مزود الخدمة</span>
             </h2>
             <p class="text-sm text-slate-400">تحكم كامل بالبنر الإعلاني المدفوع، أسعار الباقات، نسبة الخصم السنوي، وحسابات المشتركين.</p>
           </div>
@@ -1750,7 +1750,7 @@
 
         <div id="adminLockedNotice" class="hidden glass-card rounded-2xl p-8 text-center space-y-3 border-amber-500/40">
           <i data-lucide="lock" class="w-10 h-10 text-amber-400 mx-auto"></i>
-          <h3 class="text-lg font-bold text-white">هذه اللوحة حصرية لمزود الخدمة (halshuhiyb)</h3>
+          <h3 class="text-lg font-bold text-white">هذه اللوحة حصرية لمزود الخدمة</h3>
           <p class="text-sm text-slate-400">سجّل الدخول بحساب مالك النظام للوصول إلى إدارة الإعلانات والأسعار والمشتركين.</p>
           <button id="switchToProviderBtn" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm">
             تسجيل الدخول كمالك النظام
@@ -2290,23 +2290,23 @@
       </div>
 
       <!-- Sub-Tab 1: Profile (Name, Mobile, Email) -->
-      <form id="loginForm" class="acc-panel space-y-3" data-acc-panel="profile">
+      <form id="loginForm" autocomplete="off" class="acc-panel space-y-3" data-acc-panel="profile">
         <div>
           <label class="block text-xs text-slate-400 mb-1">الاسم الكامل</label>
-          <input id="accFullName" type="text" value="حسين يوسف الشهيب" required class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm" />
+          <input id="accFullName" name="ng-acc-name" type="text" value="" autocomplete="off" placeholder="اسمك الكامل" required class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm" />
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block text-xs text-slate-400 mb-1">رقم الجوال</label>
-            <input id="accMobile" type="tel" value="0500000000" required placeholder="05xxxxxxxx" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm font-mono" />
+            <input id="accMobile" name="ng-acc-mobile" type="tel" value="" autocomplete="off" required placeholder="05xxxxxxxx" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm font-mono" />
           </div>
           <div>
             <label class="block text-xs text-slate-400 mb-1">البريد الإلكتروني / اسم المستخدم</label>
-            <input id="loginEmail" type="text" value="halshuhiyb@gmail.com" required class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm" />
+            <input id="loginEmail" name="ng-acc-email" type="email" value="" autocomplete="off" readonly placeholder="بريد حسابك المسجل" required class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm" />
           </div>
         </div>
-        <p class="text-xs text-amber-300 bg-amber-500/10 border border-amber-500/20 rounded-xl p-2.5">
-          حساب <strong>halshuhiyb</strong> مربوط تلقائياً بصلاحية مزود الخدمة واشتراك مجاني دائم لأعلى فئة (الذهبية).
+        <p id="accProviderNote" class="hidden text-xs text-amber-300 bg-amber-500/10 border border-amber-500/20 rounded-xl p-2.5">
+          حسابك مربوط بصلاحية مزود الخدمة واشتراك مجاني دائم لأعلى فئة (الذهبية).
         </p>
         <button type="submit" class="w-full py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-sm">
           حفظ بيانات الحساب
@@ -2314,25 +2314,25 @@
       </form>
 
       <!-- Sub-Tab 2: Change Password -->
-      <form id="changePasswordForm" class="acc-panel hidden space-y-3" data-acc-panel="password">
+      <form id="changePasswordForm" autocomplete="off" class="acc-panel hidden space-y-3" data-acc-panel="password">
         <div>
           <label class="block text-xs text-slate-400 mb-1">كلمة المرور الحالية</label>
           <div class="relative">
-            <input id="curPassInput" type="password" required class="w-full pl-10 pr-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm" />
+            <input id="curPassInput" name="ng-curPassInput" autocomplete="new-password" type="password" required class="w-full pl-10 pr-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm" />
             <button type="button" data-toggle-pass="curPassInput" class="pass-eye-btn absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"><i data-lucide="eye" class="w-4 h-4"></i></button>
           </div>
         </div>
         <div>
           <label class="block text-xs text-slate-400 mb-1">كلمة المرور الجديدة</label>
           <div class="relative">
-            <input id="newPassInput" type="password" minlength="6" required class="w-full pl-10 pr-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm" />
+            <input id="newPassInput" name="ng-newPassInput" autocomplete="new-password" type="password" minlength="6" required class="w-full pl-10 pr-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm" />
             <button type="button" data-toggle-pass="newPassInput" class="pass-eye-btn absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"><i data-lucide="eye" class="w-4 h-4"></i></button>
           </div>
         </div>
         <div>
           <label class="block text-xs text-slate-400 mb-1">تأكيد كلمة المرور الجديدة</label>
           <div class="relative">
-            <input id="confirmPassInput" type="password" minlength="6" required class="w-full pl-10 pr-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm" />
+            <input id="confirmPassInput" name="ng-confirmPassInput" autocomplete="new-password" type="password" minlength="6" required class="w-full pl-10 pr-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm" />
             <button type="button" data-toggle-pass="confirmPassInput" class="pass-eye-btn absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"><i data-lucide="eye" class="w-4 h-4"></i></button>
           </div>
         </div>
@@ -2342,9 +2342,9 @@
       </form>
 
       <!-- Sub-Tab 3: Password Recovery -->
-      <form id="recoverPasswordForm" class="acc-panel hidden space-y-3" data-acc-panel="recover">
-        <p class="text-xs text-slate-300 leading-relaxed">أدخل بريدك الإلكتروني أو رقم جوالك المسجّل لإرسال رابط ورمز استعادة كلمة المرور فوراً عبر بريدك المسجّل.</p>
-        <div><label class="block text-xs text-slate-300 font-bold mb-1">البريد الإلكتروني أو رقم الجوال المسجّل</label><input id="recoverTargetInput" type="text" required placeholder="05xxxxxxxx أو name@example.com" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm" /></div>
+      <form id="recoverPasswordForm" autocomplete="off" class="acc-panel hidden space-y-3" data-acc-panel="recover">
+        <p class="text-xs text-slate-300 leading-relaxed">أدخل بريدك الإلكتروني المسجّل لإرسال رابط استعادة كلمة المرور إلى بريدك.</p>
+        <div><label class="block text-xs text-slate-300 font-bold mb-1">البريد الإلكتروني المسجّل</label><input id="recoverTargetInput" name="ng-recover-target" type="email" value="" autocomplete="off" required placeholder="name@example.com" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm" /></div>
         <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm">
           إرسال رابط استعادة كلمة المرور
         </button>
@@ -2783,11 +2783,7 @@
           { id: 'cmd_102', type: 'guest_on', payload: { ssid: 'AlShuhiyb_Guest_5G' }, status: 'succeeded', result: 'تم تفعيل شبكة الضيوف بنجاح عبر HiLink API', time: '17:52' }
         ]
       },
-            userProfile: {
-        fullName: 'حسين يوسف الشهيب',
-        mobile: '0500000000',
-        email: 'halshuhiyb@gmail.com'
-      },
+            userProfile: { fullName: '', mobile: '', email: '' },
       broadcasts: [
         { id: 'b1', title: 'عرض الترقية السنوية للباقة الذهبية', target: 'مشتركو الباقة المجانية', channel: 'جميع القنوات', count: 2, date: '2026-12-13' }
       ],
@@ -2808,9 +2804,9 @@
       appliedPromoCode: '',
       selectedPaymentMethod: 'mada',
       referral: {
-        code: 'NG-HUSSEIN26',
-        invitedCount: 3,
-        freeDaysEarned: 21
+        code: '',
+        invitedCount: 0,
+        freeDaysEarned: 0
       },
       invoices: [],
       taxConfig: {
@@ -2867,7 +2863,7 @@
       }catch(e){ showToast('تعذر جلب حالة اشتراكك: '+e.code,'لحظة من فضلك'); }
       if(u.email===window.NG_OWNER_EMAIL){ state.currentAccount='provider'; try{ngRenderPendingPayments();}catch(e){showToast('تعذر تحميل طلبات الدفع: '+e.code,'لحظة من فضلك');} try{ngRenderRefundRequests();ngSyncRevenueLedger();}catch(e){} }
       else if(!window.__ngApprovedTier) state.currentAccount='free';
-      if(typeof applyAccountUI==='function') applyAccountUI(); } if(typeof ngSyncSessionUI==='function') ngSyncSessionUI();
+      if(typeof applyAccountUI==='function') applyAccountUI(); } else { state.currentAccount='free'; state.userProfile={fullName:'',mobile:'',email:''}; if(typeof applyAccountUI==='function') applyAccountUI(); } ngSyncAccountFields(); if(typeof ngSyncSessionUI==='function') ngSyncSessionUI();
       const pubLogin=document.getElementById('pubLoginBtn');
       const pubUser=document.getElementById('pubUserLabel');
       const pubOut=document.getElementById('pubLogoutBtn');
@@ -2879,6 +2875,30 @@
     let charts = {};
     let pendingCheckoutTier = null;
 
+    function ngSanitizeProfile(profile, user){
+      const p=(profile&&typeof profile==='object')?profile:{};
+      const email=String(p.email||'').trim().toLowerCase();
+      if(!user || !email || email!==String(user.email||'').toLowerCase()) return {fullName:'',mobile:'',email:''};
+      let fullName=String(p.fullName||''), mobile=String(p.mobile||'');
+      if(mobile==='0500000000' && user.email===window.NG_OWNER_EMAIL) mobile='';
+      return {fullName,mobile,email:user.email};
+    }
+    function ngClearPasswordTabs(){
+      ['curPassInput','newPassInput','confirmPassInput','recoverTargetInput'].forEach(id=>{const el=document.getElementById(id); if(el) el.value='';});
+    }
+    function ngSyncAccountFields(){
+      const u=(window.firebase&&firebase.auth)?firebase.auth().currentUser:null;
+      const nameEl=document.getElementById('accFullName'), mobEl=document.getElementById('accMobile'),
+            mailEl=document.getElementById('loginEmail'), note=document.getElementById('accProviderNote');
+      ngClearPasswordTabs();
+      if(!u){ if(nameEl)nameEl.value=''; if(mobEl)mobEl.value=''; if(mailEl)mailEl.value='';
+        if(note)note.classList.add('hidden'); return; }
+      const p=ngSanitizeProfile(state.userProfile,u);
+      if(nameEl)nameEl.value=p.fullName||u.displayName||'';
+      if(mobEl)mobEl.value=p.mobile||'';
+      if(mailEl)mailEl.value=u.email||'';
+      if(note)note.classList.toggle('hidden',u.email!==window.NG_OWNER_EMAIL);
+    }
     function loadState() {
       const base = structuredClone(DEFAULT_STATE);
       try {
@@ -2913,6 +2933,11 @@
           if(merged.taxConfig.vatNumber==='300000000000003')merged.taxConfig.vatNumber='';
           if(merged.taxConfig.crNumber==='2050123456')merged.taxConfig.crNumber='';
           merged.appearance = Object.assign(structuredClone(DEFAULT_STATE.appearance), parsed.appearance || {});
+          const lp=merged.userProfile||{};
+          if(String(lp.email||'').toLowerCase()===window.NG_OWNER_EMAIL && lp.mobile==='0500000000')
+            merged.userProfile={fullName:'',mobile:'',email:''};
+          if(merged.referral && merged.referral.code==='NG-HUSSEIN26')
+            merged.referral={code:'',invitedCount:0,freeDaysEarned:0};
           return merged;
         }
       } catch (e) {}
@@ -2934,7 +2959,7 @@
     async function ngLoadCloudState(u){
       try{ const doc=await firebase.firestore().collection('tenants').doc(u.uid).get();
         if(doc.exists&&doc.data().state){ const cloud=JSON.parse(doc.data().state);
-          Object.assign(state,cloud); }
+          Object.assign(state,cloud); state.userProfile=ngSanitizeProfile(cloud.userProfile,u); }
       }catch(e){ console.warn('load',e.code); showToast('تعذر تحميل بياناتك السحابية — تعمل الآن بنسخة هذا الجهاز.','لحظة من فضلك'); }
     }
 
@@ -3109,7 +3134,9 @@
     }
 
     function applyAccountUI() {
-      const isProvider = state.currentAccount === 'provider';
+      if(!firebase.auth().currentUser) state.currentAccount='free';
+      ngSyncAccountFields();
+      const isProvider = !!firebase.auth().currentUser && state.currentAccount === 'provider';
       const tier = getEffectiveTier();
       const tierInfo = state.pricing[tier];
 
@@ -5823,6 +5850,7 @@
 
       // Helper to switch Account Settings sub-tab
       const setAccountTab = (tabName) => {
+        ngSyncAccountFields();
         document.querySelectorAll('.acc-tab-btn').forEach(b => {
           b.className = b.dataset.accTab === tabName
             ? 'acc-tab-btn py-2 rounded-lg bg-cyan-500 text-slate-950'
@@ -5891,15 +5919,22 @@
 
       // Dashboard Account Settings Modal
       document.getElementById('openLoginBtn').addEventListener('click', () => {
+        if(!firebase.auth().currentUser){ ngSyncAccountFields(); openModalEl('authLoginModal');
+          showToast('سجّل الدخول أولاً لعرض بيانات حسابك 🌿','لحظة من فضلك'); return; }
         setAccountTab('profile');
         openModalEl('loginModal');
       });
       document.getElementById('closeLoginModal').addEventListener('click', () => {
         closeModalEl('loginModal');
       });
-      document.getElementById('loginForm').addEventListener('submit', e => {
+      document.getElementById('loginForm').addEventListener('submit', async e => {
         e.preventDefault();
-
+        const u=firebase.auth().currentUser;
+        if(!u){ ngSyncAccountFields(); closeModalEl('loginModal'); openModalEl('authLoginModal');
+          showToast('سجّل الدخول أولاً لحفظ بيانات حسابك 🌿','لحظة من فضلك'); return; }
+        state.userProfile={fullName:document.getElementById('accFullName').value.trim(),
+          mobile:document.getElementById('accMobile').value.trim(),email:u.email};
+        try{ await u.updateProfile({displayName:state.userProfile.fullName}); }catch(err){}
         saveState();
         applyAccountUI();
         closeModalEl('loginModal');
@@ -6316,6 +6351,7 @@
       // Account Modal Sub-Tabs + Change Password + Recovery + Eye toggles
       document.querySelectorAll('.acc-tab-btn').forEach(btn => {
         btn.addEventListener('click', () => {
+          ngSyncAccountFields();
           const t = btn.dataset.accTab;
           document.querySelectorAll('.acc-tab-btn').forEach(b => {
             b.className = b.dataset.accTab === t
@@ -6333,24 +6369,34 @@
           if (inp) inp.type = inp.type === 'password' ? 'text' : 'password';
         });
       });
-      document.getElementById('changePasswordForm').addEventListener('submit', e => {
+      document.getElementById('changePasswordForm').addEventListener('submit', async e => {
         e.preventDefault();
+        const u=firebase.auth().currentUser;
+        if(!u){ ngClearPasswordTabs(); showToast('سجّل الدخول أولاً لتغيير كلمة المرور، أو استخدم تبويب الاستعادة 🌿','لحظة من فضلك'); return; }
+        const cur=document.getElementById('curPassInput').value;
         const np = document.getElementById('newPassInput').value;
         const cp = document.getElementById('confirmPassInput').value;
-        if (np !== cp) {
-          showToast('كلمة المرور الجديدة وتأكيدها غير متطابقتين!', 'تنبيه أمان');
-          return;
-        }
-        document.getElementById('changePasswordForm').reset();
-        document.getElementById('loginModal').classList.add('hidden');
-        showToast('تم تغيير كلمة المرور بنجاح وتأمين حسابك.', 'تحديث كلمة المرور');
+        if (np !== cp) { showToast('كلمة المرور الجديدة وتأكيدها غير متطابقتين!','تنبيه أمان'); return; }
+        try{
+          const cred=firebase.auth.EmailAuthProvider.credential(u.email,cur);
+          await u.reauthenticateWithCredential(cred);
+          await u.updatePassword(np);
+          ngClearPasswordTabs();
+          document.getElementById('loginModal').classList.add('hidden');
+          showToast('تم تغيير كلمة المرور بنجاح وتأمين حسابك.','تحديث كلمة المرور');
+        }catch(err){ ngClearPasswordTabs();
+          showToast(err.code==='auth/wrong-password'||err.code==='auth/invalid-credential'?'كلمة المرور الحالية غير صحيحة.':'تعذر تغيير كلمة المرور ('+(err.code||'')+') — حاول مجدداً.','لحظة من فضلك'); }
       });
-      document.getElementById('recoverPasswordForm').addEventListener('submit', e => {
+      document.getElementById('recoverPasswordForm').addEventListener('submit', async e => {
         e.preventDefault();
-        const target = document.getElementById('recoverTargetInput').value.trim();
-        document.getElementById('recoverPasswordForm').reset();
-        document.getElementById('loginModal').classList.add('hidden');
-        showToast(`تم إرسال رابط ورمز استعادة كلمة المرور إلى: ${target}`, 'استعادة كلمة المرور');
+        const target = document.getElementById('recoverTargetInput').value.trim().toLowerCase();
+        try{
+          await firebase.auth().sendPasswordResetEmail(target);
+          ngClearPasswordTabs();
+          document.getElementById('loginModal').classList.add('hidden');
+          showToast('إن كان هذا البريد مسجلاً فسيصلك رابط استعادة كلمة المرور 🌿','استعادة كلمة المرور');
+        }catch(err){ ngClearPasswordTabs();
+          showToast('تعذر إرسال رابط الاستعادة — تأكد من صيغة البريد وحاول مجدداً.','لحظة من فضلك'); }
       });
 
       // Modal Auto-Detect Modem on Same Network + Unsupported Router Submission
@@ -6382,7 +6428,7 @@
         saveState();
         renderUnsupportedRoutersAdmin();
         document.getElementById('unsupportedModelDetails').value = '';
-        showToast(`تم إرسال بيانات المودم «${details}» إلى مدير النظام (حسين الشهيب) للبحث وتطوير دعمه في النظام.`, 'طلب تطوير جهاز جديد');
+        showToast(`تم إرسال بيانات المودم «${details}» إلى مدير النظام للبحث وتطوير دعمه في النظام.`, 'طلب تطوير جهاز جديد');
       });
 
       // Provider Marketing Broadcast Form (Targets Active + Archived Subscribers)
@@ -6414,7 +6460,7 @@
         showToast(`تم إرسال الحملة الدعائية «${title}» بنجاح إلى ${matched.length} مشترك عبر (${channel}).`, 'تم إرسال الحملة');
       });
 
-      window.APP_VERSION='1.4.2';
+      window.APP_VERSION='1.4.3';
       document.querySelectorAll('[data-app-version]').forEach(el=>{el.textContent='v'+window.APP_VERSION;});
       ['regFullName','regMobile','regEmail','regPassword'].forEach(id=>{
         const el=document.getElementById(id); if(el) el.value=''; });
