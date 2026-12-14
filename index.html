@@ -176,7 +176,7 @@
         </div>
 
         <div class="flex items-center gap-2">
-          <span class="text-xs text-slate-400 font-bold" data-app-version>v1.4.5</span><button id="pubRefreshBtn" class="p-2 rounded-xl bg-slate-900 text-cyan-300 font-bold border border-slate-700/80" title="تحديث">🔄</button><button id="pubThemeCycleBtn" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 text-xs font-bold flex items-center gap-1.5 border border-slate-700/80 transition" title="تبديل الثيم">
+          <span class="text-xs text-slate-400 font-bold" data-app-version>v1.4.6</span><button id="pubRefreshBtn" class="p-2 rounded-xl bg-slate-900 text-cyan-300 font-bold border border-slate-700/80" title="تحديث">🔄</button><button id="pubThemeCycleBtn" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 text-xs font-bold flex items-center gap-1.5 border border-slate-700/80 transition" title="تبديل الثيم">
             <i data-lucide="palette" class="w-4 h-4"></i>
             <span class="hidden sm:inline">الثيم</span>
           </button>
@@ -515,7 +515,7 @@
       <div class="flex items-center gap-2 sm:gap-3">
         <div class="flex items-center gap-2 bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5">
           <i data-lucide="crown" class="w-4 h-4 text-amber-400 shrink-0"></i>
-          <span class="text-xs text-slate-400" title="رقم الإصدار" data-app-version>v1.4.5</span><button id="refreshAppBtn" class="text-cyan-300 font-bold" title="تحديث">🔄</button><span id="currentUserLabel" class="text-xs sm:text-sm font-bold text-slate-100">زائر</span>
+          <span class="text-xs text-slate-400" title="رقم الإصدار" data-app-version>v1.4.6</span><button id="refreshAppBtn" class="text-cyan-300 font-bold" title="تحديث">🔄</button><span id="currentUserLabel" class="text-xs sm:text-sm font-bold text-slate-100">زائر</span>
         </div>
         <button id="logoutBtn" class="hidden px-3 py-2 rounded-xl bg-rose-900/60 hover:bg-rose-800 text-rose-200 text-xs sm:text-sm font-bold items-center gap-1.5 border border-rose-700 transition" title="تسجيل الخروج">
           <i data-lucide="log-out" class="w-4 h-4"></i><span>خروج</span>
@@ -2859,7 +2859,7 @@
       return !!(d.bankName||d.iban||(d.wallets||[]).some(w=>w.name&&w.mobile));
     }
     firebase.auth().onAuthStateChanged(async u=>{ if(u){ await ngLoadCloudState(u);
-      try{ await ngLoadPaymentSettings(u); }catch(e){ showToast('تعذر جلب حسابات الاستلام: '+e.code,'لحظة من فضلك'); }
+      try{ await ngLoadPaymentSettings(u); }catch(e){ showToast('تعذر جلب حسابات الاستلام: '+ngErr(e),'لحظة من فضلك'); }
       try{ const mine=await firebase.firestore().collection('payments').where('uid','==',u.uid).get();
         const docs=[]; mine.forEach(doc=>{ docs.push(doc); const d=doc.data();
           if(d.status==='rejected'&&d.note) showToast('رُفض طلب دفع سابق: '+d.note,'طلب دفع مرفوض');
@@ -2871,8 +2871,11 @@
           if(sub.active&&sub.daysLeft!==null&&sub.daysLeft<=7) showToast('اشتراكك ينتهي خلال '+sub.daysLeft+' يوم، جدّد من لوحتك ليمتد دون انقطاع 🌿','قرب الانتهاء');
           if(!sub.active&&sub.paymentId) showToast('انتهى اشتراكك المدفوع؛ بياناتك محفوظة ويمكنك التجديد 🌿','انتهى الاشتراك');
           if(typeof ngRenderSubBox==='function') ngRenderSubBox(sub); }
-      }catch(e){ showToast('تعذر جلب حالة اشتراكك: '+e.code,'لحظة من فضلك'); }
-      if(u.email===window.NG_OWNER_EMAIL){ state.currentAccount='provider'; try{ngRenderPendingPayments();}catch(e){showToast('تعذر تحميل طلبات الدفع: '+e.code,'لحظة من فضلك');} try{ngRenderRefundRequests();ngSyncRevenueLedger();}catch(e){} }
+      }catch(e){ showToast('تعذر جلب حالة اشتراكك: '+ngErr(e),'لحظة من فضلك'); }
+      if(u.email===window.NG_OWNER_EMAIL){ state.currentAccount='provider';
+        try{ await ngRenderPendingPayments(); }catch(e){ console.warn('pending payments',e&&e.code); }
+        try{ await ngRenderRefundRequests(); }catch(e){ console.warn('refund requests',e&&e.code); }
+        try{ await ngSyncRevenueLedger(); }catch(e){ console.warn('revenue',e&&e.code); } }
       else if(!window.__ngApprovedTier) state.currentAccount='free';
       if(typeof applyAccountUI==='function') applyAccountUI(); } else { state.currentAccount='free'; state.userProfile={fullName:'',mobile:'',email:''}; if(typeof applyAccountUI==='function') applyAccountUI(); } ngSyncAccountFields(); if(typeof ngSyncSessionUI==='function') ngSyncSessionUI();
       const pubLogin=document.getElementById('pubLoginBtn');
@@ -2964,7 +2967,7 @@
         const payload=JSON.stringify(state); if(payload.length>800000){if(!window.__ngSyncWarned){window.__ngSyncWarned=1;showToast('حجم بياناتك تجاوز حد المزامنة — خفّف الصور أو البيانات ثم احفظ مجدداً.','لحظة من فضلك');}return;}
         firebase.firestore().collection('tenants').doc(u.uid).set(
           {email:u.email,state:payload,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true})
-          .catch(err=>{console.warn('sync',err.code);if(!window.__ngSyncWarned){window.__ngSyncWarned=1;showToast('تعذرت مزامنة بياناتك سحابياً ('+(err.code||'')+') — بياناتك محفوظة على هذا الجهاز، تحقق من اتصالك.','لحظة من فضلك');}});
+          .catch(err=>{console.warn('sync',err.code);if(!window.__ngSyncWarned){window.__ngSyncWarned=1;showToast('تعذرت مزامنة بياناتك سحابياً  — بياناتك محفوظة على هذا الجهاز، تحقق من اتصالك.','لحظة من فضلك');}});
       }catch(e){} },1200);
     }
     async function ngLoadCloudState(u){
@@ -2974,10 +2977,18 @@
       }catch(e){ console.warn('load',e.code); showToast('تعذر تحميل بياناتك السحابية — تعمل الآن بنسخة هذا الجهاز.','لحظة من فضلك'); }
     }
 
+    function ngErr(e){
+      var code=(e&&e.code)||'';
+      var map={'permission-denied':'رفضت قاعدة البيانات العملية لعدم الصلاحية','unavailable':'لا اتصال بالخادم الآن، تحقق من الإنترنت وأعد المحاولة','failed-precondition':'تعذر إتمام العملية الآن، أعد المحاولة بعد لحظات','not-found':'لم يُعثر على البيانات المطلوبة','already-exists':'هذه البيانات موجودة من قبل','resource-exhausted':'بلغنا حد الاستخدام اليومي المجاني، حاول غداً','unauthenticated':'انتهت جلستك، سجّل الدخول مجدداً','invalid-argument':'بعض البيانات المدخلة غير صالحة','deadline-exceeded':'تأخر الخادم في الرد، أعد المحاولة','cancelled':'أُلغيت العملية، أعد المحاولة','verify-empty':'كُتب الحفظ لكن القراءة الراجعة فارغة، أعد المحاولة'};
+      if(map[code]) return map[code];
+      if(code&&code.indexOf('auth/')===0) return 'تعذر إتمام عملية الحساب، تحقق من بياناتك وأعد المحاولة';
+      return 'حدث خطأ غير متوقع، أعد المحاولة';
+    }
+    window.ngErr=ngErr;
     function showToast(msg, title = 'إشعار النظام') {
       const overlay = document.getElementById('systemPopupOverlay');
       document.getElementById('popupTitle').textContent = title;
-      document.getElementById('toastMsg').textContent = msg;
+      document.getElementById('toastMsg').textContent = String(msg==null?'حدث خطأ غير متوقع، أعد المحاولة':msg).replace(/\bundefined\b/g,'خطأ غير معروف').replace(/\bnull\b/g,'—').replace(/\bNaN\b/g,'—');
       overlay.classList.remove('hidden');
       overlay.classList.add('flex');
     }
@@ -4077,7 +4088,7 @@
       const cu=firebase.auth().currentUser;
       if(cu&&typeof ngLoadPaymentSettings==='function'){
         ngLoadPaymentSettings(cu).then(ok=>{ if(!ok) showToast('حسابات الاستلام غير مهيأة بعد؛ لا تحوّل حتى تظهر هنا وتواصل مع مزود الخدمة 🌿','لحظة من فضلك'); })
-        .catch(e=>showToast('تعذر جلب حسابات الاستلام: '+e.code,'لحظة من فضلك')); }
+        .catch(e=>showToast('تعذر جلب حسابات الاستلام: '+ngErr(e),'لحظة من فضلك')); }
     }
 
     // =========================================================================
@@ -5739,7 +5750,7 @@
         if(ngReceiptData.length>700000){ showToast('صورة التأكيد كبيرة؛ أعد رفعها بجودة أقل 🌿','لحظة من فضلك'); return; }
         try{ const pend=await firebase.firestore().collection('payments').where('uid','==',u.uid).where('status','==','pending').get();
           if(!pend.empty){ showToast('لديك طلب دفع معلق قيد المراجعة؛ انتظر قراره قبل طلب جديد 🌿','طلب معلق موجود'); return; } }
-        catch(e){ showToast('تعذر التحقق من طلباتك السابقة: '+e.code,'لحظة من فضلك'); return; }
+        catch(e){ showToast('تعذر التحقق من طلباتك السابقة: '+ngErr(e),'لحظة من فضلك'); return; }
         const p=calcTierPrice(pendingCheckoutTier,state.billingCycle);
         const invId='INV-'+new Date().getFullYear()+'-'+Date.now().toString(36).toUpperCase();
         try{
@@ -5756,7 +5767,7 @@
           saveState(); renderPromoAndInvoices();
           const cm=document.getElementById('checkoutModal'); cm.classList.add('hidden'); cm.classList.remove('flex');
           showToast('وصلنا تأكيد تحويلك برقم فاتورة '+invId+'، وسيُفعَّل اشتراكك فور تأكدنا من استلام المبلغ 🌿','طلبك قيد المراجعة');
-        }catch(err){ showToast('تعذر إرسال الطلب: '+err.code,'لحظة من فضلك'); }
+        }catch(err){ showToast('تعذر إرسال الطلب: '+ngErr(err),'لحظة من فضلك'); }
       });
       // عند فتح الدفع: جلب بيانات حساب المالك
       const ngOpenCheckoutOrig=window.openCheckout;
@@ -5902,7 +5913,7 @@
           state.currentAccount = cred.user.email===window.NG_OWNER_EMAIL ? 'provider' : 'free';
           saveState(); applyAccountUI(); closeModalEl('authLoginModal'); showPublicView(false);
           showToast('تم تسجيل الدخول بنجاح — أهلاً بك في حِصن الشبكة','تسجيل الدخول');
-        }catch(err){ showToast(err.code==='auth/invalid-credential'||err.code==='auth/wrong-password'?'كلمة المرور غير صحيحة لهذا البريد.':err.code==='auth/user-not-found'?'لا حساب بهذا البريد، أنشئ حساباً أولاً.':'تعذر الدخول ('+err.code+') — حاول مجدداً.','لحظة من فضلك'); }
+        }catch(err){ showToast(err.code==='auth/invalid-credential'||err.code==='auth/wrong-password'?'كلمة المرور غير صحيحة لهذا البريد.':err.code==='auth/user-not-found'?'لا حساب بهذا البريد، أنشئ حساباً أولاً.':'تعذر الدخول ('+ngErr(err)+') — حاول مجدداً.','لحظة من فضلك'); }
       });
 
       // Register Modal (Create New Account)
@@ -6397,7 +6408,7 @@
           document.getElementById('loginModal').classList.add('hidden');
           showToast('تم تغيير كلمة المرور بنجاح وتأمين حسابك.','تحديث كلمة المرور');
         }catch(err){ ngClearPasswordTabs();
-          showToast(err.code==='auth/wrong-password'||err.code==='auth/invalid-credential'?'كلمة المرور الحالية غير صحيحة.':'تعذر تغيير كلمة المرور ('+(err.code||'')+') — حاول مجدداً.','لحظة من فضلك'); }
+          showToast(err.code==='auth/wrong-password'||err.code==='auth/invalid-credential'?'كلمة المرور الحالية غير صحيحة.':'تعذر تغيير كلمة المرور: '+ngErr(err)+' — حاول مجدداً.','لحظة من فضلك'); }
       });
       document.getElementById('recoverPasswordForm').addEventListener('submit', async e => {
         e.preventDefault();
@@ -6472,7 +6483,7 @@
         showToast(`تم إرسال الحملة الدعائية «${title}» بنجاح إلى ${matched.length} مشترك عبر (${channel}).`, 'تم إرسال الحملة');
       });
 
-      window.APP_VERSION='1.4.5';
+      window.APP_VERSION='1.4.6';
       document.querySelectorAll('[data-app-version]').forEach(el=>{el.textContent='v'+window.APP_VERSION;});
       ['regFullName','regMobile','regEmail','regPassword'].forEach(id=>{
         const el=document.getElementById(id); if(el) el.value=''; });
@@ -6499,7 +6510,7 @@
             if(!((d.bankName&&d.iban)||(d.wallets||[]).length)) throw {code:'verify-empty'};
             if(typeof ngLoadPaymentSettings==='function') await ngLoadPaymentSettings(u);
             showToast('حُفظت حسابات الاستلام وتُحقق منها في قاعدة البيانات، وستظهر للمشتركين في فواتيرهم 🌿','تم الحفظ ✓');
-          }catch(e){ const why={'permission-denied':'رفضت قاعدة البيانات الحفظ: تأكد أنك داخل ببريد المالك '+window.NG_OWNER_EMAIL,'unavailable':'لا اتصال بالخادم الآن، تحقق من الإنترنت وأعد المحاولة','verify-empty':'كُتب الحفظ لكن القراءة الراجعة فارغة، أعد المحاولة'}[e.code]||('تعذر الحفظ ('+(e.code||e.message||'خطأ غير معروف')+')');
+          }catch(e){ const why={'permission-denied':'رفضت قاعدة البيانات الحفظ: تأكد أنك داخل ببريد المالك '+window.NG_OWNER_EMAIL,'unavailable':'لا اتصال بالخادم الآن، تحقق من الإنترنت وأعد المحاولة','verify-empty':'كُتب الحفظ لكن القراءة الراجعة فارغة، أعد المحاولة'}[e.code]||('تعذر الحفظ: '+ngErr(e));
             showToast(why+' 🌿','لم يُحفظ'); }
           finally{ btn.disabled=false; btn.textContent=oldTxt; } }; })();
       // ===== FINANCE CLOSE-OUT: expiry/renewal/refund/compensation/cancel/audit =====
@@ -6507,7 +6518,7 @@
       async function ngAudit(action,ref,amount){
         try{ const u=firebase.auth().currentUser; if(!u) return;
           await firebase.firestore().collection('financeAudit').add({uid:u.uid,email:u.email,action:String(action),ref:String(ref||''),amount:Number(amount||0),at:firebase.firestore.FieldValue.serverTimestamp()});
-        }catch(e){ showToast('تعذر تسجيل سجل التدقيق: '+e.code,'لحظة من فضلك'); } }
+        }catch(e){ console.warn('audit',e&&e.code); } }
       window.ngAudit=ngAudit;
       function ngPaymentExpiry(d){
         if(!d.expiresAt) return null;
@@ -6537,7 +6548,7 @@
           await firebase.firestore().collection('refundRequests').add({uid:u.uid,email:u.email,paymentId:sub.paymentId,invoiceId:sub.invoiceId||'',amount:Number(sub.amount||0),type,reason:String(reason||'').slice(0,500),status:'pending',createdAt:firebase.firestore.FieldValue.serverTimestamp()});
           ngAudit(type+'_requested',sub.invoiceId,sub.amount);
           showToast('وصل طلب '+label+' وسيراجعه المالك ويصلك قراره بملاحظة 🌿','تم إرسال الطلب');
-        }catch(e){ showToast('تعذر إرسال الطلب: '+e.code,'لحظة من فضلك'); } }
+        }catch(e){ showToast('تعذر إرسال الطلب: '+ngErr(e),'لحظة من فضلك'); } }
       function ngRenderSubBox(sub){
         const shell=document.getElementById('appShellView'); if(!shell) return;
         let box=document.getElementById('ngSubBox');
@@ -6572,7 +6583,7 @@
               type:'subscription',desc:'اشتراك معتمد '+(d.tierName||d.tier)+' — '+(d.email||''),method:'تحويل بنكي/محفظة',amount:Number(d.amount||0),source:'payment'});
             added++; });
           if(added){ saveState(); if(typeof renderFinanceDashboard==='function') renderFinanceDashboard(); }
-        }catch(e){ showToast('تعذر مزامنة إيرادات الاشتراكات المعتمدة: '+e.code,'لحظة من فضلك'); } }
+        }catch(e){ console.warn('revenue sync',e&&e.code); } }
       async function ngRenderRefundRequests(){
         const host=document.getElementById('adminWorkspace'); if(!host||document.getElementById('refundBox')) return;
         const box=document.createElement('div'); box.id='refundBox';
@@ -6607,20 +6618,20 @@
                 await doc.ref.update({status,note,reviewedAt:firebase.firestore.FieldValue.serverTimestamp(),reviewedBy:firebase.auth().currentUser.email});
                 ngAudit(d.type+'_'+status,d.invoiceId,d.amount);
                 showToast('عولج طلب '+typeAr+' لـ '+d.email+' 🌿','تم'); row.remove();
-              }catch(e){ okBtn.disabled=noBtn.disabled=false; showToast('تعذر معالجة الطلب: '+e.code,'لحظة من فضلك'); } };
+              }catch(e){ okBtn.disabled=noBtn.disabled=false; showToast('تعذر معالجة الطلب: '+ngErr(e),'لحظة من فضلك'); } };
             noBtn.onclick=async()=>{ const note=prompt('سبب الرفض ليصل المشترك:'); if(note===null) return;
               try{ await doc.ref.update({status:'rejected',note,reviewedAt:firebase.firestore.FieldValue.serverTimestamp(),reviewedBy:firebase.auth().currentUser.email});
                 ngAudit(d.type+'_rejected',d.invoiceId,d.amount); showToast('رُفض الطلب مع ملاحظتك 🌿','تم الرفض'); row.remove();
-              }catch(e){ showToast('تعذر الرفض: '+e.code,'لحظة من فضلك'); } };
+              }catch(e){ showToast('تعذر الرفض: '+ngErr(e),'لحظة من فضلك'); } };
             list.appendChild(row); }); }
-        }catch(e){ document.getElementById('refundList').textContent='تعذر التحميل: '+e.code; }
+        }catch(e){ document.getElementById('refundList').textContent='تعذر التحميل: '+ngErr(e); }
         try{ const snap=await firebase.firestore().collection('financeAudit').orderBy('at','desc').limit(50).get();
           const el=document.getElementById('auditList');
           el.innerHTML=''; if(snap.empty) el.textContent='لا عمليات مدققة بعد.';
           snap.forEach(doc=>{ const d=doc.data(); const row=document.createElement('p');
             row.textContent=(d.at&&d.at.toDate?d.at.toDate().toLocaleString('ar-SA'):'')+' — '+d.action+' — '+(d.ref||'')+' — '+(d.amount||0)+' ر.س — '+d.email;
             el.appendChild(row); });
-        }catch(e){ document.getElementById('auditList').textContent='تعذر تحميل سجل التدقيق: '+e.code; }
+        }catch(e){ document.getElementById('auditList').textContent='تعذر تحميل سجل التدقيق: '+ngErr(e); }
       }
       async function ngRenderPendingPayments(){
         const host=document.getElementById('adminWorkspace'); if(!host||document.getElementById('pendingPaymentsBox')) return;
@@ -6633,7 +6644,10 @@
         try{ const snap=await firebase.firestore().collection('payments').where('status','==','pending').get();
           const list=document.getElementById('pendingPaymentsList');
           if(snap.empty){ list.textContent='لا طلبات معلقة الآن 🌿'; return; }
-          list.innerHTML=''; snap.forEach(doc=>{ const d=doc.data();
+          const docs=[]; snap.forEach(doc=>docs.push(doc));
+          docs.sort((a,b)=>{ const ta=a.data().createdAt&&a.data().createdAt.toMillis?a.data().createdAt.toMillis():0;
+            const tb=b.data().createdAt&&b.data().createdAt.toMillis?b.data().createdAt.toMillis():0; return tb-ta; });
+          list.innerHTML=''; docs.forEach(doc=>{ const d=doc.data();
             const row=document.createElement('div'); row.className='p-3 rounded-xl bg-slate-900 border border-slate-700 space-y-2';
             row.innerHTML='<b></b> — <span></span> ر.س — فاتورة <span dir="ltr"></span><br><img class="rounded-xl max-h-48 mx-auto" alt="تأكيد التحويل"><div class="flex gap-2 justify-center"><button class="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 font-bold">✅ تأكدت من الاستلام — فعّل</button><button class="px-4 py-2 rounded-xl bg-rose-900/60 text-rose-200 font-bold">رفض مع ملاحظة</button></div>';
             row.querySelector('b').textContent=d.email+' • '+d.tierName;
@@ -6649,15 +6663,15 @@
               const expiresAt=new Date(base+dur*86400000).toISOString();
               await doc.ref.update({status:'approved',expiresAt,durationDays:dur,reviewedAt:firebase.firestore.FieldValue.serverTimestamp(),reviewedBy:firebase.auth().currentUser.email});
               ngAudit('payment_approved',d.invoiceId,d.amount); ngSyncRevenueLedger();
-              showToast('فُعّل اشتراك '+d.email+' في '+d.tierName+' حتى '+new Date(expiresAt).toLocaleDateString('ar-SA')+' 🌿','تم التفعيل'); row.remove(); }catch(e){okBtn.disabled=noBtn.disabled=false;showToast('تعذر الاعتماد: '+e.code,'لحظة من فضلك');} };
+              showToast('فُعّل اشتراك '+d.email+' في '+d.tierName+' حتى '+new Date(expiresAt).toLocaleDateString('ar-SA')+' 🌿','تم التفعيل'); row.remove(); }catch(e){okBtn.disabled=noBtn.disabled=false;showToast('تعذر الاعتماد: '+ngErr(e),'لحظة من فضلك');} };
             noBtn.onclick=async()=>{ const note=prompt('سبب الرفض ليصححه المشترك:'); if(note===null) return;
               try{ const fresh=await doc.ref.get(); if(fresh.data().status!=='pending'){showToast('هذا الطلب عولج سابقاً','لحظة من فضلك');row.remove();return;}
               await doc.ref.update({status:'rejected',note,reviewedAt:firebase.firestore.FieldValue.serverTimestamp(),reviewedBy:firebase.auth().currentUser.email});
               ngAudit('payment_rejected',d.invoiceId,d.amount);
               showToast('رُفض الطلب مع ملاحظتك، وبيانات المشترك محفوظة لإعادة الإرسال.','تم الرفض'); row.remove();
-              }catch(e){ showToast('تعذر الرفض: '+e.code,'لحظة من فضلك'); } };
+              }catch(e){ showToast('تعذر الرفض: '+ngErr(e),'لحظة من فضلك'); } };
             list.appendChild(row); });
-        }catch(e){ document.getElementById('pendingPaymentsList').textContent='تعذر التحميل: '+e.code; }
+        }catch(e){ document.getElementById('pendingPaymentsList').textContent='تعذر التحميل: '+ngErr(e); }
       }
       document.getElementById('refreshAppBtn')?.addEventListener('click',()=>location.reload(true));
       document.getElementById('pubRefreshBtn')?.addEventListener('click',()=>location.reload(true));
@@ -6909,7 +6923,7 @@
     var STATUS_AR={new:'جديدة',processing:'قيد المعالجة',replied:'تم الرد',archived:'مؤرشفة'};
     function popup(msg,title){
       var o=document.getElementById('systemPopupOverlay');
-      if(o&&document.getElementById('toastMsg')){document.getElementById('popupTitle').textContent=title||'إشعار النظام';document.getElementById('toastMsg').textContent=msg;o.classList.remove('hidden');o.classList.add('flex');}
+      if(o&&document.getElementById('toastMsg')){document.getElementById('popupTitle').textContent=title||'إشعار النظام';document.getElementById('toastMsg').textContent=String(msg==null?'حدث خطأ غير متوقع، أعد المحاولة':msg).replace(/\bundefined\b/g,'خطأ غير معروف').replace(/\bnull\b/g,'—').replace(/\bNaN\b/g,'—');o.classList.remove('hidden');o.classList.add('flex');}
       else alert((title?title+'\n':'')+msg);
     }
     function modal(open){var m=document.getElementById('feedbackModal');if(!m)return;m.classList.toggle('hidden',!open);m.classList.toggle('flex',open);
@@ -6953,7 +6967,7 @@
         popup('وصلت ملاحظتك إلى صندوق وارد المنصة، شكراً لوقتك 🌿'+((email||mobile)?' سنرد على وسيلة التواصل التي تركتها.':''),'تم الإرسال ✓');
       }catch(e){
         var why=e&&e.code==='permission-denied'?'رفضت قاعدة البيانات الاستلام الآن؛ جرّب زر البريد أسفل النافذة وسنعالجها.':
-          (e&&e.code==='unavailable'?'لا اتصال بالخادم الآن، تحقق من الإنترنت وأعد المحاولة.':'تعذر الإرسال ('+((e&&e.code)||'خطأ غير معروف')+')، أعد المحاولة أو راسلنا بالبريد.');
+          (e&&e.code==='unavailable'?'لا اتصال بالخادم الآن، تحقق من الإنترنت وأعد المحاولة.':'تعذر الإرسال: '+ngErr(e)+'، أعد المحاولة أو راسلنا بالبريد.');
         popup(why,'لحظة من فضلك');
       }finally{submit.disabled=false;submit.textContent='إرسال الملاحظة';}
     };
@@ -6990,7 +7004,7 @@
         function setStatus(st){return async function(){
           try{await firebase.firestore().collection('feedback').doc(x.id).update({status:st,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),reviewedBy:firebase.auth().currentUser.email});
             d.status=st;renderInbox();popup('حُدّثت حالة الملاحظة إلى «'+STATUS_AR[st]+'» 🌿','تم');
-          }catch(e){popup('تعذر تحديث الحالة: '+((e&&e.code)||'خطأ غير معروف'),'لحظة من فضلك');}};}
+          }catch(e){popup('تعذر تحديث الحالة: '+ngErr(e),'لحظة من فضلك');}};}
         if(d.status!=='processing'&&d.status!=='archived')btn('قيد المعالجة','bg-amber-500/20 text-amber-200 border border-amber-400/40',setStatus('processing'));
         if(d.status!=='replied'&&d.status!=='archived')btn('تم الرد','bg-emerald-500 text-slate-950',setStatus('replied'));
         if(d.email)btn('✉️ رد بالبريد','bg-slate-800 text-slate-100 border border-slate-600',function(){
@@ -7009,7 +7023,7 @@
         var snap=await firebase.firestore().collection('feedback').orderBy('createdAt','desc').limit(100).get();
         fbDocs=[];snap.forEach(function(doc){fbDocs.push({id:doc.id,data:doc.data()});});
         renderInbox();
-      }catch(e){list.textContent='تعذر تحميل صندوق الملاحظات: '+((e&&e.code)||'خطأ')+(e&&e.code==='permission-denied'?' — قد تحتاج قواعد Firestore الجديدة للنشر أولاً.':'');}
+      }catch(e){list.textContent='تعذر تحميل صندوق الملاحظات: '+ngErr(e)+(e&&e.code==='permission-denied'?' — قد تحتاج قواعد Firestore الجديدة للنشر أولاً.':'');}
     }
     function ensureInbox(){
       var host=document.getElementById('adminWorkspace');
@@ -7066,7 +7080,7 @@
       custom:{label:'رسالة مخصصة',promo:true,subject:'رسالة من حِصن الشبكة',body:'مرحباً {name} 🌿\n'}
     };
     function popup(msg,title){var o=document.getElementById('systemPopupOverlay');
-      if(o&&document.getElementById('toastMsg')){document.getElementById('popupTitle').textContent=title||'مركز التواصل';document.getElementById('toastMsg').textContent=msg;o.classList.remove('hidden');o.classList.add('flex');}
+      if(o&&document.getElementById('toastMsg')){document.getElementById('popupTitle').textContent=title||'مركز التواصل';document.getElementById('toastMsg').textContent=String(msg==null?'حدث خطأ غير متوقع، أعد المحاولة':msg).replace(/\bundefined\b/g,'خطأ غير معروف').replace(/\bnull\b/g,'—').replace(/\bNaN\b/g,'—');o.classList.remove('hidden');o.classList.add('flex');}
       else alert(msg);}
     function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
     function waNum(m){var d=String(m||'').replace(/\D/g,'');
@@ -7152,7 +7166,7 @@
             active:active,tier:active?pay.tier:'free'});});
         customers.sort(function(a,b){return (b.active-a.active)||String(a.name).localeCompare(String(b.name),'ar');});
         render();
-      }catch(e){list.textContent='تعذر تحميل العملاء: '+((e&&e.code)||'خطأ غير معروف');}
+      }catch(e){list.textContent='تعذر تحميل العملاء: '+ngErr(e);}
     }
     function applyTemplate(){
       var t=TEMPLATES[document.getElementById('ccTemplate').value]||TEMPLATES.custom;
@@ -7245,7 +7259,7 @@
         fullName:document.getElementById('accFullName').value.trim(),
         mobile:document.getElementById('accMobile').value.trim(),
         email:u.email,marketingConsent:!!(cb&&cb.checked)},{merge:true}).catch(function(e){
-        popup('حُفظت بيانات الحساب محلياً لكن تعذر حفظ موافقة الترويج سحابياً: '+((e&&e.code)||''),'لحظة من فضلك');});
+        popup('حُفظت بيانات الحساب محلياً لكن تعذر حفظ موافقة الترويج سحابياً: '+ngErr(e),'لحظة من فضلك');});
     });
     function watch(){
       if(!(window.firebase&&firebase.auth)){setTimeout(watch,500);return;}
@@ -7275,7 +7289,7 @@
     var coupons=[], couponsLoaded=false, couponsError='';
     var TIER_AR={all:'جميع الباقات المدفوعة',basic:'الأساسية فقط',silver:'الفضية فقط',gold:'الذهبية فقط',silver_gold:'الفضية والذهبية فقط'};
     function popup(msg,title){var o=document.getElementById('systemPopupOverlay');
-      if(o&&document.getElementById('toastMsg')){document.getElementById('popupTitle').textContent=title||'أكواد الخصم';document.getElementById('toastMsg').textContent=msg;o.classList.remove('hidden');o.classList.add('flex');}
+      if(o&&document.getElementById('toastMsg')){document.getElementById('popupTitle').textContent=title||'أكواد الخصم';document.getElementById('toastMsg').textContent=String(msg==null?'حدث خطأ غير متوقع، أعد المحاولة':msg).replace(/\bundefined\b/g,'خطأ غير معروف').replace(/\bnull\b/g,'—').replace(/\bNaN\b/g,'—');o.classList.remove('hidden');o.classList.add('flex');}
       else alert(msg);}
     function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
     function today(){return new Date().toISOString().slice(0,10);}
@@ -7304,7 +7318,7 @@
       try{
         var doc=await firebase.firestore().collection('platform').doc('coupons').get();
         coupons=(doc.exists&&Array.isArray(doc.data().items))?doc.data().items:[];
-      }catch(e){coupons=[];couponsError=(e&&e.code)||'خطأ';}
+      }catch(e){coupons=[];couponsError=ngErr(e);}
       couponsLoaded=true;syncToState();
       try{if(typeof renderPromoAndInvoices==='function')renderPromoAndInvoices();
           if(typeof renderPricingCards==='function')renderPricingCards();
@@ -7377,7 +7391,7 @@
         popup(successMsg,'تم الحفظ ✓');return true;
       }catch(e){
         popup(e&&e.code==='permission-denied'?'رفضت قاعدة البيانات الحفظ؛ تأكد أنك داخل ببريد المالك وأن قواعد platform/coupons منشورة.':
-          'تعذر الحفظ ('+((e&&e.code)||'خطأ غير معروف')+')، أعد المحاولة.','لحظة من فضلك');
+          'تعذر الحفظ: '+ngErr(e)+'، أعد المحاولة.','لحظة من فضلك');
         return false;}
     }
     function renderAdmin(){
