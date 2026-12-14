@@ -2,21 +2,57 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
+    // ملاحظة: لا نشترط email_verified حتى لا يُقفل المالك خارجاً إن لم يوثّق
+    // بريده بعد؛ بعد توثيقه من Firebase Console يُضاف الشرط هنا.
     function isOwner() { return signedIn() && request.auth.token.email == 'halshuhiyb@gmail.com'; }
+    // جدول أسعار المنصة الرسمي (v1.5.0): شهري 29/59/99، أسبوعي round(شهري*0.32)،
+    // سنوي شهري*12 بخصم 25%. أي تغيير أسعار يلزم تحديث هذه الدالة ونشر القواعد.
+    function listPrice(tier, cycle) {
+      return tier == 'basic'  ? (cycle == 'weekly' ? 9  : cycle == 'yearly' ? 261 : 29)
+           : tier == 'silver' ? (cycle == 'weekly' ? 19 : cycle == 'yearly' ? 531 : 59)
+           : tier == 'gold'   ? (cycle == 'weekly' ? 32 : cycle == 'yearly' ? 891 : 99)
+           : 0;
+    }
+    function tierRank(tier) {
+      return tier == 'gold' ? 3 : tier == 'silver' ? 2 : tier == 'basic' ? 1 : 0;
+    }
+    // مبلغ مقبول: بلا كوبون يساوي سعر القائمة (أو فرق الترقية النسبية) تماماً،
+    // وبكوبون لا يقل عن 10% منه ولا يتجاوزه (نسبة الكوبون نفسها يتحقق منها
+    // المالك عند الاعتماد، لأن القواعد لا تستطيع البحث داخل قائمة الأكواد).
+    function amountOk(amount, expected, promoCode) {
+      return promoCode == '' ? amount == expected
+        : (amount >= math.ceil(expected * 0.1) && amount <= expected);
+    }
     match /tenants/{uid} {
-      allow read, create, update: if signedIn() && (request.auth.uid == uid || isOwner());
+      allow read: if signedIn() && (request.auth.uid == uid || isOwner());
+      // إنشاء المشترك: حقول بيضاء فقط، ولا هدية ولا صلاحية ولا أرشفة ذاتية
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['email','state','updatedAt','subscriptionNo','mobile','fullName','marketingConsent','freeTier','freeTierActivated','freeActivatedAt','createdAt'])
+        && request.resource.data.email == request.auth.token.email
+        && (!('freeTier' in request.resource.data) || request.resource.data.freeTier == 'free')
+        && (!('state' in request.resource.data) || (request.resource.data.state is string && request.resource.data.state.size() <= 800000));
+      // تحديث المشترك: حقوله المسموحة فقط، وحقول الهدية/الأرشفة/الصلاحيات
+      // لا تتغير إلا بيد المالك (إغلاق الهدية الذاتية v1.5.0)
+      allow update: if isOwner()
+        || (signedIn() && request.auth.uid == uid
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['email','state','updatedAt','subscriptionNo','mobile','fullName','marketingConsent','freeTier','freeTierActivated','freeActivatedAt','createdAt'])
+          && request.resource.data.email == request.auth.token.email
+          && (!('freeTier' in request.resource.data) || request.resource.data.freeTier == 'free')
+          && (!('state' in request.resource.data) || (request.resource.data.state is string && request.resource.data.state.size() <= 800000)));
       allow delete: if false;
     }
     match /payments/{id} {
       allow create: if signedIn()
         && request.resource.data.uid == request.auth.uid
+        && request.resource.data.email == request.auth.token.email
         && request.resource.data.status == 'pending'
         && request.resource.data.keys().hasOnly(['uid','email','invoiceId','tier','tierName','cycle','amount','promoCode','durationDays','kind','fromTier','fromTierName','remainingDays','cycleDays','currentPrice','targetPrice','upgradeExpiresAt','receipt','subscriptionNo','status','createdAt'])
         && request.resource.data.amount is number
-        && request.resource.data.amount > 0 && request.resource.data.amount <= 10000
         && request.resource.data.tier in ['basic','silver','gold']
         && request.resource.data.cycle in ['weekly','monthly','yearly']
-        && request.resource.data.durationDays in [7,30,365]
+        && request.resource.data.durationDays == (request.resource.data.cycle == 'weekly' ? 7 : request.resource.data.cycle == 'yearly' ? 365 : 30)
+        && request.resource.data.promoCode is string && request.resource.data.promoCode.size() <= 40
         && request.resource.data.receipt is string
         && (request.resource.data.receipt.size() == 0
             || (request.resource.data.receipt.size() > 100
@@ -24,16 +60,30 @@ service cloud.firestore {
         && (!('subscriptionNo' in request.resource.data)
             || (request.resource.data.subscriptionNo is string
                 && request.resource.data.subscriptionNo.size() <= 20))
-        && (!('kind' in request.resource.data) || request.resource.data.kind in ['subscription','upgrade_proration'])
-        && (!('fromTierName' in request.resource.data) || (request.resource.data.fromTierName is string && request.resource.data.fromTierName.size() <= 60))
-        && (!('fromTier' in request.resource.data) || request.resource.data.fromTier in ['','free','basic','silver','gold'])
-        && (!('remainingDays' in request.resource.data) || (request.resource.data.remainingDays is number && request.resource.data.remainingDays >= 0 && request.resource.data.remainingDays <= 365))
-        && (!('cycleDays' in request.resource.data) || request.resource.data.cycleDays in [0,7,30,365])
-        && (!('currentPrice' in request.resource.data) || (request.resource.data.currentPrice is number && request.resource.data.currentPrice >= 0 && request.resource.data.currentPrice <= 10000))
-        && (!('targetPrice' in request.resource.data) || (request.resource.data.targetPrice is number && request.resource.data.targetPrice >= 0 && request.resource.data.targetPrice <= 10000))
-        && (!('upgradeExpiresAt' in request.resource.data) || (request.resource.data.upgradeExpiresAt is string && request.resource.data.upgradeExpiresAt.size() <= 40))
         && request.resource.data.invoiceId is string
-        && request.resource.data.invoiceId.size() <= 40;
+        && request.resource.data.invoiceId.size() <= 40
+        && (
+          // اشتراك/تجديد عادي: المبلغ مقابل جدول الأسعار
+          ((!('kind' in request.resource.data) || request.resource.data.kind == 'subscription')
+            && amountOk(request.resource.data.amount,
+                        listPrice(request.resource.data.tier, request.resource.data.cycle),
+                        request.resource.data.promoCode))
+          ||
+          // ترقية نسبية: أسعار الحالية والأعلى من الجدول، والفرق محسوب خادمياً
+          (request.resource.data.kind == 'upgrade_proration'
+            && request.resource.data.fromTier in ['basic','silver','gold']
+            && tierRank(request.resource.data.tier) > tierRank(request.resource.data.fromTier)
+            && request.resource.data.currentPrice == listPrice(request.resource.data.fromTier, request.resource.data.cycle)
+            && request.resource.data.targetPrice == listPrice(request.resource.data.tier, request.resource.data.cycle)
+            && request.resource.data.cycleDays == request.resource.data.durationDays
+            && request.resource.data.remainingDays is number
+            && request.resource.data.remainingDays >= 1
+            && request.resource.data.remainingDays <= request.resource.data.cycleDays
+            && amountOk(request.resource.data.amount,
+                        math.max(1, math.round((request.resource.data.targetPrice - request.resource.data.currentPrice)
+                          * request.resource.data.remainingDays / request.resource.data.cycleDays)),
+                        request.resource.data.promoCode))
+        );
       allow read: if signedIn() && (resource.data.uid == request.auth.uid || isOwner());
       allow update: if isOwner();
       allow delete: if false;
@@ -41,6 +91,7 @@ service cloud.firestore {
     match /refundRequests/{id} {
       allow create: if signedIn()
         && request.resource.data.uid == request.auth.uid
+        && request.resource.data.email == request.auth.token.email
         && request.resource.data.status == 'pending'
         && request.resource.data.keys().hasOnly(['uid','email','paymentId','invoiceId','amount','type','reason','status','createdAt'])
         && request.resource.data.type in ['refund','compensation','cancel']
@@ -53,12 +104,23 @@ service cloud.firestore {
       allow delete: if false;
     }
     match /financeAudit/{id} {
+      // مربوط بهوية الدخول وأنواع إجراءات معروفة فقط (v1.5.0)
       allow create: if signedIn()
         && request.resource.data.uid == request.auth.uid
+        && request.resource.data.email == request.auth.token.email
         && request.resource.data.keys().hasOnly(['uid','email','action','ref','amount','at'])
-        && request.resource.data.action is string
-        && request.resource.data.action.size() <= 60
-        && request.resource.data.amount is number;
+        && request.resource.data.at == request.time
+        && request.resource.data.ref is string && request.resource.data.ref.size() <= 80
+        && request.resource.data.amount is number
+        && request.resource.data.amount >= -100000 && request.resource.data.amount <= 100000
+        && (request.resource.data.action in [
+              'payment_submitted','upgrade_proration_submitted','payment_approved',
+              'upgrade_proration_approved','payment_rejected','payment_duplicate_rejected',
+              'refund_requested','compensation_requested','cancel_requested',
+              'refund_refunded','compensation_compensated','cancel_cancelled',
+              'refund_rejected','compensation_rejected','cancel_rejected',
+              'gift_upgrade','ledger_reversal','journal_reversal']
+            || request.resource.data.action.matches('compensation_extension_[0-9]+d'));
       allow read: if isOwner();
       allow update, delete: if false;
     }
