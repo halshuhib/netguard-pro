@@ -1782,7 +1782,7 @@
               </h3>
               <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300">+7 أيام مجانية لكل دعوة</span>
             </div>
-            <p class="text-xs text-slate-300 leading-relaxed">شارك رابط دعوتك الخاص مع عائلتك وأصدقائك، وعند اشتراك كل صديق تحصل تلقائياً على <strong>7 أيام مجانية</strong> تُضاف لرصيد اشتراكك.</p>
+            <p class="text-xs text-slate-300 leading-relaxed">كيف تستفيد؟ ١) انسخ رابط دعوتك الخاص وشاركه. ٢) يسجّل صديقك حسابه من رابطك فيرتبط بك تلقائياً. ٣) بعد أن يشترك صديقك بباقة مدفوعة ويعتمد مالك المنصة دفعه، تُضاف <strong>7 أيام مجانية</strong> لاشتراكك تلقائياً. التسجيل المجاني وحده لا يمنح مكافأة، ولا تُحتسب إحالة نفسك أو تكرار الصديق نفسه.</p>
             <div class="flex items-center gap-2">
               <input id="referralLinkInput" type="text" readonly value="" placeholder="يظهر بعد تسجيل الدخول" class="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-cyan-300 text-xs font-mono" />
               <button type="button" id="copyReferralBtn" class="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs shrink-0">نسخ الرابط</button>
@@ -1790,11 +1790,11 @@
             <div class="grid grid-cols-2 gap-3 text-center">
               <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800">
                 <span class="block text-xs text-slate-400">الأصدقاء المدعوون</span>
-                <strong id="referralInvitedCount" class="text-xl font-bold text-white">3</strong>
+                <strong id="referralInvitedCount" class="text-xl font-bold text-white">0</strong>
               </div>
               <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800">
                 <span class="block text-xs text-slate-400">الأيام المجانية المكتسبة</span>
-                <strong id="referralFreeDays" class="text-xl font-bold text-emerald-400">21 يوم</strong>
+                <strong id="referralFreeDays" class="text-xl font-bold text-emerald-400">0 يوم</strong>
               </div>
             </div>
           </div>
@@ -2098,6 +2098,14 @@
         </div>
         <p id="subsSummary" class="text-xs text-cyan-200 font-bold leading-6"></p>
         <div id="subsList" class="space-y-3">جارٍ التحميل…</div>
+        <div class="glass-card rounded-2xl p-5 border border-emerald-500/30 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="font-bold text-white">🎁 سجل الإحالات ومكافآتها</h3>
+            <button id="referralLogReload" type="button" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-100 font-bold text-xs border border-slate-600">🔄 تحديث</button>
+          </div>
+          <p class="text-xs text-slate-400">كل مدعو سجّل من رابط محيله، وحالته: بانتظار اشتراك مدفوع معتمد، أو مُنحت مكافأة 7 أيام للمحيل بعد الاعتماد.</p>
+          <div id="referralLogList" class="space-y-2 text-sm text-slate-300">جارٍ التحميل…</div>
+        </div>
       </section>
 
 
@@ -3296,7 +3304,8 @@
       if(u.email===window.NG_OWNER_EMAIL){ state.currentAccount='provider';
         try{ await ngRenderPendingPayments(); }catch(e){ console.warn('pending payments',e&&e.code); }
         try{ await ngRenderRefundRequests(); }catch(e){ console.warn('refund requests',e&&e.code); }
-        try{ await ngSyncRevenueLedger(); }catch(e){ console.warn('revenue',e&&e.code); } }
+        try{ await ngSyncRevenueLedger(); }catch(e){ console.warn('revenue',e&&e.code); }
+        try{ await ngRenderReferralLog(); }catch(e){ console.warn('referrals',e&&e.code); } }
       else if(!window.__ngApprovedTier) state.currentAccount='free';
       if(typeof applyAccountUI==='function') applyAccountUI();
       if(typeof renderPublicLanding==='function') renderPublicLanding();
@@ -3508,6 +3517,118 @@
         .then(()=>showToast('نُسخ رقم اشتراكك '+no+' 🌿','رقم الاشتراك'))
         .catch(()=>showToast('رقم اشتراكك: '+no,'رقم الاشتراك')); }
     window.ngCopySubNo=ngCopySubNo;
+    // v1.7.2: برنامج إحالة حقيقي — رابط حصن الشبكة برمز فريد لكل مشترك،
+    // المدعو يرتبط بالمحيل عند إنشاء حسابه، والمكافأة 7 أيام تمديد بعد
+    // اعتماد اشتراكه المدفوع فقط. لا عدّادات وهمية ولا إحالة ذاتية أو مكررة.
+    function ngReferralCode(uid){ const n=ngSubscriptionNo(uid); return n?n.replace(/^HS-/,'REF-'):''; }
+    window.ngReferralCode=ngReferralCode;
+    function ngCaptureReferral(){ try{
+      const ref=new URLSearchParams(location.search).get('ref')||'';
+      if(/^REF-[A-Z0-9]{5}-[A-Z0-9]{5}$/.test(ref)) localStorage.setItem('ng_ref_code',ref);
+    }catch(e){} }
+    window.ngCaptureReferral=ngCaptureReferral; ngCaptureReferral();
+    async function ngEnsureReferralCode(u){
+      if(!u) return '';
+      let code=ngReferralCode(u.uid);
+      try{ const db=firebase.firestore();
+        let doc=await db.collection('referralCodes').doc(code).get();
+        if(doc.exists&&doc.data().uid!==u.uid){ code=code+'-'+String(u.uid).slice(0,3).toUpperCase();
+          doc=await db.collection('referralCodes').doc(code).get(); }
+        if(!doc.exists) await db.collection('referralCodes').doc(code)
+          .set({uid:u.uid,code:code,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+      }catch(e){ console.warn('referral code',e&&e.code); }
+      window.__ngRefCode=code; return code;
+    }
+    window.ngEnsureReferralCode=ngEnsureReferralCode;
+    async function ngLinkReferral(u){
+      if(!u||u.email===window.NG_OWNER_EMAIL) return false;
+      let code=''; try{ code=localStorage.getItem('ng_ref_code')||''; }catch(e){}
+      if(!code||code===ngReferralCode(u.uid)){ try{localStorage.removeItem('ng_ref_code');}catch(e){} return false; }
+      try{ const db=firebase.firestore();
+        const codeDoc=await db.collection('referralCodes').doc(code).get();
+        if(!codeDoc.exists||codeDoc.data().uid===u.uid){ try{localStorage.removeItem('ng_ref_code');}catch(e){} return false; }
+        const mine=await db.collection('referrals').doc(u.uid).get();
+        if(!mine.exists) await db.collection('referrals').doc(u.uid).set({
+          referrerUid:codeDoc.data().uid,referrerCode:code,
+          inviteeUid:u.uid,inviteeEmail:u.email,status:'registered',
+          createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+        try{localStorage.removeItem('ng_ref_code');}catch(e){}
+        return true;
+      }catch(e){ console.warn('referral link',e&&e.code); return false; }
+    }
+    window.ngLinkReferral=ngLinkReferral;
+    async function ngReferralStats(u){
+      const out={invited:0,rewarded:0,days:0}; if(!u) return out;
+      try{ const snap=await firebase.firestore().collection('referrals')
+          .where('referrerUid','==',u.uid).get();
+        snap.forEach(d=>{ out.invited++; if(d.data().status==='rewarded'){out.rewarded++;out.days+=Number(d.data().rewardDays)||7;} });
+      }catch(e){ console.warn('referral stats',e&&e.code); }
+      return out;
+    }
+    window.ngReferralStats=ngReferralStats;
+    // تُستدعى بعد اعتماد دفع المدعو فقط: تمديد 7 أيام للمحيل مرة واحدة
+    async function ngRewardReferral(paymentId,p){
+      try{
+        const me=firebase.auth().currentUser;
+        if(!me||me.email!==window.NG_OWNER_EMAIL||!p||!p.uid) return 0;
+        const db=firebase.firestore();
+        const rDoc=await db.collection('referrals').doc(p.uid).get();
+        if(!rDoc.exists) return 0;
+        const r=rDoc.data();
+        if(r.status!=='registered'||!r.referrerUid||r.referrerUid===p.uid) return 0;
+        let tier='basic',base=Date.now();
+        try{ const pays=await db.collection('payments').where('uid','==',r.referrerUid).get();
+          pays.forEach(pd=>{ const x=pd.data();
+            if((x.status==='approved'||x.status==='cancelled')&&x.expiresAt){
+              const e=new Date(x.expiresAt).getTime()+(Number(x.extensionDays)||0)*86400000;
+              if(e>base){base=e;tier=x.tier||tier;} } }); }catch(e){}
+        try{ const td=await db.collection('tenants').doc(r.referrerUid).get();
+          const g=td.exists?td.data().giftSubscription:null;
+          const gExp=g&&g.expiresAt?new Date(g.expiresAt).getTime():0;
+          if(g&&g.tier&&gExp>base){base=gExp;tier=g.tier;} }catch(e){}
+        const now=new Date(),expD=new Date(base+7*86400000);
+        const monthly=(typeof state!=='undefined'&&state.pricing&&state.pricing[tier])?Number(state.pricing[tier].monthly||0):0;
+        const giftId='REF-'+now.getTime().toString(36).toUpperCase();
+        const gift={id:giftId,tier:tier,tierName:(state.pricing[tier]&&state.pricing[tier].name)||tier,
+          days:7,reason:'referral',reasonLabel:'مكافأة إحالة',note:'دعوت صديقاً واشترك بباقة مدفوعة معتمدة',
+          value:Math.round(monthly*7/30*100)/100,grantedAt:now.toISOString(),expiresAt:expD.toISOString(),
+          grantedBy:me.email,subscriptionNo:ngSubscriptionNo(r.referrerUid),email:''};
+        await db.collection('tenants').doc(r.referrerUid).set({
+          giftSubscription:gift,
+          giftUpgrades:firebase.firestore.FieldValue.arrayUnion(gift),
+          giftNotice:{text:'🎁 مكافأة إحالة: أُضيفت 7 أيام لاشتراكك حتى '+expD.toLocaleDateString('ar-SA')+' لأن صديقاً دعوته اشترك بباقة مدفوعة معتمدة 🌿',
+            at:now.toISOString(),giftId:giftId}},{merge:true});
+        await rDoc.ref.update({status:'rewarded',rewardDays:7,paymentId:String(paymentId||''),
+          invoiceId:String(p.invoiceId||''),rewardedAt:firebase.firestore.FieldValue.serverTimestamp()});
+        if(window.ngAudit)ngAudit('referral_reward',p.invoiceId||giftId,0);
+        showToast('🎁 مُنحت مكافأة إحالة 7 أيام للمحيل لأن المدعو اشترك بباقة مدفوعة معتمدة ✓','برنامج الإحالة');
+        return 1;
+      }catch(e){ showToast('اعتُمد الدفع، لكن تعذر منح مكافأة الإحالة: '+ngErr(e),'لحظة من فضلك'); return 0; }
+    }
+    window.ngRewardReferral=ngRewardReferral;
+    async function ngRenderReferralLog(){
+      const list=document.getElementById('referralLogList'); if(!list) return;
+      const me=firebase.auth().currentUser;
+      if(!me||me.email!==window.NG_OWNER_EMAIL){ list.textContent='سجل الإحالات للمالك فقط.'; return; }
+      list.textContent='جارٍ تحميل الإحالات…';
+      try{ const snap=await firebase.firestore().collection('referrals').limit(200).get();
+        const rows=[]; snap.forEach(d=>rows.push(d.data()));
+        rows.sort((a,b)=>String(b.createdAt&&b.createdAt.toDate?b.createdAt.toDate().toISOString():'')
+          .localeCompare(String(a.createdAt&&a.createdAt.toDate?a.createdAt.toDate().toISOString():'')));
+        if(!rows.length){ list.textContent='لا إحالات بعد 🌿 ستظهر هنا فور تسجيل مدعو من رابط محيله.'; return; }
+        list.innerHTML=rows.map(r=>{
+          const esc=x=>String(x==null?'':x).replace(/[<>&"]/g,'');
+          const when=r.createdAt&&r.createdAt.toDate?r.createdAt.toDate().toLocaleDateString('ar-SA'):'—';
+          const st=r.status==='rewarded'
+            ?'<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300">✅ مُنحت مكافأة 7 أيام</span>'
+            :'<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-300">⏳ بانتظار اشتراك مدفوع معتمد</span>';
+          return '<div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 flex flex-wrap items-center justify-between gap-2">'
+            +'<div><p class="font-bold text-white">'+esc(r.inviteeEmail||'مدعو')+'</p>'
+            +'<p class="text-[11px] text-slate-400">رمز المحيل: <span class="font-mono" dir="ltr">'+esc(r.referrerCode)+'</span> • سجّل في '+when+(r.invoiceId?' • فاتورة '+esc(r.invoiceId):'')+'</p></div>'+st+'</div>';
+        }).join('');
+      }catch(e){ list.textContent='تعذر تحميل سجل الإحالات: '+ngErr(e); }
+    }
+    window.ngRenderReferralLog=ngRenderReferralLog;
     function showToast(msg, title = 'إشعار النظام') {
       const overlay = document.getElementById('systemPopupOverlay');
       document.getElementById('popupTitle').textContent = title;
@@ -4983,14 +5104,26 @@
         }
       });
 
-      // Referral stats
-      const ref = state.referral || DEFAULT_STATE.referral;
+      // v1.7.2: إحالة حقيقية — رابط حصن الشبكة وعدّادات من البيانات أو صفر
       const refInput = document.getElementById('referralLinkInput');
-      if (refInput) refInput.value = `https://halshuhib.github.io/home-net/?ref=${ref.code}`;
       const invCnt = document.getElementById('referralInvitedCount');
-      if (invCnt) invCnt.textContent = ref.invitedCount;
       const freeDays = document.getElementById('referralFreeDays');
-      if (freeDays) freeDays.textContent = `${ref.freeDaysEarned} يوم`;
+      const refUser = firebase.auth().currentUser;
+      if (refInput) refInput.value = refUser
+        ? 'https://halshuhib.github.io/netguard-pro/?ref='+(window.__ngRefCode||ngReferralCode(refUser.uid)) : '';
+      if (invCnt) invCnt.textContent = '0';
+      if (freeDays) freeDays.textContent = '0 يوم';
+      if (refUser && (!window.__ngRefStatsAt || Date.now()-window.__ngRefStatsAt>15000)) {
+        window.__ngRefStatsAt = Date.now();
+        ngEnsureReferralCode(refUser).then(code=>{ if(refInput&&code)
+          refInput.value='https://halshuhib.github.io/netguard-pro/?ref='+code; });
+        ngReferralStats(refUser).then(st=>{
+          if (invCnt) invCnt.textContent = st.invited;
+          if (freeDays) freeDays.textContent = st.days+' يوم';
+          state.referral={code:window.__ngRefCode||ngReferralCode(refUser.uid),
+            invitedCount:st.invited,freeDaysEarned:st.days};
+        });
+      }
 
       // Invoices list
       const invList = document.getElementById('invoicesHistoryList');
@@ -5075,7 +5208,7 @@
           btn.addEventListener('click', () => {
             const c = state.promoCodes.find(x => x.code === btn.dataset.sharePromo);
             if (!c) return;
-            const shareUrl = `https://halshuhib.github.io/home-net/?promo=${encodeURIComponent(c.code)}`;
+            const shareUrl = `https://halshuhib.github.io/netguard-pro/?promo=${encodeURIComponent(c.code)}`;
             const postText = `خصم خاص ${c.discountPct}% لمتابعي ${c.influencer || 'حِصن الشبكة'} (${promoTargetLabel(c.targetTier)}) على اشتراك حِصن الشبكة!\nالكود: ${c.code}\nالرابط المباشر بالخصم:\n${shareUrl}`;
             navigator.clipboard?.writeText(postText).catch(() => {});
             showToast(`تم نسخ منشور ورابط الخصم المباشر للمشهور «${c.influencer || c.code}» (${c.platform || 'سوشيال ميديا'}) — جاهز للنشر فوراً!`, 'جاهز للنشر');
@@ -6715,10 +6848,11 @@
 
       // v1.7.0: لا تفعيل تلقائي لأي كود خصم — الافتراضي بلا خصم حتى يختار العميل بنفسه
 
+      document.getElementById('referralLogReload')?.addEventListener('click', () => { ngRenderReferralLog(); });
       document.getElementById('copyReferralBtn')?.addEventListener('click', () => {
         const val = document.getElementById('referralLinkInput').value;
         navigator.clipboard?.writeText(val).catch(() => {});
-        showToast('تم نسخ رابط الدعوة الخاص بك — شاركه مع أصدقائك لتحصل على 7 أيام مجانية لكل اشتراك.', 'رابط الإحالة');
+        showToast(val?'تم نسخ رابط دعوتك — شاركه، وبعد اعتماد اشتراك صديقك المدفوع تُضاف لك 7 أيام 🌿':'سجّل الدخول أولاً ليظهر رابط دعوتك الخاص 🌿', 'رابط الإحالة');
       });
 
       document.getElementById('addPromoForm')?.addEventListener('submit', e => {
@@ -6787,7 +6921,7 @@
         const pass=document.getElementById('authPassword').value;
         try{
           const cred=await firebase.auth().signInWithEmailAndPassword(email,pass);
-          await ngLoadCloudState(cred.user);
+          await ngLoadCloudState(cred.user); await ngLinkReferral(cred.user); await ngEnsureReferralCode(cred.user);
           state.currentAccount = cred.user.email===window.NG_OWNER_EMAIL ? 'provider' : 'free';
           saveState(); applyAccountUI(); closeModalEl('authLoginModal'); showPublicView(false);
           showToast('تم تسجيل الدخول بنجاح — أهلاً بك في حِصن الشبكة','تسجيل الدخول');
@@ -6812,6 +6946,7 @@
           const marketingConsent=!!(document.getElementById('regMarketingConsent')||{}).checked;
           await firebase.firestore().collection('tenants').doc(cred.user.uid).set(
             {email,mobile,fullName,marketingConsent,freeTier:'free',freeTierActivated:true,freeActivatedAt:firebase.firestore.FieldValue.serverTimestamp(),createdAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+          await ngLinkReferral(cred.user); await ngEnsureReferralCode(cred.user);
           state.currentAccount = email===window.NG_OWNER_EMAIL ? 'provider' : 'free';
           saveState(); applyAccountUI(); closeModalEl('registerModal'); showPublicView(false);
           showToast('مرحباً بك يا '+fullName+' — تم إنشاء حسابك وباقتك المجانية مفعلة تلقائياً ✓','تم إنشاء الحساب');
@@ -7376,7 +7511,7 @@
         showToast(`تم إرسال الحملة الدعائية «${title}» بنجاح إلى ${matched.length} مشترك عبر (${channel}).`, 'تم إرسال الحملة');
       });
 
-      window.APP_VERSION='1.7.1';
+      window.APP_VERSION='1.7.2';
       document.querySelectorAll('[data-app-version]').forEach(el=>{el.textContent='v'+window.APP_VERSION;});
       // حقل كود الخصم فارغ دائماً رغم ملء المتصفح التلقائي
       (function(){ var touched=new WeakSet();
@@ -7640,7 +7775,7 @@
                 showToast('هذا الطلب مكرر لنفس الباقة والفترة للطلب المعتمد '+(dupA.data.invoiceId||'')+'، فرُفض تلقائياً دون اعتماد مزدوج 🌿','طلب مكرر'); row.remove(); ngRenderPendingPayments(); if(window.ngReloadSubscriptions)window.ngReloadSubscriptions(); return; }
               await doc.ref.update({status:'approved',expiresAt,durationDays:dur,reviewedAt:firebase.firestore.FieldValue.serverTimestamp(),reviewedBy:firebase.auth().currentUser.email});
               const dupN=await window.ngRejectDuplicatePendings(doc.id,d);
-              ngAudit(isProration?'upgrade_proration_approved':'payment_approved',d.invoiceId,d.amount); ngSyncRevenueLedger();
+              ngAudit(isProration?'upgrade_proration_approved':'payment_approved',d.invoiceId,d.amount); ngSyncRevenueLedger(); await ngRewardReferral(doc.id,d);
               if(dupN) showToast('رُفض تلقائياً '+dupN+' طلب معلق مكرر لنفس الباقة والفترة بملاحظة «مكرر للطلب المعتمد» 🌿','طلبات مكررة');
               showToast('فُعّل اشتراك '+d.email+' في '+d.tierName+' حتى '+new Date(expiresAt).toLocaleDateString('ar-SA')+' 🌿','تم التفعيل'); row.remove(); ngRenderPendingPayments(); if(window.ngReloadSubscriptions)window.ngReloadSubscriptions(); }catch(e){okBtn.disabled=noBtn.disabled=false;showToast('تعذر الاعتماد: '+ngErr(e),'لحظة من فضلك');} };
             noBtn.onclick=async()=>{ const note=prompt('سبب الرفض ليصححه المشترك:'); if(note===null) return;
@@ -8762,6 +8897,7 @@
                 reviewedBy:firebase.auth().currentUser.email});
               var dupN=window.ngRejectDuplicatePendings?await window.ngRejectDuplicatePendings(p.id,p):0;
               if(window.ngAudit)ngAudit(isProration?'upgrade_proration_approved':'payment_approved',p.invoiceId,p.amount);
+              await ngRewardReferral(p.id,p);
               if(dupN)popup('رُفض تلقائياً '+dupN+' طلب معلق مكرر لنفس الباقة والفترة بملاحظة «مكرر للطلب المعتمد» 🌿','طلبات مكررة');
               popup('فُعّلت ترقية '+(c.name||c.email)+' إلى '+(p.tierName||TIERS[p.tier]||'')+' حتى '+fmt(ts(expiresAt))+' 🌿','تم التفعيل');
               closeDetail();load();
@@ -9137,6 +9273,7 @@
               reviewedBy:firebase.auth().currentUser.email});
             var dupN=window.ngRejectDuplicatePendings?await window.ngRejectDuplicatePendings(p.id,p):0;
             if(window.ngAudit)ngAudit(isProration?'upgrade_proration_approved':'payment_approved',p.invoiceId,p.amount);
+              await ngRewardReferral(p.id,p);
             if(dupN)popup('رُفض تلقائياً '+dupN+' طلب معلق مكرر لنفس الباقة والفترة بملاحظة «مكرر للطلب المعتمد» 🌿','طلبات مكررة');
             popup('فُعّلت ترقية '+(r.name||r.email)+' إلى '+(p.tierName||TIERS[p.tier]||'')+' حتى '+fmt(ts(expiresAt))+' 🌿','تم التفعيل');
             closeDetail();load();
