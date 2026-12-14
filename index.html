@@ -1017,7 +1017,7 @@
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <button type="button" id="ngAssistantLinkBtn" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm">🔗 اربط شبكتي تلقائياً</button>
-            <a href="https://halshuhib.github.io/netguard-pro/?v=163" target="_blank" rel="noopener" class="px-4 py-2 rounded-xl bg-slate-800 border border-cyan-500/50 text-cyan-200 font-bold text-sm">🌐 افتح المنصة (رابط احتياطي)</a>
+            <a href="https://halshuhib.github.io/netguard-pro/?v=164" target="_blank" rel="noopener" class="px-4 py-2 rounded-xl bg-slate-800 border border-cyan-500/50 text-cyan-200 font-bold text-sm">🌐 افتح المنصة (رابط احتياطي)</a>
             <label class="px-4 py-2 rounded-xl bg-slate-800 border border-slate-600 text-slate-100 font-bold text-sm cursor-pointer">📥 استيراد يدوي (احتياطي)
               <input type="file" id="ngAssistantImport" accept=".json,application/json" class="hidden" />
             </label>
@@ -3309,6 +3309,32 @@
     // تُزال الأجهزة الافتراضية الوهمية المزروعة سابقاً من أي حالة محفوظة
     // (محلية أو سحابية) عند التحميل، ولا يُعرض استهلاك/سرعة لم يُقَس.
     const NG_SEED_MACS=['A4:83:E7:21:9B:01','BC:92:6B:44:10:C2','D8:F1:5B:99:20:E4','40:A2:DB:77:03:11','7C:2A:31:55:8E:90','FE:11:9A:02:4C:77'];
+    // v1.6.4: فحص المساعد يربط الشبكة فعلاً، فيظهر مودمها/نقطة اتصالها
+    // في «أجهزة المودم» بسجل حقيقي مشتق من الفحص نفسه — بلا قيم وهمية،
+    // ولحسابات ربطت سابقاً يُشتق عند التحميل دون إعادة ربط.
+    function ngEnsureAssistantModem(st){
+      if(!st||typeof st!=='object')return st;
+      const dn=st.discoveredNetwork;
+      if(!dn||typeof dn!=='object')return st;
+      const ssid=String(dn.ssid||'').trim(), gw=String(dn.gatewayIp||dn.gateway||'').trim();
+      if(!ssid&&!gw)return st;
+      if(!Array.isArray(st.modems))st.modems=[];
+      const id='modem_assistant_'+(gw||ssid).replace(/[^A-Za-z0-9]+/g,'_');
+      const brand=String(dn.modemBrand||'').trim(), model=String(dn.modemModel||'').trim();
+      const count=Array.isArray(dn.devices)?dn.devices.length:(Array.isArray(st.devices)?st.devices.length:0);
+      let m=st.modems.find(x=>x&&x.id===id)||st.modems.find(x=>x&&x.source==='assistant');
+      if(!m){m={id:id};st.modems.unshift(m);}
+      m.id=id; m.source='assistant';
+      m.label=ssid||('بوابة الشبكة '+gw);
+      m.ssid=ssid; m.ip=gw;
+      m.model=[brand,model].filter(Boolean).join(' ')||'لم يتعرف المساعد على الطراز بعد';
+      m.status='linked'; m.mode='assistant';
+      m.signal=String(dn.signal||'').trim();
+      m.deviceCount=count;
+      m.lastScanAt=String(dn.scannedAt||'');
+      if(!st.modems.some(x=>x&&x.active))m.active=true;
+      return st;
+    }
     function ngSanitizeDevices(st){
       if(!st||typeof st!=='object')return st;
       const norm=m=>String(m||'').toUpperCase().replace(/-/g,':');
@@ -3332,6 +3358,7 @@
       // v1.6.3 مسح شامل: لا قيمة وهمية — تُزال المزروعات القديمة من
       // المحفوظ، ويبقى ما أضافه المستخدم فعلاً وبيانات ربطه الحقيقية
       st.modems=(Array.isArray(st.modems)?st.modems:[]).filter(m=>m&&!['NG-8245-SA','NG-1553-SA'].includes(m.pairingCode));
+      ngEnsureAssistantModem(st);
       st.ads=(Array.isArray(st.ads)?st.ads:[]).filter(a=>a&&!['ad1','ad2'].includes(a.id)&&!/example\.com/.test(String(a.link||'')));
       const seedHits={adult:412,ads:620,phishing:148,games:54,social:32,video:18};
       (Array.isArray(st.filterCategories)?st.filterCategories:[]).forEach(c=>{if(c&&seedHits[c.id]===c.hits)c.hits=0;});
@@ -5960,8 +5987,36 @@
         return;
       }
 
+      const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
       grid.innerHTML = state.modems.map((m, idx) => {
         const overQuota = maxModems < 999 && idx >= maxModems;
+        if (m.source === 'assistant') {
+          const when = m.lastScanAt ? new Date(m.lastScanAt).toLocaleString('ar-SA') : '';
+          return `
+          <div class="glass-card rounded-2xl p-5 space-y-3 border ${m.active ? 'border-cyan-500/60' : 'border-slate-800'}">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                  <h3 class="font-bold text-white text-base">${esc(m.label)}</h3>
+                  ${m.active ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 font-bold">النشط حالياً</span>' : ''}
+                </div>
+                <p class="text-xs text-slate-400 mt-0.5">${esc(m.model)}${m.ip ? ` • بوابة الشبكة <span class="font-mono text-cyan-400">${esc(m.ip)}</span>` : ''}</p>
+              </div>
+              <span class="text-[11px] font-bold px-2.5 py-1 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300">مرتبط بالمساعد ✓</span>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 space-y-2 text-xs">
+              <div class="flex items-center justify-between"><span class="text-slate-400">الأجهزة المكتشفة:</span><strong class="text-white">${Number(m.deviceCount)||0} جهازاً</strong></div>
+              ${m.signal ? `<div class="flex items-center justify-between"><span class="text-slate-400">قوة الإشارة عند الفحص:</span><strong class="text-white">${esc(m.signal)}</strong></div>` : ''}
+              ${when ? `<div class="flex items-center justify-between gap-2"><span class="text-slate-400">آخر فحص:</span><strong class="text-white">${esc(when)}</strong></div>` : ''}
+              <p class="text-slate-400">بيانات حقيقية من مساعد ويندوز على جهازك. لإعادة الفحص شغّل المساعد مجدداً من تبويب الأجهزة المدعومة.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              <button data-assistant-devices class="flex-1 py-2 rounded-xl text-xs font-bold bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-500/40">عرض أجهزة هذه الشبكة</button>
+              <button data-assistant-rescan class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold">إعادة الفحص بالمساعد</button>
+            </div>
+          </div>`;
+        }
         return `
           <div class="glass-card rounded-2xl p-5 space-y-3 border ${m.active ? 'border-cyan-500/60' : 'border-slate-800'} ${overQuota ? 'opacity-60' : ''}">
             <div class="flex items-start justify-between gap-2">
@@ -6014,6 +6069,12 @@
         `;
       }).join('');
 
+      grid.querySelectorAll('[data-assistant-devices]').forEach(btn => {
+        btn.addEventListener('click', () => switchTab('devices'));
+      });
+      grid.querySelectorAll('[data-assistant-rescan]').forEach(btn => {
+        btn.addEventListener('click', () => switchTab('supported'));
+      });
       grid.querySelectorAll('[data-copy-pair]').forEach(btn => {
         btn.addEventListener('click', () => copyTextSafe(`python بوابة حِصن الشبكة المحلية --pair ${btn.dataset.copyPair}`, 'أمر ورمز الربط'));
       });
@@ -7205,7 +7266,7 @@
         showToast(`تم إرسال الحملة الدعائية «${title}» بنجاح إلى ${matched.length} مشترك عبر (${channel}).`, 'تم إرسال الحملة');
       });
 
-      window.APP_VERSION='1.6.3';
+      window.APP_VERSION='1.6.4';
       document.querySelectorAll('[data-app-version]').forEach(el=>{el.textContent='v'+window.APP_VERSION;});
       // حقل كود الخصم فارغ دائماً رغم ملء المتصفح التلقائي
       (function(){ var touched=new WeakSet();
@@ -10220,7 +10281,9 @@
         if(found){found.ip=d.ip||found.ip;found.status='online';found.source='assistant';found.lastSeenAt=data.scannedAt||found.lastSeenAt||'';if(!(typeof found.usedGb==='number'&&found.usedGb>0))found.usedGb=null;if(!(typeof found.limitMbps==='number'&&found.limitMbps>0))found.limitMbps=null;if(d.name&&!found.name)found.name=d.name;updated++;}
         else{state.devices.push({id:'dev_'+mac.replace(/:/g,''),name:d.name||('جهاز '+(d.ip||'')),personName:'',ip:d.ip||'',mac:mac,group:d.role==='gateway'?'home':'family',status:'online',limitMbps:null,usedGb:null,source:'assistant',lastSeenAt:data.scannedAt||''});added++;}
       });
+      if(typeof ngEnsureAssistantModem==='function')ngEnsureAssistantModem(state);
       saveState();if(typeof renderDevices==='function')renderDevices();
+      if(typeof renderModems==='function')renderModems();
       return {added:added,updated:updated};
     }
     function wireImport() {
@@ -10357,7 +10420,7 @@
             createdAt:firebase.firestore.FieldValue.serverTimestamp(),
             expiresAt:firebase.firestore.Timestamp.fromDate(expires)
           });
-          var resp=await fetch('assistant/hisn-assistant.bat?v=163',{cache:'no-store'});
+          var resp=await fetch('assistant/hisn-assistant.bat?v=164',{cache:'no-store'});
           if(!resp.ok)throw new Error('download-template');
           var tpl=await resp.text();
           if(tpl.indexOf('__HISN_LINK_CODE__')<0)throw new Error('download-template');
