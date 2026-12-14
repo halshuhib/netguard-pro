@@ -119,7 +119,7 @@ service cloud.firestore {
               'refund_requested','compensation_requested','cancel_requested',
               'refund_refunded','compensation_compensated','cancel_cancelled',
               'refund_rejected','compensation_rejected','cancel_rejected',
-              'gift_upgrade','ledger_reversal','journal_reversal']
+              'gift_upgrade','ledger_reversal','journal_reversal','data_reset','data_restore']
             || request.resource.data.action.matches('compensation_extension_[0-9]+d'));
       allow read: if isOwner();
       allow update, delete: if false;
