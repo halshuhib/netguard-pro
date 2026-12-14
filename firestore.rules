@@ -50,6 +50,29 @@ service cloud.firestore {
       allow read: if isOwner();
       allow update, delete: if false;
     }
+    match /feedback/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['name','email','mobile','type','message','status','uid','accountEmail','createdAt'])
+        && request.resource.data.status == 'new'
+        && request.resource.data.type in ['general','bug','suggestion','billing','praise']
+        && request.resource.data.name is string && request.resource.data.name.size() <= 80
+        && request.resource.data.email is string && request.resource.data.email.size() <= 120
+        && request.resource.data.mobile is string && request.resource.data.mobile.size() <= 20
+        && request.resource.data.message is string
+        && request.resource.data.message.size() >= 5
+        && request.resource.data.message.size() <= 1000
+        && request.resource.data.uid is string && request.resource.data.uid.size() <= 128
+        && request.resource.data.accountEmail is string && request.resource.data.accountEmail.size() <= 120
+        && (request.auth == null
+            ? request.resource.data.uid == '' && request.resource.data.accountEmail == ''
+            : request.resource.data.uid == request.auth.uid
+              && request.resource.data.accountEmail == request.auth.token.email)
+        && request.resource.data.createdAt == request.time;
+      allow read: if isOwner();
+      allow update: if isOwner()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','updatedAt','reviewedBy'])
+        && request.resource.data.status in ['new','processing','replied','archived'];
+      allow delete: if false;
+    }
     match /platform/paymentSettings {
       allow read: if signedIn();
       allow write: if isOwner();

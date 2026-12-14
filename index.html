@@ -176,7 +176,7 @@
         </div>
 
         <div class="flex items-center gap-2">
-          <span class="text-xs text-slate-400 font-bold" data-app-version>v1.4.2</span><button id="pubRefreshBtn" class="p-2 rounded-xl bg-slate-900 text-cyan-300 font-bold border border-slate-700/80" title="تحديث">🔄</button><button id="pubThemeCycleBtn" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 text-xs font-bold flex items-center gap-1.5 border border-slate-700/80 transition" title="تبديل الثيم">
+          <span class="text-xs text-slate-400 font-bold" data-app-version>v1.4.4</span><button id="pubRefreshBtn" class="p-2 rounded-xl bg-slate-900 text-cyan-300 font-bold border border-slate-700/80" title="تحديث">🔄</button><button id="pubThemeCycleBtn" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 text-xs font-bold flex items-center gap-1.5 border border-slate-700/80 transition" title="تبديل الثيم">
             <i data-lucide="palette" class="w-4 h-4"></i>
             <span class="hidden sm:inline">الثيم</span>
           </button>
@@ -466,6 +466,10 @@
     <!-- Minimalist Footer -->
     <footer class="border-t border-slate-800/80 py-5 px-4 text-center text-xs text-slate-400">
       &copy; 2026 <strong class="text-white">حِصن الشبكة (NetGuard Pro)</strong> • تصميم وتطوير: <strong class="text-cyan-400">حسين يوسف الشهيب</strong>
+      <div class="mt-3 flex flex-wrap items-center justify-center gap-2">
+        <button type="button" data-ng-feedback-open class="px-4 py-2 rounded-xl bg-cyan-500/15 border border-cyan-400/40 text-cyan-200 font-bold">💬 أرسل ملاحظة</button>
+        <a href="mailto:halshuhiyb@gmail.com?subject=%D9%85%D9%84%D8%A7%D8%AD%D8%B8%D8%A9%20%D8%B9%D9%84%D9%89%20%D8%AD%D9%90%D8%B5%D9%86%20%D8%A7%D9%84%D8%B4%D8%A8%D9%83%D8%A9" class="px-4 py-2 rounded-xl bg-slate-800 border border-slate-700 text-slate-200 font-bold">✉️ راسلنا بالبريد</a>
+      </div>
     </footer>
   </div>
 
@@ -511,7 +515,7 @@
       <div class="flex items-center gap-2 sm:gap-3">
         <div class="flex items-center gap-2 bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5">
           <i data-lucide="crown" class="w-4 h-4 text-amber-400 shrink-0"></i>
-          <span class="text-xs text-slate-400" title="رقم الإصدار" data-app-version>v1.4.2</span><button id="refreshAppBtn" class="text-cyan-300 font-bold" title="تحديث">🔄</button><span id="currentUserLabel" class="text-xs sm:text-sm font-bold text-slate-100">زائر</span>
+          <span class="text-xs text-slate-400" title="رقم الإصدار" data-app-version>v1.4.4</span><button id="refreshAppBtn" class="text-cyan-300 font-bold" title="تحديث">🔄</button><span id="currentUserLabel" class="text-xs sm:text-sm font-bold text-slate-100">زائر</span>
         </div>
         <button id="logoutBtn" class="hidden px-3 py-2 rounded-xl bg-rose-900/60 hover:bg-rose-800 text-rose-200 text-xs sm:text-sm font-bold items-center gap-1.5 border border-rose-700 transition" title="تسجيل الخروج">
           <i data-lucide="log-out" class="w-4 h-4"></i><span>خروج</span>
@@ -2262,6 +2266,10 @@
             <button type="button" data-toggle-pass="regPassword" class="pass-eye-btn absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"><i data-lucide="eye" class="w-4 h-4"></i></button>
           </div>
         </div>
+        <label class="flex items-start gap-2 text-xs text-slate-300 leading-6 cursor-pointer">
+          <input id="regMarketingConsent" type="checkbox" class="mt-1 accent-cyan-400">
+          <span>أوافق على استلام العروض والخدمات الجديدة من حِصن الشبكة بالبريد أو واتساب (اختياري، ويمكنك إلغاؤه لاحقاً من إعدادات حسابك).</span>
+        </label>
         <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition">
           إنشاء الحساب والبدء
         </button>
@@ -2305,6 +2313,10 @@
             <input id="loginEmail" name="ng-acc-email" type="email" value="" autocomplete="off" readonly placeholder="بريد حسابك المسجل" required class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm" />
           </div>
         </div>
+        <label class="flex items-start gap-2 text-xs text-slate-300 leading-6 cursor-pointer">
+          <input id="accMarketingConsent" type="checkbox" class="mt-1 accent-cyan-400">
+          <span>أوافق على استلام العروض والخدمات الجديدة بالبريد أو واتساب. ألغِ التحديد لإيقاف الرسائل الترويجية.</span>
+        </label>
         <p id="accProviderNote" class="hidden text-xs text-amber-300 bg-amber-500/10 border border-amber-500/20 rounded-xl p-2.5">
           حسابك مربوط بصلاحية مزود الخدمة واشتراك مجاني دائم لأعلى فئة (الذهبية).
         </p>
@@ -5909,8 +5921,9 @@
         try{
           const cred=await firebase.auth().createUserWithEmailAndPassword(email,pass);
           await cred.user.updateProfile({displayName:fullName});
+          const marketingConsent=!!(document.getElementById('regMarketingConsent')||{}).checked;
           await firebase.firestore().collection('tenants').doc(cred.user.uid).set(
-            {email,mobile,fullName,createdAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+            {email,mobile,fullName,marketingConsent,createdAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
           state.currentAccount = email===window.NG_OWNER_EMAIL ? 'provider' : 'free';
           saveState(); applyAccountUI(); closeModalEl('registerModal'); showPublicView(false);
           showToast('مرحباً بك يا '+fullName+' — تم إنشاء حسابك وتفعيل الباقة المجانية.','تم إنشاء الحساب');
@@ -6460,7 +6473,7 @@
         showToast(`تم إرسال الحملة الدعائية «${title}» بنجاح إلى ${matched.length} مشترك عبر (${channel}).`, 'تم إرسال الحملة');
       });
 
-      window.APP_VERSION='1.4.3';
+      window.APP_VERSION='1.4.4';
       document.querySelectorAll('[data-app-version]').forEach(el=>{el.textContent='v'+window.APP_VERSION;});
       ['regFullName','regMobile','regEmail','regPassword'].forEach(id=>{
         const el=document.getElementById(id); if(el) el.value=''; });
@@ -6850,6 +6863,401 @@
       renderGatewayPanel();
       applyAccountUI();
     });
+  </script>
+
+  <!-- Feedback inbox (v1.4.4): visitor/subscriber notes -> Firestore feedback; owner inbox in admin workspace -->
+  <button type="button" data-ng-feedback-open class="fixed bottom-4 left-4 z-40 px-4 py-2.5 rounded-full bg-cyan-500 text-slate-950 font-bold shadow-lg shadow-cyan-500/30 text-sm">💬 أرسل ملاحظة</button>
+  <div id="feedbackModal" class="hidden fixed inset-0 z-50 items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="feedbackTitle">
+    <div class="w-full max-w-lg max-h-[92vh] overflow-y-auto rounded-2xl bg-slate-900 border border-slate-700 p-5 space-y-3 text-right" dir="rtl">
+      <div class="flex items-center justify-between gap-3">
+        <h3 id="feedbackTitle" class="font-bold text-white text-lg">💬 أرسل ملاحظة</h3>
+        <button type="button" id="feedbackCloseBtn" class="px-3 py-1 rounded-lg bg-slate-800 text-slate-200 font-bold" aria-label="إغلاق">×</button>
+      </div>
+      <p class="text-xs text-slate-400 leading-6">تصل ملاحظتك إلى صندوق وارد مالك المنصة داخل النظام. الاسم ووسيلة الرد اختيارية، واترك بريداً أو جوالاً إن رغبت أن نرد عليك.</p>
+      <label class="block text-xs text-slate-300">الاسم (اختياري)
+        <input id="fbName" maxlength="80" autocomplete="off" class="mt-1 w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-slate-100" placeholder="اسمك الكريم">
+      </label>
+      <div class="grid sm:grid-cols-2 gap-3">
+        <label class="block text-xs text-slate-300">البريد للرد (اختياري)
+          <input id="fbEmail" type="email" maxlength="120" autocomplete="off" dir="ltr" class="mt-1 w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-slate-100 text-left" placeholder="name@example.com">
+        </label>
+        <label class="block text-xs text-slate-300">الجوال للرد واتساب (اختياري)
+          <input id="fbMobile" type="tel" maxlength="20" autocomplete="off" dir="ltr" class="mt-1 w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-slate-100 text-left" placeholder="05xxxxxxxx">
+        </label>
+      </div>
+      <label class="block text-xs text-slate-300">نوع الملاحظة
+        <select id="fbType" class="mt-1 w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-slate-100">
+          <option value="general">ملاحظة عامة</option>
+          <option value="bug">خلل أو مشكلة</option>
+          <option value="suggestion">اقتراح تحسين</option>
+          <option value="billing">اشتراك ودفع</option>
+          <option value="praise">شكر وإشادة</option>
+        </select>
+      </label>
+      <label class="block text-xs text-slate-300">نص الملاحظة *
+        <textarea id="fbMessage" rows="5" maxlength="1000" class="mt-1 w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-slate-100" placeholder="اكتب ملاحظتك هنا…"></textarea>
+      </label>
+      <div class="flex items-center justify-between text-[11px] text-slate-500"><span>بين 5 و1000 حرف</span><span id="fbCount">0/1000</span></div>
+      <input id="fbWebsite" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true">
+      <button type="button" id="fbSubmitBtn" class="w-full py-3 rounded-xl bg-cyan-500 text-slate-950 font-bold">إرسال الملاحظة</button>
+      <a href="mailto:halshuhiyb@gmail.com?subject=%D9%85%D9%84%D8%A7%D8%AD%D8%B8%D8%A9%20%D8%B9%D9%84%D9%89%20%D8%AD%D9%90%D8%B5%D9%86%20%D8%A7%D9%84%D8%B4%D8%A8%D9%83%D8%A9" class="block text-center text-xs text-cyan-300 font-bold py-1">أو راسلنا مباشرة بالبريد: halshuhiyb@gmail.com</a>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var OWNER='halshuhiyb@gmail.com';
+    var TYPE_AR={general:'ملاحظة عامة',bug:'خلل أو مشكلة',suggestion:'اقتراح تحسين',billing:'اشتراك ودفع',praise:'شكر وإشادة'};
+    var STATUS_AR={new:'جديدة',processing:'قيد المعالجة',replied:'تم الرد',archived:'مؤرشفة'};
+    function popup(msg,title){
+      var o=document.getElementById('systemPopupOverlay');
+      if(o&&document.getElementById('toastMsg')){document.getElementById('popupTitle').textContent=title||'إشعار النظام';document.getElementById('toastMsg').textContent=msg;o.classList.remove('hidden');o.classList.add('flex');}
+      else alert((title?title+'\n':'')+msg);
+    }
+    function modal(open){var m=document.getElementById('feedbackModal');if(!m)return;m.classList.toggle('hidden',!open);m.classList.toggle('flex',open);
+      if(open){var u=(window.firebase&&firebase.auth)?firebase.auth().currentUser:null;
+        var em=document.getElementById('fbEmail'); if(u&&u.email&&em&&!em.value)em.value=u.email;
+        var ms=document.getElementById('fbMessage'); if(ms)ms.focus();}}
+    document.querySelectorAll('[data-ng-feedback-open]').forEach(function(b){b.addEventListener('click',function(){modal(true);});});
+    var closeBtn=document.getElementById('feedbackCloseBtn'); if(closeBtn)closeBtn.onclick=function(){modal(false);};
+    var fbModal=document.getElementById('feedbackModal');
+    if(fbModal)fbModal.addEventListener('click',function(e){if(e.target.id==='feedbackModal')modal(false);});
+    document.addEventListener('keydown',function(e){if(e.key==='Escape')modal(false);});
+    var msgEl=document.getElementById('fbMessage');
+    if(msgEl)msgEl.addEventListener('input',function(){document.getElementById('fbCount').textContent=msgEl.value.length+'/1000';});
+    var submit=document.getElementById('fbSubmitBtn');
+    if(submit)submit.onclick=async function(){
+      if(document.getElementById('fbWebsite').value)return; // honeypot
+      var name=document.getElementById('fbName').value.trim().slice(0,80);
+      var email=document.getElementById('fbEmail').value.trim().slice(0,120);
+      var mobile=document.getElementById('fbMobile').value.trim().replace(/[^\d+]/g,'').slice(0,20);
+      var type=document.getElementById('fbType').value;
+      var message=msgEl.value.trim();
+      if(message.length<5){popup('اكتب ملاحظتك في 5 أحرف على الأقل حتى تصلنا واضحة 🌿','لحظة من فضلك');msgEl.focus();return;}
+      if(message.length>1000){popup('الملاحظة أطول من 1000 حرف، اختصرها قليلاً 🌿','لحظة من فضلك');return;}
+      if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){popup('صيغة البريد غير صحيحة، راجعها أو اتركه فارغاً 🌿','لحظة من فضلك');return;}
+      if(mobile&&mobile.replace(/\D/g,'').length<9){popup('رقم الجوال قصير، راجعه أو اتركه فارغاً 🌿','لحظة من فضلك');return;}
+      var last=Number(localStorage.getItem('ngFeedbackLast')||0);
+      var wait=60-Math.floor((Date.now()-last)/1000);
+      if(last&&wait>0){popup('وصلتنا ملاحظتك قبل قليل 🌿 انتظر '+wait+' ثانية قبل إرسال أخرى حتى لا تتكرر.','شكراً لك');return;}
+      if(!(window.firebase&&firebase.firestore)){popup('تعذر الاتصال بخدمة المنصة الآن، تحقق من الإنترنت وأعد المحاولة 🌿','لحظة من فضلك');return;}
+      var u=firebase.auth().currentUser;
+      submit.disabled=true; submit.textContent='جارٍ الإرسال…';
+      try{
+        await firebase.firestore().collection('feedback').add({
+          name:name,email:email,mobile:mobile,type:type,message:message,status:'new',
+          uid:u?u.uid:'',accountEmail:u?(u.email||''):'',
+          createdAt:firebase.firestore.FieldValue.serverTimestamp()
+        });
+        localStorage.setItem('ngFeedbackLast',String(Date.now()));
+        msgEl.value='';document.getElementById('fbCount').textContent='0/1000';
+        modal(false);
+        popup('وصلت ملاحظتك إلى صندوق وارد المنصة، شكراً لوقتك 🌿'+((email||mobile)?' سنرد على وسيلة التواصل التي تركتها.':''),'تم الإرسال ✓');
+      }catch(e){
+        var why=e&&e.code==='permission-denied'?'رفضت قاعدة البيانات الاستلام الآن؛ جرّب زر البريد أسفل النافذة وسنعالجها.':
+          (e&&e.code==='unavailable'?'لا اتصال بالخادم الآن، تحقق من الإنترنت وأعد المحاولة.':'تعذر الإرسال ('+((e&&e.code)||'خطأ غير معروف')+')، أعد المحاولة أو راسلنا بالبريد.');
+        popup(why,'لحظة من فضلك');
+      }finally{submit.disabled=false;submit.textContent='إرسال الملاحظة';}
+    };
+    // ---- Owner inbox ----
+    var fbDocs=[];
+    function waLink(mobile){
+      var d=String(mobile||'').replace(/\D/g,'');
+      if(d.indexOf('05')===0)d='966'+d.slice(1);
+      else if(d.indexOf('5')===0&&d.length===9)d='966'+d;
+      return d.length>=11?'https://wa.me/'+d+'?text='+encodeURIComponent('مرحباً، معك فريق حِصن الشبكة بخصوص ملاحظتك 🌿'):'';
+    }
+    function renderInbox(){
+      var list=document.getElementById('feedbackList'); if(!list)return;
+      var q=(document.getElementById('feedbackSearch').value||'').trim().toLowerCase();
+      var f=document.getElementById('feedbackFilter').value;
+      var rows=fbDocs.filter(function(x){var d=x.data;
+        if(f!=='all'&&d.status!==f)return false;
+        if(!q)return true;
+        return [d.name,d.email,d.mobile,d.message,TYPE_AR[d.type]||d.type].join(' ').toLowerCase().indexOf(q)>-1;});
+      var badge=document.getElementById('feedbackNewCount');
+      if(badge){var n=fbDocs.filter(function(x){return x.data.status==='new';}).length;badge.textContent=n?('('+n+' جديدة)') : '';}
+      list.innerHTML='';
+      if(!rows.length){list.textContent='لا ملاحظات مطابقة الآن 🌿';return;}
+      rows.forEach(function(x){var d=x.data;
+        var row=document.createElement('div');row.className='p-3 rounded-xl bg-slate-900 border border-slate-700 space-y-2';
+        var head=document.createElement('b');head.className='text-slate-100';
+        head.textContent=(TYPE_AR[d.type]||d.type||'ملاحظة')+' — '+(STATUS_AR[d.status]||d.status)+' — '+(d.name||'زائر')+
+          (d.createdAt&&d.createdAt.toDate?' — '+d.createdAt.toDate().toLocaleString('ar-SA'):'');
+        var body=document.createElement('p');body.className='text-slate-300 leading-6';body.textContent=d.message||'';
+        var meta=document.createElement('p');meta.className='text-xs text-slate-500';meta.dir='ltr';meta.style.textAlign='right';
+        meta.textContent=[d.email,d.mobile,d.accountEmail&&d.accountEmail!==d.email?('حساب: '+d.accountEmail):''].filter(Boolean).join(' • ')||'دون وسيلة رد';
+        var actions=document.createElement('div');actions.className='flex flex-wrap gap-2';
+        function btn(label,cls,fn){var b=document.createElement('button');b.type='button';b.textContent=label;b.className='px-3 py-2 rounded-xl font-bold text-xs '+cls;b.onclick=fn;actions.appendChild(b);return b;}
+        function setStatus(st){return async function(){
+          try{await firebase.firestore().collection('feedback').doc(x.id).update({status:st,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),reviewedBy:firebase.auth().currentUser.email});
+            d.status=st;renderInbox();popup('حُدّثت حالة الملاحظة إلى «'+STATUS_AR[st]+'» 🌿','تم');
+          }catch(e){popup('تعذر تحديث الحالة: '+((e&&e.code)||'خطأ غير معروف'),'لحظة من فضلك');}};}
+        if(d.status!=='processing'&&d.status!=='archived')btn('قيد المعالجة','bg-amber-500/20 text-amber-200 border border-amber-400/40',setStatus('processing'));
+        if(d.status!=='replied'&&d.status!=='archived')btn('تم الرد','bg-emerald-500 text-slate-950',setStatus('replied'));
+        if(d.email)btn('✉️ رد بالبريد','bg-slate-800 text-slate-100 border border-slate-600',function(){
+          location.href='mailto:'+encodeURIComponent(d.email)+'?subject='+encodeURIComponent('رد على ملاحظتك في حِصن الشبكة')+'&body='+encodeURIComponent('مرحباً '+(d.name||'')+'،\n\nشكراً لملاحظتك:\n«'+(d.message||'')+'»\n\n');});
+        var wa=waLink(d.mobile);
+        if(wa)btn('واتساب','bg-emerald-700 text-white',function(){window.open(wa,'_blank','noopener');});
+        if(d.status!=='archived')btn('أرشفة','bg-slate-800 text-slate-300 border border-slate-700',setStatus('archived'));
+        else btn('استعادة لجديدة','bg-slate-800 text-slate-100 border border-slate-600',setStatus('new'));
+        row.appendChild(head);row.appendChild(body);row.appendChild(meta);row.appendChild(actions);
+        list.appendChild(row);});
+    }
+    async function loadInbox(){
+      var list=document.getElementById('feedbackList'); if(!list)return;
+      list.textContent='جارٍ التحميل…';
+      try{
+        var snap=await firebase.firestore().collection('feedback').orderBy('createdAt','desc').limit(100).get();
+        fbDocs=[];snap.forEach(function(doc){fbDocs.push({id:doc.id,data:doc.data()});});
+        renderInbox();
+      }catch(e){list.textContent='تعذر تحميل صندوق الملاحظات: '+((e&&e.code)||'خطأ')+(e&&e.code==='permission-denied'?' — قد تحتاج قواعد Firestore الجديدة للنشر أولاً.':'');}
+    }
+    function ensureInbox(){
+      var host=document.getElementById('adminWorkspace');
+      if(!host||document.getElementById('feedbackBox'))return;
+      var box=document.createElement('div');box.id='feedbackBox';
+      box.className='glass-card rounded-2xl p-5 space-y-3';
+      var title=document.createElement('h3');title.className='font-bold text-white';
+      title.textContent='📬 صندوق وارد الملاحظات ';
+      var badge=document.createElement('span');badge.id='feedbackNewCount';badge.className='text-cyan-300 text-sm';
+      title.appendChild(badge);box.appendChild(title);
+      var bar=document.createElement('div');bar.className='flex flex-wrap gap-2';
+      var search=document.createElement('input');search.id='feedbackSearch';
+      search.placeholder='ابحث بالاسم أو البريد أو الجوال أو النص…';
+      search.className='flex-1 min-w-[180px] rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-slate-100 text-sm';
+      var filter=document.createElement('select');filter.id='feedbackFilter';
+      filter.className='rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-slate-100 text-sm';
+      [['all','كل الحالات'],['new','جديدة'],['processing','قيد المعالجة'],['replied','تم الرد'],['archived','مؤرشفة']].forEach(function(o){
+        var op=document.createElement('option');op.value=o[0];op.textContent=o[1];filter.appendChild(op);});
+      var reload=document.createElement('button');reload.type='button';reload.id='feedbackReload';
+      reload.textContent='🔄 تحديث';
+      reload.className='px-4 py-2 rounded-xl bg-slate-800 text-slate-100 font-bold text-sm border border-slate-600';
+      bar.appendChild(search);bar.appendChild(filter);bar.appendChild(reload);box.appendChild(bar);
+      var listEl=document.createElement('div');listEl.id='feedbackList';
+      listEl.className='space-y-3 text-sm';listEl.textContent='جارٍ التحميل…';box.appendChild(listEl);
+      host.appendChild(box);
+      document.getElementById('feedbackSearch').addEventListener('input',renderInbox);
+      document.getElementById('feedbackFilter').addEventListener('change',renderInbox);
+      document.getElementById('feedbackReload').onclick=loadInbox;
+      loadInbox();
+    }
+    function watchOwner(){
+      if(!(window.firebase&&firebase.auth)){setTimeout(watchOwner,500);return;}
+      firebase.auth().onAuthStateChanged(function(u){
+        if(u&&u.email===OWNER){ensureInbox();var b=document.getElementById('feedbackBox');if(b)b.classList.remove('hidden');}
+        else{var b2=document.getElementById('feedbackBox');if(b2)b2.classList.add('hidden');}
+      });
+    }
+    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',watchOwner);else watchOwner();
+  })();
+  </script>
+
+  <script>
+  // Customer contact center (v1.4.4): owner-only, manual send only (mailto BCC / wa.me one by one)
+  (function(){
+    var OWNER='halshuhiyb@gmail.com';
+    var customers=[], selected={}, sentSet={}, skipSet={};
+    var TEMPLATES={
+      renewal:{label:'تذكير تجديد',promo:false,subject:'تذكير بتجديد اشتراكك في حِصن الشبكة',
+        body:'مرحباً {name} 🌿\nنذكّرك بقرب انتهاء اشتراكك في حِصن الشبكة. جدّد من لوحتك ليمتد اشتراكك دون انقطاع، وبياناتك محفوظة دائماً.\nhttps://halshuhib.github.io/netguard-pro/'},
+      offer:{label:'عرض ترويجي',promo:true,subject:'عرض خاص من حِصن الشبكة',
+        body:'مرحباً {name} 🌿\nعرض خاص لمشتركي حِصن الشبكة: اكتب تفاصيل العرض هنا قبل الإرسال.\nhttps://halshuhib.github.io/netguard-pro/'},
+      newservice:{label:'خدمة جديدة',promo:true,subject:'خدمة جديدة في حِصن الشبكة',
+        body:'مرحباً {name} 🌿\nأطلقنا خدمة جديدة في حِصن الشبكة: اكتب وصفها هنا قبل الإرسال.\nhttps://halshuhib.github.io/netguard-pro/'},
+      custom:{label:'رسالة مخصصة',promo:true,subject:'رسالة من حِصن الشبكة',body:'مرحباً {name} 🌿\n'}
+    };
+    function popup(msg,title){var o=document.getElementById('systemPopupOverlay');
+      if(o&&document.getElementById('toastMsg')){document.getElementById('popupTitle').textContent=title||'مركز التواصل';document.getElementById('toastMsg').textContent=msg;o.classList.remove('hidden');o.classList.add('flex');}
+      else alert(msg);}
+    function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+    function waNum(m){var d=String(m||'').replace(/\D/g,'');
+      if(d.indexOf('05')===0)d='966'+d.slice(1); else if(d.indexOf('5')===0&&d.length===9)d='966'+d;
+      return d.length>=11?d:'';}
+    function isPromo(){var t=document.getElementById('ccTemplate');return !!(t&&TEMPLATES[t.value]&&TEMPLATES[t.value].promo);}
+    function visible(){
+      var f=document.getElementById('ccFilter').value;
+      var q=(document.getElementById('ccSearch').value||'').trim().toLowerCase();
+      return customers.filter(function(c){
+        if(f==='active'&&!c.active)return false;
+        if(f==='inactive'&&c.active)return false;
+        if(q&&[c.name,c.email,c.mobile].join(' ').toLowerCase().indexOf(q)<0)return false;
+        return true;});
+    }
+    function chosen(){return customers.filter(function(c){return selected[c.uid];});}
+    function eligible(channel){
+      var promo=isPromo();
+      return chosen().filter(function(c){
+        if(promo&&!c.consent)return false;
+        return channel==='email'?!!c.email:!!waNum(c.mobile);});
+    }
+    function counts(){
+      var ch=chosen(),promo=isPromo();
+      var noConsent=promo?ch.filter(function(c){return !c.consent;}).length:0;
+      var em=eligible('email').length,wa=eligible('wa').length;
+      var waAll=eligible('wa');
+      var sent=waAll.filter(function(c){return sentSet[c.uid];}).length;
+      var skipped=waAll.filter(function(c){return skipSet[c.uid]&&!sentSet[c.uid];}).length;
+      var remaining=waAll.length-sent-skipped;
+      var box=document.getElementById('ccCounts'); if(!box)return;
+      box.textContent='المحددون: '+ch.length+' • مستلمو البريد: '+em+' • مستلمو واتساب: '+wa+
+        ' • مستبعدون لعدم الموافقة الترويجية: '+noConsent+
+        (promo?' (العروض والخدمات الجديدة للموافقين فقط)':' (قالب التجديد إشعار خدمة)')+
+        ' • واتساب: أُرسل '+sent+' • تُخطّي '+skipped+' • متبقٍ '+remaining;
+      var selAll=document.getElementById('ccSelectAll');
+      var vis=visible();
+      if(selAll)selAll.checked=vis.length>0&&vis.every(function(c){return selected[c.uid];});
+    }
+    function render(){
+      var list=document.getElementById('ccList'); if(!list)return;
+      var rows=visible(); list.innerHTML='';
+      if(!rows.length){list.textContent=customers.length?'لا عملاء مطابقون للتصفية أو البحث.':'لا مشتركون مسجلون بعد 🌿';counts();return;}
+      rows.forEach(function(c){
+        var row=el('label','flex items-start gap-3 p-3 rounded-xl bg-slate-900 border border-slate-700 cursor-pointer');
+        var cb=document.createElement('input');cb.type='checkbox';cb.className='mt-1 accent-cyan-400';cb.checked=!!selected[c.uid];
+        cb.onchange=function(){selected[c.uid]=cb.checked;counts();};
+        var main=el('div','flex-1 space-y-1');
+        var head=el('div','font-bold text-slate-100 text-sm',(c.name||'مشترك')+' — '+(c.active?'فاعل':'غير فاعل')+(c.tier&&c.tier!=='free'?' — '+c.tier:' — مجانية'));
+        var meta=el('div','text-xs text-slate-400');meta.dir='ltr';meta.style.textAlign='right';
+        meta.textContent=[c.email||'دون بريد',c.mobile||'دون جوال'].join(' • ');
+        var consent=el('div','text-xs '+(c.consent?'text-emerald-300':'text-amber-300'),
+          c.consent?'✓ موافق على الترويج':'✕ غير موافق على الترويج (يُستبعد من العروض)');
+        main.appendChild(head);main.appendChild(meta);main.appendChild(consent);
+        row.appendChild(cb);row.appendChild(main);list.appendChild(row);});
+      counts();
+    }
+    async function load(){
+      var list=document.getElementById('ccList'); if(!list)return;
+      list.textContent='جارٍ تحميل العملاء…';
+      try{
+        var tSnap=await firebase.firestore().collection('tenants').limit(500).get();
+        var pays={};
+        try{var pSnap=await firebase.firestore().collection('payments').get();
+          pSnap.forEach(function(doc){var d=doc.data();
+            if(d.status!=='approved'&&d.status!=='cancelled')return;
+            var exp=d.expiresAt?new Date(d.expiresAt).getTime()+(Number(d.extensionDays)||0)*86400000:null;
+            var cur=pays[d.uid];
+            if(!cur||(exp||Infinity)>(cur.exp||Infinity))pays[d.uid]={tier:d.tier,exp:exp,legacy:!exp};});
+        }catch(e){}
+        customers=[];
+        tSnap.forEach(function(doc){var d=doc.data();
+          if((d.email||'')===OWNER)return;
+          var prof={};
+          try{if(d.state){var st=JSON.parse(d.state);prof=st.userProfile||{};}}catch(e){}
+          var pay=pays[doc.id];
+          var active=!!pay&&(pay.legacy||pay.exp>Date.now());
+          customers.push({uid:doc.id,
+            name:d.fullName||prof.fullName||'',
+            email:(d.email||prof.email||'').toLowerCase(),
+            mobile:d.mobile||prof.mobile||'',
+            consent:d.marketingConsent===true,
+            active:active,tier:active?pay.tier:'free'});});
+        customers.sort(function(a,b){return (b.active-a.active)||String(a.name).localeCompare(String(b.name),'ar');});
+        render();
+      }catch(e){list.textContent='تعذر تحميل العملاء: '+((e&&e.code)||'خطأ غير معروف');}
+    }
+    function applyTemplate(){
+      var t=TEMPLATES[document.getElementById('ccTemplate').value]||TEMPLATES.custom;
+      document.getElementById('ccSubject').value=t.subject;
+      document.getElementById('ccBody').value=t.body;
+      sentSet={};skipSet={};counts();
+    }
+    function copyText(text,label){
+      if(!text){popup('لا يوجد '+label+' صالح بين المحددين المؤهلين 🌿','لحظة من فضلك');return;}
+      function done(){popup('نُسخ '+label+' ('+text.split('\n').length+') إلى الحافظة ✓','تم النسخ');}
+      if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(done,function(){popup(text,'انسخ يدوياً');});
+      else popup(text,'انسخ يدوياً');
+    }
+    function ensure(){
+      var host=document.getElementById('adminWorkspace');
+      if(!host||document.getElementById('contactCenterBox'))return;
+      var box=el('div','glass-card rounded-2xl p-5 space-y-3');box.id='contactCenterBox';
+      box.appendChild(el('h3','font-bold text-white','📣 مركز تواصل العملاء'));
+      box.appendChild(el('p','text-xs text-slate-400 leading-6','جوال وبريد كل مشترك من بيانات حسابه. الإرسال يدوي دائماً: البريد يفتح في بريدك بنسخة مخفية BCC، وواتساب يفتح محادثة واحدة كل مرة. العروض والخدمات الجديدة للموافقين على الترويج فقط.'));
+      var bar=el('div','flex flex-wrap gap-2');
+      var filter=document.createElement('select');filter.id='ccFilter';
+      filter.className='rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-slate-100 text-sm';
+      [['all','الكل'],['active','فاعلون'],['inactive','غير فاعلين']].forEach(function(o){
+        var op=document.createElement('option');op.value=o[0];op.textContent=o[1];filter.appendChild(op);});
+      var search=document.createElement('input');search.id='ccSearch';search.placeholder='ابحث بالاسم أو البريد أو الجوال…';
+      search.className='flex-1 min-w-[180px] rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-slate-100 text-sm';
+      var reload=el('button','px-4 py-2 rounded-xl bg-slate-800 text-slate-100 font-bold text-sm border border-slate-600','🔄 تحديث');
+      reload.type='button';reload.onclick=load;
+      bar.appendChild(filter);bar.appendChild(search);bar.appendChild(reload);box.appendChild(bar);
+      var selRow=el('label','flex items-center gap-2 text-sm text-slate-200 cursor-pointer');
+      var selAll=document.createElement('input');selAll.type='checkbox';selAll.id='ccSelectAll';selAll.className='accent-cyan-400';
+      selAll.onchange=function(){visible().forEach(function(c){selected[c.uid]=selAll.checked;});render();};
+      selRow.appendChild(selAll);selRow.appendChild(el('span',null,'تحديد كل الظاهرين'));box.appendChild(selRow);
+      var list=el('div','space-y-2 max-h-80 overflow-y-auto');list.id='ccList';list.textContent='جارٍ التحميل…';box.appendChild(list);
+      var tplRow=el('div','flex flex-wrap gap-2 items-center');
+      tplRow.appendChild(el('span','text-xs text-slate-300 font-bold','القالب:'));
+      var tpl=document.createElement('select');tpl.id='ccTemplate';
+      tpl.className='rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-slate-100 text-sm';
+      Object.keys(TEMPLATES).forEach(function(k){var op=document.createElement('option');op.value=k;op.textContent=TEMPLATES[k].label;tpl.appendChild(op);});
+      tpl.onchange=applyTemplate;tplRow.appendChild(tpl);box.appendChild(tplRow);
+      var subject=document.createElement('input');subject.id='ccSubject';subject.placeholder='عنوان البريد';
+      subject.className='w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-slate-100 text-sm';box.appendChild(subject);
+      var body=document.createElement('textarea');body.id='ccBody';body.rows=5;
+      body.className='w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-slate-100 text-sm';box.appendChild(body);
+      box.appendChild(el('p','text-[11px] text-slate-500','استخدم {name} ليُستبدل باسم كل عميل في واتساب. في البريد الجماعي BCC تبقى كما هي، فاحذفها إن أردت.'));
+      var countsEl=el('p','text-xs text-cyan-200 font-bold leading-6');countsEl.id='ccCounts';box.appendChild(countsEl);
+      var actions=el('div','flex flex-wrap gap-2');
+      function act(label,cls,fn){var b=el('button','px-4 py-2 rounded-xl font-bold text-sm '+cls,label);b.type='button';b.onclick=fn;actions.appendChild(b);}
+      act('✉️ بريد جماعي BCC','bg-cyan-500 text-slate-950',function(){
+        var rc=eligible('email');
+        if(!rc.length){popup('لا مستلمي بريد مؤهلين بين المحددين 🌿','لحظة من فضلك');return;}
+        var subj=document.getElementById('ccSubject').value.trim()||'رسالة من حِصن الشبكة';
+        var text=document.getElementById('ccBody').value.replace(/\{name\}/g,'عميلنا العزيز');
+        location.href='mailto:?bcc='+encodeURIComponent(rc.map(function(c){return c.email;}).join(','))+
+          '&subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(text);});
+      act('واتساب: التالي','bg-emerald-600 text-white',function(){
+        var queue=eligible('wa').filter(function(c){return !sentSet[c.uid]&&!skipSet[c.uid];});
+        if(!queue.length){popup('لا متبقين في قائمة واتساب؛ راجع عدّاد المرسل والمتخطى والمتبقي 🌿','اكتملت القائمة');counts();return;}
+        var c=queue[0];
+        var text=document.getElementById('ccBody').value.replace(/\{name\}/g,c.name||'عميلنا العزيز');
+        window.open('https://wa.me/'+waNum(c.mobile)+'?text='+encodeURIComponent(text),'_blank','noopener');
+        sentSet[c.uid]=true;counts();
+        popup('فُتحت محادثة واتساب مع '+(c.name||c.mobile)+' — أرسلها بنفسك ثم اضغط «واتساب: التالي» للمتبقي.','قيد الإرسال اليدوي');});
+      act('تخطي التالي واتساب','bg-slate-800 text-slate-100 border border-slate-600',function(){
+        var queue=eligible('wa').filter(function(c){return !sentSet[c.uid]&&!skipSet[c.uid];});
+        if(!queue.length){popup('لا متبقين لتخطيهم 🌿','اكتملت القائمة');return;}
+        skipSet[queue[0].uid]=true;counts();});
+      act('نسخ البريدات','bg-slate-800 text-slate-100 border border-slate-600',function(){
+        copyText(eligible('email').map(function(c){return c.email;}).join('\n'),'البريدات');});
+      act('نسخ الأرقام','bg-slate-800 text-slate-100 border border-slate-600',function(){
+        copyText(eligible('wa').map(function(c){return c.mobile;}).join('\n'),'الأرقام');});
+      act('تصفير تتبع واتساب','bg-slate-800 text-slate-300 border border-slate-700',function(){
+        sentSet={};skipSet={};counts();popup('صُفّر تتبع مرسل/متخطى/متبقٍ 🌿','تم');});
+      box.appendChild(actions);
+      host.appendChild(box);
+      filter.onchange=render;search.addEventListener('input',render);
+      applyTemplate();load();
+    }
+    function syncConsentToggle(u){
+      var cb=document.getElementById('accMarketingConsent'); if(!cb)return;
+      if(!u){cb.checked=false;return;}
+      firebase.firestore().collection('tenants').doc(u.uid).get().then(function(doc){
+        cb.checked=!!(doc.exists&&doc.data().marketingConsent===true);}).catch(function(){});
+    }
+    var profileForm=document.getElementById('loginForm');
+    if(profileForm)profileForm.addEventListener('submit',function(){
+      var u=(window.firebase&&firebase.auth)?firebase.auth().currentUser:null; if(!u)return;
+      var cb=document.getElementById('accMarketingConsent');
+      firebase.firestore().collection('tenants').doc(u.uid).set({
+        fullName:document.getElementById('accFullName').value.trim(),
+        mobile:document.getElementById('accMobile').value.trim(),
+        email:u.email,marketingConsent:!!(cb&&cb.checked)},{merge:true}).catch(function(e){
+        popup('حُفظت بيانات الحساب محلياً لكن تعذر حفظ موافقة الترويج سحابياً: '+((e&&e.code)||''),'لحظة من فضلك');});
+    });
+    function watch(){
+      if(!(window.firebase&&firebase.auth)){setTimeout(watch,500);return;}
+      firebase.auth().onAuthStateChanged(function(u){
+        syncConsentToggle(u);
+        if(u&&u.email===OWNER){ensure();var b=document.getElementById('contactCenterBox');if(b)b.classList.remove('hidden');}
+        else{var b2=document.getElementById('contactCenterBox');if(b2)b2.classList.add('hidden');}
+      });
+    }
+    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',watch);else watch();
+  })();
   </script>
 </body>
 </html>
