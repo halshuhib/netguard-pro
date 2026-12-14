@@ -1,18 +1,19 @@
 @echo off
 chcp 65001 >nul
-title Hisn Al-Shabaka Assistant - مساعد حِصن الشبكة
+title Hisn Al-Shabaka Assistant
 set "HISN_SELF=%~f0"
 powershell -NoProfile -ExecutionPolicy Bypass -Command "$c=Get-Content -LiteralPath $env:HISN_SELF -Raw -Encoding UTF8; iex (($c -split ('#PS'+'START'),2)[1])"
-pause
 exit /b
 #PSSTART
 $ErrorActionPreference = 'SilentlyContinue'
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+try { [Console]::InputEncoding = [System.Text.Encoding]::UTF8 } catch {}
+$OutputEncoding = [System.Text.Encoding]::UTF8
 function Esc($v){ if($null -eq $v){return ''}; return ([string]$v).Replace('&','&amp;').Replace('<','&lt;').Replace('>','&gt;') }
 Write-Host ""
-Write-Host "  🌿 أهلاً بك في مساعد حِصن الشبكة" -ForegroundColor Cyan
-Write-Host "  سنقرأ شبكتك الحقيقية من جهازك: اسم الشبكة والأجهزة المتصلة معك."
-Write-Host "  لا تثبيت، ولا جمع لمحتوى تصفحك، ولا إرسال لأي شيء دون موافقتك."
+Write-Host "  Welcome to Hisn Al-Shabaka Assistant" -ForegroundColor Cyan
+Write-Host "  We read your real network from this PC: network name and connected devices."
+Write-Host "  No install. No browsing content. Nothing is sent without your OK."
 Write-Host ""
 
 # --- 1) Wi-Fi info (real SSID from Windows) ---
@@ -32,13 +33,13 @@ if ($cfg) {
   $gateway=($cfg.IPv4DefaultGateway | Select-Object -First 1).NextHop
   $dns=($cfg.DNSServer.ServerAddresses -join ", ")
 }
-if (-not $ssid) { $ssid="(كيبل شبكة / لا واي فاي)" }
-Write-Host "  شبكتك الآن     : $ssid" -ForegroundColor Green
-if ($signal) { Write-Host "  قوة الإشارة    : $signal  $radio" }
-Write-Host "  عنوان جهازك    : $myIp"
-Write-Host "  بوابة الشبكة   : $gateway"
+if (-not $ssid) { $ssid="(wired / no Wi-Fi)" }
+Write-Host "  Your network   : $ssid" -ForegroundColor Green
+if ($signal) { Write-Host "  Signal         : $signal  $radio" }
+Write-Host "  This PC        : $myIp"
+Write-Host "  Gateway        : $gateway"
 Write-Host ""
-Write-Host "  نبحث عن الأجهزة المتصلة معك (نحو 10 ثوانٍ)..."
+Write-Host "  Looking for connected devices (about 10 seconds)..."
 
 # --- 2) Ping sweep /24 then ARP ---
 $devices=@()
@@ -61,10 +62,10 @@ if ($myIp -match '^(\d+\.\d+\.\d+)\.') {
 }
 $devices=@($devices | Sort-Object { [version]$_.ip })
 Write-Host ""
-Write-Host "  وجدنا $($devices.Count) جهازاً متصلاً معك:" -ForegroundColor Green
+Write-Host "  Found $($devices.Count) connected device(s):" -ForegroundColor Green
 foreach ($d in $devices) {
-  $label=if($d.name){$d.name}else{"جهاز بلا اسم"}
-  $tag=if($d.role -eq "gateway"){"  <- بوابة الشبكة / نقطة الاتصال"}elseif($d.role -eq "this-pc"){"  <- هذا الكمبيوتر"}else{""}
+  $label=if($d.name){$d.name}else{"(no name)"}
+  $tag=if($d.role -eq "gateway"){"  <- gateway / hotspot"}elseif($d.role -eq "this-pc"){"  <- this PC"}else{""}
   Write-Host ("   {0,-16} {1}  {2}{3}" -f $d.ip,$d.mac,$label,$tag)
 }
 
@@ -72,7 +73,7 @@ foreach ($d in $devices) {
 $modemModel=""; $modemBrand=""
 if ($gateway) {
   Write-Host ""
-  Write-Host "  نحاول التعرف على مودمك من صفحته المحلية..."
+  Write-Host "  Trying to recognise your modem..."
   $urls=@("http://$gateway/api/device/information","http://$gateway/")
   foreach ($u in $urls) {
     try {
@@ -87,26 +88,8 @@ if ($gateway) {
       if ($modemModel) { break }
     } catch {}
   }
-  if ($modemModel -or $modemBrand) { Write-Host "  تعرفنا على مودمك: $modemBrand $modemModel" -ForegroundColor Green }
-  else { Write-Host "  لم نتعرف على طراز المودم تلقائياً — لا بأس، تجده على ملصق الجهاز." -ForegroundColor Yellow }
-}
-
-# --- 4) Optional modem sign-in test: LOCAL ONLY, never sent or stored ---
-Write-Host ""
-$tryModem = Read-Host "  هل تريد تجربة دخول صفحة مودمك هنا محلياً؟ كلمة المرور لن تُرسل ولن تُحفظ (y/n)"
-if ($tryModem -eq "y" -and $gateway) {
-  $mUser = Read-Host "  اسم مستخدم المودم (غالباً admin)"
-  if (-not $mUser) { $mUser="admin" }
-  $mSecure = Read-Host "  كلمة مرور المودم (محلية فقط، لا تُحفظ)" -AsSecureString
-  $mPass = [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($mSecure))
-  try {
-    $pair = [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes("$mUser`:$mPass"))
-    $r = Invoke-WebRequest -Uri "http://$gateway/" -TimeoutSec 5 -UseBasicParsing -Headers @{Authorization="Basic $pair"}
-    if ($r.StatusCode -ge 200 -and $r.StatusCode -lt 400) { Write-Host "  ✓ قبل المودم بياناتك محلياً." -ForegroundColor Green }
-    else { Write-Host "  لم يتأكد الدخول (رمز $($r.StatusCode)) — بعض المودمات تستخدم صفحة دخول خاصة." -ForegroundColor Yellow }
-  } catch { Write-Host "  لم يتأكد الدخول تلقائياً — بعض المودمات تستخدم صفحة دخول خاصة، جرّب من المتصفح." -ForegroundColor Yellow }
-  $mPass=$null; $pair=$null; [GC]::Collect()
-  Write-Host "  مُسحت كلمة مرور المودم من الذاكرة، ولم تغادر جهازك."
+  if ($modemModel -or $modemBrand) { Write-Host "  Your modem: $modemBrand $modemModel" -ForegroundColor Green }
+  else { Write-Host "  Modem model not recognised automatically - see the sticker on it." -ForegroundColor Yellow }
 }
 
 # --- 5) Local Arabic report + import file ---
@@ -133,7 +116,7 @@ $(if($modemModel -or $modemBrand){"<br>مودمك كما تعرفنا عليه: 
 <table><tr><th>الجهاز</th><th>العنوان</th><th>المعرف</th><th>الدور</th></tr>$rows</table>
 <p class=muted>جهاز لا تعرفه؟ غيّر كلمة مرور شبكتك أو نقطة اتصالك، ثم أعد تشغيل المساعد.</p></div>
 <div class=card><h3>خطوتك التالية</h3>
-<p>إن وافقت في نافذة المساعد على الإرسال، ستظهر شبكتك وأجهزتك في لوحتك بحِصن الشبكة.
+<p>فتحنا لك هذا التقرير والمنصة تلقائياً. إن وافقت في نافذة المساعد على الإرسال (سؤال واحد فقط)، ستظهر شبكتك وأجهزتك في لوحتك بحِصن الشبكة.
 وإن لم ينجح الإرسال، ستجد ملف <strong>hisn-network.json</strong> على سطح مكتبك:
 افتح المنصة واضغط «استيراد نتيجة المساعد» واختر الملف.</p>
 <p class=muted>حدود صادقة: هذا المساعد يقرأ شبكتك ولا يتحكم بالمودم بعد؛ التحكم الفعلي يحتاج اختباراً على مودمك الحقيقي، ولم يُختبر هذا المساعد على كل المودمات.</p></div></html>
@@ -150,18 +133,20 @@ $desktop=[Environment]::GetFolderPath("Desktop")
 $jsonPath=Join-Path $desktop "hisn-network.json"
 ($payload | ConvertTo-Json -Depth 6) | Out-File -FilePath $jsonPath -Encoding UTF8
 Start-Process $report
+Start-Process "https://halshuhib.github.io/netguard-pro/?v=159"
 Write-Host ""
-Write-Host "  فتحنا تقريرك المحلي، وحفظنا ملف الاستيراد على سطح مكتبك: hisn-network.json"
+Write-Host "  Your Arabic report and the Hisn platform opened automatically."
+Write-Host "  Import file saved on your Desktop: hisn-network.json"
 
 # --- 6) Optional: link to your Hisn account (technical data only, with consent) ---
 Write-Host ""
-Write-Host "  الربط بحسابك اختياري تماماً. إن وافقت نرسل فقط: اسم الشبكة وبوابتها"
-Write-Host "  وقائمة الأجهزة (الاسم والعنوان والمعرف) وطراز المودم إن عرفناه."
-Write-Host "  لا كلمة مرور مودم، ولا محتوى تصفح، أبداً."
-$send=Read-Host "  هل نرسل هذه البيانات التقنية إلى حسابك في حِصن الشبكة؟ (y/n)"
-if ($send -ne "y") { Write-Host "  تمام 🌿 لم يُرسل شيء. تقريرك وملف الاستيراد عندك متى أردت."; return }
-$email=Read-Host "  بريد حسابك في المنصة"
-$secure=Read-Host "  كلمة مرور حسابك في المنصة (لا تُحفظ)" -AsSecureString
+Write-Host "  Optional: send ONLY technical data to your Hisn account:"
+Write-Host "  network name, gateway, device list, modem model if known."
+Write-Host "  Never modem password. Never browsing content."
+$send=Read-Host "  Send to your account? Type y for yes, anything else for no"
+if ($send -ne "y") { Write-Host "  OK - nothing was sent. Your report is open. Bye."; return }
+$email=Read-Host "  Your platform email"
+$secure=Read-Host "  Your platform password (not saved)" -AsSecureString
 $password=[Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure))
 $apiKey="AIzaSyCQn4_1kDLx8zMziViefPHgoYUcWTX5bZY"
 $project="netguard-pro-5e206"
@@ -194,11 +179,11 @@ try {
     updatedAt=@{ stringValue=$nowIso }
   } } | ConvertTo-Json -Depth 6
   Invoke-RestMethod -Method Patch -Uri "$base/tenants/$uid`?updateMask.fieldPaths=state&updateMask.fieldPaths=updatedAt" -Headers $authHeaders -Body $patch -ContentType "application/json" | Out-Null
-  Write-Host "  ✓ تم الربط 🌿 افتح لوحتك في حِصن الشبكة وستجد شبكتك وأجهزتك الحقيقية." -ForegroundColor Green
+  Write-Host "  Done - your network and devices are now in your Hisn dashboard." -ForegroundColor Green
 } catch {
-  Write-Host "  لم ينجح الإرسال المباشر — لا بأس، بياناتك سليمة عندك." -ForegroundColor Yellow
-  Write-Host "  البديل البسيط: افتح المنصة واضغط «استيراد نتيجة المساعد» واختر ملف hisn-network.json من سطح مكتبك."
+  Write-Host "  Direct send did not work - your data is safe on this PC." -ForegroundColor Yellow
+  Write-Host "  In the platform use Import assistant result and pick hisn-network.json from Desktop."
 }
 $password=$null; [GC]::Collect()
 Write-Host ""
-Write-Host "  شكراً لك 🌿 انتهى المساعد."
+Write-Host "  Thank you. Assistant finished."
