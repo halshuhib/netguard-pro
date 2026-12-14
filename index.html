@@ -618,6 +618,12 @@
           <button data-tab="subscriptions" id="subscriptionsNavBtn" class="nav-item hidden w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold text-cyan-300 hover:bg-cyan-500/10 transition">
             <i data-lucide="users" class="w-4 h-4"></i>
             <span>إدارة الاشتراكات</span>
+            <span id="pendingPaymentsBadge" class="pending-badge hidden mr-auto px-2 py-0.5 rounded-full bg-amber-500 text-slate-950 text-xs font-black" title="طلبات ترقية بانتظار اعتمادك"></span>
+          </button>
+          <button data-tab="requests" id="requestsNavBtn" class="nav-item hidden w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold text-amber-300 hover:bg-amber-500/10 transition">
+            <i data-lucide="inbox" class="w-4 h-4"></i>
+            <span>طلبات الترقية ومراقبة الاشتراكات</span>
+            <span class="pending-badge hidden mr-auto px-2 py-0.5 rounded-full bg-amber-500 text-slate-950 text-xs font-black" title="طلبات ترقية بانتظار اعتمادك"></span>
           </button>
           <button data-tab="promos" id="promosNavBtn" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold text-cyan-300 hover:bg-cyan-500/10 transition">
             <i data-lucide="ticket-percent" class="w-4 h-4"></i>
@@ -1965,6 +1971,41 @@
         <div id="subsList" class="space-y-3">جارٍ التحميل…</div>
       </section>
 
+
+      <section id="tab-requests" class="tab-panel hidden space-y-5">
+        <div>
+          <h2 class="text-xl font-bold text-amber-300">📥 طلبات الترقية ومراقبة الاشتراكات</h2>
+          <p class="text-sm text-slate-400">طلبات حقيقية من قاعدة البيانات: بانتظار الاعتماد، ومعتمدة، ومرفوضة — واضغط أي طلب لتفاصيله.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <input id="reqSearch" placeholder="ابحث برقم الاشتراك أو الفاتورة أو الاسم أو البريد…" class="flex-1 min-w-[200px] rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-slate-100 text-sm">
+          <button id="reqReloadBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-100 font-bold text-sm border border-slate-600">🔄 تحديث</button>
+        </div>
+        <div id="reqKpis" class="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-7 gap-3 text-center"></div>
+        <div class="grid lg:grid-cols-2 gap-4">
+          <div class="glass-card rounded-2xl p-4 space-y-3">
+            <h3 class="font-bold text-white">📊 توزيع الباقات</h3>
+            <div id="reqTierChart" class="space-y-2 text-sm">جارٍ التحميل…</div>
+          </div>
+          <div class="glass-card rounded-2xl p-4 space-y-3">
+            <h3 class="font-bold text-amber-300">⚠️ قرب الانتهاء (7 أيام)</h3>
+            <div id="reqExpiring" class="space-y-2 text-sm">جارٍ التحميل…</div>
+          </div>
+        </div>
+        <div class="glass-card rounded-2xl p-4 space-y-3 border border-amber-500/40">
+          <h3 class="font-bold text-amber-300" id="reqPendingTitle">⏳ طلبات ترقية بانتظار الاعتماد</h3>
+          <div id="reqPendingList" class="space-y-2">جارٍ التحميل…</div>
+        </div>
+        <div class="glass-card rounded-2xl p-4 space-y-3 border border-emerald-500/30">
+          <h3 class="font-bold text-emerald-300" id="reqApprovedTitle">✅ طلبات تمت ترقيتها / معتمدة</h3>
+          <div id="reqApprovedList" class="space-y-2">جارٍ التحميل…</div>
+        </div>
+        <div class="glass-card rounded-2xl p-4 space-y-3 border border-rose-500/30">
+          <h3 class="font-bold text-rose-300" id="reqRejectedTitle">↩️ طلبات مرفوضة</h3>
+          <div id="reqRejectedList" class="space-y-2">جارٍ التحميل…</div>
+        </div>
+      </section>
+
       <section id="tab-promos" class="tab-panel hidden space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -3215,6 +3256,11 @@
       document.getElementById('sidebar').classList.add('translate-x-full');
       document.getElementById('sidebarBackdrop').classList.add('hidden');
 
+      // Owner queues must be fresh every time their tab is opened (v1.4.12):
+      // they were loaded once at sign-in, so a request sent afterwards stayed invisible.
+      if(tabId==='subscriptions'&&typeof window.ngReloadSubscriptions==='function') window.ngReloadSubscriptions();
+      if(tabId==='admin'&&typeof window.ngRenderPendingPayments==='function') window.ngRenderPendingPayments();
+      if(tabId==='requests'&&typeof window.ngReloadRequests==='function') window.ngReloadRequests();
       // Resize charts when visible
       setTimeout(() => {
         Object.values(charts).forEach(c => c && c.resize && c.resize());
@@ -3232,7 +3278,7 @@
       if(l) l.textContent=u?(u.email===window.NG_OWNER_EMAIL?'حسين الشهيب — مالك النظام 👑':u.email):'زائر';
       var b=document.getElementById('logoutBtn'); if(b){b.classList.toggle('hidden',!u);b.classList.toggle('flex',!!u);}})();
       document.getElementById('planBadgeText').textContent = isProvider ? '👑 مالك المنصة' : tierInfo.name;
-      document.getElementById('planStatusTag').textContent = isProvider ? 'وصول كامل' : (tier === 'free' ? 'محدود' : 'نشط');
+      document.getElementById('planStatusTag').textContent = isProvider ? 'وصول كامل' : (tier === 'free' ? 'مفعلة تلقائياً ✓' : 'نشط');
       document.getElementById('planUserDisplay').textContent = isProvider ? 'حسين الشهيب — مالك النظام 👑' : ((firebase.auth().currentUser||{}).email||'زائر');
 
       // Max devices KPI
@@ -3278,6 +3324,7 @@
       setNavVis('manage-plans', isProvider);
       setNavVis('admin', isProvider);
       setNavVis('subscriptions', isProvider);
+      setNavVis('requests', isProvider);
       setNavVis('promos', isProvider);
       setNavVis('finance', isProvider);
 
@@ -5890,7 +5937,10 @@
             showToast('لا تصدر فاتورة بمبلغ صفر؛ الباقة المجانية مفعّلة دون تحويل 🌿','باقتك الحالية ✓'); return; } }
         if(ngReceiptData.length>700000){ showToast('صورة التأكيد كبيرة؛ أعد رفعها بجودة أقل 🌿','لحظة من فضلك'); return; }
         try{ const pend=await firebase.firestore().collection('payments').where('uid','==',u.uid).where('status','==','pending').get();
-          if(!pend.empty){ showToast('لديك طلب دفع معلق قيد المراجعة؛ انتظر قراره قبل طلب جديد 🌿','طلب معلق موجود'); return; } }
+          if(!pend.empty){ const ex=[]; pend.forEach(d=>ex.push(d.data()));
+            ex.sort((a,b)=>((b.createdAt&&b.createdAt.toMillis)?b.createdAt.toMillis():0)-((a.createdAt&&a.createdAt.toMillis)?a.createdAt.toMillis():0));
+            const e0=ex[0];
+            showToast('طلب ترقيتك السابق ما زال معلقاً لدى مالك المنصة بانتظار تأكيد الاستلام: '+(e0.tierName||e0.tier||'')+' • '+Number(e0.amount||0)+' ر.س • فاتورة '+(e0.invoiceId||'')+' • رقم اشتراكك '+(e0.subscriptionNo||ngSubscriptionNo(u.uid))+' — لم يُنشأ طلب جديد حتى لا يتكرر، وسيُفعَّل عند اعتماد الطلب المعلق 🌿','طلب ترقية معلق موجود'); return; } }
         catch(e){ showToast('تعذر التحقق من طلباتك السابقة: '+ngErr(e),'لحظة من فضلك'); return; }
         const p=calcTierPrice(pendingCheckoutTier,state.billingCycle);
         const invId=window.__ngPendingInvoiceId||('INV-'+new Date().getFullYear()+'-'+Date.now().toString(36).toUpperCase());
@@ -6076,10 +6126,10 @@
           await cred.user.updateProfile({displayName:fullName});
           const marketingConsent=!!(document.getElementById('regMarketingConsent')||{}).checked;
           await firebase.firestore().collection('tenants').doc(cred.user.uid).set(
-            {email,mobile,fullName,marketingConsent,createdAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+            {email,mobile,fullName,marketingConsent,freeTier:'free',freeTierActivated:true,freeActivatedAt:firebase.firestore.FieldValue.serverTimestamp(),createdAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
           state.currentAccount = email===window.NG_OWNER_EMAIL ? 'provider' : 'free';
           saveState(); applyAccountUI(); closeModalEl('registerModal'); showPublicView(false);
-          showToast('مرحباً بك يا '+fullName+' — تم إنشاء حسابك وتفعيل الباقة المجانية.','تم إنشاء الحساب');
+          showToast('مرحباً بك يا '+fullName+' — تم إنشاء حسابك وباقتك المجانية مفعلة تلقائياً ✓','تم إنشاء الحساب');
         }catch(err){ showToast(err.code==='auth/email-already-in-use'?'هذا البريد مسجل من قبل، سجّل الدخول به.':'تعذر إنشاء الحساب: تأكد من البيانات وكلمة مرور 6 أحرف فأكثر.','لحظة من فضلك'); }
       });
 
@@ -6626,7 +6676,7 @@
         showToast(`تم إرسال الحملة الدعائية «${title}» بنجاح إلى ${matched.length} مشترك عبر (${channel}).`, 'تم إرسال الحملة');
       });
 
-      window.APP_VERSION='1.4.11';
+      window.APP_VERSION='1.4.12';
       document.querySelectorAll('[data-app-version]').forEach(el=>{el.textContent='v'+window.APP_VERSION;});
       // حقل كود الخصم فارغ دائماً رغم ملء المتصفح التلقائي
       (function(){ var touched=new WeakSet();
@@ -6720,7 +6770,7 @@
         const subNo=(()=>{const cu=firebase.auth().currentUser;return cu?ngSubscriptionNo(cu.uid):'';})();
         box.innerHTML='<h3 class="font-bold text-white">🧾 اشتراكي والمالية</h3>'+
           (subNo?'<p class="text-sm text-slate-300">رقم اشتراكك لإثبات ملكيتك: <b class="text-cyan-300 font-mono" dir="ltr">'+subNo+'</b> <button id="ngCopySubNoBtn" class="px-2 py-1 rounded-lg bg-cyan-500/20 text-cyan-300 text-xs font-bold">نسخ</button></p>':'')+
-          '<p class="text-sm text-slate-300">'+(sub.active?('باقتك الفعالة: <b>'+sub.tier+'</b> — '+expTxt+(sub.cancelled?' — ملغي التجديد، الوصول حتى نهاية المدة':'')):'لا اشتراك مدفوع فعال حالياً؛ بياناتك محفوظة ويمكنك التجديد أو الترقية.')+'</p>'+
+          '<p class="text-sm text-slate-300">'+(sub.active?('باقتك الفعالة: <b>'+sub.tier+'</b> — '+expTxt+(sub.cancelled?' — ملغي التجديد، الوصول حتى نهاية المدة':'')):'باقتك المجانية مفعلة تلقائياً ✓ — لا اشتراك مدفوع فعال حالياً، وبياناتك محفوظة ويمكنك الترقية متى شئت.')+'</p>'+
           (sub.active&&sub.daysLeft!==null&&sub.daysLeft<=7?'<p class="text-sm text-amber-300 font-bold">⚠️ اشتراكك يقترب من الانتهاء، جدّد الآن ليمتد من تاريخ انتهائه دون انقطاع.</p>':'')+
           '<div class="flex flex-wrap gap-2">'+
           '<button id="ngRenewBtn" class="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 font-bold">🔄 تجديد / ترقية</button>'+
@@ -6797,16 +6847,23 @@
             el.appendChild(row); });
         }catch(e){ document.getElementById('auditList').textContent='تعذر تحميل سجل التدقيق: '+ngErr(e); }
       }
+      window.ngSetPendingBadge=function(n){
+        document.querySelectorAll('.pending-badge').forEach(b=>{
+          b.textContent=n>0?('⏳ '+n):''; b.classList.toggle('hidden',!(n>0)); });
+        const t=document.getElementById('pendingPaymentsTitle');
+        if(t) t.textContent='💳 طلبات ترقية/دفع بانتظار تأكيد الاستلام'+(n>0?' ('+n+')':''); };
       async function ngRenderPendingPayments(){
-        const host=document.getElementById('adminWorkspace'); if(!host||document.getElementById('pendingPaymentsBox')) return;
-        const box=document.createElement('div'); box.id='pendingPaymentsBox';
-        box.className='glass-card rounded-2xl p-5 space-y-3';
-        box.innerHTML='<h3 class="font-bold text-white">💳 طلبات دفع بانتظار تأكيد الاستلام</h3><div id="pendingPaymentsList" class="space-y-3 text-sm">جارٍ التحميل…</div>'+
-'';
-        host.prepend(box);
+        const host=document.getElementById('adminWorkspace'); if(!host) return;
+        let box=document.getElementById('pendingPaymentsBox');
+        if(!box){ box=document.createElement('div'); box.id='pendingPaymentsBox';
+          box.className='glass-card rounded-2xl p-5 space-y-3 border border-amber-500/40';
+          box.innerHTML='<h3 id="pendingPaymentsTitle" class="font-bold text-white">💳 طلبات ترقية/دفع بانتظار تأكيد الاستلام</h3><p class="text-xs text-slate-400">تظهر هنا أيضاً على بطاقة المشترك في «إدارة الاشتراكات» مع اعتماد/رفض.</p><div id="pendingPaymentsList" class="space-y-3 text-sm">جارٍ التحميل…</div>';
+          host.prepend(box); }
+        const listEl=document.getElementById('pendingPaymentsList'); if(listEl) listEl.textContent='جارٍ التحميل…';
 
         try{ const snap=await firebase.firestore().collection('payments').where('status','==','pending').get();
           const list=document.getElementById('pendingPaymentsList');
+          window.ngSetPendingBadge(snap.size);
           if(snap.empty){ list.textContent='لا طلبات معلقة الآن 🌿'; return; }
           const docs=[]; snap.forEach(doc=>docs.push(doc));
           docs.sort((a,b)=>{ const ta=a.data().createdAt&&a.data().createdAt.toMillis?a.data().createdAt.toMillis():0;
@@ -6825,7 +6882,7 @@
               noR.textContent='📭 طلب بلا وصل مرفق — تحقق من إشعار التحويل أو إثبات واتساب المنصة قبل الاعتماد'+(d.subscriptionNo?' • رقم الاشتراك: '+d.subscriptionNo:'');
               row.insertBefore(noR,row.querySelector('.flex')); }
             const [okBtn,noBtn]=row.querySelectorAll('button');
-            okBtn.onclick=async()=>{ okBtn.disabled=noBtn.disabled=true; try{ const fresh=await doc.ref.get(); if(fresh.data().status!=='pending'){showToast('هذا الطلب عولج سابقاً','لحظة من فضلك');row.remove();return;}
+            okBtn.onclick=async()=>{ okBtn.disabled=noBtn.disabled=true; try{ const fresh=await doc.ref.get(); if(fresh.data().status!=='pending'){showToast('هذا الطلب عولج سابقاً','لحظة من فضلك');row.remove();ngRenderPendingPayments();if(window.ngReloadSubscriptions)window.ngReloadSubscriptions();return;}
               const dur=Number(d.durationDays)||{weekly:7,monthly:30,yearly:365}[d.cycle]||30;
               let base=Date.now();
               try{ const prev=await firebase.firestore().collection('payments').where('uid','==',d.uid).get();
@@ -6833,16 +6890,17 @@
               const expiresAt=new Date(base+dur*86400000).toISOString();
               await doc.ref.update({status:'approved',expiresAt,durationDays:dur,reviewedAt:firebase.firestore.FieldValue.serverTimestamp(),reviewedBy:firebase.auth().currentUser.email});
               ngAudit('payment_approved',d.invoiceId,d.amount); ngSyncRevenueLedger();
-              showToast('فُعّل اشتراك '+d.email+' في '+d.tierName+' حتى '+new Date(expiresAt).toLocaleDateString('ar-SA')+' 🌿','تم التفعيل'); row.remove(); }catch(e){okBtn.disabled=noBtn.disabled=false;showToast('تعذر الاعتماد: '+ngErr(e),'لحظة من فضلك');} };
+              showToast('فُعّل اشتراك '+d.email+' في '+d.tierName+' حتى '+new Date(expiresAt).toLocaleDateString('ar-SA')+' 🌿','تم التفعيل'); row.remove(); ngRenderPendingPayments(); if(window.ngReloadSubscriptions)window.ngReloadSubscriptions(); }catch(e){okBtn.disabled=noBtn.disabled=false;showToast('تعذر الاعتماد: '+ngErr(e),'لحظة من فضلك');} };
             noBtn.onclick=async()=>{ const note=prompt('سبب الرفض ليصححه المشترك:'); if(note===null) return;
-              try{ const fresh=await doc.ref.get(); if(fresh.data().status!=='pending'){showToast('هذا الطلب عولج سابقاً','لحظة من فضلك');row.remove();return;}
+              try{ const fresh=await doc.ref.get(); if(fresh.data().status!=='pending'){showToast('هذا الطلب عولج سابقاً','لحظة من فضلك');row.remove();ngRenderPendingPayments();if(window.ngReloadSubscriptions)window.ngReloadSubscriptions();return;}
               await doc.ref.update({status:'rejected',note,reviewedAt:firebase.firestore.FieldValue.serverTimestamp(),reviewedBy:firebase.auth().currentUser.email});
               ngAudit('payment_rejected',d.invoiceId,d.amount);
-              showToast('رُفض الطلب مع ملاحظتك، وبيانات المشترك محفوظة لإعادة الإرسال.','تم الرفض'); row.remove();
+              showToast('رُفض الطلب مع ملاحظتك، وبيانات المشترك محفوظة لإعادة الإرسال.','تم الرفض'); row.remove(); ngRenderPendingPayments(); if(window.ngReloadSubscriptions)window.ngReloadSubscriptions();
               }catch(e){ showToast('تعذر الرفض: '+ngErr(e),'لحظة من فضلك'); } };
             list.appendChild(row); });
         }catch(e){ document.getElementById('pendingPaymentsList').textContent='تعذر التحميل: '+ngErr(e); }
       }
+      window.ngRenderPendingPayments=ngRenderPendingPayments;
       document.getElementById('refreshAppBtn')?.addEventListener('click',()=>location.reload(true));
       document.getElementById('pubRefreshBtn')?.addEventListener('click',()=>location.reload(true));
       document.getElementById('cancelLogoutBtn')?.addEventListener('click',()=>closeModalEl('logoutConfirmModal'));
@@ -7702,7 +7760,7 @@
     if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
   })();
   </script>
-  <!-- Subscription management (v1.4.8): owner-only, real tenants/payments, owner never a customer -->
+  <!-- Subscription management (v1.4.12): owner-only, real tenants/payments, pending upgrade on card+detail, owner never a customer -->
   <div id="subDetailModal" class="hidden fixed inset-0 z-50 items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4" role="dialog" aria-modal="true">
     <div class="w-full max-w-2xl max-h-[92vh] overflow-y-auto rounded-2xl bg-slate-900 border border-slate-700 p-5 space-y-3 text-right" dir="rtl">
       <div class="flex items-center justify-between gap-3">
@@ -7755,11 +7813,36 @@
           tier:active?current.tier:'free',status:status,current:current,expiry:exp,
           start:current?(ts(current.reviewedAt)||ts(current.createdAt)):null,
           amount:current?Number(current.amount||0):(pending[0]?Number(pending[0].amount||0):0),
+          pending:pending,freeActivated:t.freeTierActivated!==false,
           payments:pays,refunds:rfByUid[t.id]||[]});
       });
-      customers.sort(function(a,b){return String(a.name||a.email).localeCompare(String(b.name||b.email),'ar');});
+      // A pending payment must never be invisible just because its tenant doc is
+      // missing/partial: surface it as a customer row built from the payment itself.
+      var known={};customers.forEach(function(c){known[c.uid]=1;});
+      Object.keys(byUid).forEach(function(uid){
+        if(known[uid]||!uid)return;
+        var pays=byUid[uid].slice().sort(function(a,b){return (ts(b.createdAt)||0)-(ts(a.createdAt)||0);});
+        var email=String((pays[0]&&pays[0].email)||'').toLowerCase();
+        if(email===OWNER)return;
+        var pending=pays.filter(function(p){return p.status==='pending';});
+        var current=null;
+        pays.forEach(function(p){if(p.status!=='approved'&&p.status!=='cancelled')return;
+          if(!current||(expiry(p)||Infinity)>(expiry(current)||Infinity))current=p;});
+        var exp=current?expiry(current):null;
+        var active=!!current&&(!exp||exp>Date.now());
+        customers.push({uid:uid,subNo:(pays[0]&&pays[0].subscriptionNo)||(window.ngSubscriptionNo?window.ngSubscriptionNo(uid):''),
+          name:'',email:email,mobile:'',consent:false,archived:false,createdAt:null,
+          tier:active?current.tier:'free',
+          status:active?(current.status==='cancelled'?'cancelled':'active'):pending.length?'pending':current?'expired':'free',
+          current:current,expiry:exp,start:current?(ts(current.reviewedAt)||ts(current.createdAt)):null,
+          amount:current?Number(current.amount||0):(pending[0]?Number(pending[0].amount||0):0),
+          pending:pending,freeActivated:true,payments:pays,refunds:rfByUid[uid]||[]});});
+      customers.sort(function(a,b){
+        var pa=(a.pending&&a.pending.length)?0:1,pb=(b.pending&&b.pending.length)?0:1;
+        if(pa!==pb)return pa-pb;
+        return String(a.name||a.email).localeCompare(String(b.name||b.email),'ar');});
     }
-    var STATUS={active:'نشط',cancelled:'نشط — ملغي التجديد',pending:'بانتظار اعتماد الدفع',expired:'منتهٍ',free:'مجانية',archived:'مؤرشف'};
+    var STATUS={active:'نشط',cancelled:'نشط — ملغي التجديد',pending:'المجانية مفعلة تلقائياً ✓ + طلب ترقية قيد المراجعة',expired:'منتهٍ — عاد للمجانية المفعلة تلقائياً ✓',free:'المجانية مفعلة تلقائياً ✓',archived:'مؤرشف'};
     function visible(){
       var q=(document.getElementById('subsSearch').value||'').trim().toLowerCase();
       var tier=document.getElementById('subsTierFilter').value;
@@ -7767,15 +7850,16 @@
       return customers.filter(function(c){
         if(tier!=='all'&&c.tier!==tier)return false;
         if(st!=='all'&&c.status!==st)return false;
-        if(q&&[c.name,c.email,c.mobile].join(' ').toLowerCase().indexOf(q)<0)return false;
+        if(q&&[c.name,c.email,c.mobile,c.subNo].concat(c.payments.map(function(p){return p.invoiceId||'';})).join(' ').toLowerCase().indexOf(q)<0)return false;
         return true;});
     }
     function render(){
       var list=document.getElementById('subsList');if(!list)return;
       var sum=document.getElementById('subsSummary');
       var act=customers.filter(function(c){return c.status==='active'||c.status==='cancelled';}).length;
-      var pend=customers.filter(function(c){return c.status==='pending';}).length;
-      sum.textContent='العملاء: '+customers.length+' • اشتراك مدفوع نشط: '+act+' • بانتظار اعتماد دفع: '+pend+
+      var pend=customers.reduce(function(n,c){return n+((c.pending&&c.pending.length)||0);},0);
+      if(window.ngSetPendingBadge)window.ngSetPendingBadge(pend);
+      sum.textContent='العملاء: '+customers.length+' • اشتراك مدفوع نشط: '+act+' • ⏳ طلبات ترقية معلقة بانتظار اعتمادك: '+pend+
         ' • مالك المنصة لا يُحسب ضمن العملاء ولا الإيرادات 👑';
       var own=document.getElementById('subsOwnerCard');
       own.textContent=ownerDoc?'👑 مالك المنصة: وصول كامل بلا اشتراك عميل، واشتراكه الخاص موسوم منفصلاً ولا يدخل عدّ العملاء أو الإيرادات.'
@@ -7794,6 +7878,12 @@
         var meta=el('div','text-xs text-slate-400');meta.dir='ltr';meta.style.textAlign='right';
         meta.textContent=[c.email||'دون بريد',c.mobile||'دون جوال'].join(' • ');card.appendChild(meta);
         if(c.subNo)card.appendChild(el('div','text-xs text-cyan-300 font-mono','رقم الاشتراك: '+c.subNo));
+        if(c.pending&&c.pending.length){var pp=c.pending[0];
+          card.classList.add('border-amber-500/70');
+          card.appendChild(el('div','text-xs font-black text-amber-200 p-2 rounded-lg bg-amber-500/10 border border-amber-500/40',
+            '⏳ طلب ترقية معلق بانتظار اعتمادك: '+(pp.tierName||TIERS[pp.tier]||pp.tier||'')+' • '+Number(pp.amount||0)+' ر.س • فاتورة '+(pp.invoiceId||'')+
+            (pp.receipt?' • وصل مرفق':' • بلا وصل — تحقق من إشعار التحويل/واتساب')+' — اضغط للاعتماد أو الرفض'));}
+        if(!c.current)card.appendChild(el('div','text-xs font-bold text-emerald-300','✓ الباقة المجانية مفعلة تلقائياً منذ التسجيل'));
         card.appendChild(el('div','text-xs text-slate-300',
           'البدء: '+fmt(c.start)+' • الانتهاء: '+(c.current&&!c.expiry?'دون تاريخ مسجل':fmt(c.expiry))+
           ' • المبلغ: '+c.amount+' ر.س • طلبات الدفع: '+c.payments.length+' — اضغط للتفاصيل'));
@@ -7818,6 +7908,52 @@
       line(body,'المبلغ',c.amount+' ر.س (دون ضريبة)');
       line(body,'الموافقة التسويقية',c.consent?'✓ موافق على الترويج':'✕ غير موافق على الترويج');
       line(body,'تاريخ التسجيل',fmt(c.createdAt));
+      if(!c.current)line(body,'الباقة المجانية','مفعلة تلقائياً ✓ منذ التسجيل');
+      if(c.pending&&c.pending.length){
+        body.appendChild(el('h4','font-bold text-amber-300 pt-2','⏳ طلب ترقية معلق بانتظار اعتمادك'));
+        c.pending.forEach(function(p){
+          var box=el('div','p-3 rounded-xl bg-amber-500/10 border border-amber-500/40 space-y-2');
+          box.appendChild(el('p','text-sm text-amber-100 font-bold',
+            (p.tierName||TIERS[p.tier]||p.tier||'')+' • '+(CYCLES[p.cycle]||p.cycle||'')+' • '+Number(p.amount||0)+' ر.س • فاتورة '+(p.invoiceId||'')+' • '+fmt(ts(p.createdAt))));
+          box.appendChild(el('p','text-xs text-slate-300',p.receipt?'📎 وصل التحويل مرفق مع الطلب.':'📭 بلا وصل مرفق — تحقق من إشعار التحويل أو إثبات واتساب المنصة قبل الاعتماد.'));
+          if(p.receipt){var im=document.createElement('img');im.src=p.receipt;im.alt='وصل التحويل';
+            im.className='rounded-xl max-h-48 mx-auto';box.appendChild(im);}
+          var row=el('div','flex flex-wrap gap-2');
+          var okB=el('button','px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 font-bold text-sm','✅ تأكدت من الاستلام — فعّل الترقية');
+          var noB=el('button','px-4 py-2 rounded-xl bg-rose-900/60 text-rose-200 font-bold text-sm','رفض مع ملاحظة');
+          okB.type=noB.type='button';
+          okB.onclick=async function(){okB.disabled=noB.disabled=true;
+            try{var ref=firebase.firestore().collection('payments').doc(p.id);
+              var fresh=await ref.get();
+              if(!fresh.exists||fresh.data().status!=='pending'){popup('هذا الطلب عولج سابقاً','لحظة من فضلك');closeDetail();load();return;}
+              var dur=Number(p.durationDays)||{weekly:7,monthly:30,yearly:365}[p.cycle]||30;
+              var base=Date.now();
+              c.payments.forEach(function(x){if((x.status==='approved'||x.status==='cancelled')&&expiry(x)&&expiry(x)>base)base=expiry(x);});
+              var expiresAt=new Date(base+dur*86400000).toISOString();
+              await ref.update({status:'approved',expiresAt:expiresAt,durationDays:dur,
+                reviewedAt:firebase.firestore.FieldValue.serverTimestamp(),
+                reviewedBy:firebase.auth().currentUser.email});
+              if(window.ngAudit)ngAudit('payment_approved',p.invoiceId,p.amount);
+              popup('فُعّلت ترقية '+(c.name||c.email)+' إلى '+(p.tierName||TIERS[p.tier]||'')+' حتى '+fmt(ts(expiresAt))+' 🌿','تم التفعيل');
+              closeDetail();load();
+              if(window.ngRenderPendingPayments)window.ngRenderPendingPayments();
+            }catch(e){okB.disabled=noB.disabled=false;popup('تعذر الاعتماد: '+ngErr(e),'لحظة من فضلك');}};
+          noB.onclick=async function(){var note=prompt('سبب الرفض ليصححه المشترك:');if(note===null)return;
+            noB.disabled=okB.disabled=true;
+            try{var ref=firebase.firestore().collection('payments').doc(p.id);
+              var fresh=await ref.get();
+              if(!fresh.exists||fresh.data().status!=='pending'){popup('هذا الطلب عولج سابقاً','لحظة من فضلك');closeDetail();load();return;}
+              await ref.update({status:'rejected',note:note,
+                reviewedAt:firebase.firestore.FieldValue.serverTimestamp(),
+                reviewedBy:firebase.auth().currentUser.email});
+              if(window.ngAudit)ngAudit('payment_rejected',p.invoiceId,p.amount);
+              popup('رُفض طلب الترقية مع ملاحظتك، وباقة المشترك المجانية ما زالت مفعلة وبياناته محفوظة.','تم الرفض');
+              closeDetail();load();
+              if(window.ngRenderPendingPayments)window.ngRenderPendingPayments();
+            }catch(e){okB.disabled=noB.disabled=false;popup('تعذر الرفض: '+ngErr(e),'لحظة من فضلك');}};
+          row.appendChild(okB);row.appendChild(noB);box.appendChild(row);
+          body.appendChild(box);});
+      }
       body.appendChild(el('h4','font-bold text-white pt-2','💳 سجل طلبات الدفع'));
       if(!c.payments.length)body.appendChild(el('p','text-slate-400','لا طلبات دفع بعد.'));
       c.payments.forEach(function(p){body.appendChild(el('p','text-xs text-slate-300 p-2 rounded-lg bg-slate-950 border border-slate-800',
@@ -7876,12 +8012,14 @@
       try{
         var tSnap=await firebase.firestore().collection('tenants').limit(500).get();
         var tenants=[];tSnap.forEach(function(d){var x=d.data();x.id=d.id;tenants.push(x);});
-        var payments=[],refunds=[];
+        var payments=[],refunds=[],payErr=null;
         try{var pSnap=await firebase.firestore().collection('payments').get();
-          pSnap.forEach(function(d){var x=d.data();x.id=d.id;payments.push(x);});}catch(e){}
+          pSnap.forEach(function(d){var x=d.data();x.id=d.id;payments.push(x);});}catch(e){payErr=e;}
         try{var rSnap=await firebase.firestore().collection('refundRequests').get();
           rSnap.forEach(function(d){var x=d.data();x.id=d.id;refunds.push(x);});}catch(e){}
         build(tenants,payments,refunds);loaded=true;render();
+        if(payErr){var sum2=document.getElementById('subsSummary');
+          if(sum2)sum2.textContent+=' • ⚠️ تعذر جلب طلبات الدفع: '+ngErr(payErr)+' — اضغط تحديث';}
       }catch(e){list.textContent='تعذر تحميل المشتركين: '+ngErr(e);}
     }
     function watch(){
@@ -7892,6 +8030,11 @@
       ['subsSearch','subsTierFilter','subsStatusFilter'].forEach(function(id){
         var n=document.getElementById(id);if(n)n.addEventListener('input',function(){if(loaded)render();});});
       var reload=document.getElementById('subsReloadBtn');if(reload)reload.onclick=load;
+      window.ngReloadSubscriptions=function(){
+        var u=firebase.auth().currentUser;
+        if(u&&u.email===OWNER)load();};
+      var navBtn=document.querySelector('.nav-item[data-tab="subscriptions"]');
+      if(navBtn)navBtn.addEventListener('click',function(){window.ngReloadSubscriptions();});
       firebase.auth().onAuthStateChanged(function(u){
         var nav=document.querySelector('.nav-item[data-tab="subscriptions"]');
         var isOwner=!!u&&u.email===OWNER;
@@ -7899,6 +8042,242 @@
         if(isOwner)load();
       });
     }
+    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',watch);else watch();
+  })();
+  </script>
+
+  <!-- Upgrade requests + subscription monitoring (v1.4.12): owner-only, real data only -->
+  <div id="reqDetailModal" class="hidden fixed inset-0 z-50 items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4" role="dialog" aria-modal="true">
+    <div class="w-full max-w-2xl max-h-[92vh] overflow-y-auto rounded-2xl bg-slate-900 border border-slate-700 p-5 space-y-3 text-right" dir="rtl">
+      <div class="flex items-center justify-between gap-3">
+        <h3 class="font-bold text-white text-lg" id="reqDetailTitle">تفاصيل الطلب</h3>
+        <button type="button" id="reqDetailCloseBtn" class="px-3 py-1 rounded-lg bg-slate-800 text-slate-200 font-bold" aria-label="إغلاق">×</button>
+      </div>
+      <div id="reqDetailBody" class="space-y-3 text-sm"></div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var OWNER='halshuhiyb@gmail.com';
+    var TIERS={free:'المجانية',basic:'الأساسية',silver:'الفضية',gold:'الذهبية'};
+    var CYCLES={weekly:'أسبوعي',monthly:'شهري',yearly:'سنوي'};
+    var ST={pending:'⏳ بانتظار الاعتماد',approved:'✅ معتمد — تمت الترقية',rejected:'↩️ مرفوض',refunded:'مسترد',cancelled:'معتمد — ملغي التجديد'};
+    var rows=[],customers=[],loaded=false;
+    function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+    function popup(msg,title){var o=document.getElementById('systemPopupOverlay');
+      if(o&&document.getElementById('toastMsg')){document.getElementById('popupTitle').textContent=title||'طلبات الترقية';
+        document.getElementById('toastMsg').textContent=String(msg==null?'حدث خطأ غير متوقع، أعد المحاولة':msg).replace(/\bundefined\b/g,'خطأ غير معروف');
+        o.classList.remove('hidden');o.classList.add('flex');}else alert(msg);}
+    function ts(v){if(!v)return null;if(v.toDate)return v.toDate().getTime();var t=new Date(v).getTime();return isNaN(t)?null:t;}
+    function fmt(t){return t?new Date(t).toLocaleDateString('ar-SA'):'—';}
+    function expiry(p){var b=ts(p.expiresAt);return b?b+(Number(p.extensionDays)||0)*86400000:null;}
+    function build(tenants,payments){
+      var byId={};
+      tenants.forEach(function(t){
+        var prof={};try{if(t.state)prof=(JSON.parse(t.state).userProfile)||{};}catch(e){}
+        var email=String(t.email||prof.email||'').toLowerCase();
+        byId[t.id]={uid:t.id,email:email,name:t.fullName||prof.fullName||'',
+          mobile:t.mobile||prof.mobile||'',
+          subNo:t.subscriptionNo||(window.ngSubscriptionNo?window.ngSubscriptionNo(t.id):'')};});
+      rows=payments.filter(function(p){return String(p.email||'').toLowerCase()!==OWNER;})
+        .map(function(p){var c=byId[p.uid]||{};
+          return {p:p,name:c.name||'',mobile:c.mobile||'',
+            email:String(p.email||c.email||'').toLowerCase(),
+            subNo:p.subscriptionNo||c.subNo||(window.ngSubscriptionNo?window.ngSubscriptionNo(p.uid):'')};})
+        .sort(function(a,b){return (ts(b.p.createdAt)||0)-(ts(a.p.createdAt)||0);});
+      // customers for monitoring: tenants (non-owner) + payment-only uids
+      var seen={};customers=[];
+      Object.keys(byId).forEach(function(uid){var c=byId[uid];
+        if(c.email===OWNER)return;seen[uid]=1;
+        customers.push({uid:uid,name:c.name,email:c.email,subNo:c.subNo});});
+      rows.forEach(function(r){if(r.p.uid&&!seen[r.p.uid]){seen[r.p.uid]=1;
+        customers.push({uid:r.p.uid,name:r.name,email:r.email,subNo:r.subNo});}});
+      customers.forEach(function(c){
+        var pays=rows.filter(function(r){return r.p.uid===c.uid;}).map(function(r){return r.p;});
+        var current=null;
+        pays.forEach(function(p){if(p.status!=='approved'&&p.status!=='cancelled')return;
+          if(!current||(expiry(p)||Infinity)>(expiry(current)||Infinity))current=p;});
+        c.current=current;c.expiry=current?expiry(current):null;
+        c.active=!!current&&(!c.expiry||c.expiry>Date.now());
+        c.tier=c.active?current.tier:'free';
+        c.expired=!!current&&!c.active;
+        c.pending=pays.filter(function(p){return p.status==='pending';}).length;});
+    }
+    function visible(list){
+      var q=(document.getElementById('reqSearch').value||'').trim().toLowerCase();
+      if(!q)return list;
+      return list.filter(function(r){
+        return [r.name,r.email,r.mobile,r.subNo,r.p.invoiceId,r.p.tierName]
+          .join(' ').toLowerCase().indexOf(q)>=0;});}
+    function card(r){
+      var p=r.p;
+      var b=el('button','w-full text-right p-3 rounded-xl bg-slate-900 border border-slate-700 hover:border-amber-500/60 transition space-y-1');
+      b.type='button';
+      var head=el('div','flex flex-wrap items-center justify-between gap-2');
+      head.appendChild(el('span','font-bold text-white',(r.name||'مشترك')+' — '+(p.tierName||TIERS[p.tier]||p.tier||'')));
+      head.appendChild(el('span','px-2.5 py-0.5 rounded-full text-xs font-bold '+
+        (p.status==='pending'?'bg-amber-500/20 text-amber-300':p.status==='rejected'?'bg-rose-500/20 text-rose-300':'bg-emerald-500/20 text-emerald-300'),
+        ST[p.status]||p.status));
+      b.appendChild(head);
+      b.appendChild(el('div','text-xs text-slate-300',
+        Number(p.amount||0)+' ر.س • '+(CYCLES[p.cycle]||p.cycle||'')+' • فاتورة '+(p.invoiceId||'')+
+        ' • رقم الاشتراك: '+r.subNo+' • '+fmt(ts(p.createdAt))+
+        (p.receipt?' • 📎 وصل مرفق':' • 📭 بلا وصل')+' — اضغط للتفاصيل'));
+      var meta=el('div','text-xs text-slate-400');meta.dir='ltr';meta.style.textAlign='right';
+      meta.textContent=[r.email||'دون بريد',r.mobile||'دون جوال'].join(' • ');
+      b.appendChild(meta);
+      if(p.note)b.appendChild(el('div','text-xs text-rose-300','ملاحظة الرفض: '+p.note));
+      b.onclick=function(){openDetail(r);};
+      return b;}
+    function fill(id,list,emptyText){
+      var host=document.getElementById(id);host.innerHTML='';
+      var vis=visible(list);
+      if(!vis.length){host.appendChild(el('p','text-slate-400 text-sm',
+        list.length?'لا طلبات مطابقة للبحث.':emptyText));return;}
+      vis.forEach(function(r){host.appendChild(card(r));});}
+    function render(){
+      var pending=rows.filter(function(r){return r.p.status==='pending';});
+      var approved=rows.filter(function(r){return r.p.status==='approved'||r.p.status==='cancelled';});
+      var rejected=rows.filter(function(r){return r.p.status==='rejected'||r.p.status==='refunded';});
+      document.getElementById('reqPendingTitle').textContent='⏳ طلبات ترقية بانتظار الاعتماد ('+pending.length+')';
+      document.getElementById('reqApprovedTitle').textContent='✅ طلبات تمت ترقيتها / معتمدة ('+approved.length+')';
+      document.getElementById('reqRejectedTitle').textContent='↩️ طلبات مرفوضة ('+rejected.length+')';
+      if(window.ngSetPendingBadge)window.ngSetPendingBadge(pending.length);
+      fill('reqPendingList',pending,'لا طلبات ترقية بانتظار الاعتماد الآن 🌿');
+      fill('reqApprovedList',approved,'لا طلبات معتمدة بعد.');
+      fill('reqRejectedList',rejected,'لا طلبات مرفوضة.');
+      // monitoring KPIs
+      var now=Date.now(),week=7*86400000;
+      var active=customers.filter(function(c){return c.active;});
+      var expiring=active.filter(function(c){return c.expiry&&c.expiry-now<=week&&c.expiry>now;});
+      var revenue=approved.reduce(function(n,r){return n+Number(r.p.amount||0);},0);
+      var kpis=[
+        ['إجمالي المشتركين',customers.length],
+        ['نشطون مدفوعون',active.length],
+        ['مجانية مفعلة ✓',customers.filter(function(c){return !c.active&&!c.expired;}).length],
+        ['⏳ بانتظار اعتماد',pending.length],
+        ['⚠️ قرب انتهاء 7 أيام',expiring.length],
+        ['منتهون',customers.filter(function(c){return c.expired;}).length],
+        ['إيرادات معتمدة',revenue+' ر.س']];
+      var kh=document.getElementById('reqKpis');kh.innerHTML='';
+      kpis.forEach(function(k){
+        var d=el('div','glass-card rounded-2xl p-3 space-y-1');
+        d.appendChild(el('div','text-lg font-black text-cyan-300',String(k[1])));
+        d.appendChild(el('div','text-xs text-slate-400 font-bold',k[0]));
+        kh.appendChild(d);});
+      // tier distribution bars
+      var chart=document.getElementById('reqTierChart');chart.innerHTML='';
+      if(!customers.length)chart.appendChild(el('p','text-slate-400','لا مشتركون بعد 🌿'));
+      ['free','basic','silver','gold'].forEach(function(t){
+        var n=customers.filter(function(c){return c.tier===t;}).length;
+        var pct=customers.length?Math.round(n*100/customers.length):0;
+        var row=el('div','space-y-1');
+        var lab=el('div','flex justify-between text-xs font-bold text-slate-300');
+        lab.appendChild(el('span',null,TIERS[t]+(t==='free'?' (مفعلة تلقائياً ✓)':'')));
+        lab.appendChild(el('span',null,n+' • '+pct+'%'));
+        row.appendChild(lab);
+        var track=el('div','h-3 rounded-full bg-slate-800 overflow-hidden');
+        var bar=el('div','h-full rounded-full '+(t==='free'?'bg-slate-400':t==='basic'?'bg-cyan-400':t==='silver'?'bg-slate-200':'bg-amber-400'));
+        bar.style.width=pct+'%';track.appendChild(bar);row.appendChild(track);
+        chart.appendChild(row);});
+      // expiring list
+      var eh=document.getElementById('reqExpiring');eh.innerHTML='';
+      if(!expiring.length)eh.appendChild(el('p','text-slate-400','لا اشتراكات تنتهي خلال 7 أيام 🌿'));
+      expiring.sort(function(a,b){return a.expiry-b.expiry;}).forEach(function(c){
+        eh.appendChild(el('p','text-xs text-amber-200 p-2 rounded-lg bg-amber-500/10 border border-amber-500/30',
+          (c.name||c.email||'مشترك')+' • '+(TIERS[c.tier]||c.tier)+' • ينتهي '+fmt(c.expiry)+
+          ' (متبقي '+Math.max(0,Math.ceil((c.expiry-now)/86400000))+' يوم) • رقم الاشتراك: '+c.subNo));});
+    }
+    function line(parent,label,value){var p=el('p','text-slate-300');
+      p.appendChild(el('b','text-slate-100',label+': '));
+      p.appendChild(document.createTextNode(value));parent.appendChild(p);}
+    function openDetail(r){
+      var p=r.p,modal=document.getElementById('reqDetailModal'),body=document.getElementById('reqDetailBody');
+      document.getElementById('reqDetailTitle').textContent='📥 طلب '+(p.invoiceId||'');
+      body.innerHTML='';
+      line(body,'الحالة',ST[p.status]||p.status);
+      line(body,'المشترك',(r.name||'—')+' • '+(r.email||'—')+' • '+(r.mobile||'—'));
+      line(body,'رقم الاشتراك',r.subNo||'—');
+      line(body,'الباقة المطلوبة',(p.tierName||TIERS[p.tier]||p.tier||'')+' • دورة '+(CYCLES[p.cycle]||p.cycle||'—'));
+      line(body,'المبلغ',Number(p.amount||0)+' ر.س (دون ضريبة)'+(p.promoCode?' • كود خصم: '+p.promoCode:''));
+      line(body,'تاريخ الطلب',fmt(ts(p.createdAt)));
+      if(p.status==='approved'||p.status==='cancelled')
+        line(body,'الانتهاء',expiry(p)?fmt(expiry(p)):'معتمد دون تاريخ انتهاء مسجل');
+      if(p.note)line(body,'ملاحظة',p.note);
+      if(p.receipt){var im=document.createElement('img');im.src=p.receipt;im.alt='وصل التحويل';
+        im.className='rounded-xl max-h-64 mx-auto';body.appendChild(im);}
+      else body.appendChild(el('p','text-amber-300 font-bold text-xs p-2 rounded-lg bg-amber-500/10 border border-amber-500/30',
+        '📭 طلب بلا وصل مرفق — تحقق من إشعار التحويل أو إثبات واتساب المنصة قبل الاعتماد.'));
+      if(p.status==='pending'){
+        var row=el('div','flex flex-wrap gap-2 pt-2');
+        var okB=el('button','px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 font-bold text-sm','✅ تأكدت من الاستلام — فعّل الترقية');
+        var noB=el('button','px-4 py-2 rounded-xl bg-rose-900/60 text-rose-200 font-bold text-sm','رفض مع ملاحظة');
+        okB.type=noB.type='button';
+        okB.onclick=async function(){okB.disabled=noB.disabled=true;
+          try{var ref=firebase.firestore().collection('payments').doc(p.id);
+            var fresh=await ref.get();
+            if(!fresh.exists||fresh.data().status!=='pending'){popup('هذا الطلب عولج سابقاً','لحظة من فضلك');closeDetail();load();return;}
+            var dur=Number(p.durationDays)||{weekly:7,monthly:30,yearly:365}[p.cycle]||30;
+            var base=Date.now();
+            rows.forEach(function(x){if(x.p.uid===p.uid&&(x.p.status==='approved'||x.p.status==='cancelled')&&expiry(x.p)&&expiry(x.p)>base)base=expiry(x.p);});
+            var expiresAt=new Date(base+dur*86400000).toISOString();
+            await ref.update({status:'approved',expiresAt:expiresAt,durationDays:dur,
+              reviewedAt:firebase.firestore.FieldValue.serverTimestamp(),
+              reviewedBy:firebase.auth().currentUser.email});
+            if(window.ngAudit)ngAudit('payment_approved',p.invoiceId,p.amount);
+            popup('فُعّلت ترقية '+(r.name||r.email)+' إلى '+(p.tierName||TIERS[p.tier]||'')+' حتى '+fmt(ts(expiresAt))+' 🌿','تم التفعيل');
+            closeDetail();load();
+            if(window.ngReloadSubscriptions)window.ngReloadSubscriptions();
+            if(window.ngRenderPendingPayments)window.ngRenderPendingPayments();
+          }catch(e){okB.disabled=noB.disabled=false;popup('تعذر الاعتماد: '+ngErr(e),'لحظة من فضلك');}};
+        noB.onclick=async function(){var note=prompt('سبب الرفض ليصححه المشترك:');if(note===null)return;
+          okB.disabled=noB.disabled=true;
+          try{var ref=firebase.firestore().collection('payments').doc(p.id);
+            var fresh=await ref.get();
+            if(!fresh.exists||fresh.data().status!=='pending'){popup('هذا الطلب عولج سابقاً','لحظة من فضلك');closeDetail();load();return;}
+            await ref.update({status:'rejected',note:note,
+              reviewedAt:firebase.firestore.FieldValue.serverTimestamp(),
+              reviewedBy:firebase.auth().currentUser.email});
+            if(window.ngAudit)ngAudit('payment_rejected',p.invoiceId,p.amount);
+            popup('رُفض الطلب مع ملاحظتك، وباقة المشترك المجانية ما زالت مفعلة وبياناته محفوظة.','تم الرفض');
+            closeDetail();load();
+            if(window.ngReloadSubscriptions)window.ngReloadSubscriptions();
+            if(window.ngRenderPendingPayments)window.ngRenderPendingPayments();
+          }catch(e){okB.disabled=noB.disabled=false;popup('تعذر الرفض: '+ngErr(e),'لحظة من فضلك');}};
+        row.appendChild(okB);row.appendChild(noB);body.appendChild(row);}
+      modal.classList.remove('hidden');modal.classList.add('flex');}
+    function closeDetail(){var m=document.getElementById('reqDetailModal');
+      m.classList.add('hidden');m.classList.remove('flex');}
+    async function load(){
+      if(!document.getElementById('reqPendingList'))return;
+      try{
+        var tSnap=await firebase.firestore().collection('tenants').limit(500).get();
+        var tenants=[];tSnap.forEach(function(d){var x=d.data();x.id=d.id;tenants.push(x);});
+        var payments=[];
+        var pSnap=await firebase.firestore().collection('payments').get();
+        pSnap.forEach(function(d){var x=d.data();x.id=d.id;payments.push(x);});
+        build(tenants,payments);loaded=true;render();
+      }catch(e){
+        ['reqPendingList','reqApprovedList','reqRejectedList'].forEach(function(id){
+          var n=document.getElementById(id);if(n)n.textContent='تعذر التحميل: '+ngErr(e)+' — اضغط تحديث';});}}
+    function watch(){
+      if(!(window.firebase&&firebase.auth)){setTimeout(watch,500);return;}
+      document.getElementById('reqDetailCloseBtn').onclick=closeDetail;
+      document.getElementById('reqDetailModal').addEventListener('click',function(e){if(e.target.id==='reqDetailModal')closeDetail();});
+      document.addEventListener('keydown',function(e){if(e.key==='Escape')closeDetail();});
+      var search=document.getElementById('reqSearch');
+      if(search)search.addEventListener('input',function(){if(loaded)render();});
+      var reload=document.getElementById('reqReloadBtn');if(reload)reload.onclick=load;
+      window.ngReloadRequests=function(){
+        var u=firebase.auth().currentUser;
+        if(u&&u.email===OWNER)load();};
+      var navBtn=document.querySelector('.nav-item[data-tab="requests"]');
+      if(navBtn)navBtn.addEventListener('click',function(){window.ngReloadRequests();});
+      firebase.auth().onAuthStateChanged(function(u){
+        var nav=document.querySelector('.nav-item[data-tab="requests"]');
+        var isOwner=!!u&&u.email===OWNER;
+        if(nav)nav.classList.toggle('hidden',!isOwner);
+        if(isOwner)load();});}
     if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',watch);else watch();
   })();
   </script>
