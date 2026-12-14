@@ -5937,10 +5937,12 @@
             showToast('لا تصدر فاتورة بمبلغ صفر؛ الباقة المجانية مفعّلة دون تحويل 🌿','باقتك الحالية ✓'); return; } }
         if(ngReceiptData.length>700000){ showToast('صورة التأكيد كبيرة؛ أعد رفعها بجودة أقل 🌿','لحظة من فضلك'); return; }
         try{ const pend=await firebase.firestore().collection('payments').where('uid','==',u.uid).where('status','==','pending').get();
-          if(!pend.empty){ const ex=[]; pend.forEach(d=>ex.push(d.data()));
+          const exAll=[]; pend.forEach(d=>exAll.push(d.data()));
+          const ex=exAll.filter(x=>x.tier===pendingCheckoutTier&&x.cycle===state.billingCycle);
+          if(ex.length){
             ex.sort((a,b)=>((b.createdAt&&b.createdAt.toMillis)?b.createdAt.toMillis():0)-((a.createdAt&&a.createdAt.toMillis)?a.createdAt.toMillis():0));
             const e0=ex[0];
-            showToast('طلب ترقيتك السابق ما زال معلقاً لدى مالك المنصة بانتظار تأكيد الاستلام: '+(e0.tierName||e0.tier||'')+' • '+Number(e0.amount||0)+' ر.س • فاتورة '+(e0.invoiceId||'')+' • رقم اشتراكك '+(e0.subscriptionNo||ngSubscriptionNo(u.uid))+' — لم يُنشأ طلب جديد حتى لا يتكرر، وسيُفعَّل عند اعتماد الطلب المعلق 🌿','طلب ترقية معلق موجود'); return; } }
+            showToast('لديك طلب معلق قائم لنفس الباقة ونفس الفترة لدى مالك المنصة بانتظار تأكيد الاستلام: '+(e0.tierName||e0.tier||'')+' • '+Number(e0.amount||0)+' ر.س • فاتورة '+(e0.invoiceId||'')+' • رقم اشتراكك '+(e0.subscriptionNo||ngSubscriptionNo(u.uid))+' — لم يُنشأ طلب جديد حتى لا يتكرر، وسيُفعَّل عند اعتماد الطلب المعلق 🌿','طلب ترقية معلق موجود'); return; } }
         catch(e){ showToast('تعذر التحقق من طلباتك السابقة: '+ngErr(e),'لحظة من فضلك'); return; }
         const p=calcTierPrice(pendingCheckoutTier,state.billingCycle);
         const invId=window.__ngPendingInvoiceId||('INV-'+new Date().getFullYear()+'-'+Date.now().toString(36).toUpperCase());
@@ -6676,7 +6678,7 @@
         showToast(`تم إرسال الحملة الدعائية «${title}» بنجاح إلى ${matched.length} مشترك عبر (${channel}).`, 'تم إرسال الحملة');
       });
 
-      window.APP_VERSION='1.4.12';
+      window.APP_VERSION='1.4.13';
       document.querySelectorAll('[data-app-version]').forEach(el=>{el.textContent='v'+window.APP_VERSION;});
       // حقل كود الخصم فارغ دائماً رغم ملء المتصفح التلقائي
       (function(){ var touched=new WeakSet();
@@ -6852,6 +6854,40 @@
           b.textContent=n>0?('⏳ '+n):''; b.classList.toggle('hidden',!(n>0)); });
         const t=document.getElementById('pendingPaymentsTitle');
         if(t) t.textContent='💳 طلبات ترقية/دفع بانتظار تأكيد الاستلام'+(n>0?' ('+n+')':''); };
+
+      // v1.4.13: no duplicate pending/approval for same subscriber+tier+cycle.
+      window.ngRejectDuplicatePendings=async function(approvedId,approvedData){
+        try{
+          const snap=await firebase.firestore().collection('payments').where('uid','==',approvedData.uid).where('status','==','pending').get();
+          let n=0; const jobs=[];
+          snap.forEach(doc=>{ const d=doc.data();
+            if(doc.id!==approvedId&&d.tier===approvedData.tier&&d.cycle===approvedData.cycle){
+              jobs.push(doc.ref.update({status:'rejected',note:'مكرر للطلب المعتمد '+(approvedData.invoiceId||''),
+                duplicateOf:approvedData.invoiceId||approvedId,
+                reviewedAt:firebase.firestore.FieldValue.serverTimestamp(),
+                reviewedBy:firebase.auth().currentUser.email}).then(()=>{ n++;
+                if(typeof ngAudit==='function') ngAudit('payment_duplicate_rejected',d.invoiceId,d.amount); }));
+            }});
+          await Promise.all(jobs); return n;
+        }catch(e){ console.warn('duplicate reject',e&&e.code); return 0; }
+      };
+      // Already-approved same tier+cycle that this pending duplicates (pending
+      // created before that approval). A pending created after is a renewal.
+      window.ngApprovedDuplicateOf=async function(payId,payData){
+        try{
+          const snap=await firebase.firestore().collection('payments').where('uid','==',payData.uid).get();
+          const created=(payData.createdAt&&payData.createdAt.toMillis)?payData.createdAt.toMillis():0;
+          let found=null;
+          snap.forEach(doc=>{ const d=doc.data();
+            if(found||doc.id===payId) return;
+            if(d.tier!==payData.tier||d.cycle!==payData.cycle) return;
+            if(d.status!=='approved'&&d.status!=='cancelled') return;
+            const reviewed=(d.reviewedAt&&d.reviewedAt.toMillis)?d.reviewedAt.toMillis():0;
+            if(!created||!reviewed||created<=reviewed) found={id:doc.id,data:d};
+          });
+          return found;
+        }catch(e){ return null; }
+      };
       async function ngRenderPendingPayments(){
         const host=document.getElementById('adminWorkspace'); if(!host) return;
         let box=document.getElementById('pendingPaymentsBox');
@@ -6888,8 +6924,14 @@
               try{ const prev=await firebase.firestore().collection('payments').where('uid','==',d.uid).get();
                 prev.forEach(pd=>{ const x=pd.data(); if((x.status==='approved'||x.status==='cancelled')&&x.expiresAt){ const e=new Date(x.expiresAt).getTime()+(Number(x.extensionDays)||0)*86400000; if(e>base)base=e; } }); }catch(e){}
               const expiresAt=new Date(base+dur*86400000).toISOString();
+              const dupA=await window.ngApprovedDuplicateOf(doc.id,d);
+              if(dupA){ await doc.ref.update({status:'rejected',note:'مكرر للطلب المعتمد '+(dupA.data.invoiceId||''),duplicateOf:dupA.data.invoiceId||dupA.id,reviewedAt:firebase.firestore.FieldValue.serverTimestamp(),reviewedBy:firebase.auth().currentUser.email});
+                ngAudit('payment_duplicate_rejected',d.invoiceId,d.amount);
+                showToast('هذا الطلب مكرر لنفس الباقة والفترة للطلب المعتمد '+(dupA.data.invoiceId||'')+'، فرُفض تلقائياً دون اعتماد مزدوج 🌿','طلب مكرر'); row.remove(); ngRenderPendingPayments(); if(window.ngReloadSubscriptions)window.ngReloadSubscriptions(); return; }
               await doc.ref.update({status:'approved',expiresAt,durationDays:dur,reviewedAt:firebase.firestore.FieldValue.serverTimestamp(),reviewedBy:firebase.auth().currentUser.email});
+              const dupN=await window.ngRejectDuplicatePendings(doc.id,d);
               ngAudit('payment_approved',d.invoiceId,d.amount); ngSyncRevenueLedger();
+              if(dupN) showToast('رُفض تلقائياً '+dupN+' طلب معلق مكرر لنفس الباقة والفترة بملاحظة «مكرر للطلب المعتمد» 🌿','طلبات مكررة');
               showToast('فُعّل اشتراك '+d.email+' في '+d.tierName+' حتى '+new Date(expiresAt).toLocaleDateString('ar-SA')+' 🌿','تم التفعيل'); row.remove(); ngRenderPendingPayments(); if(window.ngReloadSubscriptions)window.ngReloadSubscriptions(); }catch(e){okBtn.disabled=noBtn.disabled=false;showToast('تعذر الاعتماد: '+ngErr(e),'لحظة من فضلك');} };
             noBtn.onclick=async()=>{ const note=prompt('سبب الرفض ليصححه المشترك:'); if(note===null) return;
               try{ const fresh=await doc.ref.get(); if(fresh.data().status!=='pending'){showToast('هذا الطلب عولج سابقاً','لحظة من فضلك');row.remove();ngRenderPendingPayments();if(window.ngReloadSubscriptions)window.ngReloadSubscriptions();return;}
@@ -7930,10 +7972,22 @@
               var base=Date.now();
               c.payments.forEach(function(x){if((x.status==='approved'||x.status==='cancelled')&&expiry(x)&&expiry(x)>base)base=expiry(x);});
               var expiresAt=new Date(base+dur*86400000).toISOString();
+              var dupA=window.ngApprovedDuplicateOf?await window.ngApprovedDuplicateOf(p.id,p):null;
+              if(dupA){await ref.update({status:'rejected',note:'مكرر للطلب المعتمد '+(dupA.data.invoiceId||''),
+                duplicateOf:dupA.data.invoiceId||dupA.id,
+                reviewedAt:firebase.firestore.FieldValue.serverTimestamp(),
+                reviewedBy:firebase.auth().currentUser.email});
+                if(window.ngAudit)ngAudit('payment_duplicate_rejected',p.invoiceId,p.amount);
+                popup('هذا الطلب مكرر لنفس الباقة والفترة للطلب المعتمد '+(dupA.data.invoiceId||'')+'، فرُفض تلقائياً دون اعتماد مزدوج 🌿','طلب مكرر');
+                closeDetail();load();
+                if(window.ngReloadSubscriptions)window.ngReloadSubscriptions();
+                if(window.ngRenderPendingPayments)window.ngRenderPendingPayments();return;}
               await ref.update({status:'approved',expiresAt:expiresAt,durationDays:dur,
                 reviewedAt:firebase.firestore.FieldValue.serverTimestamp(),
                 reviewedBy:firebase.auth().currentUser.email});
+              var dupN=window.ngRejectDuplicatePendings?await window.ngRejectDuplicatePendings(p.id,p):0;
               if(window.ngAudit)ngAudit('payment_approved',p.invoiceId,p.amount);
+              if(dupN)popup('رُفض تلقائياً '+dupN+' طلب معلق مكرر لنفس الباقة والفترة بملاحظة «مكرر للطلب المعتمد» 🌿','طلبات مكررة');
               popup('فُعّلت ترقية '+(c.name||c.email)+' إلى '+(p.tierName||TIERS[p.tier]||'')+' حتى '+fmt(ts(expiresAt))+' 🌿','تم التفعيل');
               closeDetail();load();
               if(window.ngRenderPendingPayments)window.ngRenderPendingPayments();
@@ -8221,10 +8275,22 @@
             var base=Date.now();
             rows.forEach(function(x){if(x.p.uid===p.uid&&(x.p.status==='approved'||x.p.status==='cancelled')&&expiry(x.p)&&expiry(x.p)>base)base=expiry(x.p);});
             var expiresAt=new Date(base+dur*86400000).toISOString();
+            var dupA=window.ngApprovedDuplicateOf?await window.ngApprovedDuplicateOf(p.id,p):null;
+            if(dupA){await ref.update({status:'rejected',note:'مكرر للطلب المعتمد '+(dupA.data.invoiceId||''),
+              duplicateOf:dupA.data.invoiceId||dupA.id,
+              reviewedAt:firebase.firestore.FieldValue.serverTimestamp(),
+              reviewedBy:firebase.auth().currentUser.email});
+              if(window.ngAudit)ngAudit('payment_duplicate_rejected',p.invoiceId,p.amount);
+              popup('هذا الطلب مكرر لنفس الباقة والفترة للطلب المعتمد '+(dupA.data.invoiceId||'')+'، فرُفض تلقائياً دون اعتماد مزدوج 🌿','طلب مكرر');
+              closeDetail();load();
+              if(window.ngReloadSubscriptions)window.ngReloadSubscriptions();
+              if(window.ngRenderPendingPayments)window.ngRenderPendingPayments();return;}
             await ref.update({status:'approved',expiresAt:expiresAt,durationDays:dur,
               reviewedAt:firebase.firestore.FieldValue.serverTimestamp(),
               reviewedBy:firebase.auth().currentUser.email});
+            var dupN=window.ngRejectDuplicatePendings?await window.ngRejectDuplicatePendings(p.id,p):0;
             if(window.ngAudit)ngAudit('payment_approved',p.invoiceId,p.amount);
+            if(dupN)popup('رُفض تلقائياً '+dupN+' طلب معلق مكرر لنفس الباقة والفترة بملاحظة «مكرر للطلب المعتمد» 🌿','طلبات مكررة');
             popup('فُعّلت ترقية '+(r.name||r.email)+' إلى '+(p.tierName||TIERS[p.tier]||'')+' حتى '+fmt(ts(expiresAt))+' 🌿','تم التفعيل');
             closeDetail();load();
             if(window.ngReloadSubscriptions)window.ngReloadSubscriptions();
