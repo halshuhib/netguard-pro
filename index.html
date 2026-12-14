@@ -3080,7 +3080,7 @@
           try{ const td=await firebase.firestore().collection('tenants').doc(u.uid).get();
             const g=td.exists?td.data().giftSubscription:null;
             const gExp=g&&g.expiresAt?new Date(g.expiresAt).getTime():0;
-            if(g&&g.tier&&gExp>Date.now()&&tierRank(g.tier)>tierRank(sub.active?sub.tier:'free')){
+            if(g&&g.tier&&gExp>Date.now()&&(tierRank(g.tier)>tierRank(sub.active?sub.tier:'free')||(tierRank(g.tier)===tierRank(sub.active?sub.tier:'free')&&gExp>(sub.expiresAt||0)))){
               sub.tier=g.tier;sub.active=true;sub.expiresAt=gExp;sub.legacy=false;
               sub.daysLeft=Math.ceil((gExp-Date.now())/86400000);sub.gift=g;
               window.__ngGift=g;
@@ -8084,7 +8084,7 @@
         var giftExp=gift&&gift.expiresAt?ts(gift.expiresAt):null;
         var giftActive=!!(gift&&gift.tier&&giftExp&&giftExp>Date.now());
         var effTier=active?current.tier:'free';
-        if(giftActive&&({free:0,basic:1,silver:2,gold:3}[gift.tier]||0)>({free:0,basic:1,silver:2,gold:3}[effTier]||0)){
+        if(giftActive&&((({free:0,basic:1,silver:2,gold:3}[gift.tier]||0)>({free:0,basic:1,silver:2,gold:3}[effTier]||0))||((({free:0,basic:1,silver:2,gold:3}[gift.tier]||0)===({free:0,basic:1,silver:2,gold:3}[effTier]||0))&&giftExp>(exp||0)))){
           effTier=gift.tier;active=true;exp=Math.max(exp||0,giftExp);}
         var pending=pays.filter(function(p){return p.status==='pending';});
         var status=t.subscriptionArchived?'archived':active?(current&&current.status==='cancelled'&&effTier===current.tier?'cancelled':'active')
@@ -8308,6 +8308,7 @@
       // Gift upgrade (v1.4.15): owner grants a plan free — هدية/مسابقة/تعويض
       var giftBox=el('div','p-3 rounded-xl bg-amber-500/10 border border-amber-500/40 space-y-2');
       giftBox.appendChild(el('h4','font-bold text-amber-300','🎁 ترقية هدية من مالك المنصة — تفعيل فوري دون دفع'));
+      giftBox.appendChild(el('p','text-xs text-amber-200/80','من المجانية إلى باقة مدفوعة أو من أي باقة إلى أعلى، بمدة دورة أو أيام مخصصة تحددها. بعد انتهاء الهدية يعود المشترك تلقائياً لباقته المدفوعة السابقة إن بقيت سارية، وإلا للباقة المجانية، دون أي دفع.'));
       if(c.gift)giftBox.appendChild(el('p','text-xs text-amber-200',
         'هدية فعالة حالياً: '+(TIERS[c.gift.tier]||c.gift.tier)+' حتى '+fmt(ts(c.gift.expiresAt))+
         ' ('+(c.gift.reasonLabel||'هدية')+') — منح جديد يستبدلها.'));
@@ -8320,22 +8321,25 @@
       [['7','أسبوع'],['30','شهر'],['90','3 أشهر'],['365','سنة']].forEach(function(o){
         var op=document.createElement('option');op.value=o[0];op.textContent=o[1];gDays.appendChild(op);});
       gDays.value='30';
+      var gCustom=el('input','w-28 rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-slate-100 text-sm');
+      gCustom.type='number';gCustom.min='1';gCustom.max='3650';
+      gCustom.placeholder='أو أيام مخصصة';gCustom.title='مدة مخصصة بالأيام تتجاوز الدورة المختارة';
       var gReason=el('select','rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-slate-100 text-sm');
       [['gift','هدية'],['contest','مسابقة'],['compensation','تعويض']].forEach(function(o){
         var op=document.createElement('option');op.value=o[0];op.textContent=o[1];gReason.appendChild(op);});
       var gNote=el('input','flex-1 min-w-[160px] rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-slate-100 text-sm');
       gNote.placeholder='ملاحظة للمشترك (اختيارية)…';
-      grow.appendChild(gTier);grow.appendChild(gDays);grow.appendChild(gReason);grow.appendChild(gNote);
+      grow.appendChild(gTier);grow.appendChild(gDays);grow.appendChild(gCustom);grow.appendChild(gReason);grow.appendChild(gNote);
       giftBox.appendChild(grow);
       var gBtn=el('button','px-4 py-2 rounded-xl bg-amber-500 text-slate-950 font-bold text-sm','🎁 منح الترقية هدية الآن');
       gBtn.type='button';
       gBtn.onclick=async function(){
-        var days=parseInt(gDays.value,10)||30;
+        var days=Math.min(3650,Math.max(1,parseInt(gCustom.value,10)||parseInt(gDays.value,10)||30));
         var reasonLabel={gift:'هدية',contest:'جائزة مسابقة',compensation:'تعويض'}[gReason.value]||'هدية';
         var monthly=(typeof state!=='undefined'&&state.pricing&&state.pricing[gTier.value])?Number(state.pricing[gTier.value].monthly||0):0;
         var value=Math.round(monthly*days/30*100)/100;
         if(!await window.ngConfirmAction('⚠️ منح ترقية هدية',
-          'ستمنح '+(c.name||c.email)+' باقة '+(TIERS[gTier.value]||gTier.value)+' لمدة '+days+' يوم ('+reasonLabel+') بتفعيل فوري دون أي دفع. قيمتها المحاسبية '+value+' ر.س تُسجل خصماً ترويجياً مقابل إيراد اشتراك، ولا تُحسب إيراداً نقدياً، وسيصله إشعار داخل حسابه ويُوثق في سجل التدقيق.',
+          'ستمنح '+(c.name||c.email)+' باقة '+(TIERS[gTier.value]||gTier.value)+' لمدة '+days+' يوم ('+reasonLabel+') بتفعيل فوري دون أي دفع، وبعد انتهائها يعود لباقته السابقة السارية أو المجانية. قيمتها المحاسبية '+value+' ر.س تُسجل خصماً ترويجياً مقابل إيراد اشتراك، ولا تُحسب إيراداً نقدياً، وسيصله إشعار داخل حسابه ويُوثق في سجل التدقيق.',
           'نعم، امنح الهدية'))return;
         gBtn.disabled=true;
         try{
@@ -8459,7 +8463,7 @@
         c.active=!!current&&(!c.expiry||c.expiry>Date.now());
         c.tier=c.active?current.tier:'free';
         var gExp=c.gift&&c.gift.expiresAt?ts(c.gift.expiresAt):null;
-        if(c.gift&&gExp&&gExp>Date.now()&&({free:0,basic:1,silver:2,gold:3}[c.gift.tier]||0)>({free:0,basic:1,silver:2,gold:3}[c.tier]||0)){
+        if(c.gift&&gExp&&gExp>Date.now()&&((({free:0,basic:1,silver:2,gold:3}[c.gift.tier]||0)>({free:0,basic:1,silver:2,gold:3}[c.tier]||0))||((({free:0,basic:1,silver:2,gold:3}[c.gift.tier]||0)===({free:0,basic:1,silver:2,gold:3}[c.tier]||0))&&gExp>(c.expiry||0)))){
           c.tier=c.gift.tier;c.active=true;c.expiry=Math.max(c.expiry||0,gExp);c.giftActive=true;}
         c.expired=!!current&&!c.active;
         c.pending=pays.filter(function(p){return p.status==='pending';}).length;});
