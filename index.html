@@ -617,13 +617,21 @@
           </button>
           <button data-tab="subscriptions" id="subscriptionsNavBtn" class="nav-item hidden w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold text-cyan-300 hover:bg-cyan-500/10 transition">
             <i data-lucide="users" class="w-4 h-4"></i>
-            <span>إدارة الاشتراكات</span>
+            <span>لوحة المشتركين وإدارة الاشتراكات</span>
             <span id="pendingPaymentsBadge" class="pending-badge hidden mr-auto px-2 py-0.5 rounded-full bg-amber-500 text-slate-950 text-xs font-black" title="طلبات ترقية بانتظار اعتمادك"></span>
           </button>
           <button data-tab="requests" id="requestsNavBtn" class="nav-item hidden w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold text-amber-300 hover:bg-amber-500/10 transition">
             <i data-lucide="inbox" class="w-4 h-4"></i>
-            <span>طلبات الترقية ومراقبة الاشتراكات</span>
+            <span>طلبات الترقية</span>
             <span class="pending-badge hidden mr-auto px-2 py-0.5 rounded-full bg-amber-500 text-slate-950 text-xs font-black" title="طلبات ترقية بانتظار اعتمادك"></span>
+          </button>
+          <button data-tab="monitoring" id="monitoringNavBtn" class="nav-item hidden w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold text-cyan-300 hover:bg-cyan-500/10 transition">
+            <i data-lucide="activity" class="w-4 h-4"></i>
+            <span>مراقبة الاشتراكات</span>
+          </button>
+          <button data-tab="accounting" id="accountingNavBtn" class="nav-item hidden w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold text-emerald-300 hover:bg-emerald-500/10 transition">
+            <i data-lucide="book-open" class="w-4 h-4"></i>
+            <span>المحاسبة: اليومية والأستاذ</span>
           </button>
           <button data-tab="promos" id="promosNavBtn" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold text-cyan-300 hover:bg-cyan-500/10 transition">
             <i data-lucide="ticket-percent" class="w-4 h-4"></i>
@@ -1950,7 +1958,7 @@
       <!-- TAB: DEDICATED INFLUENCER & SOCIAL MEDIA PROMO CODES PAGE -->
       <section id="tab-subscriptions" class="tab-panel hidden space-y-5">
         <div>
-          <h2 class="text-xl font-bold text-cyan-300">👥 إدارة الاشتراكات</h2>
+          <h2 class="text-xl font-bold text-cyan-300">👥 لوحة المشتركين وإدارة الاشتراكات</h2>
           <p class="text-sm text-slate-400">اسم كل مشترك وباقته وحالته من بيانات حقيقية، واضغط أي بطاقة لعرض التفاصيل الكاملة.</p>
         </div>
         <p id="subsOwnerCard" class="glass-card rounded-2xl p-4 text-sm text-amber-200 border-amber-500/40"></p>
@@ -1974,23 +1982,12 @@
 
       <section id="tab-requests" class="tab-panel hidden space-y-5">
         <div>
-          <h2 class="text-xl font-bold text-amber-300">📥 طلبات الترقية ومراقبة الاشتراكات</h2>
+          <h2 class="text-xl font-bold text-amber-300">📥 طلبات الترقية</h2>
           <p class="text-sm text-slate-400">طلبات حقيقية من قاعدة البيانات: بانتظار الاعتماد، ومعتمدة، ومرفوضة — واضغط أي طلب لتفاصيله.</p>
         </div>
         <div class="flex flex-wrap gap-2">
           <input id="reqSearch" placeholder="ابحث برقم الاشتراك أو الفاتورة أو الاسم أو البريد…" class="flex-1 min-w-[200px] rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-slate-100 text-sm">
           <button id="reqReloadBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-100 font-bold text-sm border border-slate-600">🔄 تحديث</button>
-        </div>
-        <div id="reqKpis" class="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-7 gap-3 text-center"></div>
-        <div class="grid lg:grid-cols-2 gap-4">
-          <div class="glass-card rounded-2xl p-4 space-y-3">
-            <h3 class="font-bold text-white">📊 توزيع الباقات</h3>
-            <div id="reqTierChart" class="space-y-2 text-sm">جارٍ التحميل…</div>
-          </div>
-          <div class="glass-card rounded-2xl p-4 space-y-3">
-            <h3 class="font-bold text-amber-300">⚠️ قرب الانتهاء (7 أيام)</h3>
-            <div id="reqExpiring" class="space-y-2 text-sm">جارٍ التحميل…</div>
-          </div>
         </div>
         <div class="glass-card rounded-2xl p-4 space-y-3 border border-amber-500/40">
           <h3 class="font-bold text-amber-300" id="reqPendingTitle">⏳ طلبات ترقية بانتظار الاعتماد</h3>
@@ -2003,6 +2000,93 @@
         <div class="glass-card rounded-2xl p-4 space-y-3 border border-rose-500/30">
           <h3 class="font-bold text-rose-300" id="reqRejectedTitle">↩️ طلبات مرفوضة</h3>
           <div id="reqRejectedList" class="space-y-2">جارٍ التحميل…</div>
+        </div>
+      </section>
+
+      <section id="tab-monitoring" class="tab-panel hidden space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-bold text-cyan-300">📊 مراقبة الاشتراكات</h2>
+            <p class="text-sm text-slate-400">مؤشرات حية من بيانات حقيقية: النشطون والمجانية وقرب الانتهاء والإيرادات المعتمدة وتوزيع الباقات.</p>
+          </div>
+          <button id="monReloadBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-100 font-bold text-sm border border-slate-600">🔄 تحديث</button>
+        </div>
+        <div id="reqKpis" class="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-7 gap-3 text-center"></div>
+        <div class="grid lg:grid-cols-2 gap-4">
+          <div class="glass-card rounded-2xl p-4 space-y-3">
+            <h3 class="font-bold text-white">📊 توزيع الباقات</h3>
+            <div id="reqTierChart" class="space-y-2 text-sm">جارٍ التحميل…</div>
+          </div>
+          <div class="glass-card rounded-2xl p-4 space-y-3">
+            <h3 class="font-bold text-amber-300">⚠️ قرب الانتهاء (7 أيام)</h3>
+            <div id="reqExpiring" class="space-y-2 text-sm">جارٍ التحميل…</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-accounting" class="tab-panel hidden space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-bold text-emerald-300">📒 المحاسبة — دفتر اليومية ودفتر الأستاذ</h2>
+            <p class="text-sm text-slate-400">قيد مزدوج متوازن من أحداث حقيقية فقط: اعتماد دفع، استرداد، تعويض، كوبون خصم، قيود يدوية وعكس موثق. لا حذف قيود أبداً، ودون ضريبة.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="acctReloadBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-100 font-bold text-sm border border-slate-600">🔄 تحديث</button>
+            <button id="acctCsvBtn" type="button" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm">تصدير CSV</button>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <input id="acctSearch" placeholder="ابحث برقم القيد أو الفاتورة أو رقم الاشتراك أو البيان…" class="flex-1 min-w-[200px] rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-slate-100 text-sm">
+          <label class="text-xs text-slate-400 font-bold flex items-center gap-1">من <input id="acctFrom" type="date" class="rounded-xl bg-slate-950 border border-slate-700 px-2 py-2 text-slate-100 text-sm"></label>
+          <label class="text-xs text-slate-400 font-bold flex items-center gap-1">إلى <input id="acctTo" type="date" class="rounded-xl bg-slate-950 border border-slate-700 px-2 py-2 text-slate-100 text-sm"></label>
+          <select id="acctAccountFilter" class="rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-slate-100 text-sm"></select>
+        </div>
+        <p id="acctSummary" class="text-xs text-emerald-200 font-bold leading-6"></p>
+        <div class="glass-card rounded-2xl p-4 space-y-3 border border-emerald-500/30">
+          <h3 class="font-bold text-emerald-300">📘 دفتر اليومية</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-right text-xs min-w-[760px]">
+              <thead class="border-b border-slate-800 text-slate-400"><tr>
+                <th class="py-2 px-2">رقم القيد</th><th class="py-2 px-2">التاريخ</th>
+                <th class="py-2 px-2">البيان</th><th class="py-2 px-2">الحساب</th>
+                <th class="py-2 px-2">مدين</th><th class="py-2 px-2">دائن</th>
+                <th class="py-2 px-2">المرجع</th><th class="py-2 px-2 text-center">إجراء</th>
+              </tr></thead>
+              <tbody id="acctJournalBody" class="divide-y divide-slate-800/70"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="grid lg:grid-cols-2 gap-4">
+          <div class="glass-card rounded-2xl p-4 space-y-3 border border-cyan-500/30">
+            <h3 class="font-bold text-cyan-300">📗 دفتر الأستاذ</h3>
+            <div class="flex flex-wrap gap-2 items-center">
+              <select id="acctLedgerAccount" class="rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-slate-100 text-sm"></select>
+              <span id="acctLedgerBalance" class="text-xs font-bold text-cyan-200"></span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-right text-xs min-w-[520px]">
+                <thead class="border-b border-slate-800 text-slate-400"><tr>
+                  <th class="py-2 px-2">القيد</th><th class="py-2 px-2">التاريخ</th>
+                  <th class="py-2 px-2">البيان</th><th class="py-2 px-2">مدين</th>
+                  <th class="py-2 px-2">دائن</th><th class="py-2 px-2">الرصيد الجاري</th>
+                </tr></thead>
+                <tbody id="acctLedgerBody" class="divide-y divide-slate-800/70"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="glass-card rounded-2xl p-4 space-y-3 border border-amber-500/30">
+            <h3 class="font-bold text-amber-300">⚖️ ميزان المراجعة</h3>
+            <div class="overflow-x-auto">
+              <table class="w-full text-right text-xs min-w-[420px]">
+                <thead class="border-b border-slate-800 text-slate-400"><tr>
+                  <th class="py-2 px-2">الحساب</th><th class="py-2 px-2">إجمالي مدين</th>
+                  <th class="py-2 px-2">إجمالي دائن</th><th class="py-2 px-2">الرصيد</th>
+                </tr></thead>
+                <tbody id="acctTrialBody" class="divide-y divide-slate-800/70"></tbody>
+              </table>
+            </div>
+            <p id="acctTrialCheck" class="text-xs font-bold"></p>
+          </div>
         </div>
       </section>
 
@@ -3340,6 +3424,8 @@
       if(tabId==='subscriptions'&&typeof window.ngReloadSubscriptions==='function') window.ngReloadSubscriptions();
       if(tabId==='admin'&&typeof window.ngRenderPendingPayments==='function') window.ngRenderPendingPayments();
       if(tabId==='requests'&&typeof window.ngReloadRequests==='function') window.ngReloadRequests();
+      if(tabId==='monitoring'&&typeof window.ngReloadRequests==='function') window.ngReloadRequests();
+      if(tabId==='accounting'&&typeof window.ngReloadAccounting==='function') window.ngReloadAccounting();
       // Resize charts when visible
       setTimeout(() => {
         Object.values(charts).forEach(c => c && c.resize && c.resize());
@@ -3404,6 +3490,8 @@
       setNavVis('admin', isProvider);
       setNavVis('subscriptions', isProvider);
       setNavVis('requests', isProvider);
+      setNavVis('monitoring', isProvider);
+      setNavVis('accounting', isProvider);
       setNavVis('promos', isProvider);
       setNavVis('finance', isProvider);
 
@@ -6792,7 +6880,7 @@
         showToast(`تم إرسال الحملة الدعائية «${title}» بنجاح إلى ${matched.length} مشترك عبر (${channel}).`, 'تم إرسال الحملة');
       });
 
-      window.APP_VERSION='1.4.14';
+      window.APP_VERSION='1.4.15';
       document.querySelectorAll('[data-app-version]').forEach(el=>{el.textContent='v'+window.APP_VERSION;});
       // حقل كود الخصم فارغ دائماً رغم ملء المتصفح التلقائي
       (function(){ var touched=new WeakSet();
@@ -8494,6 +8582,308 @@
         if(nav)nav.classList.toggle('hidden',!isOwner);
         if(isOwner)load();});}
     if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',watch);else watch();
+  })();
+  </script>
+
+  <!-- Accounting: double-entry journal + ledger + trial balance (v1.4.15) -->
+  <script>
+  (function(){
+    var OWNER='halshuhiyb@gmail.com';
+    var ACCOUNTS={
+      '1010':'النقدية والمحافظ','2020':'إيرادات مؤجلة — تعويضات',
+      '4010':'إيرادات الاشتراكات','4020':'إيرادات الإعلانات',
+      '4030':'خصومات ممنوحة','4040':'مردودات الاشتراكات',
+      '5010':'مصروفات تشغيلية','5020':'عمولات مشاهير','5030':'تعويضات مشتركين'};
+    function r2(n){return Math.round(Number(n||0)*100)/100;}
+    function ts(v){if(!v)return null;if(v.toDate)return v.toDate().getTime();
+      if(typeof v==='number')return v;var t=new Date(v).getTime();return isNaN(t)?null:t;}
+    function dstr(t){return t?new Date(t).toISOString().slice(0,10):'';}
+    function line(code,debit,credit){return {code:code,name:ACCOUNTS[code]||code,
+      debit:r2(debit||0),credit:r2(credit||0)};}
+    function grossOf(p){
+      if(p.kind==='upgrade_proration'&&p.targetPrice!=null&&p.currentPrice!=null&&p.cycleDays)
+        return r2((Number(p.targetPrice)-Number(p.currentPrice))*
+          Number(p.remainingDays||0)/Number(p.cycleDays));
+      if(typeof calcTierPrice==='function'&&p.tier){
+        try{return r2(calcTierPrice(p.tier,p.cycle||'monthly').price);}catch(e){}}
+      return r2(p.amount);}
+    // Pure builder: real events only, every entry balanced.
+    function buildJournal(payments,refunds,txs,audit){
+      payments=payments||[];refunds=refunds||[];txs=txs||[];audit=audit||[];
+      var entries=[],payByInvoice={};
+      payments.forEach(function(p){if(p.invoiceId)payByInvoice[p.invoiceId]=p;});
+      function auditRef(ref,actions){
+        var hit=audit.filter(function(a){return a.ref===ref&&
+          (!actions||actions.indexOf(a.action)>=0);})[0];
+        return hit?(hit.action+' • '+(hit.email||'')):'سجل التدقيق: لا قيد مطابق بعد';}
+      payments.forEach(function(p){
+        if(String(p.email||'').toLowerCase()===OWNER)return;
+        var amt=r2(p.amount);if(!(amt>0))return;
+        var subNo=p.subscriptionNo||(p.uid&&window.ngSubscriptionNo?window.ngSubscriptionNo(p.uid):'');
+        if(p.status==='approved'||p.status==='cancelled'||p.status==='refunded'){
+          var gross=Math.max(amt,grossOf(p));
+          var discount=p.promoCode?r2(gross-amt):0;
+          if(discount<0)discount=0;
+          var lines=[line('1010',amt,0)];
+          if(discount>0)lines.push(line('4030',discount,0));
+          lines.push(line('4010',0,r2(amt+discount)));
+          entries.push({key:'pay:'+(p.id||p.invoiceId),date:ts(p.reviewedAt)||ts(p.createdAt),
+            desc:'اعتماد دفع اشتراك '+(p.tierName||p.tier||'')+
+              (p.kind==='upgrade_proration'?' (ترقية بفرق نسبي)':'')+
+              (p.promoCode?' — كوبون '+p.promoCode:'')+' — '+(p.email||''),
+            invoice:p.invoiceId||'',subNo:subNo,email:p.email||'',
+            audit:auditRef(p.invoiceId,['payment_approved','upgrade_proration_approved']),
+            lines:lines});
+        }
+        if(p.status==='refunded'){
+          entries.push({key:'refund:'+(p.id||p.invoiceId),
+            date:ts(p.refundedAt)||ts(p.reviewedAt)||ts(p.createdAt),
+            desc:'استرداد اشتراك — '+(p.email||''),
+            invoice:p.invoiceId||'',subNo:subNo,email:p.email||'',
+            audit:auditRef(p.invoiceId,['refund_refunded']),
+            lines:[line('4040',amt,0),line('1010',0,amt)]});}
+      });
+      refunds.forEach(function(r){
+        if(r.type!=='compensation'||r.status!=='compensated')return;
+        var p=payByInvoice[r.invoiceId]||{};
+        var days=0,m=String(r.note||'').match(/(\d+)\s*يوم/);
+        if(m)days=parseInt(m[1],10);
+        var dur=Number(p.durationDays)||30;
+        var value=days&&Number(p.amount)>0?r2(Number(p.amount)*days/dur):0;
+        if(!(value>0))return;
+        entries.push({key:'comp:'+(r.id||r.invoiceId),
+          date:ts(r.reviewedAt)||ts(r.createdAt),
+          desc:'تعويض بتمديد '+days+' يوم — '+(r.email||''),
+          invoice:r.invoiceId||'',subNo:p.subscriptionNo||'',email:r.email||'',
+          audit:auditRef(r.invoiceId,['compensation_compensated']),
+          lines:[line('5030',value,0),line('2020',0,value)]});});
+      txs.forEach(function(t){
+        if(t.source==='payment'||t.source==='refund')return; // derived above
+        var amt=r2(t.amount);if(!(amt>0)&&t.type!=='journal_reversal')return;
+        var date=ts(t.date)||ts(t.createdAt);
+        if(t.type==='journal_reversal'&&Array.isArray(t.lines)&&t.lines.length){
+          entries.push({key:'jrev:'+t.id,date:date,
+            desc:t.desc||('عكس قيد '+t.reversalOf),invoice:t.ref||'',
+            subNo:t.subNo||'',email:'',audit:auditRef(t.reversalOf,['journal_reversal']),
+            reversalOf:t.reversalOf,
+            lines:t.lines.map(function(l){return line(l.code,l.debit,l.credit);})});
+          return;}
+        var map={subscription:['1010','4010'],ad_revenue:['1010','4020'],
+          expense:['5010','1010'],commission:['5020','1010'],refund:['4040','1010']};
+        var pair=map[t.type];if(!pair)return;
+        entries.push({key:'tx:'+t.id,date:date,
+          desc:(t.reversalOf?'عكس قيد '+t.reversalOf+': ':'')+(t.desc||'قيد يدوي'),
+          invoice:t.ref||'',subNo:t.subNo||'',email:'',
+          audit:auditRef(t.reversalOf||t.id,['ledger_reversal']),
+          reversalOf:t.reversalOf||'',
+          lines:[line(pair[0],amt,0),line(pair[1],0,amt)]});});
+      entries=entries.filter(function(e){
+        var d=e.lines.reduce(function(s,l){return s+l.debit;},0);
+        var c=e.lines.reduce(function(s,l){return s+l.credit;},0);
+        e.totalDebit=r2(d);e.totalCredit=r2(c);
+        return e.totalDebit>0&&Math.abs(e.totalDebit-e.totalCredit)<0.005;});
+      entries.sort(function(a,b){return (a.date||0)-(b.date||0)||
+        String(a.key).localeCompare(String(b.key));});
+      var reversedKeys={};
+      entries.forEach(function(e){if(e.reversalOf)reversedKeys[e.reversalOf]=e.key;});
+      entries.forEach(function(e,i){
+        var y=e.date?new Date(e.date).getFullYear():new Date().getFullYear();
+        e.no='JE-'+y+'-'+String(i+1).padStart(4,'0');
+        e.dateStr=dstr(e.date);
+        e.reversed=!!reversedKeys[e.key]||!!reversedKeys[e.no];});
+      return entries;
+    }
+    window.ngBuildJournal=buildJournal;
+    window.NG_ACCOUNTS=ACCOUNTS;
+    if(typeof module!=='undefined'&&module.exports)
+      module.exports={buildJournal:buildJournal,ACCOUNTS:ACCOUNTS};
+    if(typeof document==='undefined')return;
+
+    var entries=[],loaded=false;
+    function el(tag,cls,text){var e=document.createElement(tag);
+      if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+    function popup(msg,title){var o=document.getElementById('systemPopupOverlay');
+      if(o&&document.getElementById('toastMsg')){
+        document.getElementById('popupTitle').textContent=title||'المحاسبة';
+        document.getElementById('toastMsg').textContent=
+          String(msg==null?'حدث خطأ غير متوقع، أعد المحاولة':msg)
+            .replace(/\bundefined\b/g,'خطأ غير معروف');
+        o.classList.remove('hidden');o.classList.add('flex');}else alert(msg);}
+    function fmt(n){return Number(n||0).toLocaleString('en-US',
+      {minimumFractionDigits:2,maximumFractionDigits:2});}
+    function filtered(){
+      var q=(document.getElementById('acctSearch').value||'').trim().toLowerCase();
+      var from=document.getElementById('acctFrom').value||'';
+      var to=document.getElementById('acctTo').value||'';
+      var acc=document.getElementById('acctAccountFilter').value||'all';
+      return entries.filter(function(e){
+        if(from&&e.dateStr<from)return false;
+        if(to&&e.dateStr>to)return false;
+        if(acc!=='all'&&!e.lines.some(function(l){return l.code===acc;}))return false;
+        if(q&&[e.no,e.desc,e.invoice,e.subNo,e.email,e.audit]
+          .join(' ').toLowerCase().indexOf(q)<0)return false;
+        return true;});}
+    function render(){
+      var list=filtered();
+      var body=document.getElementById('acctJournalBody');body.innerHTML='';
+      if(!list.length){
+        var tr=el('tr'),td=el('td','py-6 text-center text-slate-400',
+          entries.length?'لا قيود مطابقة للبحث أو الفترة.':
+          'لا قيود بعد — تظهر القيود هنا تلقائياً عند اعتماد أول دفع أو تسجيل قيد يدوي 🌿');
+        td.colSpan=8;tr.appendChild(td);body.appendChild(tr);}
+      list.slice().reverse().forEach(function(e){
+        e.lines.forEach(function(l,idx){
+          var tr=el('tr','hover:bg-slate-900/60');
+          tr.appendChild(el('td','py-2 px-2 font-mono text-cyan-300',idx===0?e.no:''));
+          tr.appendChild(el('td','py-2 px-2 text-slate-300',idx===0?e.dateStr:''));
+          tr.appendChild(el('td','py-2 px-2 text-white',idx===0?
+            e.desc+(e.reversed?' (معكوس بقيد موثق)':'')+
+            (e.reversalOf?' — عكس '+e.reversalOf:''):''));
+          tr.appendChild(el('td','py-2 px-2 text-slate-200',l.code+' — '+l.name));
+          tr.appendChild(el('td','py-2 px-2 font-mono text-emerald-300',l.debit?fmt(l.debit):'—'));
+          tr.appendChild(el('td','py-2 px-2 font-mono text-rose-300',l.credit?fmt(l.credit):'—'));
+          tr.appendChild(el('td','py-2 px-2 text-slate-400',idx===0?
+            [e.invoice?'فاتورة '+e.invoice:'',e.subNo?'اشتراك '+e.subNo:'',
+             e.audit].filter(Boolean).join(' • '):''));
+          var act=el('td','py-2 px-2 text-center');
+          if(idx===0&&!e.reversed&&!e.reversalOf){
+            var b=el('button','px-2 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 font-bold','عكس قيد');
+            b.type='button';b.onclick=function(){reverseEntry(e);};act.appendChild(b);}
+          tr.appendChild(act);body.appendChild(tr);});});
+      var td=list.reduce(function(s,e){return s+e.totalDebit;},0);
+      var tc=list.reduce(function(s,e){return s+e.totalCredit;},0);
+      document.getElementById('acctSummary').textContent=
+        'قيود معروضة: '+list.length+' من '+entries.length+
+        ' • إجمالي مدين '+fmt(td)+' ر.س • إجمالي دائن '+fmt(tc)+
+        ' ر.س • '+(Math.abs(td-tc)<0.005?'متوازن ✓':'⚠️ غير متوازن');
+      renderLedger(list);renderTrial(list);}
+    function renderLedger(list){
+      var sel=document.getElementById('acctLedgerAccount');
+      var code=sel.value||'1010';
+      var body=document.getElementById('acctLedgerBody');body.innerHTML='';
+      var bal=0,rows=0;
+      list.forEach(function(e){e.lines.forEach(function(l){
+        if(l.code!==code)return;rows++;bal=r2(bal+l.debit-l.credit);
+        var tr=el('tr','hover:bg-slate-900/60');
+        tr.appendChild(el('td','py-2 px-2 font-mono text-cyan-300',e.no));
+        tr.appendChild(el('td','py-2 px-2 text-slate-300',e.dateStr));
+        tr.appendChild(el('td','py-2 px-2 text-white',e.desc));
+        tr.appendChild(el('td','py-2 px-2 font-mono text-emerald-300',l.debit?fmt(l.debit):'—'));
+        tr.appendChild(el('td','py-2 px-2 font-mono text-rose-300',l.credit?fmt(l.credit):'—'));
+        tr.appendChild(el('td','py-2 px-2 font-mono font-bold text-white',fmt(bal)));
+        body.appendChild(tr);});});
+      if(!rows){var tr=el('tr'),td=el('td','py-6 text-center text-slate-400',
+        'لا حركات على هذا الحساب في الفترة المعروضة.');td.colSpan=6;
+        tr.appendChild(td);body.appendChild(tr);}
+      document.getElementById('acctLedgerBalance').textContent=
+        'رصيد '+code+' — '+ACCOUNTS[code]+': '+fmt(bal)+' ر.س '+
+        (bal>0?'(مدين)':bal<0?'(دائن)':'(صفر)');}
+    function renderTrial(list){
+      var agg={};
+      list.forEach(function(e){e.lines.forEach(function(l){
+        if(!agg[l.code])agg[l.code]={d:0,c:0};
+        agg[l.code].d=r2(agg[l.code].d+l.debit);
+        agg[l.code].c=r2(agg[l.code].c+l.credit);});});
+      var body=document.getElementById('acctTrialBody');body.innerHTML='';
+      var td=0,tc=0;
+      Object.keys(agg).sort().forEach(function(code){
+        td=r2(td+agg[code].d);tc=r2(tc+agg[code].c);
+        var bal=r2(agg[code].d-agg[code].c);
+        var tr=el('tr','hover:bg-slate-900/60');
+        tr.appendChild(el('td','py-2 px-2 text-slate-200',code+' — '+ACCOUNTS[code]));
+        tr.appendChild(el('td','py-2 px-2 font-mono text-emerald-300',fmt(agg[code].d)));
+        tr.appendChild(el('td','py-2 px-2 font-mono text-rose-300',fmt(agg[code].c)));
+        tr.appendChild(el('td','py-2 px-2 font-mono font-bold text-white',
+          fmt(Math.abs(bal))+(bal>0?' مدين':bal<0?' دائن':'')));
+        body.appendChild(tr);});
+      if(!Object.keys(agg).length){var tr=el('tr'),
+        tdEl=el('td','py-6 text-center text-slate-400','لا أرصدة بعد.');
+        tdEl.colSpan=4;tr.appendChild(tdEl);body.appendChild(tr);}
+      var chk=document.getElementById('acctTrialCheck');
+      chk.textContent='إجمالي مدين '+fmt(td)+' = إجمالي دائن '+fmt(tc)+' — '+
+        (Math.abs(td-tc)<0.005?'ميزان المراجعة متوازن ✓':'⚠️ فرق '+fmt(Math.abs(td-tc)));
+      chk.className='text-xs font-bold '+
+        (Math.abs(td-tc)<0.005?'text-emerald-300':'text-rose-300');}
+    async function reverseEntry(e){
+      if(!await window.ngConfirmAction('⚠️ عكس قيد محاسبي',
+        'ستعكس القيد '+e.no+' ('+e.desc+') بقيد مقابل موثق دون حذف الأصل، وسيظهر العكس في دفتر اليومية والأستاذ وسجل التدقيق.',
+        'نعم، اعكس القيد'))return;
+      try{
+        if(!Array.isArray(state.financeTransactions))state.financeTransactions=[];
+        if(state.financeTransactions.some(function(t){
+          return t.type==='journal_reversal'&&t.reversalOf===e.key;})){
+          popup('هذا القيد معكوس سابقاً 🌿','لحظة من فضلك');return;}
+        state.financeTransactions.unshift({
+          id:'FIN-'+Date.now().toString(36).toUpperCase(),
+          date:new Date().toISOString().slice(0,10),type:'journal_reversal',
+          desc:'عكس قيد '+e.no+': '+e.desc,method:'قيد محاسبي',
+          amount:e.totalDebit,ref:e.invoice,subNo:e.subNo,reversalOf:e.key,
+          lines:e.lines.map(function(l){return {code:l.code,
+            debit:l.credit,credit:l.debit};})});
+        saveState();
+        if(window.ngAudit)ngAudit('journal_reversal',e.key,e.totalDebit);
+        popup('سُجّل قيد عكسي موثق وبقي الأصل في دفتر اليومية ✓','تم العكس');
+        load();
+      }catch(err){popup('تعذر العكس: '+(window.ngErr?ngErr(err):err),'لحظة من فضلك');}}
+    function exportCsv(){
+      var list=filtered();
+      var rows=[['رقم القيد','التاريخ','البيان','رمز الحساب','الحساب','مدين','دائن','الفاتورة','رقم الاشتراك','سجل التدقيق']];
+      list.forEach(function(e){e.lines.forEach(function(l){
+        rows.push([e.no,e.dateStr,e.desc,l.code,l.name,l.debit||'',l.credit||'',
+          e.invoice,e.subNo,e.audit]);});});
+      var csv='\ufeff'+rows.map(function(r){return r.map(function(c){
+        return '"'+String(c==null?'':c).replace(/"/g,'""')+'"';}).join(',');}).join('\n');
+      var a=document.createElement('a');
+      a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+      a.download='hisn-journal-'+new Date().toISOString().slice(0,10)+'.csv';
+      a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},2000);}
+    async function load(){
+      var body=document.getElementById('acctJournalBody');if(!body)return;
+      try{
+        var payments=[],refunds=[],audit=[];
+        var pSnap=await firebase.firestore().collection('payments').get();
+        pSnap.forEach(function(d){var x=d.data();x.id=d.id;payments.push(x);});
+        try{var rSnap=await firebase.firestore().collection('refundRequests').get();
+          rSnap.forEach(function(d){var x=d.data();x.id=d.id;refunds.push(x);});}catch(e){}
+        try{var aSnap=await firebase.firestore().collection('financeAudit')
+            .orderBy('at','desc').limit(200).get();
+          aSnap.forEach(function(d){audit.push(d.data());});}catch(e){}
+        entries=buildJournal(payments,refunds,
+          (typeof state!=='undefined'?state.financeTransactions:[]),audit);
+        loaded=true;render();
+      }catch(e){body.innerHTML='';
+        var tr=el('tr'),td=el('td','py-6 text-center text-rose-300',
+          'تعذر تحميل القيود: '+(window.ngErr?ngErr(e):e)+' — اضغط تحديث');
+        td.colSpan=8;tr.appendChild(td);body.appendChild(tr);}}
+    function fillAccounts(){
+      [['acctAccountFilter',true],['acctLedgerAccount',false]].forEach(function(pair){
+        var sel=document.getElementById(pair[0]);if(!sel||sel.options.length)return;
+        if(pair[1]){var o=document.createElement('option');
+          o.value='all';o.textContent='كل الحسابات';sel.appendChild(o);}
+        Object.keys(ACCOUNTS).sort().forEach(function(code){
+          var o=document.createElement('option');o.value=code;
+          o.textContent=code+' — '+ACCOUNTS[code];sel.appendChild(o);});});}
+    function watch(){
+      if(!(window.firebase&&firebase.auth)){setTimeout(watch,500);return;}
+      fillAccounts();
+      ['acctSearch','acctFrom','acctTo','acctAccountFilter','acctLedgerAccount']
+        .forEach(function(id){var n=document.getElementById(id);
+          if(n)n.addEventListener('input',function(){if(loaded)render();});});
+      var rb=document.getElementById('acctReloadBtn');if(rb)rb.onclick=load;
+      var cb=document.getElementById('acctCsvBtn');if(cb)cb.onclick=exportCsv;
+      var mb=document.getElementById('monReloadBtn');
+      if(mb)mb.onclick=function(){if(window.ngReloadRequests)window.ngReloadRequests();};
+      window.ngReloadAccounting=function(){
+        var u=firebase.auth().currentUser;
+        if(u&&u.email===OWNER)load();};
+      firebase.auth().onAuthStateChanged(function(u){
+        var isOwner=!!u&&u.email===OWNER;
+        ['accounting','monitoring'].forEach(function(tab){
+          var nav=document.querySelector('.nav-item[data-tab="'+tab+'"]');
+          if(nav)nav.classList.toggle('hidden',!isOwner);});
+        if(isOwner)load();});}
+    if(document.readyState==='loading')
+      document.addEventListener('DOMContentLoaded',watch);else watch();
   })();
   </script>
 </body>
