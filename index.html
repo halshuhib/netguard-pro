@@ -1310,21 +1310,8 @@
               </div>
             </div>
 
-            <div class="overflow-x-auto">
-              <table class="w-full text-right text-xs sm:text-sm">
-                <thead class="text-xs text-slate-400 border-b border-slate-800">
-                  <tr>
-                    <th class="py-2.5 px-2">اليوم</th>
-                    <th class="py-2.5 px-2">الوتيرة</th>
-                    <th class="py-2.5 px-2">تفعيل</th>
-                    <th class="py-2.5 px-2">الحد اليومي (ساعات)</th>
-                    <th class="py-2.5 px-2">بدء الإيقاف (النوم)</th>
-                    <th class="py-2.5 px-2">عودة الاتصال</th>
-                  </tr>
-                </thead>
-                <tbody id="kidsWeeklyTableBody" class="divide-y divide-slate-800/80"></tbody>
-              </table>
-            </div>
+            <!-- v1.6.6: بطاقات أيام بدل جدول (تنقية HTML تحذف وسوم tr/td فينهار الجدول) -->
+            <div id="kidsWeeklyCards" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3"></div>
 
             <div class="flex justify-end">
               <button id="saveWeeklyScheduleBtn" class="px-5 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-sm transition">
@@ -5899,68 +5886,82 @@
         state.kidsWeeklySchedule = structuredClone(DEFAULT_STATE.kidsWeeklySchedule);
       }
       const todayIdx = new Date().getDay(); // 0=Sunday .. 6=Saturday
-      const tbody = document.getElementById('kidsWeeklyTableBody');
-      if (!tbody) return;
+      const wrap = document.getElementById('kidsWeeklyCards');
+      if (!wrap) return;
 
-      tbody.innerHTML = state.kidsWeeklySchedule.map((row, idx) => {
+      // v1.6.6: بطاقة لكل يوم بدل صف جدول — تنقية HTML تحذف tr/td عند
+      // إدخالها منفردة فينهار الجدول. كل بطاقة: وتيرة وتفعيل وحد وإيقاف وعودة.
+      wrap.innerHTML = state.kidsWeeklySchedule.map((row, idx) => {
         const isToday = row.dayIndex === todayIdx;
-        const paceColor = row.pace === 'عطلة' ? 'emerald' : (row.pace === 'نهاية أسبوع' ? 'amber' : 'indigo');
+        const paceCls = row.pace === 'عطلة'
+          ? 'border-emerald-500/40 text-emerald-300'
+          : (row.pace === 'نهاية أسبوع' ? 'border-amber-500/40 text-amber-300' : 'border-indigo-500/40 text-indigo-300');
+        const dim = row.enabled ? '' : 'opacity-60';
         return `
-          <tr class="${isToday ? 'bg-cyan-500/10' : ''}">
-            <td class="py-2.5 px-2 font-bold text-white whitespace-nowrap">
+        <div class="rounded-2xl border ${isToday ? 'border-cyan-400/60 bg-cyan-500/10' : 'border-slate-800 bg-slate-900/60'} p-4 space-y-3 ${dim}">
+          <div class="flex items-center justify-between gap-2">
+            <p class="font-bold text-white flex items-center gap-2">
               ${row.name}
-              ${isToday ? '<span class="mr-1.5 text-[10px] px-1.5 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300">اليوم</span>' : ''}
-            </td>
-            <td class="py-2.5 px-2">
-              <select data-wk-pace="${idx}" class="px-2 py-1 rounded-lg bg-slate-900 border border-${paceColor}-500/40 text-${paceColor}-300 text-xs font-bold">
+              ${isToday ? '<span class="text-[10px] px-1.5 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300">اليوم</span>' : ''}
+            </p>
+            <label class="flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer">
+              <input type="checkbox" data-wk-en="${idx}" class="w-4 h-4 accent-cyan-500 cursor-pointer" ${row.enabled ? 'checked' : ''} />
+              مفعّل
+            </label>
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <label class="space-y-1">
+              <span class="text-slate-400">الوتيرة</span>
+              <select data-wk-pace="${idx}" class="w-full px-2 py-1.5 rounded-lg bg-slate-900 border ${paceCls} text-xs font-bold">
                 <option value="دراسة" ${row.pace === 'دراسة' ? 'selected' : ''}>أيام دراسة</option>
                 <option value="نهاية أسبوع" ${row.pace === 'نهاية أسبوع' ? 'selected' : ''}>ليلة عطلة</option>
                 <option value="عطلة" ${row.pace === 'عطلة' ? 'selected' : ''}>عطلة رسمية</option>
                 <option value="اختبارات" ${row.pace === 'اختبارات' ? 'selected' : ''}>أيام اختبارات</option>
               </select>
-            </td>
-            <td class="py-2.5 px-2">
-              <input type="checkbox" data-wk-en="${idx}" class="w-4 h-4 accent-cyan-500 cursor-pointer" ${row.enabled ? 'checked' : ''} />
-            </td>
-            <td class="py-2.5 px-2">
-              <input type="number" min="0" max="12" step="0.5" data-wk-hrs="${idx}" value="${row.hours}" class="w-16 px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-white text-center font-bold" />
-            </td>
-            <td class="py-2.5 px-2">
-              <input type="time" data-wk-sleep="${idx}" value="${row.sleepStart}" class="px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-white text-xs" />
-            </td>
-            <td class="py-2.5 px-2">
-              <input type="time" data-wk-wake="${idx}" value="${row.wakeTime}" class="px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-white text-xs" />
-            </td>
-          </tr>
-        `;
+            </label>
+            <label class="space-y-1">
+              <span class="text-slate-400">الحد اليومي (ساعات)</span>
+              <input type="number" min="0" max="12" step="0.5" data-wk-hrs="${idx}" value="${row.hours}" class="w-full px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-white text-center font-bold" />
+            </label>
+            <label class="space-y-1">
+              <span class="text-slate-400">بدء الإيقاف (النوم)</span>
+              <input type="time" data-wk-sleep="${idx}" value="${row.sleepStart}" class="w-full px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-white text-xs" />
+            </label>
+            <label class="space-y-1">
+              <span class="text-slate-400">عودة الاتصال</span>
+              <input type="time" data-wk-wake="${idx}" value="${row.wakeTime}" class="w-full px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-white text-xs" />
+            </label>
+          </div>
+        </div>`;
       }).join('');
 
-      tbody.querySelectorAll('[data-wk-pace]').forEach(el => {
+      wrap.querySelectorAll('[data-wk-pace]').forEach(el => {
         el.addEventListener('change', () => {
           state.kidsWeeklySchedule[Number(el.dataset.wkPace)].pace = el.value;
           saveState();
           renderKidsWeeklySchedule();
         });
       });
-      tbody.querySelectorAll('[data-wk-en]').forEach(el => {
+      wrap.querySelectorAll('[data-wk-en]').forEach(el => {
         el.addEventListener('change', () => {
           state.kidsWeeklySchedule[Number(el.dataset.wkEn)].enabled = el.checked;
           saveState();
+          renderKidsWeeklySchedule();
         });
       });
-      tbody.querySelectorAll('[data-wk-hrs]').forEach(el => {
+      wrap.querySelectorAll('[data-wk-hrs]').forEach(el => {
         el.addEventListener('change', () => {
           state.kidsWeeklySchedule[Number(el.dataset.wkHrs)].hours = Math.max(0, Number(el.value) || 0);
           saveState();
         });
       });
-      tbody.querySelectorAll('[data-wk-sleep]').forEach(el => {
+      wrap.querySelectorAll('[data-wk-sleep]').forEach(el => {
         el.addEventListener('change', () => {
           state.kidsWeeklySchedule[Number(el.dataset.wkSleep)].sleepStart = el.value;
           saveState();
         });
       });
-      tbody.querySelectorAll('[data-wk-wake]').forEach(el => {
+      wrap.querySelectorAll('[data-wk-wake]').forEach(el => {
         el.addEventListener('change', () => {
           state.kidsWeeklySchedule[Number(el.dataset.wkWake)].wakeTime = el.value;
           saveState();
@@ -6988,7 +6989,7 @@
       document.getElementById('saveWeeklyScheduleBtn').addEventListener('click', () => {
         saveState();
         dispatchGatewayCommand('apply_member_limits', { group: 'kids', weeklySchedule: state.kidsWeeklySchedule }, 'limits');
-        showToast('تم حفظ الجدول الأسبوعي للأبناء وإرساله إلى البوابة المحلية');
+        showToast('حُفظ جدول الأبناء الأسبوعي في حسابك 🌿 تنفيذه على المودم بانتظار مساعد المنزل.','تم الحفظ');
       });
 
       // Discover connected devices button
@@ -7302,7 +7303,7 @@
         showToast(`تم إرسال الحملة الدعائية «${title}» بنجاح إلى ${matched.length} مشترك عبر (${channel}).`, 'تم إرسال الحملة');
       });
 
-      window.APP_VERSION='1.6.5';
+      window.APP_VERSION='1.6.6';
       document.querySelectorAll('[data-app-version]').forEach(el=>{el.textContent='v'+window.APP_VERSION;});
       // حقل كود الخصم فارغ دائماً رغم ملء المتصفح التلقائي
       (function(){ var touched=new WeakSet();
