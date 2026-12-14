@@ -575,6 +575,10 @@
           <span>أجهزة المودم</span>
           <span id="navModemCount" class="mr-auto text-xs px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 font-bold">2</span>
         </button>
+        <button data-tab="supported" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-300 hover:bg-slate-800/70 transition">
+          <span>🌍</span>
+          <span>الأجهزة المدعومة عالمياً</span>
+        </button>
         <button data-tab="gateway" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-300 hover:bg-slate-800/70 transition">
           <i data-lucide="router" class="w-4 h-4 text-emerald-400"></i>
           <span>البوابة المحلية</span>
@@ -930,7 +934,7 @@
           <div class="flex flex-wrap gap-2">
             <button id="scanCurrentNetBtn" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm flex items-center gap-2 transition">
               <i data-lucide="wifi" class="w-4 h-4"></i>
-              <span>فحص الشبكة الحالية وجلب بياناتها</span>
+              <span>فحص نوع اتصالي من المتصفح</span>
             </button>
             <button id="openAddModemBtn" class="px-4 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-sm flex items-center gap-2 transition">
               <i data-lucide="plus-circle" class="w-4 h-4"></i>
@@ -946,7 +950,7 @@
             <span id="liveNetOnlineBadge" class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold">متصل بالإنترنت</span>
           </div>
           <div id="currentNetworkDetails" class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1"></div>
-          <p class="text-[11px] text-slate-400">ملاحظة أمنية: يقرأ المتصفح جودة الاتصال والسرعة التقديرية فقط، بينما يتولى برنامج البوابة المحلية (<code>بوابة حِصن الشبكة المحلية</code>) داخل شبكتك جلب عناوين IP/MAC الداخلية للمودم والأجهزة المتصلة.</p>
+          <p class="text-[11px] text-slate-400">بصدق: المتصفح لا يعرف اسم شبكتك (SSID) ولا يميّز يقيناً نقطة اتصال جوال من مودم منزلي، ولا يقرأ المودم أو الأجهزة المتصلة. لمعرفة نوع اتصالك وتأكيده وفحص دعم مودمك افتح تبويب «🌍 الأجهزة المدعومة عالمياً».</p>
         </div>
 
         <!-- Tier Modem & Device Quota Banner -->
@@ -965,6 +969,57 @@
 
         <!-- Paired Modems Grid -->
         <div id="modemsListGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
+      </section>
+
+
+      <!-- TAB: SUPPORTED DEVICES WORLDWIDE + CONNECTION TYPE (v1.5.5) -->
+      <section id="tab-supported" class="tab-panel hidden space-y-5">
+        <div>
+          <h2 class="text-xl font-bold text-white">🌍 الأجهزة المدعومة عالمياً وفحص نوع اتصالك</h2>
+          <p class="text-sm text-slate-400">قائمة واسعة مصنفة بشركات عالمية، محدثة بتاريخ 2026-12-14. ليست حصراً لكل أجهزة العالم؛ غياب طرازك لا يعني استحالة دعمه، بل أنه غير مدرج أو غير مختبر بعد. مستوى الدعم يعني ما تستطيع البوابة المحلية داخل شبكتك تنفيذه عند توفرها، لا تحكماً من صفحة الويب وحدها.</p>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4 border border-cyan-500/40 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-bold text-white">📶 نوع اتصالك الآن — كما يراه متصفحك</h3>
+            <button type="button" id="ngConnRecheckBtn" class="px-3 py-1.5 rounded-lg bg-cyan-500 text-slate-950 text-xs font-black">إعادة الفحص</button>
+          </div>
+          <div id="ngConnDetails" class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs"></div>
+          <p class="text-xs text-amber-300">بصدق: المتصفح لا يعرف اسم شبكتك (SSID) ولا يميّز يقيناً نقطة اتصال جوال من مودم منزلي؛ «Wi-Fi» قد تكون أيّاً منهما، وبعض المتصفحات (سفاري مثلاً) لا تعلن نوع الاتصال أصلاً. لذلك أكّد أنت نوع اتصالك:</p>
+          <div class="flex flex-wrap gap-2" id="ngConnConfirmBtns">
+            <button type="button" data-conn-type="hotspot" class="px-3 py-2 rounded-xl bg-slate-800 border border-slate-600 text-slate-100 text-xs font-bold">📱 نقطة اتصال جوال</button>
+            <button type="button" data-conn-type="modem" class="px-3 py-2 rounded-xl bg-slate-800 border border-slate-600 text-slate-100 text-xs font-bold">📡 مودم / راوتر منزلي</button>
+            <button type="button" data-conn-type="fiber" class="px-3 py-2 rounded-xl bg-slate-800 border border-slate-600 text-slate-100 text-xs font-bold">🔌 ألياف ضوئية</button>
+            <button type="button" data-conn-type="unknown" class="px-3 py-2 rounded-xl bg-slate-800 border border-slate-600 text-slate-100 text-xs font-bold">لا أعرف</button>
+          </div>
+          <div id="ngConnGuidance" class="hidden p-3 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-200 leading-relaxed"></div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4 border border-emerald-500/40 space-y-3">
+          <h3 class="font-bold text-white">🔎 هل مودمك مدعوم؟</h3>
+          <div class="flex flex-wrap gap-2">
+            <input id="ngSupportSearch" type="text" placeholder="ابحث بالشركة أو الطراز: مثال H155-381 أو Deco أو هواوي" class="flex-1 min-w-[220px] px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm" />
+            <select id="ngSupportLevel" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm">
+              <option value="">كل مستويات الدعم</option>
+              <option value="full">مدعوم كلياً عبر البوابة</option>
+              <option value="partial">مدعوم جزئياً</option>
+              <option value="unsupported">غير مدعوم بعد</option>
+            </select>
+            <select id="ngSupportCat" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm">
+              <option value="">كل الفئات</option>
+              <option value="5g">مودمات 5G/4G</option>
+              <option value="fiber">ألياف ONT</option>
+              <option value="router">راوتر منزلي</option>
+              <option value="mesh">Mesh</option>
+              <option value="pro">احترافي</option>
+              <option value="hotspot">نقطة اتصال / MiFi</option>
+            </select>
+            <button type="button" id="ngSupportCheckBtn" class="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 font-black text-sm">افحص الدعم</button>
+          </div>
+          <div id="ngSupportResult" class="hidden p-3 rounded-xl text-xs leading-relaxed"></div>
+          <p id="ngSupportCount" class="text-xs text-slate-400"></p>
+          <div id="ngSupportList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        </div>
       </section>
 
       <!-- TAB: LOCAL GATEWAY & FIRESTORE COMMAND QUEUE  -->
@@ -3576,6 +3631,7 @@
       if(tabId==='notifications'&&typeof window.ngReloadNotifications==='function') window.ngReloadNotifications();
       if(tabId==='notify-admin'&&typeof window.ngReloadNotifyAdmin==='function') window.ngReloadNotifyAdmin();
       if(tabId==='mail'&&typeof window.ngReloadMail==='function') window.ngReloadMail();
+      if(tabId==='supported'&&typeof window.ngRenderSupported==='function') window.ngRenderSupported();
       // Resize charts when visible
       setTimeout(() => {
         Object.values(charts).forEach(c => c && c.resize && c.resize());
@@ -6905,9 +6961,9 @@
         const details = document.getElementById('currentNetworkDetails');
         const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
         const isOnline = navigator.onLine;
-        const netType = conn?.type || conn?.effectiveType || 'Wi-Fi / Ethernet';
-        const downlink = conn?.downlink ? `${conn.downlink} Mbps` : 'متاح عبر فحص السرعة';
-        const rtt = conn?.rtt ? `${conn.rtt} ms` : '11 ms (تقديري)';
+        const netType = conn?.type ? conn.type : (conn?.effectiveType ? 'فعال: '+conn.effectiveType+' (النوع غير معلن)' : 'غير معروف من هذا المتصفح');
+        const downlink = conn?.downlink ? `${conn.downlink} Mbps (تقدير المتصفح)` : '--';
+        const rtt = conn?.rtt ? `${conn.rtt} ms (تقدير المتصفح)` : '--';
 
         document.getElementById('liveNetOnlineBadge').textContent = isOnline ? 'متصل بالإنترنت' : 'غير متصل';
         details.innerHTML = `
@@ -6917,7 +6973,7 @@
           <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800"><span class="text-slate-400 block">حالة البوابة المحلية</span><strong class="text-amber-300">${state.gateway?.connected ? 'متصلة (بوابة حِصن الشبكة المحلية)' : 'بانتظار تشغيل البوابة'}</strong></div>
         `;
         card.classList.remove('hidden');
-        showToast('تم فحص الشبكة الحالية وجلب بيانات الاتصال المباشرة من جهازك بنجاح.', 'فحص الشبكة الحالية');
+        showToast('هذه بيانات اتصال متصفحك فقط؛ لا يعرف المتصفح اسم شبكتك ولا يميز نقطة اتصال جوال من مودم. أكّد نوع اتصالك في تبويب الأجهزة المدعومة عالمياً.', 'نوع اتصالك');
       });
 
       // Account Modal Sub-Tabs + Change Password + Recovery + Eye toggles
@@ -9796,6 +9852,180 @@
       else setTimeout(watch,500);}
     if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',watch);
     else watch();
+  })();
+  </script>
+
+  <!-- Supported devices worldwide + connection type (v1.5.5): honest, not exhaustive -->
+  <script>
+  (function(){
+    // [brand, brandAr, model, category, level, note]
+    var DEVICES=[
+    ['Huawei','هواوي','H155-381','5g','full','Brovi 5G Wi-Fi 6 — واجهة HiLink للبوابة المحلية'],
+    ['Brovi','بروفي','H155-381','5g','full','5G Wi-Fi 6 — واجهة HiLink للبوابة المحلية'],
+    ['Huawei','هواوي','H122-373','5g','full','5G CPE Pro — HiLink'],
+    ['Huawei','هواوي','H112-372','5g','full','5G CPE Pro — HiLink'],
+    ['Huawei','هواوي','H158-381','5g','partial','5G حديث — دعم جزئي حتى اكتمال اختباره'],
+    ['Huawei','هواوي','B535-235','5g','partial','4G CPE — بحسب واجهته'],
+    ['Huawei','هواوي','B618s-22d','5g','partial','4G CPE — بحسب واجهته'],
+    ['Huawei','هواوي','OptiXstar HG8245Q2','fiber','partial','ألياف ONT — غالباً مقيد من مزود الخدمة'],
+    ['Huawei','هواوي','OptiXstar LG8245X6','fiber','partial','ألياف ONT — غالباً مقيد من مزود الخدمة'],
+    ['Huawei','هواوي','E5576','hotspot','partial','MiFi محمول — إعداد ومشاركة دون تحكم ويب'],
+    ['ZTE','زد تي إي','MC888','5g','partial','5G CPE — بحسب واجهته'],
+    ['ZTE','زد تي إي','MC801A','5g','partial','5G CPE — بحسب واجهته'],
+    ['ZTE','زد تي إي','G5 Pro','5g','partial','5G CPE — بحسب واجهته'],
+    ['ZTE','زد تي إي','F660','fiber','partial','ألياف ONT — غالباً مقيد من المزود'],
+    ['ZTE','زد تي إي','MF79U','hotspot','partial','مودم USB/محمول — جزئي'],
+    ['Nokia','نوكيا','FastMile 5G Gateway 3','5g','partial','بوابة 5G منزلية'],
+    ['Nokia','نوكيا','G-2425G-A','fiber','partial','ألياف ONT'],
+    ['Nokia','نوكيا','Beacon 3','mesh','partial','Mesh منزلي'],
+    ['TP-Link','تي بي لينك','NX510v','5g','partial','5G Wi-Fi 6'],
+    ['TP-Link','تي بي لينك','Archer MR600','5g','partial','4G+ راوتر شريحة'],
+    ['TP-Link','تي بي لينك','Archer AX73','router','partial','Wi-Fi 6 منزلي'],
+    ['TP-Link','تي بي لينك','Archer AX55','router','partial','Wi-Fi 6 منزلي'],
+    ['TP-Link','تي بي لينك','Deco X50','mesh','partial','Mesh — التحكم عبر تطبيقه غالباً'],
+    ['TP-Link','تي بي لينك','Deco XE75','mesh','partial','Mesh Wi-Fi 6E'],
+    ['TP-Link','تي بي لينك','M7350','hotspot','partial','MiFi محمول'],
+    ['Netgear','نتقير','Nighthawk M6 Pro','hotspot','partial','نقطة اتصال 5G محمولة'],
+    ['Netgear','نتقير','Nighthawk M5','hotspot','partial','نقطة اتصال 5G محمولة'],
+    ['Netgear','نتقير','Nighthawk RAX70','router','partial','Wi-Fi 6 منزلي'],
+    ['Netgear','نتقير','Orbi RBK753','mesh','partial','Mesh — عبر تطبيقه غالباً'],
+    ['ASUS','أسوس','RT-AX86U','router','partial','Wi-Fi 6 — واجهة محلية غنية'],
+    ['ASUS','أسوس','RT-AX88U','router','partial','Wi-Fi 6 منزلي'],
+    ['ASUS','أسوس','ZenWiFi XT8','mesh','partial','Mesh Wi-Fi 6'],
+    ['MikroTik','ميكروتيك','hAP ax3','pro','partial','RouterOS — API متاح، دعم جزئي حتى الاختبار'],
+    ['MikroTik','ميكروتيك','Chateau 5G','5g','partial','RouterOS 5G — API متاح'],
+    ['Ubiquiti','يوبيكويتي','UniFi Dream Router','pro','partial','يحتاج وحدة تحكم UniFi'],
+    ['Ubiquiti','يوبيكويتي','UniFi U6+','pro','partial','نقطة وصول — تحتاج وحدة تحكم'],
+    ['OpenWrt','أوبن دبليو آر تي','أي جهاز OpenWrt','pro','partial','نظام مفتوح — بحسب الطراز والحزم'],
+    ['GL.iNet','جي إل آي نت','GL-MT3000','router','partial','OpenWrt محمول/سفر'],
+    ['GL.iNet','جي إل آي نت','GL-XE300','hotspot','partial','Puli — شريحة وبطارية'],
+    ['Linksys','لينكسيس','Velop MX4200','mesh','partial','Mesh Wi-Fi 6'],
+    ['Linksys','لينكسيس','MR9600','router','partial','Wi-Fi 6 منزلي'],
+    ['D-Link','دي لينك','DWR-978','5g','partial','5G CPE'],
+    ['D-Link','دي لينك','DIR-X5460','router','partial','Wi-Fi 6 منزلي'],
+    ['D-Link','دي لينك','DWR-2101','hotspot','partial','نقطة اتصال 5G محمولة'],
+    ['Xiaomi','شاومي','AX6000','router','partial','Wi-Fi 6 منزلي'],
+    ['Xiaomi','شاومي','AX9000','router','partial','Wi-Fi 6 ثلاثي النطاق'],
+    ['Xiaomi','شاومي','AX3600','router','partial','Wi-Fi 6 — OpenWrt لبعض نسخه'],
+    ['AVM','إيه في إم','FRITZ!Box 7590 AX','router','partial','DSL/ألياف — واجهة محلية غنية'],
+    ['AVM','إيه في إم','FRITZ!Box 6850 5G','5g','partial','5G منزلي'],
+    ['Inseego','إنسيغو','MiFi X Pro 5G','hotspot','partial','نقطة اتصال 5G محمولة'],
+    ['Alcatel','ألكاتيل','LinkZone MW41','hotspot','partial','MiFi محمول'],
+    ['TCL','تي سي إل','LinkHub HH500','5g','partial','5G CPE منزلي'],
+    ['OPPO','أوبو','5G CPE T2','5g','partial','5G CPE منزلي'],
+    ['Sagemcom','ساجمكوم','F@st 5866','fiber','partial','ألياف مزود خدمة — مقيد غالباً'],
+    ['Technicolor','تكنيكولور','DGA4132','fiber','partial','DSL/ألياف مزود خدمة'],
+    ['Starlink','ستارلينك','Starlink Router','router','partial','راوتر القمر — تحكم محدود عبر تطبيقه'],
+    ['Aruba','أروبا','Instant On AP22','pro','partial','نقطة وصول احترافية — سحابية غالباً'],
+    ['Cisco','سيسكو','Meraki MX','pro','partial','احترافي سحابي — بحسب الترخيص'],
+    ['Google','قوقل','Nest Wifi','mesh','unsupported','لا واجهة محلية للتحكم — تطبيق Google فقط'],
+    ['Eero','إيرو','Eero Pro 6','mesh','unsupported','تحكم سحابي عبر تطبيقه فقط'],
+    ['Apple','آبل','AirPort Extreme','router','unsupported','متوقف من آبل — لا دعم'],
+    ['Android','أندرويد','نقطة اتصال جوال أندرويد','hotspot','partial','إعداد ومشاركة QR واستهلاك يدوي — لا تحكم بالمتصلين من الويب'],
+    ['Apple','آبل','نقطة اتصال آيفون','hotspot','partial','إعداد ومشاركة — لا تحكم بالمتصلين من الويب'],
+    ['Huawei','هواوي','نقطة اتصال جوال هواوي','hotspot','partial','إعداد ومشاركة QR واستهلاك يدوي — لا تحكم بالمتصلين من الويب']
+    ];
+    var LEVELS={full:['مدعوم كلياً عبر البوابة المحلية','bg-emerald-500/20 text-emerald-300 border-emerald-500/40'],
+      partial:['مدعوم جزئياً','bg-amber-500/20 text-amber-300 border-amber-500/40'],
+      unsupported:['غير مدعوم بعد','bg-rose-500/20 text-rose-300 border-rose-500/40']};
+    var CATS={'5g':'مودم 5G/4G',fiber:'ألياف ONT',router:'راوتر منزلي',mesh:'Mesh',pro:'احترافي',hotspot:'نقطة اتصال / MiFi'};
+    function $(id){return document.getElementById(id);}
+    function norm(v){return String(v==null?'':v).toLowerCase().trim()
+      .replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[\s_\-./]+/g,'');}
+    function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+    function matches(d,q){
+      if(!q)return true;
+      var hay=norm(d[0]+' '+d[1]+' '+d[2]+' '+CATS[d[3]]);
+      return norm(q).split(' ').filter(Boolean).every(function(w){return hay.indexOf(norm(w))>=0;})||hay.indexOf(norm(q))>=0;
+    }
+    function renderList(){
+      var q=$('ngSupportSearch').value,lv=$('ngSupportLevel').value,cat=$('ngSupportCat').value;
+      var list=DEVICES.filter(function(d){return matches(d,q)&&(!lv||d[4]===lv)&&(!cat||d[3]===cat);});
+      var box=$('ngSupportList');box.textContent='';
+      list.forEach(function(d){
+        var card=el('div','p-3 rounded-xl bg-slate-900 border border-slate-700 space-y-1.5');
+        var head=el('div','flex items-center justify-between gap-2');
+        head.appendChild(el('strong','text-white text-sm',d[1]+' — '+d[2]));
+        head.appendChild(el('span','px-2 py-0.5 rounded-full border text-[11px] font-bold '+LEVELS[d[4]][1],LEVELS[d[4]][0]));
+        card.appendChild(head);
+        card.appendChild(el('p','text-xs text-slate-400',d[0]+' • '+CATS[d[3]]+' • '+d[5]));
+        box.appendChild(card);
+      });
+      $('ngSupportCount').textContent='المعروض '+list.length+' من '+DEVICES.length+' جهازاً مدرجاً (قائمة محدثة 2026-12-14، ليست حصراً لكل أجهزة العالم).';
+      if(!list.length)box.appendChild(el('p','text-sm text-slate-400','لا نتائج مطابقة — جرّب اسم الشركة بالإنجليزية أو رقم الطراز كما على ملصق الجهاز.'));
+    }
+    function checkSupport(){
+      var q=$('ngSupportSearch').value.trim(),box=$('ngSupportResult');
+      box.classList.remove('hidden');
+      if(!q){box.className='p-3 rounded-xl text-xs leading-relaxed bg-slate-900 border border-slate-700 text-slate-200';
+        box.textContent='اكتب الشركة أو الطراز أولاً، مثال: H155-381 أو Deco X50 أو هواوي.';return;}
+      var exact=DEVICES.filter(function(d){return norm(d[2])===norm(q)||norm(d[0]+d[2])===norm(q)||norm(d[1]+d[2])===norm(q);});
+      var found=exact.length?exact:DEVICES.filter(function(d){return matches(d,q);});
+      if(found.length){
+        var best=found.slice().sort(function(a,b){return {full:0,partial:1,unsupported:2}[a[4]]-{full:0,partial:1,unsupported:2}[b[4]];})[0];
+        box.className='p-3 rounded-xl text-xs leading-relaxed border '+LEVELS[best[4]][1]+' bg-slate-900';
+        box.textContent=(exact.length?'نتيجة فحص «'+q+'»: ':'أقرب نتيجة لـ«'+q+'»: ')+best[1]+' '+best[2]+' — '+LEVELS[best[4]][0]+'. '+best[5]+
+          (best[4]==='full'?' التنفيذ الفعلي عبر بوابة محلية داخل شبكتك بتصريحك، لا من صفحة الويب وحدها.':
+           best[4]==='partial'?' مزايا المنصة الإدارية متاحة، وتنفيذ الأوامر على الشبكة بحسب واجهة جهازك وبوابة محلية.':
+           ' مزايا المنصة الإدارية متاحة، لكن تنفيذ الأوامر على هذا الجهاز غير مدعوم بعد.');
+      }else{
+        box.className='p-3 rounded-xl text-xs leading-relaxed border bg-slate-900 '+LEVELS.unsupported[1];
+        box.textContent='نتيجة فحص «'+q+'»: غير مدعوم بعد / غير مدرج في قائمتنا المحدثة. هذا لا يعني استحالة دعمه؛ أرسل شركته وطرازه من زر «أرسل ملاحظة» وسنراجع إمكانية دعمه بحسب الطلب. مزايا المنصة الإدارية والتجربة متاحة لك الآن.';
+      }
+      renderList();
+    }
+    function connInfo(){
+      var c=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
+      var type=c&&c.type?c.type:null, eff=c&&c.effectiveType?c.effectiveType:null;
+      var typeAr={wifi:'Wi-Fi (واي فاي — قد يكون مودماً أو نقطة اتصال جوال)',cellular:'بيانات جوال (هذا الجهاز نفسه على شبكة جوال)',
+        ethernet:'كيبل شبكة (Ethernet)',none:'لا اتصال',unknown:'غير معلن من المتصفح',bluetooth:'بلوتوث',wimax:'WiMAX',other:'أخرى'};
+      return {online:!!navigator.onLine,type:type,typeAr:type?(typeAr[type]||type):'غير معروف — هذا المتصفح لا يعلن نوع الاتصال',
+        eff:eff,downlink:c&&c.downlink?c.downlink+' Mbps (تقدير متصفح)':'--',
+        rtt:c&&c.rtt?c.rtt+' ms (تقدير متصفح)':'--',saveData:c?!!c.saveData:null};
+    }
+    function renderConn(){
+      var i=connInfo(),box=$('ngConnDetails');if(!box)return;box.textContent='';
+      [['حالة الإنترنت',i.online?'متصل':'غير متصل'],['نوع الاتصال المعلن',i.typeAr],
+       ['النوع الفعال',i.eff?i.eff.toUpperCase():'--'],['سرعة / استجابة تقديرية',i.downlink+' • '+i.rtt]
+      ].forEach(function(pair){
+        var d=el('div','p-2.5 rounded-xl bg-slate-900 border border-slate-800');
+        d.appendChild(el('span','text-slate-400 block',pair[0]));
+        d.appendChild(el('strong','text-white',pair[1]));box.appendChild(d);
+      });
+    }
+    var GUIDANCE={
+      hotspot:'📱 أنت على نقطة اتصال جوال: مدعومة جزئياً. تستطيع إدارة المشاركة من جوالك نفسه (اسم الشبكة وكلمة المرور وحد البيانات)، وتوليد بطاقة QR للضيوف ومتابعة الاستهلاك يدوياً من المنصة. صفحة الويب لا تستطيع إيقاف نقطة الاتصال أو حظر متصل بها أو معرفة أسمائهم؛ ذلك من إعدادات جوالك فقط. إن أردت تحكماً كاملاً بأبناء وضيوف فمودم منزلي مدعوم مع بوابة محلية هو الطريق.',
+      modem:'📡 أنت على مودم/راوتر منزلي: افحص دعم طرازك في صندوق «هل مودمك مدعوم؟» أسفل. إن كان مدعوماً كلياً أو جزئياً فاربطه من تبويب أجهزة المودم، والتنفيذ الفعلي عبر بوابة محلية داخل شبكتك بتصريحك؛ صفحة الويب وحدها لا تقرأ المودم.',
+      fiber:'🔌 أنت على ألياف: جهاز الألياف ONT غالباً مقيد من مزود الخدمة ودعمه جزئي. الحل العملي: راوتر منزلي مدعوم خلف ONT بوضع الجسر إن أتاحه المزود، مع بوابة محلية للتنفيذ.',
+      unknown:'لا بأس: انظر اسم الشبكة في إعدادات Wi-Fi بجهازك؛ إن كان اسم جوال شخص تعرفه فهي نقطة اتصال، وإن كان اسم شركة الاتصالات أو راوتر المنزل فهو مودم. ثم اختر التأكيد المناسب هنا، وافحص طراز جهازك أسفل.'};
+    function confirmConn(t){
+      try{localStorage.setItem('ngConnType',t);}catch(e){}
+      document.querySelectorAll('#ngConnConfirmBtns [data-conn-type]').forEach(function(b){
+        var on=b.getAttribute('data-conn-type')===t;
+        b.className='px-3 py-2 rounded-xl text-xs font-bold '+(on?'bg-cyan-500 text-slate-950':'bg-slate-800 border border-slate-600 text-slate-100');
+      });
+      var g=$('ngConnGuidance');g.classList.remove('hidden');g.textContent=GUIDANCE[t]||'';
+    }
+    var wired=false;
+    window.ngRenderSupported=function(){
+      renderConn();renderList();
+      if(wired)return;wired=true;
+      $('ngConnRecheckBtn').onclick=renderConn;
+      ['ngSupportSearch','ngSupportLevel','ngSupportCat'].forEach(function(id){
+        $(id).addEventListener('input',renderList);$(id).addEventListener('change',renderList);});
+      $('ngSupportSearch').addEventListener('keydown',function(e){if(e.key==='Enter')checkSupport();});
+      $('ngSupportCheckBtn').onclick=checkSupport;
+      document.querySelectorAll('#ngConnConfirmBtns [data-conn-type]').forEach(function(b){
+        b.onclick=function(){confirmConn(b.getAttribute('data-conn-type'));};});
+      var saved=null;try{saved=localStorage.getItem('ngConnType');}catch(e){}
+      if(saved&&GUIDANCE[saved])confirmConn(saved);
+      if(navigator.connection&&navigator.connection.addEventListener)
+        navigator.connection.addEventListener('change',renderConn);
+      window.addEventListener('online',renderConn);window.addEventListener('offline',renderConn);
+    };
+    window.ngSupportedDevices=DEVICES;
+    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){if($('ngSupportList'))window.ngRenderSupported();});
+    else if($('ngSupportList'))window.ngRenderSupported();
   })();
   </script>
 
