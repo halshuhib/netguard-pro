@@ -1468,6 +1468,8 @@
             <button id="runSpeedTestBtn" class="mt-5 px-8 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-bold text-sm shadow-lg shadow-cyan-500/20 transition">
               بدء قياس السرعة الآن
             </button>
+            <p class="text-[11px] text-slate-400 mt-3 leading-relaxed">قياس أدق بثلاث محاولات، ويستهلك نحو 36 ميغابايت من باقتك. قد تختلف النتيجة عن Speedtest لأن خادم القياس مختلف (Cloudflare هنا وOokla هناك)، ولأن سرعة نقطة اتصال الجوال تتقلب مع الإشارة والازدحام 🌿</p>
+            <div id="speedTestDetails" class="w-full text-right text-xs text-slate-300 mt-3 space-y-1"></div>
           </div>
 
           <div class="glass-card rounded-2xl p-5">
@@ -1475,6 +1477,7 @@
             <div class="relative h-64">
               <canvas id="speedHistoryChart"></canvas>
             </div>
+            <div id="speedHistoryList" class="mt-3 space-y-1 text-xs text-slate-300"></div>
           </div>
         </div>
       </section>
@@ -3959,6 +3962,7 @@
         }
       });
 
+      if(typeof ngRenderSpeedHistory==='function')ngRenderSpeedHistory();
       // 3. Data Usage Categories Doughnut
       const ctx3 = document.getElementById('usageCategoryChart').getContext('2d');
       charts.category = new Chart(ctx3, {
@@ -4473,21 +4477,51 @@
     // =========================================================================
 
     // قياس سرعة حقيقي عبر Cloudflare (تنزيل/رفع فعليان، لا أرقام عشوائية)
+    function ngAvg(a){return a.length?+(a.reduce((x,y)=>x+y,0)/a.length).toFixed(1):null;}
     async function ngRealSpeed(onPhase){
-      const t0=performance.now();
-      await fetch('https://speed.cloudflare.com/__down?bytes=0',{cache:'no-store'});
-      const ping=Math.max(1,Math.round(performance.now()-t0));
-      if(onPhase)onPhase('قياس سرعة التحميل...');
-      const bytes=10000000, d0=performance.now();
-      const r=await fetch('https://speed.cloudflare.com/__down?bytes='+bytes,{cache:'no-store'});
-      const buf=await r.arrayBuffer(); const dsec=(performance.now()-d0)/1000;
-      const down=+(buf.byteLength*8/dsec/1e6).toFixed(1);
-      if(onPhase)onPhase('قياس سرعة الرفع...');
-      let up=null;
-      try{const upBytes=2000000,u0=performance.now();
-        await fetch('https://speed.cloudflare.com/__up',{method:'POST',body:new Uint8Array(upBytes),cache:'no-store'});
-        up=+(upBytes*8/((performance.now()-u0)/1000)/1e6).toFixed(1);}catch(e){}
-      return {down:down,up:up,ping:ping};
+      // ثلاث محاولات تنزيل/رفع بأحجام متدرجة (المجموع نحو 36MB) لمتوسط وأعلى نتيجة
+      const downSizes=[5000000,10000000,15000000], upSizes=[1000000,2000000,3000000];
+      let server=null;
+      try{const m=await (await fetch('https://speed.cloudflare.com/meta',{cache:'no-store'})).json();
+        if(m&&m.colo)server={colo:m.colo,city:m.city||'',country:m.country||''};}catch(e){}
+      const pings=[];
+      for(let i=0;i<3;i++){const t0=performance.now();
+        await fetch('https://speed.cloudflare.com/__down?bytes=0',{cache:'no-store'});
+        pings.push(Math.max(1,Math.round(performance.now()-t0)));}
+      pings.sort((a,b)=>a-b);
+      const ping=pings[1], jitter=Math.max(0,Math.round((Math.abs(pings[1]-pings[0])+Math.abs(pings[2]-pings[1]))/2));
+      const downs=[];
+      for(let i=0;i<3;i++){
+        if(onPhase)onPhase('قياس التحميل — محاولة '+(i+1)+' من 3...');
+        const d0=performance.now();
+        const r=await fetch('https://speed.cloudflare.com/__down?bytes='+downSizes[i],{cache:'no-store'});
+        if(!server){const ray=r.headers.get('cf-ray')||'';const colo=ray.split('-')[1];if(colo)server={colo:colo,city:'',country:''};}
+        const buf=await r.arrayBuffer();
+        downs.push(+(buf.byteLength*8/((performance.now()-d0)/1000)/1e6).toFixed(1));
+      }
+      const ups=[];
+      for(let i=0;i<3;i++){
+        if(onPhase)onPhase('قياس الرفع — محاولة '+(i+1)+' من 3...');
+        try{const u0=performance.now();
+          await fetch('https://speed.cloudflare.com/__up',{method:'POST',body:new Uint8Array(upSizes[i]),cache:'no-store'});
+          ups.push(+(upSizes[i]*8/((performance.now()-u0)/1000)/1e6).toFixed(1));}catch(e){}
+      }
+      return {down:ngAvg(downs),downMax:Math.max.apply(null,downs),downs:downs,
+        up:ngAvg(ups),upMax:ups.length?Math.max.apply(null,ups):null,ups:ups,
+        ping:ping,jitter:jitter,server:server,usedMB:36};
+    }
+    function ngSpeedDetailsHtml(res){
+      const srv=res.server?('خادم Cloudflare: '+res.server.colo+(res.server.city?' — '+res.server.city:'')+(res.server.country?'، '+res.server.country:'')):'خادم Cloudflare';
+      return '<p>🌐 '+srv+'</p>'
+        +'<p>⬇️ التحميل: متوسط '+res.down+' • أعلى '+res.downMax+' Mbps (المحاولات: '+res.downs.join(' / ')+')</p>'
+        +'<p>⬆️ الرفع: '+(res.up==null?'--':'متوسط '+res.up+' • أعلى '+res.upMax+' Mbps (المحاولات: '+res.ups.join(' / ')+')')+'</p>'
+        +'<p>📶 الاستجابة '+res.ping+' ms • التذبذب '+res.jitter+' ms • استهلك القياس نحو '+res.usedMB+' ميغابايت</p>';
+    }
+    function ngRenderSpeedHistory(){
+      const el=document.getElementById('speedHistoryList'); if(!el)return;
+      const h=(state.speedHistory||[]).slice(-5).reverse();
+      el.innerHTML=h.length?h.map(x=>'<p class="flex justify-between border-b border-slate-800 pb-1"><span>'+x.label+'</span><span>⬇️ '+x.down+(x.downMax?' (أعلى '+x.downMax+')':'')+' • ⬆️ '+(x.up||'--')+' Mbps'+(x.server?' • '+x.server:'')+'</span></p>').join('')
+        :'<p class="text-slate-400">لا قياسات بعد — أول قياس سيظهر هنا.</p>';
     }
     let speedTestRunning = false;
     async function runSpeedTest() {
@@ -4509,21 +4543,23 @@
         circle.style.strokeDashoffset = Math.max(20, 314 - (res.down / 350) * 314);
         document.getElementById('stDownVal').textContent = res.down;
         document.getElementById('stUpVal').textContent = res.up==null?'--':res.up;
-        document.getElementById('stPingVal').textContent = res.ping + ' ms';
+        document.getElementById('stPingVal').textContent = res.ping + ' / ' + res.jitter + ' ms';
+        document.getElementById('speedTestDetails').innerHTML = ngSpeedDetailsHtml(res);
         document.getElementById('kpiDownloadSpeed').textContent = res.down;
         document.getElementById('kpiUploadSpeed').textContent = (res.up==null?'--':res.up) + ' Mbps';
         document.getElementById('kpiPing').textContent = res.ping + ' ms';
         if (getEffectiveTier() === 'free') state.freeSpeedTestsUsed++;
         const nowLabel = new Date().toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' });
-        state.speedHistory.push({ label: nowLabel, down: res.down, up: res.up||0 });
-        if (state.speedHistory.length > 8) state.speedHistory.shift();
+        state.speedHistory.push({ label: nowLabel, down: res.down, downMax: res.downMax, up: res.up||0, upMax: res.upMax, ping: res.ping, jitter: res.jitter, server: res.server?res.server.colo:'' });
+        if (state.speedHistory.length > 20) state.speedHistory.shift();
+        ngRenderSpeedHistory();
         saveState();
         if (charts.speed) { charts.speed.data.labels = state.speedHistory.map(x => x.label);
           charts.speed.data.datasets[0].data = state.speedHistory.map(x => x.down);
           charts.speed.data.datasets[1].data = state.speedHistory.map(x => x.up);
           charts.speed.update(); }
         applyAccountUI();
-        showToast('السرعة المقاسة فعلياً: ' + res.down + ' Mbps تحميل' + (res.up==null?'':' / ' + res.up + ' Mbps رفع'));
+        showToast('متوسط التحميل ' + res.down + ' Mbps (أعلى ' + res.downMax + ')' + (res.up==null?'':' • متوسط الرفع ' + res.up + ' Mbps') + ' — قد تختلف عن Speedtest لاختلاف الخادم 🌿');
       } catch(e) {
         phaseEl.textContent = 'تعذر القياس';
         showToast('تعذر قياس السرعة: تحقق من اتصالك وحاول مجدداً.','لحظة من فضلك');
@@ -7266,7 +7302,7 @@
         showToast(`تم إرسال الحملة الدعائية «${title}» بنجاح إلى ${matched.length} مشترك عبر (${channel}).`, 'تم إرسال الحملة');
       });
 
-      window.APP_VERSION='1.6.4';
+      window.APP_VERSION='1.6.5';
       document.querySelectorAll('[data-app-version]').forEach(el=>{el.textContent='v'+window.APP_VERSION;});
       // حقل كود الخصم فارغ دائماً رغم ملء المتصفح التلقائي
       (function(){ var touched=new WeakSet();
@@ -7664,7 +7700,7 @@
           const hPing = document.getElementById('heroLivePing');
           if (hDown) hDown.textContent = res.down;
           if (hPing) hPing.textContent = res.ping;
-          showToast('نتيجة قياس فعلي: التحميل ' + res.down + ' Mbps • الرفع ' + (res.up==null?'--':res.up) + ' Mbps • الاستجابة ' + res.ping + ' ms', 'نتيجة قياس السرعة');
+          showToast('متوسط التحميل ' + res.down + ' Mbps (أعلى ' + res.downMax + ') • الرفع ' + (res.up==null?'--':res.up) + ' Mbps • الاستجابة ' + res.ping + ' ms' + (res.server?' • خادم '+res.server.colo:'') + ' — استهلك نحو 36 ميغابايت، وقد تختلف عن Speedtest لاختلاف الخادم 🌿', 'نتيجة قياس السرعة');
         } catch(err) { showToast('تعذر قياس السرعة: تحقق من اتصالك وحاول مجدداً.','لحظة من فضلك'); }
         btn.disabled = false; btn.textContent = 'إعادة قياس السرعة';
       });
