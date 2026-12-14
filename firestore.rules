@@ -11,7 +11,7 @@ service cloud.firestore {
       allow create: if signedIn()
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.status == 'pending'
-        && request.resource.data.keys().hasOnly(['uid','email','invoiceId','tier','tierName','cycle','amount','promoCode','durationDays','kind','receipt','subscriptionNo','status','createdAt'])
+        && request.resource.data.keys().hasOnly(['uid','email','invoiceId','tier','tierName','cycle','amount','promoCode','durationDays','kind','fromTier','fromTierName','remainingDays','cycleDays','currentPrice','targetPrice','upgradeExpiresAt','receipt','subscriptionNo','status','createdAt'])
         && request.resource.data.amount is number
         && request.resource.data.amount > 0 && request.resource.data.amount <= 10000
         && request.resource.data.tier in ['basic','silver','gold']
@@ -24,6 +24,14 @@ service cloud.firestore {
         && (!('subscriptionNo' in request.resource.data)
             || (request.resource.data.subscriptionNo is string
                 && request.resource.data.subscriptionNo.size() <= 20))
+        && (!('kind' in request.resource.data) || request.resource.data.kind in ['subscription','upgrade_proration'])
+        && (!('fromTierName' in request.resource.data) || (request.resource.data.fromTierName is string && request.resource.data.fromTierName.size() <= 60))
+        && (!('fromTier' in request.resource.data) || request.resource.data.fromTier in ['','free','basic','silver','gold'])
+        && (!('remainingDays' in request.resource.data) || (request.resource.data.remainingDays is number && request.resource.data.remainingDays >= 0 && request.resource.data.remainingDays <= 365))
+        && (!('cycleDays' in request.resource.data) || request.resource.data.cycleDays in [0,7,30,365])
+        && (!('currentPrice' in request.resource.data) || (request.resource.data.currentPrice is number && request.resource.data.currentPrice >= 0 && request.resource.data.currentPrice <= 10000))
+        && (!('targetPrice' in request.resource.data) || (request.resource.data.targetPrice is number && request.resource.data.targetPrice >= 0 && request.resource.data.targetPrice <= 10000))
+        && (!('upgradeExpiresAt' in request.resource.data) || (request.resource.data.upgradeExpiresAt is string && request.resource.data.upgradeExpiresAt.size() <= 40))
         && request.resource.data.invoiceId is string
         && request.resource.data.invoiceId.size() <= 40;
       allow read: if signedIn() && (resource.data.uid == request.auth.uid || isOwner());

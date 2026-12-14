@@ -2705,6 +2705,51 @@
     </div>
   </div>
 
+  <!-- v1.4.14: warning confirmation before every consequential action -->
+  <div id="ngConfirmOverlay" class="fixed inset-0 z-[80] bg-black/70 backdrop-blur-sm hidden items-center justify-center p-4" role="alertdialog" aria-modal="true" aria-labelledby="ngConfirmTitle">
+    <div class="glass-card rounded-2xl max-w-md w-full p-6 space-y-4 border-2 border-amber-500/70 shadow-2xl">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-300 flex items-center justify-center shrink-0 text-xl">⚠️</div>
+          <div>
+            <h3 id="ngConfirmTitle" class="text-base font-bold text-white">تنبيه قبل التنفيذ</h3>
+            <p class="text-[11px] text-slate-400">حِصن الشبكة — لن يُنفَّذ شيء قبل تأكيدك</p>
+          </div>
+        </div>
+        <button id="ngConfirmX" type="button" class="text-slate-400 hover:text-white p-1 text-xl leading-none" aria-label="إلغاء">×</button>
+      </div>
+      <p id="ngConfirmMsg" class="text-sm text-slate-200 leading-relaxed"></p>
+      <div class="flex gap-2 justify-end pt-1">
+        <button id="ngConfirmCancelBtn" type="button" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm border border-slate-600">إلغاء</button>
+        <button id="ngConfirmOkBtn" type="button" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm">نعم، تأكيد التنفيذ</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    // Returns a Promise<boolean>; resolves true only on explicit confirm.
+    window.ngConfirmAction=function(title,msg,confirmLabel){
+      return new Promise(function(resolve){
+        var o=document.getElementById('ngConfirmOverlay');
+        if(!o){resolve(false);return;}
+        document.getElementById('ngConfirmTitle').textContent=title||'تنبيه قبل التنفيذ';
+        document.getElementById('ngConfirmMsg').textContent=String(msg==null?'':msg).replace(/\bundefined\b/g,'—').replace(/\bnull\b/g,'—').replace(/\bNaN\b/g,'—');
+        var ok=document.getElementById('ngConfirmOkBtn'),cancel=document.getElementById('ngConfirmCancelBtn'),x=document.getElementById('ngConfirmX');
+        ok.textContent=confirmLabel||'نعم، تأكيد التنفيذ';
+        function done(v){o.classList.add('hidden');o.classList.remove('flex');
+          ok.onclick=cancel.onclick=x.onclick=null;o.onclick=null;
+          document.removeEventListener('keydown',onKey,true);resolve(v);}
+        function onKey(e){if(e.key==='Escape'){e.preventDefault();done(false);}}
+        ok.onclick=function(){done(true);};
+        cancel.onclick=function(){done(false);};
+        x.onclick=function(){done(false);};
+        o.onclick=function(e){if(e.target.id==='ngConfirmOverlay')done(false);};
+        document.addEventListener('keydown',onKey,true);
+        o.classList.remove('hidden');o.classList.add('flex');
+        cancel.focus();
+      });
+    };
+  </script>
+
   <!-- In-App System Popup Modal (Replaces browser alerts — true styled popup inside app) -->
   <div id="systemPopupOverlay" class="fixed inset-0 z-[70] bg-black/65 backdrop-blur-sm hidden items-center justify-center p-4">
     <div id="systemPopupCard" class="glass-card rounded-2xl max-w-md w-full p-6 space-y-4 border-2 border-cyan-500/60 shadow-2xl transform transition-all">
@@ -3135,6 +3180,40 @@
       }
       return { price: baseMonthly, oldPrice: 0, unit: 'ر.س / شهر' };
     }
+
+    // v1.4.14: upgrade from a paid plan to a higher one charges only the
+    // prorated price difference for the remaining days; expiry stays the same.
+    // amount = round((targetPrice-currentPrice) * remainingDays / cycleDays),
+    // nearest riyal, minimum 1 riyal (never a zero/negative invoice).
+    function ngProrationAmount(diff, remainingDays, cycleDays) {
+      diff = Number(diff); remainingDays = Number(remainingDays); cycleDays = Number(cycleDays);
+      if (!(diff > 0) || !(remainingDays > 0) || !(cycleDays > 0)) return 0;
+      var rem = Math.min(remainingDays, cycleDays);
+      return Math.max(1, Math.round(diff * rem / cycleDays));
+    }
+    window.ngProrationAmount = ngProrationAmount;
+    function ngUpgradeQuote(targetTier, nowMs) {
+      var sub = window.__ngSub || null;
+      var now = nowMs || Date.now();
+      if (!sub || !sub.active || !sub.tier || sub.tier === 'free') return null;
+      if (sub.legacy || !sub.expiresAt || !(sub.expiresAt > now)) return null; // expired -> full-price renewal
+      if (tierRank(targetTier) <= tierRank(sub.tier)) return null;
+      var cycle = ['weekly','monthly','yearly'].includes(sub.cycle) ? sub.cycle : state.billingCycle;
+      var cycleDays = Number(sub.durationDays) || { weekly: 7, monthly: 30, yearly: 365 }[cycle] || 30;
+      var remainingRaw = Math.ceil((sub.expiresAt - now) / 86400000);
+      var remainingDays = Math.min(cycleDays, Math.max(0, remainingRaw));
+      var currentPrice = calcTierPrice(sub.tier, cycle).price;
+      var targetPrice = calcTierPrice(targetTier, cycle).price;
+      var diff = targetPrice - currentPrice;
+      var amount = ngProrationAmount(diff, remainingDays, cycleDays);
+      if (!(amount > 0)) return null;
+      return { fromTier: sub.tier, fromTierName: state.pricing[sub.tier].name,
+        targetTier: targetTier, targetTierName: state.pricing[targetTier].name,
+        cycle: cycle, cycleDays: cycleDays, remainingDays: remainingDays,
+        currentPrice: currentPrice, targetPrice: targetPrice, diff: diff,
+        amount: amount, expiresAt: sub.expiresAt };
+    }
+    window.ngUpgradeQuote = ngUpgradeQuote;
 
     // =========================================================================
     // AD BANNER CAROUSEL
@@ -4216,7 +4295,10 @@
       if (st.disabled && !(opts.renew && st.kind === 'current' && tierKey !== 'free')) {
         showToast(st.kind === 'current' ? 'هذه باقتك الحالية مفعّلة، اختر باقة أعلى للترقية 🌿' : 'هذه الباقة لا تحتاج دفعاً 🌿','باقتك الحالية ✓');
         return false; }
-      const p = calcTierPrice(tierKey, state.billingCycle);
+      const quote = ngUpgradeQuote(tierKey);
+      window.__ngPendingUpgrade = quote;
+      const effCycle = quote ? quote.cycle : state.billingCycle;
+      const p = quote ? { price: quote.amount } : calcTierPrice(tierKey, state.billingCycle);
       if (tierKey === 'free' || !(p.price > 0)) {
         showToast('الباقة المجانية مفعّلة دون فاتورة أو تحويل 🌿','باقتك الحالية ✓'); return false; }
       pendingCheckoutTier = tierKey;
@@ -4231,14 +4313,20 @@
       const netTotal = Number((subTotal + vatAmt).toFixed(2));
       if (!(netTotal > 0)) { pendingCheckoutTier = null;
         showToast('لا تصدر فاتورة بمبلغ صفر؛ هذه الباقة لا تحتاج تحويلاً 🌿','لحظة من فضلك'); return false; }
-      const cycleName = { weekly: 'أسبوعي', monthly: 'شهري', yearly: `سنوي (شامل خصم ${state.annualDiscountPct}%)` }[state.billingCycle];
+      const cycleName = { weekly: 'أسبوعي', monthly: 'شهري', yearly: `سنوي (شامل خصم ${state.annualDiscountPct}%)` }[effCycle];
 
       document.getElementById('checkoutSummary').innerHTML = `
         <div class="flex justify-between"><span class="text-slate-400">الباقة:</span><strong class="text-white">${info.name}</strong></div>
         <div class="flex justify-between items-center"><span class="text-slate-400">رقم اشتراكك:</span><span class="flex items-center gap-2"><strong class="text-cyan-300 font-mono" dir="ltr">${window.__ngPendingSubNo}</strong><button type="button" onclick="ngCopySubNo('${window.__ngPendingSubNo}')" class="px-2 py-1 rounded-lg bg-cyan-500/20 text-cyan-300 text-xs font-bold">نسخ</button></span></div>
         <div class="flex justify-between"><span class="text-slate-400">رقم الفاتورة:</span><strong class="text-slate-200 font-mono" dir="ltr">${window.__ngPendingInvoiceId}</strong></div>
         <div class="flex justify-between"><span class="text-slate-400">دورة الاشتراك:</span><strong class="text-cyan-400">${cycleName}</strong></div>
-        <div class="flex justify-between"><span class="text-slate-400">السعر الأساسي:</span><span class="text-slate-200">${p.price} ر.س</span></div>
+        ${quote ? `
+        <div class="flex justify-between"><span class="text-slate-400">باقتك الحالية:</span><span class="text-slate-200">${quote.fromTierName} — ${quote.currentPrice} ر.س / ${cycleName}</span></div>
+        <div class="flex justify-between"><span class="text-slate-400">الباقة الأعلى:</span><span class="text-slate-200">${quote.targetTierName} — ${quote.targetPrice} ر.س / ${cycleName}</span></div>
+        <div class="flex justify-between"><span class="text-slate-400">الأيام المتبقية:</span><span class="text-slate-200">${quote.remainingDays} من ${quote.cycleDays} يوم</span></div>
+        <div class="flex justify-between"><span class="text-slate-400">فرق السعر النسبي:</span><span class="text-slate-200">(${quote.targetPrice} − ${quote.currentPrice}) × ${quote.remainingDays} ÷ ${quote.cycleDays} = ${quote.amount} ر.س (مقرباً لأقرب ريال)</span></div>
+        <div class="flex justify-between"><span class="text-slate-400">تاريخ الانتهاء:</span><strong class="text-amber-300">يبقى كما هو ${new Date(quote.expiresAt).toLocaleDateString('ar-SA')} دون تمديد</strong></div>` : `
+        <div class="flex justify-between"><span class="text-slate-400">السعر الأساسي:</span><span class="text-slate-200">${p.price} ر.س</span></div>`}
         ${discountAmt > 0 ? `<div class="flex justify-between"><span class="text-emerald-400">خصم الكوبون (${promo.code} — ${promo.discountPct}%):</span><strong class="text-emerald-400">-${discountAmt} ر.س</strong></div>` : ''}
         <div class="flex justify-between"><span class="text-slate-400">ضريبة القيمة المضافة (${vatRate}%):</span><span class="${taxEnabled ? 'text-amber-300' : 'text-emerald-300'}">${taxEnabled ? vatAmt + ' ر.س' : '0 ر.س (غير مفعّلة)'}</span></div>
         <div class="flex justify-between pt-2 border-t border-slate-800"><span class="text-white font-bold">${taxEnabled ? 'الإجمالي شامل الضريبة:' : 'الإجمالي الصافي:'}</span><strong class="text-emerald-400 text-base">${netTotal} ر.س</strong></div>
@@ -4488,14 +4576,23 @@
           });
         });
         adminPromoEl.querySelectorAll('[data-toggle-promo]').forEach(btn => {
-          btn.addEventListener('click', () => {
+          btn.addEventListener('click', async () => {
             const c = state.promoCodes.find(x => x.code === btn.dataset.togglePromo);
-            if (c) { c.active = !c.active; c.archived=!c.active; saveState(); renderPromoAndInvoices(); renderPricingCards(); renderPublicLanding(); if(window.ngSyncLegacyCoupons)window.ngSyncLegacyCoupons(true); }
+            if (!c) return;
+            const archiving=c.active;
+            if(!await window.ngConfirmAction(archiving?'⚠️ أرشفة كود خصم':'⚠️ استعادة كود خصم',
+              (archiving?'ستُؤرشف':'ستُستعاد')+' كود الخصم «'+c.code+'» (خصم '+c.discountPct+'٪). '+(archiving?'لن يظهر للزوار ولن يعمل عند التطبيق، وبياناته محفوظة وقابلة للاستعادة دون حذف.':'سيعود ظاهراً للزوار وقابلاً للتطبيق إن كان سارياً.'),
+              archiving?'نعم، أرشف الكود':'نعم، استعد الكود')) return;
+            c.active = !c.active; c.archived=!c.active; saveState(); renderPromoAndInvoices(); renderPricingCards(); renderPublicLanding(); if(window.ngSyncLegacyCoupons)window.ngSyncLegacyCoupons(true);
           });
         });
         adminPromoEl.querySelectorAll('[data-del-promo]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            {const c=state.promoCodes.find(x=>x.code===btn.dataset.delPromo); if(c){c.active=false;c.archived=true;}}
+          btn.addEventListener('click', async () => {
+            const c0=state.promoCodes.find(x=>x.code===btn.dataset.delPromo); if(!c0) return;
+            if(!await window.ngConfirmAction('⚠️ أرشفة كود خصم',
+              'ستُؤرشف كود الخصم «'+c0.code+'» (خصم '+c0.discountPct+'٪). لن يظهر للزوار ولن يعمل عند التطبيق، وبياناته محفوظة وقابلة للاستعادة دون حذف.',
+              'نعم، أرشف الكود')) return;
+            {const c=c0; if(c){c.active=false;c.archived=true;}}
             saveState();
             if(window.ngSyncLegacyCoupons)window.ngSyncLegacyCoupons(true);
             renderPromoAndInvoices();
@@ -4893,9 +4990,12 @@
       `).join('');
 
       tbody.querySelectorAll('[data-archive-sub]').forEach(btn => {
-        btn.addEventListener('click', () => {
+        btn.addEventListener('click', async () => {
           const sub = state.subscribers.find(s => s.id === btn.dataset.archiveSub);
           if (!sub) return;
+          if(!await window.ngConfirmAction(sub.archived?'⚠️ استعادة مشترك':'⚠️ أرشفة مشترك',
+            (sub.archived?'ستُستعاد':'ستُؤرشف')+' المشترك «'+sub.name+'»'+(sub.email?' ('+sub.email+')':'')+'. '+(sub.archived?'سيعود لحالته النشطة في القائمة.':'بياناته محفوظة دون حذف وقابلة للاستعادة، ويبقى متاحاً لحملات الاستهداف.'),
+            sub.archived?'نعم، استعد المشترك':'نعم، أرشف المشترك')) return;
           sub.archived = !sub.archived;
           sub.status = sub.archived ? 'مؤرشف' : 'نشط';
           saveState();
@@ -5912,9 +6012,10 @@
         const num=String((window.NG_PAY&&window.NG_PAY.whatsapp)||'').replace(/\D/g,'');
         let d=num; if(d.indexOf('05')===0)d='966'+d.slice(1); else if(d.indexOf('5')===0&&d.length===9)d='966'+d;
         if(d.length<11){ showToast('رقم واتساب المنصة غير مهيأ بعد؛ أرفق صورة الوصل هنا أو تواصل مع مزود الخدمة 🌿','لحظة من فضلك'); return; }
-        const p=pendingCheckoutTier?calcTierPrice(pendingCheckoutTier,state.billingCycle):{price:0};
+        const q=pendingCheckoutTier?ngUpgradeQuote(pendingCheckoutTier):null;
+        const p=pendingCheckoutTier?(q?{price:q.amount}:calcTierPrice(pendingCheckoutTier,state.billingCycle)):{price:0};
         const promo=getActivePromo();
-        const amt=Math.max(0,p.price-((promo&&promoAppliesToTier(promo,pendingCheckoutTier))?Math.round(p.price*promo.discountPct/100):0));
+        const amt=Math.max(1,p.price-((promo&&promoAppliesToTier(promo,pendingCheckoutTier))?Math.round(p.price*promo.discountPct/100):0));
         const msg='مرحباً حِصن الشبكة 🌿 حوّلت مبلغ اشتراكي وأرسل إثبات التحويل.\n'+
           'رقم الاشتراك: '+(u?ngSubscriptionNo(u.uid):'')+'\n'+
           'رقم الفاتورة: '+(window.__ngPendingInvoiceId||'')+'\n'+
@@ -5929,7 +6030,8 @@
         const u=firebase.auth().currentUser;
         if(!u){ openModalEl('authLoginModal'); return; }
         if(!pendingCheckoutTier) return;
-        { const p0=calcTierPrice(pendingCheckoutTier,state.billingCycle);
+        { const q0=ngUpgradeQuote(pendingCheckoutTier);
+          const p0=q0?{price:q0.amount}:calcTierPrice(pendingCheckoutTier,state.billingCycle);
           const promo0=getActivePromo();
           const amt0=Math.max(0,p0.price-((promo0&&promoAppliesToTier(promo0,pendingCheckoutTier))?Math.round(p0.price*promo0.discountPct/100):0));
           if(pendingCheckoutTier==='free'||!(amt0>0)){ pendingCheckoutTier=null;
@@ -5938,25 +6040,37 @@
         if(ngReceiptData.length>700000){ showToast('صورة التأكيد كبيرة؛ أعد رفعها بجودة أقل 🌿','لحظة من فضلك'); return; }
         try{ const pend=await firebase.firestore().collection('payments').where('uid','==',u.uid).where('status','==','pending').get();
           const exAll=[]; pend.forEach(d=>exAll.push(d.data()));
-          const ex=exAll.filter(x=>x.tier===pendingCheckoutTier&&x.cycle===state.billingCycle);
+          const exCycle=(ngUpgradeQuote(pendingCheckoutTier)||{}).cycle||state.billingCycle;
+          const ex=exAll.filter(x=>x.tier===pendingCheckoutTier&&x.cycle===exCycle);
           if(ex.length){
             ex.sort((a,b)=>((b.createdAt&&b.createdAt.toMillis)?b.createdAt.toMillis():0)-((a.createdAt&&a.createdAt.toMillis)?a.createdAt.toMillis():0));
             const e0=ex[0];
             showToast('لديك طلب معلق قائم لنفس الباقة ونفس الفترة لدى مالك المنصة بانتظار تأكيد الاستلام: '+(e0.tierName||e0.tier||'')+' • '+Number(e0.amount||0)+' ر.س • فاتورة '+(e0.invoiceId||'')+' • رقم اشتراكك '+(e0.subscriptionNo||ngSubscriptionNo(u.uid))+' — لم يُنشأ طلب جديد حتى لا يتكرر، وسيُفعَّل عند اعتماد الطلب المعلق 🌿','طلب ترقية معلق موجود'); return; } }
         catch(e){ showToast('تعذر التحقق من طلباتك السابقة: '+ngErr(e),'لحظة من فضلك'); return; }
-        const p=calcTierPrice(pendingCheckoutTier,state.billingCycle);
+        const quote=ngUpgradeQuote(pendingCheckoutTier);
+        const p=quote?{price:quote.amount}:calcTierPrice(pendingCheckoutTier,state.billingCycle);
+        const effCycle=quote?quote.cycle:state.billingCycle;
+        const promoNow=getActivePromo();
+        const discountNow=(promoNow&&promoAppliesToTier(promoNow,pendingCheckoutTier))?Math.round(p.price*promoNow.discountPct/100):0;
+        const finalAmount=Math.max(1,p.price-discountNow);
+        if(!(finalAmount>0)){ showToast('لا تصدر فاتورة بمبلغ صفر أو سالب 🌿','لحظة من فضلك'); return; }
         const invId=window.__ngPendingInvoiceId||('INV-'+new Date().getFullYear()+'-'+Date.now().toString(36).toUpperCase());
         try{
           await firebase.firestore().collection('payments').add({
             uid:u.uid,email:u.email,invoiceId:invId,tier:pendingCheckoutTier,
-            tierName:state.pricing[pendingCheckoutTier].name,cycle:state.billingCycle,
-            amount:Math.max(0,p.price-((getActivePromo()&&promoAppliesToTier(getActivePromo(),pendingCheckoutTier))?Math.round(p.price*getActivePromo().discountPct/100):0)),promoCode:(getActivePromo()&&promoAppliesToTier(getActivePromo(),pendingCheckoutTier))?getActivePromo().code:'',durationDays:{weekly:7,monthly:30,yearly:365}[state.billingCycle]||30,kind:'subscription',receipt:ngReceiptData||'',subscriptionNo:ngSubscriptionNo(u.uid),status:'pending',
+            tierName:state.pricing[pendingCheckoutTier].name,cycle:effCycle,
+            amount:finalAmount,promoCode:(promoNow&&promoAppliesToTier(promoNow,pendingCheckoutTier))?promoNow.code:'',durationDays:quote?quote.cycleDays:({weekly:7,monthly:30,yearly:365}[state.billingCycle]||30),kind:quote?'upgrade_proration':'subscription',
+            fromTier:quote?quote.fromTier:'',fromTierName:quote?quote.fromTierName:'',
+            remainingDays:quote?quote.remainingDays:0,cycleDays:quote?quote.cycleDays:0,
+            currentPrice:quote?quote.currentPrice:0,targetPrice:quote?quote.targetPrice:p.price,
+            upgradeExpiresAt:quote?new Date(quote.expiresAt).toISOString():'',
+            receipt:ngReceiptData||'',subscriptionNo:ngSubscriptionNo(u.uid),status:'pending',
             createdAt:firebase.firestore.FieldValue.serverTimestamp()});
           if(!Array.isArray(state.invoices)) state.invoices=[];
           state.invoices.unshift({id:invId,date:new Date().toISOString().slice(0,10),
-            tierName:state.pricing[pendingCheckoutTier].name,cycle:state.billingCycle,
-            method:'تحويل بنكي',amount:p.price,note:'قيد المراجعة — بانتظار تأكيد الاستلام'});
-          if(typeof ngAudit==='function') ngAudit('payment_submitted',invId,p.price);
+            tierName:state.pricing[pendingCheckoutTier].name,cycle:effCycle,
+            method:'تحويل بنكي',amount:finalAmount,note:quote?('ترقية نسبية من '+quote.fromTierName+' — '+quote.remainingDays+' يوم متبقٍ — الانتهاء كما هو — قيد المراجعة'):'قيد المراجعة — بانتظار تأكيد الاستلام'});
+          if(typeof ngAudit==='function') ngAudit(quote?'upgrade_proration_submitted':'payment_submitted',invId,finalAmount);
           saveState(); renderPromoAndInvoices();
           const cm=document.getElementById('checkoutModal'); cm.classList.add('hidden'); cm.classList.remove('flex');
           window.__ngNoReceiptConfirmed=false; window.__ngPendingInvoiceId=null;
@@ -6678,7 +6792,7 @@
         showToast(`تم إرسال الحملة الدعائية «${title}» بنجاح إلى ${matched.length} مشترك عبر (${channel}).`, 'تم إرسال الحملة');
       });
 
-      window.APP_VERSION='1.4.13';
+      window.APP_VERSION='1.4.14';
       document.querySelectorAll('[data-app-version]').forEach(el=>{el.textContent='v'+window.APP_VERSION;});
       // حقل كود الخصم فارغ دائماً رغم ملء المتصفح التلقائي
       (function(){ var touched=new WeakSet();
@@ -6741,8 +6855,8 @@
         docs.forEach(doc=>{ const d=doc.data?doc.data():doc; const id=doc.id||d.id;
           if(d.status!=='approved'&&d.status!=='cancelled') return;
           const exp=ngPaymentExpiry(d);
-          const cand={tier:d.tier,expiresAt:exp,paymentId:id,invoiceId:d.invoiceId,cancelled:d.status==='cancelled',legacy:!exp,amount:d.amount};
-          if(!best||(cand.expiresAt||Infinity)>(best.expiresAt||Infinity)) best=cand; });
+          const cand={tier:d.tier,cycle:d.cycle||null,durationDays:Number(d.durationDays)||null,kind:d.kind||'subscription',expiresAt:exp,paymentId:id,invoiceId:d.invoiceId,cancelled:d.status==='cancelled',legacy:!exp,amount:d.amount};
+          if(!best||(cand.expiresAt||Infinity)>(best.expiresAt||Infinity)||((cand.expiresAt||Infinity)===(best.expiresAt||Infinity)&&tierRank(cand.tier)>tierRank(best.tier))) best=cand; });
         if(!best) return {tier:'free',active:false};
         const now=Date.now();
         best.active = best.legacy || best.expiresAt>now;
@@ -6754,6 +6868,10 @@
         const u=firebase.auth().currentUser; if(!u||!sub.paymentId){showToast('لا اشتراك مدفوع نشط لهذا الطلب 🌿','لحظة من فضلك');return;}
         const label={refund:'استرداد',compensation:'تعويض بتمديد أو رصيد',cancel:'إلغاء الاشتراك'}[type];
         const reason=prompt('سبب طلب '+label+':'); if(reason===null) return;
+        const effect={refund:'سيُرسل طلب استرداد '+Number(sub.amount||0)+' ر.س عن فاتورة '+(sub.invoiceId||'')+' ليراجعه المالك، ولن يتغير اشتراكك حتى يقرر بملاحظة.',
+          compensation:'سيُرسل طلب تعويض عن فاتورة '+(sub.invoiceId||'')+' ليراجعه المالك، ولن يتغير اشتراكك حتى يقرر بملاحظة.',
+          cancel:'سيُرسل طلب إلغاء التجديد عن فاتورة '+(sub.invoiceId||'')+' ليراجعه المالك؛ عند اعتماده يبقى وصولك حتى نهاية المدة المدفوعة وبياناتك محفوظة.'}[type];
+        if(!await window.ngConfirmAction('⚠️ تأكيد طلب '+label,effect,'نعم، أرسل الطلب')) return;
         try{
           const pend=await firebase.firestore().collection('refundRequests').where('uid','==',u.uid).where('status','==','pending').get();
           if(!pend.empty){showToast('لديك طلب مالي معلق قيد المراجعة 🌿','طلب معلق موجود');return;}
@@ -6785,7 +6903,7 @@
           if(typeof openCheckoutModal==='function') openCheckoutModal(t,{renew:true}); else showToast('اختر باقة من قسم الباقات للتجديد 🌿'); };
         const rb=document.getElementById('ngRefundBtn'); if(rb) rb.onclick=()=>ngRequestFinance('refund',sub);
         const cb=document.getElementById('ngCompBtn'); if(cb) cb.onclick=()=>ngRequestFinance('compensation',sub);
-        const xb=document.getElementById('ngCancelBtn'); if(xb) xb.onclick=()=>{ if(confirm('إلغاء التجديد مع بقاء الوصول حتى نهاية المدة المدفوعة؟')) ngRequestFinance('cancel',sub); };
+        const xb=document.getElementById('ngCancelBtn'); if(xb) xb.onclick=()=>ngRequestFinance('cancel',sub);
       }
       async function ngSyncRevenueLedger(){
         try{ const snap=await firebase.firestore().collection('payments').where('status','==','approved').get();
@@ -6822,20 +6940,25 @@
                 const payRef=firebase.firestore().collection('payments').doc(d.paymentId);
                 let note='',status='approved';
                 if(d.type==='refund'){ note=prompt('ملاحظة الاسترداد (حوّل المبلغ يدوياً ثم أكّد):','تم تحويل مبلغ الاسترداد لحسابك'); if(note===null){okBtn.disabled=noBtn.disabled=false;return;}
+                  if(!await window.ngConfirmAction('⚠️ اعتماد استرداد','ستعتمد استرداد '+Number(d.amount||0)+' ر.س للمشترك '+d.email+' عن فاتورة '+d.invoiceId+'. سيُوسم الاشتراك مسترداً ويُسجل قيد عكسي، وتحويل المبلغ يدوياً مسؤوليتك قبل الاعتماد.','نعم، اعتمد الاسترداد')){okBtn.disabled=noBtn.disabled=false;return;}
                   await payRef.update({status:'refunded',refundedAt:firebase.firestore.FieldValue.serverTimestamp()}); status='refunded';
                   state.financeTransactions.unshift({id:'FIN-'+Date.now().toString(36).toUpperCase(),ref:d.invoiceId,date:new Date().toISOString().slice(0,10),type:'refund',desc:'استرداد اشتراك '+d.email+' فاتورة '+d.invoiceId,method:'تحويل يدوي',amount:Number(d.amount||0),source:'refund'});
                   saveState(); if(typeof renderFinanceDashboard==='function') renderFinanceDashboard(); }
                 else if(d.type==='compensation'){ const days=parseInt(prompt('أيام التمديد التعويضي:','7'),10);
                   if(!days||days<1){okBtn.disabled=noBtn.disabled=false;showToast('أدخل عدد أيام صحيحاً','لحظة من فضلك');return;}
+                  if(!await window.ngConfirmAction('⚠️ اعتماد تعويض بتمديد','ستعتمد تعويض المشترك '+d.email+' بتمديد اشتراكه '+days+' يوم عن فاتورة '+d.invoiceId+'. سيتأخر تاريخ انتهائه بهذه الأيام.','نعم، اعتمد التمديد')){okBtn.disabled=noBtn.disabled=false;return;}
                   const pay=await payRef.get(); const cur=Number(pay.data().extensionDays)||0;
                   await payRef.update({extensionDays:cur+days}); status='compensated'; note='مُدّد اشتراكك '+days+' يوم تعويضاً 🌿'; }
-                else if(d.type==='cancel'){ await payRef.update({status:'cancelled',cancelledAt:firebase.firestore.FieldValue.serverTimestamp()});
+                else if(d.type==='cancel'){
+                  if(!await window.ngConfirmAction('⚠️ اعتماد إلغاء اشتراك','ستعتمد إلغاء تجديد اشتراك '+d.email+' عن فاتورة '+d.invoiceId+'. يبقى وصوله حتى نهاية المدة المدفوعة وبياناته محفوظة.','نعم، اعتمد الإلغاء')){okBtn.disabled=noBtn.disabled=false;return;}
+                  await payRef.update({status:'cancelled',cancelledAt:firebase.firestore.FieldValue.serverTimestamp()});
                   status='cancelled'; note='أُلغي التجديد، وصولك مستمر حتى نهاية المدة المدفوعة وبياناتك محفوظة 🌿'; }
                 await doc.ref.update({status,note,reviewedAt:firebase.firestore.FieldValue.serverTimestamp(),reviewedBy:firebase.auth().currentUser.email});
                 ngAudit(d.type+'_'+status,d.invoiceId,d.amount);
                 showToast('عولج طلب '+typeAr+' لـ '+d.email+' 🌿','تم'); row.remove();
               }catch(e){ okBtn.disabled=noBtn.disabled=false; showToast('تعذر معالجة الطلب: '+ngErr(e),'لحظة من فضلك'); } };
             noBtn.onclick=async()=>{ const note=prompt('سبب الرفض ليصل المشترك:'); if(note===null) return;
+              if(!await window.ngConfirmAction('⚠️ رفض طلب مالي','سترفض طلب '+typeAr+' للمشترك '+d.email+' ('+Number(d.amount||0)+' ر.س، فاتورة '+d.invoiceId+') بملاحظة: «'+note+'». سيصله الرفض ولن يتغير اشتراكه.','نعم، ارفض الطلب')) return;
               try{ await doc.ref.update({status:'rejected',note,reviewedAt:firebase.firestore.FieldValue.serverTimestamp(),reviewedBy:firebase.auth().currentUser.email});
                 ngAudit(d.type+'_rejected',d.invoiceId,d.amount); showToast('رُفض الطلب مع ملاحظتك 🌿','تم الرفض'); row.remove();
               }catch(e){ showToast('تعذر الرفض: '+ngErr(e),'لحظة من فضلك'); } };
@@ -6918,22 +7041,25 @@
               noR.textContent='📭 طلب بلا وصل مرفق — تحقق من إشعار التحويل أو إثبات واتساب المنصة قبل الاعتماد'+(d.subscriptionNo?' • رقم الاشتراك: '+d.subscriptionNo:'');
               row.insertBefore(noR,row.querySelector('.flex')); }
             const [okBtn,noBtn]=row.querySelectorAll('button');
-            okBtn.onclick=async()=>{ okBtn.disabled=noBtn.disabled=true; try{ const fresh=await doc.ref.get(); if(fresh.data().status!=='pending'){showToast('هذا الطلب عولج سابقاً','لحظة من فضلك');row.remove();ngRenderPendingPayments();if(window.ngReloadSubscriptions)window.ngReloadSubscriptions();return;}
+            okBtn.onclick=async()=>{ if(!await window.ngConfirmAction('⚠️ اعتماد طلب ترقية','ستعتمد طلب '+d.email+' لباقة '+(d.tierName||d.tier)+' ('+Number(d.amount||0)+' ر.س، فاتورة '+d.invoiceId+') وتفعّل اشتراكه. تأكد أولاً من وصول إشعار التحويل أو إثبات واتساب.','نعم، اعتمد وفعّل')) return;
+              okBtn.disabled=noBtn.disabled=true; try{ const fresh=await doc.ref.get(); if(fresh.data().status!=='pending'){showToast('هذا الطلب عولج سابقاً','لحظة من فضلك');row.remove();ngRenderPendingPayments();if(window.ngReloadSubscriptions)window.ngReloadSubscriptions();return;}
               const dur=Number(d.durationDays)||{weekly:7,monthly:30,yearly:365}[d.cycle]||30;
               let base=Date.now();
               try{ const prev=await firebase.firestore().collection('payments').where('uid','==',d.uid).get();
                 prev.forEach(pd=>{ const x=pd.data(); if((x.status==='approved'||x.status==='cancelled')&&x.expiresAt){ const e=new Date(x.expiresAt).getTime()+(Number(x.extensionDays)||0)*86400000; if(e>base)base=e; } }); }catch(e){}
-              const expiresAt=new Date(base+dur*86400000).toISOString();
-              const dupA=await window.ngApprovedDuplicateOf(doc.id,d);
+              const isProration=d.kind==='upgrade_proration'&&d.upgradeExpiresAt;
+              const expiresAt=isProration?new Date(d.upgradeExpiresAt).toISOString():new Date(base+dur*86400000).toISOString();
+              const dupA=isProration?null:await window.ngApprovedDuplicateOf(doc.id,d);
               if(dupA){ await doc.ref.update({status:'rejected',note:'مكرر للطلب المعتمد '+(dupA.data.invoiceId||''),duplicateOf:dupA.data.invoiceId||dupA.id,reviewedAt:firebase.firestore.FieldValue.serverTimestamp(),reviewedBy:firebase.auth().currentUser.email});
                 ngAudit('payment_duplicate_rejected',d.invoiceId,d.amount);
                 showToast('هذا الطلب مكرر لنفس الباقة والفترة للطلب المعتمد '+(dupA.data.invoiceId||'')+'، فرُفض تلقائياً دون اعتماد مزدوج 🌿','طلب مكرر'); row.remove(); ngRenderPendingPayments(); if(window.ngReloadSubscriptions)window.ngReloadSubscriptions(); return; }
               await doc.ref.update({status:'approved',expiresAt,durationDays:dur,reviewedAt:firebase.firestore.FieldValue.serverTimestamp(),reviewedBy:firebase.auth().currentUser.email});
               const dupN=await window.ngRejectDuplicatePendings(doc.id,d);
-              ngAudit('payment_approved',d.invoiceId,d.amount); ngSyncRevenueLedger();
+              ngAudit(isProration?'upgrade_proration_approved':'payment_approved',d.invoiceId,d.amount); ngSyncRevenueLedger();
               if(dupN) showToast('رُفض تلقائياً '+dupN+' طلب معلق مكرر لنفس الباقة والفترة بملاحظة «مكرر للطلب المعتمد» 🌿','طلبات مكررة');
               showToast('فُعّل اشتراك '+d.email+' في '+d.tierName+' حتى '+new Date(expiresAt).toLocaleDateString('ar-SA')+' 🌿','تم التفعيل'); row.remove(); ngRenderPendingPayments(); if(window.ngReloadSubscriptions)window.ngReloadSubscriptions(); }catch(e){okBtn.disabled=noBtn.disabled=false;showToast('تعذر الاعتماد: '+ngErr(e),'لحظة من فضلك');} };
             noBtn.onclick=async()=>{ const note=prompt('سبب الرفض ليصححه المشترك:'); if(note===null) return;
+              if(!await window.ngConfirmAction('⚠️ رفض طلب ترقية','سترفض طلب '+d.email+' لباقة '+(d.tierName||d.tier)+' ('+Number(d.amount||0)+' ر.س، فاتورة '+d.invoiceId+') بملاحظة: «'+note+'». لن تُفعَّل الترقية وبياناته محفوظة لإعادة الإرسال.','نعم، ارفض الطلب')) return;
               try{ const fresh=await doc.ref.get(); if(fresh.data().status!=='pending'){showToast('هذا الطلب عولج سابقاً','لحظة من فضلك');row.remove();ngRenderPendingPayments();if(window.ngReloadSubscriptions)window.ngReloadSubscriptions();return;}
               await doc.ref.update({status:'rejected',note,reviewedAt:firebase.firestore.FieldValue.serverTimestamp(),reviewedBy:firebase.auth().currentUser.email});
               ngAudit('payment_rejected',d.invoiceId,d.amount);
@@ -7272,6 +7398,12 @@
         var actions=document.createElement('div');actions.className='flex flex-wrap gap-2';
         function btn(label,cls,fn){var b=document.createElement('button');b.type='button';b.textContent=label;b.className='px-3 py-2 rounded-xl font-bold text-xs '+cls;b.onclick=fn;actions.appendChild(b);return b;}
         function setStatus(st){return async function(){
+          if(st==='archived'||st==='new'){
+            var archiving=st==='archived';
+            if(!await window.ngConfirmAction(archiving?'⚠️ أرشفة ملاحظة':'⚠️ استعادة ملاحظة',
+              (archiving?'ستُؤرشف':'ستُستعاد')+' ملاحظة «'+(TYPE_AR[d.type]||d.type||'ملاحظة')+'» من '+(d.name||d.email||'زائر')+': «'+String(d.message||'').slice(0,80)+'». '+(archiving?'ستختفي من القوائم النشطة وبياناتها محفوظة دون حذف وقابلة للاستعادة.':'ستعود لحالة جديدة في صندوق الوارد.'),
+              archiving?'نعم، أرشف الملاحظة':'نعم، استعد الملاحظة'))return;
+          }
           try{await firebase.firestore().collection('feedback').doc(x.id).update({status:st,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),reviewedBy:firebase.auth().currentUser.email});
             d.status=st;renderInbox();popup('حُدّثت حالة الملاحظة إلى «'+STATUS_AR[st]+'» 🌿','تم');
           }catch(e){popup('تعذر تحديث الحالة: '+ngErr(e),'لحظة من فضلك');}};}
@@ -7419,7 +7551,7 @@
             if(d.status!=='approved'&&d.status!=='cancelled')return;
             var exp=d.expiresAt?new Date(d.expiresAt).getTime()+(Number(d.extensionDays)||0)*86400000:null;
             var cur=pays[d.uid];
-            if(!cur||(exp||Infinity)>(cur.exp||Infinity))pays[d.uid]={tier:d.tier,exp:exp,legacy:!exp};});
+            if(!cur||(exp||Infinity)>(cur.exp||Infinity)||((exp||Infinity)===(cur.exp||Infinity)&&({free:0,basic:1,silver:2,gold:3}[d.tier]||0)>({free:0,basic:1,silver:2,gold:3}[cur.tier]||0)))pays[d.uid]={tier:d.tier,exp:exp,legacy:!exp};});
         }catch(e){}
         customers=[];
         tSnap.forEach(function(doc){var d=doc.data();
@@ -7735,6 +7867,9 @@
           document.getElementById('cpCode').focus();};
         var arch=el('button','px-3 py-1.5 rounded-lg font-bold text-xs '+(c.archived?'bg-emerald-500/20 text-emerald-300':'bg-amber-500/20 text-amber-300'),c.archived?'استعادة':'أرشفة');
         arch.type='button';arch.onclick=async function(){
+          if(!await window.ngConfirmAction(c.archived?'⚠️ استعادة كود خصم':'⚠️ أرشفة كود خصم',
+            (c.archived?'ستُستعاد':'ستُؤرشف')+' كود الخصم «'+c.code+'» (خصم '+c.pct+'٪). '+(c.archived?'سيعود ظاهراً للزوار عند الاستعراض وقابلاً للتطبيق إن كان سارياً.':'لن يظهر للزوار ولن يعمل عند التطبيق، وبياناته محفوظة وقابلة للاستعادة دون حذف.'),
+            c.archived?'نعم، استعد الكود':'نعم، أرشف الكود'))return;
           var next=coupons.map(function(x,i){return i===idx?Object.assign({},x,{archived:!x.archived}):x;});
           await saveCoupons(next,c.archived?'استُعيد الكود '+c.code+' 🌿':'أُرشف الكود '+c.code+' دون حذف 🌿');};
         actions.appendChild(edit);actions.appendChild(arch);row.appendChild(actions);list.appendChild(row);});
@@ -7842,7 +7977,7 @@
         var pays=(byUid[t.id]||[]).slice().sort(function(a,b){return (ts(b.createdAt)||0)-(ts(a.createdAt)||0);});
         var current=null;
         pays.forEach(function(p){if(p.status!=='approved'&&p.status!=='cancelled')return;
-          if(!current||(expiry(p)||Infinity)>(expiry(current)||Infinity))current=p;});
+          if(!current||(expiry(p)||Infinity)>(expiry(current)||Infinity)||((expiry(p)||Infinity)===(expiry(current)||Infinity)&&({free:0,basic:1,silver:2,gold:3}[p.tier]||0)>({free:0,basic:1,silver:2,gold:3}[current.tier]||0)))current=p;});
         var exp=current?expiry(current):null;
         var active=!!current&&(!exp||exp>Date.now());
         var pending=pays.filter(function(p){return p.status==='pending';});
@@ -7869,7 +8004,7 @@
         var pending=pays.filter(function(p){return p.status==='pending';});
         var current=null;
         pays.forEach(function(p){if(p.status!=='approved'&&p.status!=='cancelled')return;
-          if(!current||(expiry(p)||Infinity)>(expiry(current)||Infinity))current=p;});
+          if(!current||(expiry(p)||Infinity)>(expiry(current)||Infinity)||((expiry(p)||Infinity)===(expiry(current)||Infinity)&&({free:0,basic:1,silver:2,gold:3}[p.tier]||0)>({free:0,basic:1,silver:2,gold:3}[current.tier]||0)))current=p;});
         var exp=current?expiry(current):null;
         var active=!!current&&(!exp||exp>Date.now());
         customers.push({uid:uid,subNo:(pays[0]&&pays[0].subscriptionNo)||(window.ngSubscriptionNo?window.ngSubscriptionNo(uid):''),
@@ -7957,6 +8092,7 @@
           var box=el('div','p-3 rounded-xl bg-amber-500/10 border border-amber-500/40 space-y-2');
           box.appendChild(el('p','text-sm text-amber-100 font-bold',
             (p.tierName||TIERS[p.tier]||p.tier||'')+' • '+(CYCLES[p.cycle]||p.cycle||'')+' • '+Number(p.amount||0)+' ر.س • فاتورة '+(p.invoiceId||'')+' • '+fmt(ts(p.createdAt))));
+          if(p.kind==='upgrade_proration')box.appendChild(el('p','text-xs text-cyan-200 font-bold','⬆️ ترقية نسبية من '+(p.fromTierName||p.fromTier||'')+' ('+Number(p.currentPrice||0)+' ر.س) إلى '+(p.tierName||'')+' ('+Number(p.targetPrice||0)+' ر.س) • متبقٍ '+Number(p.remainingDays||0)+' من '+Number(p.cycleDays||0)+' يوم • الانتهاء يبقى كما هو '+(p.upgradeExpiresAt?fmt(ts(p.upgradeExpiresAt)):'')+' دون تمديد'));
           box.appendChild(el('p','text-xs text-slate-300',p.receipt?'📎 وصل التحويل مرفق مع الطلب.':'📭 بلا وصل مرفق — تحقق من إشعار التحويل أو إثبات واتساب المنصة قبل الاعتماد.'));
           if(p.receipt){var im=document.createElement('img');im.src=p.receipt;im.alt='وصل التحويل';
             im.className='rounded-xl max-h-48 mx-auto';box.appendChild(im);}
@@ -7964,15 +8100,18 @@
           var okB=el('button','px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 font-bold text-sm','✅ تأكدت من الاستلام — فعّل الترقية');
           var noB=el('button','px-4 py-2 rounded-xl bg-rose-900/60 text-rose-200 font-bold text-sm','رفض مع ملاحظة');
           okB.type=noB.type='button';
-          okB.onclick=async function(){okB.disabled=noB.disabled=true;
+          okB.onclick=async function(){
+            if(!await window.ngConfirmAction('⚠️ اعتماد طلب ترقية','ستعتمد طلب '+(c.name||c.email)+' لباقة '+(p.tierName||TIERS[p.tier]||p.tier)+' ('+Number(p.amount||0)+' ر.س، فاتورة '+(p.invoiceId||'')+') وتفعّل اشتراكه. تأكد أولاً من وصول إشعار التحويل أو إثبات واتساب.','نعم، اعتمد وفعّل'))return;
+            okB.disabled=noB.disabled=true;
             try{var ref=firebase.firestore().collection('payments').doc(p.id);
               var fresh=await ref.get();
               if(!fresh.exists||fresh.data().status!=='pending'){popup('هذا الطلب عولج سابقاً','لحظة من فضلك');closeDetail();load();return;}
               var dur=Number(p.durationDays)||{weekly:7,monthly:30,yearly:365}[p.cycle]||30;
               var base=Date.now();
               c.payments.forEach(function(x){if((x.status==='approved'||x.status==='cancelled')&&expiry(x)&&expiry(x)>base)base=expiry(x);});
-              var expiresAt=new Date(base+dur*86400000).toISOString();
-              var dupA=window.ngApprovedDuplicateOf?await window.ngApprovedDuplicateOf(p.id,p):null;
+              var isProration=p.kind==='upgrade_proration'&&p.upgradeExpiresAt;
+              var expiresAt=isProration?new Date(p.upgradeExpiresAt).toISOString():new Date(base+dur*86400000).toISOString();
+              var dupA=isProration?null:(window.ngApprovedDuplicateOf?await window.ngApprovedDuplicateOf(p.id,p):null);
               if(dupA){await ref.update({status:'rejected',note:'مكرر للطلب المعتمد '+(dupA.data.invoiceId||''),
                 duplicateOf:dupA.data.invoiceId||dupA.id,
                 reviewedAt:firebase.firestore.FieldValue.serverTimestamp(),
@@ -7986,13 +8125,14 @@
                 reviewedAt:firebase.firestore.FieldValue.serverTimestamp(),
                 reviewedBy:firebase.auth().currentUser.email});
               var dupN=window.ngRejectDuplicatePendings?await window.ngRejectDuplicatePendings(p.id,p):0;
-              if(window.ngAudit)ngAudit('payment_approved',p.invoiceId,p.amount);
+              if(window.ngAudit)ngAudit(isProration?'upgrade_proration_approved':'payment_approved',p.invoiceId,p.amount);
               if(dupN)popup('رُفض تلقائياً '+dupN+' طلب معلق مكرر لنفس الباقة والفترة بملاحظة «مكرر للطلب المعتمد» 🌿','طلبات مكررة');
               popup('فُعّلت ترقية '+(c.name||c.email)+' إلى '+(p.tierName||TIERS[p.tier]||'')+' حتى '+fmt(ts(expiresAt))+' 🌿','تم التفعيل');
               closeDetail();load();
               if(window.ngRenderPendingPayments)window.ngRenderPendingPayments();
             }catch(e){okB.disabled=noB.disabled=false;popup('تعذر الاعتماد: '+ngErr(e),'لحظة من فضلك');}};
           noB.onclick=async function(){var note=prompt('سبب الرفض ليصححه المشترك:');if(note===null)return;
+            if(!await window.ngConfirmAction('⚠️ رفض طلب ترقية','سترفض طلب '+(c.name||c.email)+' لباقة '+(p.tierName||TIERS[p.tier]||p.tier)+' ('+Number(p.amount||0)+' ر.س، فاتورة '+(p.invoiceId||'')+') بملاحظة: «'+note+'». لن تُفعَّل الترقية وباقته المجانية ما زالت مفعلة وبياناته محفوظة.','نعم، ارفض الطلب'))return;
             noB.disabled=okB.disabled=true;
             try{var ref=firebase.firestore().collection('payments').doc(p.id);
               var fresh=await ref.get();
@@ -8034,6 +8174,7 @@
         if(!days||days<1||days>365){popup('أدخل عدد أيام صحيحاً بين 1 و365','لحظة من فضلك');return;}
         var reason=prompt('سبب التمديد (يُوثق في سجل التدقيق):','تعويض من مالك المنصة');
         if(reason===null)return;
+        if(!await window.ngConfirmAction('⚠️ تمديد تعويضي','ستمّدد اشتراك '+(c.name||c.email)+' '+days+' يوم تعويضاً (فاتورة '+(c.current.invoiceId||'')+') لسبب: «'+reason+'». سيتأخر تاريخ انتهائه ويُوثق في سجل التدقيق.','نعم، نفّذ التمديد'))return;
         try{
           var ref=firebase.firestore().collection('payments').doc(c.current.id);
           var fresh=await ref.get();var cur=Number(fresh.data().extensionDays)||0;
@@ -8047,6 +8188,9 @@
         }catch(e){popup('تعذر التمديد: '+ngErr(e),'لحظة من فضلك');}
       },!c.current);
       act(c.archived?'استعادة من الأرشيف':'أرشفة المشترك','bg-slate-800 text-slate-100 border border-slate-600',async function(){
+        if(!await window.ngConfirmAction(c.archived?'⚠️ استعادة مشترك':'⚠️ أرشفة مشترك',
+          (c.archived?'ستُستعاد':'ستُؤرشف')+' المشترك «'+(c.name||c.email)+'»'+(c.subNo?' (رقم الاشتراك '+c.subNo+')':'')+'. '+(c.archived?'سيعود ظاهراً في قوائم المشتركين النشطة.':'بياناته محفوظة دون حذف وقابلة للاستعادة، ولن يظهر في القوائم النشطة.'),
+          c.archived?'نعم، استعد المشترك':'نعم، أرشف المشترك'))return;
         try{
           await firebase.firestore().collection('tenants').doc(c.uid).set(
             {subscriptionArchived:!c.archived,subscriptionArchivedAt:firebase.firestore.FieldValue.serverTimestamp(),
@@ -8150,7 +8294,7 @@
         var pays=rows.filter(function(r){return r.p.uid===c.uid;}).map(function(r){return r.p;});
         var current=null;
         pays.forEach(function(p){if(p.status!=='approved'&&p.status!=='cancelled')return;
-          if(!current||(expiry(p)||Infinity)>(expiry(current)||Infinity))current=p;});
+          if(!current||(expiry(p)||Infinity)>(expiry(current)||Infinity)||((expiry(p)||Infinity)===(expiry(current)||Infinity)&&({free:0,basic:1,silver:2,gold:3}[p.tier]||0)>({free:0,basic:1,silver:2,gold:3}[current.tier]||0)))current=p;});
         c.current=current;c.expiry=current?expiry(current):null;
         c.active=!!current&&(!c.expiry||c.expiry>Date.now());
         c.tier=c.active?current.tier:'free';
@@ -8254,6 +8398,7 @@
       line(body,'رقم الاشتراك',r.subNo||'—');
       line(body,'الباقة المطلوبة',(p.tierName||TIERS[p.tier]||p.tier||'')+' • دورة '+(CYCLES[p.cycle]||p.cycle||'—'));
       line(body,'المبلغ',Number(p.amount||0)+' ر.س (دون ضريبة)'+(p.promoCode?' • كود خصم: '+p.promoCode:''));
+      if(p.kind==='upgrade_proration')line(body,'ترقية نسبية','من '+(p.fromTierName||p.fromTier||'')+' ('+Number(p.currentPrice||0)+' ر.س) إلى '+(p.tierName||'')+' ('+Number(p.targetPrice||0)+' ر.س) • متبقٍ '+Number(p.remainingDays||0)+' من '+Number(p.cycleDays||0)+' يوم • الانتهاء يبقى كما هو '+(p.upgradeExpiresAt?fmt(ts(p.upgradeExpiresAt)):'')+' دون تمديد');
       line(body,'تاريخ الطلب',fmt(ts(p.createdAt)));
       if(p.status==='approved'||p.status==='cancelled')
         line(body,'الانتهاء',expiry(p)?fmt(expiry(p)):'معتمد دون تاريخ انتهاء مسجل');
@@ -8267,15 +8412,18 @@
         var okB=el('button','px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 font-bold text-sm','✅ تأكدت من الاستلام — فعّل الترقية');
         var noB=el('button','px-4 py-2 rounded-xl bg-rose-900/60 text-rose-200 font-bold text-sm','رفض مع ملاحظة');
         okB.type=noB.type='button';
-        okB.onclick=async function(){okB.disabled=noB.disabled=true;
+        okB.onclick=async function(){
+          if(!await window.ngConfirmAction('⚠️ اعتماد طلب ترقية','ستعتمد طلب '+(r.name||r.email)+' لباقة '+(p.tierName||TIERS[p.tier]||p.tier)+' ('+Number(p.amount||0)+' ر.س، فاتورة '+(p.invoiceId||'')+') وتفعّل اشتراكه. تأكد أولاً من وصول إشعار التحويل أو إثبات واتساب.','نعم، اعتمد وفعّل'))return;
+          okB.disabled=noB.disabled=true;
           try{var ref=firebase.firestore().collection('payments').doc(p.id);
             var fresh=await ref.get();
             if(!fresh.exists||fresh.data().status!=='pending'){popup('هذا الطلب عولج سابقاً','لحظة من فضلك');closeDetail();load();return;}
             var dur=Number(p.durationDays)||{weekly:7,monthly:30,yearly:365}[p.cycle]||30;
             var base=Date.now();
             rows.forEach(function(x){if(x.p.uid===p.uid&&(x.p.status==='approved'||x.p.status==='cancelled')&&expiry(x.p)&&expiry(x.p)>base)base=expiry(x.p);});
-            var expiresAt=new Date(base+dur*86400000).toISOString();
-            var dupA=window.ngApprovedDuplicateOf?await window.ngApprovedDuplicateOf(p.id,p):null;
+            var isProration=p.kind==='upgrade_proration'&&p.upgradeExpiresAt;
+            var expiresAt=isProration?new Date(p.upgradeExpiresAt).toISOString():new Date(base+dur*86400000).toISOString();
+            var dupA=isProration?null:(window.ngApprovedDuplicateOf?await window.ngApprovedDuplicateOf(p.id,p):null);
             if(dupA){await ref.update({status:'rejected',note:'مكرر للطلب المعتمد '+(dupA.data.invoiceId||''),
               duplicateOf:dupA.data.invoiceId||dupA.id,
               reviewedAt:firebase.firestore.FieldValue.serverTimestamp(),
@@ -8289,7 +8437,7 @@
               reviewedAt:firebase.firestore.FieldValue.serverTimestamp(),
               reviewedBy:firebase.auth().currentUser.email});
             var dupN=window.ngRejectDuplicatePendings?await window.ngRejectDuplicatePendings(p.id,p):0;
-            if(window.ngAudit)ngAudit('payment_approved',p.invoiceId,p.amount);
+            if(window.ngAudit)ngAudit(isProration?'upgrade_proration_approved':'payment_approved',p.invoiceId,p.amount);
             if(dupN)popup('رُفض تلقائياً '+dupN+' طلب معلق مكرر لنفس الباقة والفترة بملاحظة «مكرر للطلب المعتمد» 🌿','طلبات مكررة');
             popup('فُعّلت ترقية '+(r.name||r.email)+' إلى '+(p.tierName||TIERS[p.tier]||'')+' حتى '+fmt(ts(expiresAt))+' 🌿','تم التفعيل');
             closeDetail();load();
@@ -8297,6 +8445,7 @@
             if(window.ngRenderPendingPayments)window.ngRenderPendingPayments();
           }catch(e){okB.disabled=noB.disabled=false;popup('تعذر الاعتماد: '+ngErr(e),'لحظة من فضلك');}};
         noB.onclick=async function(){var note=prompt('سبب الرفض ليصححه المشترك:');if(note===null)return;
+          if(!await window.ngConfirmAction('⚠️ رفض طلب ترقية','سترفض طلب '+(r.name||r.email)+' لباقة '+(p.tierName||TIERS[p.tier]||p.tier)+' ('+Number(p.amount||0)+' ر.س، فاتورة '+(p.invoiceId||'')+') بملاحظة: «'+note+'». لن تُفعَّل الترقية وباقته المجانية ما زالت مفعلة وبياناته محفوظة.','نعم، ارفض الطلب'))return;
           okB.disabled=noB.disabled=true;
           try{var ref=firebase.firestore().collection('payments').doc(p.id);
             var fresh=await ref.get();
