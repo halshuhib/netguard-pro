@@ -3076,7 +3076,18 @@
           if(d.status==='refunded') showToast('تم استرداد اشتراكك وتحويل المبلغ لحسابك 🌿','استرداد'); });
         try{ const rr=await firebase.firestore().collection('refundRequests').where('uid','==',u.uid).get();
           rr.forEach(doc=>{ const d=doc.data(); if(d.note&&(d.status==='rejected'||d.status==='compensated'||d.status==='cancelled'||d.status==='refunded')) showToast(d.note,'طلبك المالي'); }); }catch(e){}
-        if(u.email!==window.NG_OWNER_EMAIL&&typeof ngSubState==='function'){ const sub=ngSubState(docs); window.__ngSub=sub;
+        if(u.email!==window.NG_OWNER_EMAIL&&typeof ngSubState==='function'){ const sub=ngSubState(docs);
+          try{ const td=await firebase.firestore().collection('tenants').doc(u.uid).get();
+            const g=td.exists?td.data().giftSubscription:null;
+            const gExp=g&&g.expiresAt?new Date(g.expiresAt).getTime():0;
+            if(g&&g.tier&&gExp>Date.now()&&tierRank(g.tier)>tierRank(sub.active?sub.tier:'free')){
+              sub.tier=g.tier;sub.active=true;sub.expiresAt=gExp;sub.legacy=false;
+              sub.daysLeft=Math.ceil((gExp-Date.now())/86400000);sub.gift=g;
+              window.__ngGift=g;
+              showToast('🎁 مُنحت ترقية هدية إلى '+(state.pricing[g.tier]?.name||g.tier)+' حتى '+new Date(gExp).toLocaleDateString('ar-SA')+' — '+(g.reasonLabel||'هدية من مالك المنصة')+' 🌿','ترقية هدية');
+            } else window.__ngGift=null;
+          }catch(e){ window.__ngGift=null; }
+          window.__ngSub=sub;
           window.__ngApprovedTier=sub.active?sub.tier:null; state.currentAccount=sub.active?sub.tier:'free';
           if(sub.active&&sub.daysLeft!==null&&sub.daysLeft<=7) showToast('اشتراكك ينتهي خلال '+sub.daysLeft+' يوم، جدّد من لوحتك ليمتد دون انقطاع 🌿','قرب الانتهاء');
           if(!sub.active&&sub.paymentId) showToast('انتهى اشتراكك المدفوع؛ بياناتك محفوظة ويمكنك التجديد 🌿','انتهى الاشتراك');
@@ -6979,6 +6990,7 @@
         box.innerHTML='<h3 class="font-bold text-white">🧾 اشتراكي والمالية</h3>'+
           (subNo?'<p class="text-sm text-slate-300">رقم اشتراكك لإثبات ملكيتك: <b class="text-cyan-300 font-mono" dir="ltr">'+subNo+'</b> <button id="ngCopySubNoBtn" class="px-2 py-1 rounded-lg bg-cyan-500/20 text-cyan-300 text-xs font-bold">نسخ</button></p>':'')+
           '<p class="text-sm text-slate-300">'+(sub.active?('باقتك الفعالة: <b>'+sub.tier+'</b> — '+expTxt+(sub.cancelled?' — ملغي التجديد، الوصول حتى نهاية المدة':'')):'باقتك المجانية مفعلة تلقائياً ✓ — لا اشتراك مدفوع فعال حالياً، وبياناتك محفوظة ويمكنك الترقية متى شئت.')+'</p>'+
+          (sub.gift?'<p class="text-sm text-amber-300 font-bold">🎁 ترقية هدية من مالك المنصة ('+(sub.gift.reasonLabel||'هدية')+') مفعلة دون دفع حتى '+new Date(sub.expiresAt).toLocaleDateString('ar-SA')+'.</p>':'')+
           (sub.active&&sub.daysLeft!==null&&sub.daysLeft<=7?'<p class="text-sm text-amber-300 font-bold">⚠️ اشتراكك يقترب من الانتهاء، جدّد الآن ليمتد من تاريخ انتهائه دون انقطاع.</p>':'')+
           '<div class="flex flex-wrap gap-2">'+
           '<button id="ngRenewBtn" class="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 font-bold">🔄 تجديد / ترقية</button>'+
@@ -8068,14 +8080,20 @@
           if(!current||(expiry(p)||Infinity)>(expiry(current)||Infinity)||((expiry(p)||Infinity)===(expiry(current)||Infinity)&&({free:0,basic:1,silver:2,gold:3}[p.tier]||0)>({free:0,basic:1,silver:2,gold:3}[current.tier]||0)))current=p;});
         var exp=current?expiry(current):null;
         var active=!!current&&(!exp||exp>Date.now());
+        var gift=t.giftSubscription||null;
+        var giftExp=gift&&gift.expiresAt?ts(gift.expiresAt):null;
+        var giftActive=!!(gift&&gift.tier&&giftExp&&giftExp>Date.now());
+        var effTier=active?current.tier:'free';
+        if(giftActive&&({free:0,basic:1,silver:2,gold:3}[gift.tier]||0)>({free:0,basic:1,silver:2,gold:3}[effTier]||0)){
+          effTier=gift.tier;active=true;exp=Math.max(exp||0,giftExp);}
         var pending=pays.filter(function(p){return p.status==='pending';});
-        var status=t.subscriptionArchived?'archived':active?(current.status==='cancelled'?'cancelled':'active')
+        var status=t.subscriptionArchived?'archived':active?(current&&current.status==='cancelled'&&effTier===current.tier?'cancelled':'active')
           :pending.length?'pending':current?'expired':'free';
         customers.push({uid:t.id,subNo:t.subscriptionNo||(window.ngSubscriptionNo?window.ngSubscriptionNo(t.id):''),
           name:t.fullName||prof.fullName||'',email:email,
           mobile:t.mobile||prof.mobile||'',consent:t.marketingConsent===true,
           archived:!!t.subscriptionArchived,createdAt:ts(t.createdAt),
-          tier:active?current.tier:'free',status:status,current:current,expiry:exp,
+          tier:effTier,status:status,current:current,expiry:exp,gift:giftActive?gift:null,gifts:t.giftUpgrades||[],
           start:current?(ts(current.reviewedAt)||ts(current.createdAt)):null,
           amount:current?Number(current.amount||0):(pending[0]?Number(pending[0].amount||0):0),
           pending:pending,freeActivated:t.freeTierActivated!==false,
@@ -8287,6 +8305,58 @@
           closeDetail();load();
         }catch(e){popup('تعذر تغيير الأرشفة: '+ngErr(e),'لحظة من فضلك');}
       });
+      // Gift upgrade (v1.4.15): owner grants a plan free — هدية/مسابقة/تعويض
+      var giftBox=el('div','p-3 rounded-xl bg-amber-500/10 border border-amber-500/40 space-y-2');
+      giftBox.appendChild(el('h4','font-bold text-amber-300','🎁 ترقية هدية من مالك المنصة — تفعيل فوري دون دفع'));
+      if(c.gift)giftBox.appendChild(el('p','text-xs text-amber-200',
+        'هدية فعالة حالياً: '+(TIERS[c.gift.tier]||c.gift.tier)+' حتى '+fmt(ts(c.gift.expiresAt))+
+        ' ('+(c.gift.reasonLabel||'هدية')+') — منح جديد يستبدلها.'));
+      var grow=el('div','flex flex-wrap gap-2');
+      var gTier=el('select','rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-slate-100 text-sm');
+      [['basic','الأساسية'],['silver','الفضية'],['gold','الذهبية']].forEach(function(o){
+        var op=document.createElement('option');op.value=o[0];op.textContent=o[1];gTier.appendChild(op);});
+      gTier.value='gold';
+      var gDays=el('select','rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-slate-100 text-sm');
+      [['7','أسبوع'],['30','شهر'],['90','3 أشهر'],['365','سنة']].forEach(function(o){
+        var op=document.createElement('option');op.value=o[0];op.textContent=o[1];gDays.appendChild(op);});
+      gDays.value='30';
+      var gReason=el('select','rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-slate-100 text-sm');
+      [['gift','هدية'],['contest','مسابقة'],['compensation','تعويض']].forEach(function(o){
+        var op=document.createElement('option');op.value=o[0];op.textContent=o[1];gReason.appendChild(op);});
+      var gNote=el('input','flex-1 min-w-[160px] rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-slate-100 text-sm');
+      gNote.placeholder='ملاحظة للمشترك (اختيارية)…';
+      grow.appendChild(gTier);grow.appendChild(gDays);grow.appendChild(gReason);grow.appendChild(gNote);
+      giftBox.appendChild(grow);
+      var gBtn=el('button','px-4 py-2 rounded-xl bg-amber-500 text-slate-950 font-bold text-sm','🎁 منح الترقية هدية الآن');
+      gBtn.type='button';
+      gBtn.onclick=async function(){
+        var days=parseInt(gDays.value,10)||30;
+        var reasonLabel={gift:'هدية',contest:'جائزة مسابقة',compensation:'تعويض'}[gReason.value]||'هدية';
+        var monthly=(typeof state!=='undefined'&&state.pricing&&state.pricing[gTier.value])?Number(state.pricing[gTier.value].monthly||0):0;
+        var value=Math.round(monthly*days/30*100)/100;
+        if(!await window.ngConfirmAction('⚠️ منح ترقية هدية',
+          'ستمنح '+(c.name||c.email)+' باقة '+(TIERS[gTier.value]||gTier.value)+' لمدة '+days+' يوم ('+reasonLabel+') بتفعيل فوري دون أي دفع. قيمتها المحاسبية '+value+' ر.س تُسجل خصماً ترويجياً مقابل إيراد اشتراك، ولا تُحسب إيراداً نقدياً، وسيصله إشعار داخل حسابه ويُوثق في سجل التدقيق.',
+          'نعم، امنح الهدية'))return;
+        gBtn.disabled=true;
+        try{
+          var now=new Date(),expD=new Date(now.getTime()+days*86400000);
+          var giftId='GIFT-'+now.getTime().toString(36).toUpperCase();
+          var gift={id:giftId,tier:gTier.value,tierName:TIERS[gTier.value]||gTier.value,
+            days:days,reason:gReason.value,reasonLabel:reasonLabel,note:gNote.value.trim(),
+            value:value,grantedAt:now.toISOString(),expiresAt:expD.toISOString(),
+            grantedBy:firebase.auth().currentUser.email,subscriptionNo:c.subNo||'',email:c.email||''};
+          await firebase.firestore().collection('tenants').doc(c.uid).set({
+            giftSubscription:gift,
+            giftUpgrades:firebase.firestore.FieldValue.arrayUnion(gift),
+            giftNotice:{text:'🎁 مُنحت ترقية هدية إلى '+gift.tierName+' لمدة '+days+' يوم ('+reasonLabel+') حتى '+expD.toLocaleDateString('ar-SA'),
+              at:now.toISOString(),giftId:giftId}},{merge:true});
+          if(window.ngAudit)ngAudit('gift_upgrade',giftId,value);
+          popup('🎁 فُعّلت هدية '+(TIERS[gTier.value]||gTier.value)+' لـ '+(c.name||c.email)+' لمدة '+days+' يوم دون دفع، وسُجلت محاسبياً خصماً ترويجياً لا إيراداً نقدياً ✓','تم منح الهدية');
+          closeDetail();load();
+          if(window.ngReloadAccounting)window.ngReloadAccounting();
+        }catch(e){gBtn.disabled=false;popup('تعذر منح الهدية: '+ngErr(e),'لحظة من فضلك');}};
+      giftBox.appendChild(gBtn);
+      body.appendChild(giftBox);
       body.appendChild(actions);
       modal.classList.remove('hidden');modal.classList.add('flex');
     }
@@ -8380,12 +8450,17 @@
         customers.push({uid:r.p.uid,name:r.name,email:r.email,subNo:r.subNo});}});
       customers.forEach(function(c){
         var pays=rows.filter(function(r){return r.p.uid===c.uid;}).map(function(r){return r.p;});
+        var tdoc=tenants.filter(function(t){return t.id===c.uid;})[0]||{};
+        c.gift=tdoc.giftSubscription||null;
         var current=null;
         pays.forEach(function(p){if(p.status!=='approved'&&p.status!=='cancelled')return;
           if(!current||(expiry(p)||Infinity)>(expiry(current)||Infinity)||((expiry(p)||Infinity)===(expiry(current)||Infinity)&&({free:0,basic:1,silver:2,gold:3}[p.tier]||0)>({free:0,basic:1,silver:2,gold:3}[current.tier]||0)))current=p;});
         c.current=current;c.expiry=current?expiry(current):null;
         c.active=!!current&&(!c.expiry||c.expiry>Date.now());
         c.tier=c.active?current.tier:'free';
+        var gExp=c.gift&&c.gift.expiresAt?ts(c.gift.expiresAt):null;
+        if(c.gift&&gExp&&gExp>Date.now()&&({free:0,basic:1,silver:2,gold:3}[c.gift.tier]||0)>({free:0,basic:1,silver:2,gold:3}[c.tier]||0)){
+          c.tier=c.gift.tier;c.active=true;c.expiry=Math.max(c.expiry||0,gExp);c.giftActive=true;}
         c.expired=!!current&&!c.active;
         c.pending=pays.filter(function(p){return p.status==='pending';}).length;});
     }
@@ -8608,7 +8683,7 @@
         try{return r2(calcTierPrice(p.tier,p.cycle||'monthly').price);}catch(e){}}
       return r2(p.amount);}
     // Pure builder: real events only, every entry balanced.
-    function buildJournal(payments,refunds,txs,audit){
+    function buildJournal(payments,refunds,txs,audit,gifts){
       payments=payments||[];refunds=refunds||[];txs=txs||[];audit=audit||[];
       var entries=[],payByInvoice={};
       payments.forEach(function(p){if(p.invoiceId)payByInvoice[p.invoiceId]=p;});
@@ -8657,6 +8732,13 @@
           invoice:r.invoiceId||'',subNo:p.subscriptionNo||'',email:r.email||'',
           audit:auditRef(r.invoiceId,['compensation_compensated']),
           lines:[line('5030',value,0),line('2020',0,value)]});});
+      (gifts||[]).forEach(function(g){
+        var val=r2(g.value);if(!(val>0))return;
+        entries.push({key:'gift:'+(g.id||g.grantedAt),date:ts(g.grantedAt),
+          desc:'ترقية هدية '+(g.tierName||g.tier||'')+' '+(g.days||'')+' يوم ('+(g.reasonLabel||'هدية')+') — '+(g.email||'')+' — دون دفع',
+          invoice:g.id||'',subNo:g.subscriptionNo||'',email:g.email||'',
+          audit:auditRef(g.id,['gift_upgrade']),
+          lines:[line('4030',val,0),line('4010',0,val)]});});
       txs.forEach(function(t){
         if(t.source==='payment'||t.source==='refund')return; // derived above
         var amt=r2(t.amount);if(!(amt>0)&&t.type!=='journal_reversal')return;
@@ -8848,8 +8930,12 @@
         try{var aSnap=await firebase.firestore().collection('financeAudit')
             .orderBy('at','desc').limit(200).get();
           aSnap.forEach(function(d){audit.push(d.data());});}catch(e){}
+        var gifts=[];
+        try{var tSnap=await firebase.firestore().collection('tenants').limit(500).get();
+          tSnap.forEach(function(d){var x=d.data();
+            (x.giftUpgrades||[]).forEach(function(g){gifts.push(g);});});}catch(e){}
         entries=buildJournal(payments,refunds,
-          (typeof state!=='undefined'?state.financeTransactions:[]),audit);
+          (typeof state!=='undefined'?state.financeTransactions:[]),audit,gifts);
         loaded=true;render();
       }catch(e){body.innerHTML='';
         var tr=el('tr'),td=el('td','py-6 text-center text-rose-300',
