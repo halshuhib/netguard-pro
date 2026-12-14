@@ -2815,14 +2815,21 @@
         </h3>
         <button id="closeAddModemModal" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
-      <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 space-y-2 text-xs">
+      <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 space-y-2 text-xs">
         <div class="flex items-center justify-between gap-2">
-          <span class="font-bold text-emerald-300">الربط الأول يتطلب الاتصال بنفس شبكة المودم</span>
-          <button type="button" id="modalAutoDetectModemBtn" class="px-3 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold">
-            جلب بيانات المودم تلقائياً
+          <span class="font-bold text-amber-300">افتح صفحة مودمك بنفسك — لا اكتشاف تلقائي</span>
+          <button type="button" id="modalAutoDetectModemBtn" class="px-3 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold">
+            افتح صفحة المودم
           </button>
         </div>
-        <p id="modalDetectStatus" class="text-slate-300">اضغط «جلب بيانات المودم تلقائياً» لقراءة طراز وعنوان المودم المتصل بشبكتك الحالية.</p>
+        <p id="modalDetectStatus" class="text-slate-300">صفحة الويب لا تستطيع قراءة مودمك أو اكتشافه أو معرفة عنوانه؛ المتصفح يمنع ذلك. اختر عنوان بوابة شائعاً أسفل أو اكتب عنوان مودمك من ملصقه، وستُفتح صفحة المودم في تبويب جديد لتدخل بياناتك هناك لا هنا. الربط الفعلي والتحكم يحتاج بوابة محلية تعمل على جهاز داخل شبكتك؛ بدونها يبقى المودم «بانتظار البوابة المحلية» ولا يُنفَّذ أي أمر.</p>
+        <div class="flex flex-wrap gap-1.5" id="commonGatewayBtns">
+          <button type="button" data-gateway-ip="192.168.8.1" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-600 text-slate-100 font-mono font-bold">192.168.8.1 هواوي/بروفي</button>
+          <button type="button" data-gateway-ip="192.168.1.1" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-600 text-slate-100 font-mono font-bold">192.168.1.1</button>
+          <button type="button" data-gateway-ip="192.168.0.1" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-600 text-slate-100 font-mono font-bold">192.168.0.1</button>
+          <button type="button" data-gateway-ip="192.168.100.1" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-600 text-slate-100 font-mono font-bold">192.168.100.1 ألياف</button>
+          <button type="button" data-gateway-ip="10.0.0.1" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-600 text-slate-100 font-mono font-bold">10.0.0.1</button>
+        </div>
       </div>
       <form id="addModemForm" class="space-y-3">
         <div>
@@ -2845,7 +2852,7 @@
           </div>
           <div>
             <label class="block text-xs text-slate-400 mb-1">العنوان المحلي للمودم (IP)</label>
-            <input id="newModemIp" type="text" value="192.168.8.1" required class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm font-mono" />
+            <input id="newModemIp" type="text" placeholder="مثال: 192.168.8.1 — من ملصق المودم" autocomplete="off" required class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm font-mono" />
           </div>
         </div>
         <div>
@@ -2856,22 +2863,9 @@
             <option value="dns">DNS السحابي فقط (بدون جهاز كمبيوتر في المنزل)</option>
           </select>
         </div>
-        <div class="p-3 rounded-xl bg-slate-900/90 border border-amber-500/30 space-y-2.5 text-xs">
-          <p class="font-bold text-amber-300">بيانات دخول المودم المحلية (تُحفظ مشفّرة محلياً في البوابة فقط — ChaCha20)</p>
-          <p class="text-slate-400">في وضع <strong>DNS السحابي فقط</strong> لا تحتاج بيانات دخول المودم. أما للتحكم الكامل (الضيوف وحظر الأجهزة) فتُدخل بيانات صفحة المودم محلياً عند تشغيل <code>بوابة حِصن الشبكة المحلية</code> ولا تُرسل للسحابة إطلاقاً.</p>
-          <div class="grid grid-cols-2 gap-2">
-            <div>
-              <label class="block text-[11px] text-slate-300 font-bold mb-1">اسم مستخدم المودم</label>
-              <input id="newModemAdminUser" type="text" placeholder="غالباً admin" value="admin" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-white" />
-            </div>
-            <div>
-              <label class="block text-[11px] text-slate-300 font-bold mb-1">كلمة مرور المودم (اختياري)</label>
-              <div class="relative">
-                <input id="newModemAdminPass" type="password" placeholder="اختياري للربط المحلي" class="w-full pl-8 pr-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-white" />
-                <button type="button" id="toggleNewModemPass" class="absolute left-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"><i data-lucide="eye" class="w-3.5 h-3.5"></i></button>
-              </div>
-            </div>
-          </div>
+        <div class="p-3 rounded-xl bg-slate-900/90 border border-amber-500/30 space-y-2 text-xs">
+          <p class="font-bold text-amber-300">🔒 لا تُدخل كلمة مرور المودم هنا إطلاقاً</p>
+          <p class="text-slate-400">كلمة مرور المودم لا تُحفظ في السحابة ولا في هذه المنصة. تُدخلها فقط في صفحة المودم نفسها، أو محلياً على جهاز البوابة المحلية داخل شبكتك بتصريح صريح منك قابل للإلغاء، حيث تُحفظ مشفرة على ذلك الجهاز وحده.</p>
         </div>
         <!-- Unsupported Modem Report to System Admin -->
         <div id="unsupportedModemBox" class="hidden p-3 rounded-xl bg-rose-500/10 border border-rose-500/40 space-y-2 text-xs">
@@ -3112,14 +3106,14 @@
       blockedDomains: ['tiktok.com', 'roblox.com', 'ads.doubleclick.net', 'malware-test.example'],
       speedHistory: [],
       gateway: {
-        connected: true,
+        connected: false,
         projectId: 'netguard-pro-5e206',
-        modemBrand: 'Brovi / Huawei',
-        modemModel: 'H155-381 (HiLink)',
-        modemIp: '192.168.8.1',
-        lastSync: 'الآن',
-        consentGranted: true,
-        consentDate: '2026-12-13',
+        modemBrand: '',
+        modemModel: 'غير مربوط بعد',
+        modemIp: '--',
+        lastSync: 'لم تتصل بوابة محلية بعد',
+        consentGranted: false,
+        consentDate: '—',
         scopes: {
           discover: true,
           devices: true,
@@ -3127,10 +3121,7 @@
           block: true,
           limits: true
         },
-        commands: [
-          { id: 'cmd_101', type: 'discover_router', payload: { target: 'auto' }, status: 'succeeded', result: 'تم اكتشاف Brovi/Huawei H155-381 على 192.168.8.1 وجلب 6 أجهزة', time: '17:50' },
-          { id: 'cmd_102', type: 'guest_on', payload: { ssid: 'AlShuhiyb_Guest_5G' }, status: 'succeeded', result: 'تم تفعيل شبكة الضيوف بنجاح عبر HiLink API', time: '17:52' }
-        ]
+        commands: []
       },
             userProfile: { fullName: '', mobile: '', email: '' },
       broadcasts: [
@@ -3256,6 +3247,13 @@
       if(mobile==='0500000000' && user.email===window.NG_OWNER_EMAIL) mobile='';
       return {fullName,mobile,email:user.email};
     }
+    function ngSanitizeGateway(st){
+      if(!st||typeof st!=='object')return st;
+      if(st.gateway&&Array.isArray(st.gateway.commands))
+        st.gateway.commands=st.gateway.commands.filter(c=>c&&c.id!=='cmd_101'&&c.id!=='cmd_102');
+      (st.modems||[]).forEach(m=>{if(m){delete m.adminPass;delete m.adminPassword;delete m.modemPassword;delete m.password;}});
+      return st;
+    }
     function ngClearPasswordTabs(){
       ['curPassInput','newPassInput','confirmPassInput','recoverTargetInput'].forEach(id=>{const el=document.getElementById(id); if(el) el.value='';});
     }
@@ -3309,6 +3307,7 @@
           const lp=merged.userProfile||{};
           if(String(lp.email||'').toLowerCase()===window.NG_OWNER_EMAIL && lp.mobile==='0500000000')
             merged.userProfile={fullName:'',mobile:'',email:''};
+          ngSanitizeGateway(merged);
           merged.subscribers=(merged.subscribers||[]).filter(u=>String(u.email||'').toLowerCase()!==window.NG_OWNER_EMAIL&&!u.locked);
           merged.financeTransactions=(merged.financeTransactions||[]).filter(t=>!(t.source==='payment'&&String(t.desc||'').includes(window.NG_OWNER_EMAIL)));
           if(merged.referral && merged.referral.code==='NG-HUSSEIN26')
@@ -3324,6 +3323,7 @@
       const u=firebase.auth().currentUser;
       // v1.5.0: لا حالة حساسة على الجهاز دون جلسة مسجلة
       if(!u){ try{ localStorage.removeItem('netguard_pro_state_v1'); }catch(e){} return; }
+      ngSanitizeGateway(state);
       try { localStorage.setItem('netguard_pro_state_v1', JSON.stringify(state)); } catch (e) {}
       clearTimeout(ngSyncTimer);
       ngSyncTimer=setTimeout(()=>{ try{
@@ -3336,7 +3336,7 @@
     async function ngLoadCloudState(u){
       try{ const doc=await firebase.firestore().collection('tenants').doc(u.uid).get();
         if(doc.exists&&doc.data().state){ const cloud=JSON.parse(doc.data().state);
-          Object.assign(state,cloud); state.userProfile=ngSanitizeProfile(cloud.userProfile,u);
+          Object.assign(state,cloud); ngSanitizeGateway(state); state.userProfile=ngSanitizeProfile(cloud.userProfile,u);
           state.subscribers=(state.subscribers||[]).filter(x=>String(x.email||'').toLowerCase()!==window.NG_OWNER_EMAIL&&!x.locked);
           state.financeTransactions=(state.financeTransactions||[]).filter(t=>!(t.source==='payment'&&String(t.desc||'').includes(window.NG_OWNER_EMAIL))); }
       }catch(e){ console.warn('load',e.code); showToast('تعذر تحميل بياناتك السحابية — تعمل الآن بنسخة هذا الجهاز.','لحظة من فضلك'); }
@@ -5936,27 +5936,21 @@
         window.__netguardBridge.sendCommand(type, payload).catch(() => {});
       }
 
-      // Simulate 30s poll execution feedback in preview mode
-      setTimeout(() => {
-        if (!state.gateway.consentGranted && type !== 'revoke_consent') {
-          cmd.status = 'failed';
-          cmd.result = 'رُفض الأمر: التصريح الصريح للمالك ملغى حالياً.';
-        } else if (requiredScope && !state.gateway.scopes[requiredScope]) {
-          cmd.status = 'failed';
-          cmd.result = `رُفض الأمر: نطاق التصريح (${requiredScope}) غير مفعّل.`;
-        } else if (type === 'revoke_consent') {
-          state.gateway.consentGranted = false;
-          state.gateway.connected = false;
-          cmd.status = 'succeeded';
-          cmd.result = 'تم إلغاء التصريح وحذف بيانات المودم المشفّرة محلياً بنجاح.';
-        } else {
-          cmd.status = 'succeeded';
-          state.gateway.lastSync = nowTime;
-          cmd.result = `تم التنفيذ بنجاح عبر البوابة المحلية (${type})`;
-        }
-        saveState();
-        renderGatewayPanel();
-      }, 650);
+      // لا محاكاة نجاح: الأمر يبقى «بانتظار البوابة المحلية» حتى تنفذه بوابة حقيقية
+      // داخل شبكة المستخدم وتؤكد النتيجة؛ صفحة الويب وحدها لا تنفذ شيئاً على المودم.
+      if (type !== 'revoke_consent' && !state.gateway.consentGranted) {
+        cmd.status = 'failed';
+        cmd.result = 'رُفض الأمر: لم يُمنح تصريح البوابة المحلية بعد.';
+      } else if (requiredScope && state.gateway.scopes && !state.gateway.scopes[requiredScope]) {
+        cmd.status = 'failed';
+        cmd.result = 'رُفض الأمر: نطاق التصريح (' + requiredScope + ') غير مفعّل.';
+      } else if (type === 'revoke_consent') {
+        state.gateway.consentGranted = false;
+        state.gateway.connected = false;
+        cmd.result = 'أُلغي التصريح في المنصة؛ حذف بيانات المودم المشفرة على جهاز البوابة يتم عند اتصالها القادم.';
+      }
+      saveState();
+      renderGatewayPanel();
     }
 
     function renderGatewayPanel() {
@@ -6852,7 +6846,7 @@
         state.modems.unshift(newModem);
         if (state.modems.length === 1) {
           state.devices.forEach(d => { if (d.group !== 'intruder') d.status = 'online'; });
-          if (state.gateway) { state.gateway.connected = true; state.gateway.consentGranted = true; state.gateway.modemModel = newModem.model; state.gateway.modemIp = newModem.ip; }
+          if (state.gateway) { state.gateway.connected = false; state.gateway.modemModel = newModem.model; state.gateway.modemIp = newModem.ip; state.gateway.lastSync = 'بانتظار البوابة المحلية'; }
         }
         saveState();
         renderModems();
@@ -6862,7 +6856,7 @@
         dispatchGatewayCommand('discover_router', { modemId: newModem.id, pairingCode: code, ip: newModem.ip }, 'discover');
         document.getElementById('addModemModal').classList.add('hidden');
         document.getElementById('addModemForm').reset();
-        showToast(`تمت إضافة المودم وتوليد رمز الربط ${code}`);
+        showToast(`أُضيف المودم «بانتظار البوابة المحلية» ورمز ربطه ${code}. الربط الفعلي يتم عند تشغيل البوابة المحلية داخل شبكتك وإدخال الرمز فيها.`,'بانتظار البوابة المحلية');
       });
 
       renderModems();
@@ -6904,11 +6898,6 @@
       });
 
       document.getElementById('noModemGoBindBtn').addEventListener('click', () => switchTab('modems'));
-
-      document.getElementById('toggleNewModemPass').addEventListener('click', () => {
-        const p = document.getElementById('newModemAdminPass');
-        p.type = p.type === 'password' ? 'text' : 'password';
-      });
 
       // Scan Current Network (Real Browser Network Information API)
       document.getElementById('scanCurrentNetBtn').addEventListener('click', () => {
@@ -6987,14 +6976,23 @@
         const isUnsupported = e.target.value.includes('مودم آخر');
         document.getElementById('unsupportedModemBox').classList.toggle('hidden', !isUnsupported);
       });
-      document.getElementById('modalAutoDetectModemBtn').addEventListener('click', () => {
+      function ngOpenModemPage(ip){
         const statusEl = document.getElementById('modalDetectStatus');
-        statusEl.textContent = 'تم فحص الشبكة الحالية بنجاح — تم قراءة بوابة الشبكة (192.168.8.1) ونوع الاتصال بنجاح.';
-        document.getElementById('newModemIp').value = '192.168.8.1';
-        if (!document.getElementById('newModemLabel').value.trim()) {
-          document.getElementById('newModemLabel').value = 'راوتر الشبكة الحالية المكتشف';
+        const clean = String(ip||'').trim();
+        if (!/^(192\.168\.\d{1,3}\.\d{1,3}|10\.\d{1,3}\.\d{1,3}\.\d{1,3}|172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3})$/.test(clean)) {
+          statusEl.textContent = 'اكتب عنوان بوابة محلياً صحيحاً من ملصق المودم (مثل 192.168.8.1) أو اختر عنواناً شائعاً أسفل. صفحة الويب لا تستطيع اكتشافه عنك.';
+          showToast('اكتب عنوان المودم المحلي أو اختر عنواناً شائعاً 🌿','عنوان المودم');
+          return;
         }
-        showToast('تم جلب بيانات الشبكة الحالية بنجاح. إذا لم يكن طراز مودمك ضمن القائمة اختر «مودم آخر» لإرساله لمدير النظام.', 'اكتشاف تلقائي');
+        document.getElementById('newModemIp').value = clean;
+        statusEl.textContent = 'فتحنا http://' + clean + ' في تبويب جديد — هذا عنوان اخترته أنت، لم نفحصه ولم نكتشفه. إن ظهرت صفحة دخول المودم فأدخل بياناتك هناك لا هنا، وإن لم تظهر جرّب عنواناً آخر من ملصق المودم. الربط الفعلي يحتاج بوابة محلية داخل شبكتك.';
+        window.open('http://' + clean, '_blank', 'noopener');
+      }
+      document.getElementById('modalAutoDetectModemBtn').addEventListener('click', () => {
+        ngOpenModemPage(document.getElementById('newModemIp').value);
+      });
+      document.querySelectorAll('#commonGatewayBtns [data-gateway-ip]').forEach(btn => {
+        btn.addEventListener('click', () => ngOpenModemPage(btn.dataset.gatewayIp));
       });
       document.getElementById('sendUnsupportedModemBtn').addEventListener('click', () => {
         const details = document.getElementById('unsupportedModelDetails').value.trim() || 'مودم غير مصنّف';
@@ -7512,11 +7510,11 @@
       });
       document.getElementById('grantConsentBtn').addEventListener('click', () => {
         state.gateway.consentGranted = true;
-        state.gateway.connected = true;
+        state.gateway.connected = false;
         state.gateway.consentDate = new Date().toISOString().slice(0, 10);
         saveState();
         renderGatewayPanel();
-        showToast('تم تجديد التصريح الصريح وتفعيل الاتصال بالبوابة المحلية');
+        showToast('سُجّل تصريحك الصريح. الاتصال الفعلي يظهر عند تشغيل البوابة المحلية داخل شبكتك ووصول نبضتها.','التصريح مسجل');
       });
       document.getElementById('clearCmdQueueBtn').addEventListener('click', () => {
         state.gateway.commands = [];
