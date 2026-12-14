@@ -2792,7 +2792,8 @@
   <!-- MODAL: Subscribe / Checkout -->
   <!-- MODAL: ZATCA Simplified Tax Invoice (إيصال اشتراك) -->
   <div id="zatcaInvoiceModal" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-4">
-    <div class="bg-white text-slate-900 rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl max-h-[92vh] overflow-y-auto border border-slate-300">
+    <div id="zatcaInvCard" class="relative bg-white text-slate-900 rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl max-h-[92vh] overflow-y-auto border border-slate-300">
+      <div id="zatcaInvWatermark" class="hidden absolute inset-0 z-20 flex items-center justify-center pointer-events-none select-none" aria-hidden="true"><span class="text-rose-600/25 font-black text-5xl sm:text-6xl -rotate-[24deg] border-8 border-rose-600/25 rounded-3xl px-6 py-3 whitespace-nowrap">ملغية — مرتجعة</span></div>
       <div class="flex items-start justify-between border-b border-slate-200 pb-3">
         <div>
           <h3 id="zatcaInvTitle" class="text-lg font-bold text-slate-900">إيصال اشتراك</h3>
@@ -2801,6 +2802,7 @@
         <button id="closeZatcaModal" type="button" class="text-slate-500 hover:text-slate-900 font-bold text-lg px-2">&times;</button>
       </div>
 
+      <div id="zatcaInvCancelledBanner" class="hidden relative z-10 bg-rose-600 text-white rounded-xl px-4 py-3 text-center font-black text-base shadow">⛔ هذه الفاتورة ملغية — مرتجعة ولا تصلح للإثبات أو الاستخدام<span id="zatcaInvCancelReason" class="block text-xs font-bold mt-1"></span></div>
       <div id="zatcaInvHeader" class="text-xs space-y-1 bg-slate-50 p-3 rounded-xl border border-slate-200"></div>
 
       <table class="w-full text-right text-xs border border-slate-200 rounded-lg overflow-hidden">
@@ -2818,8 +2820,11 @@
       <div id="zatcaInvTotals" class="text-xs space-y-1.5 bg-slate-50 p-3 rounded-xl border border-slate-200"></div>
 
       <div class="flex flex-col items-center justify-center gap-2 pt-2 border-t border-slate-200">
-        <canvas id="zatcaQrCanvas" width="180" height="180" class="border border-slate-200 rounded-lg p-1 bg-white"></canvas>
-        <p class="text-[11px] text-slate-500 text-center">رقم الفاتورة للمراجعة</p>
+        <div class="relative">
+          <canvas id="zatcaQrCanvas" width="180" height="180" class="border border-slate-200 rounded-lg p-1 bg-white"></canvas>
+          <div id="zatcaQrCancelled" class="hidden absolute inset-0 flex items-center justify-center pointer-events-none"><span class="text-rose-600 font-black text-4xl -rotate-[24deg] bg-white/70 border-4 border-rose-600 rounded-xl px-3 py-1">ملغي ✕</span></div>
+        </div>
+        <p id="zatcaQrCaption" class="text-[11px] text-slate-500 text-center">رقم الفاتورة للمراجعة</p>
       </div>
 
       <div class="flex gap-2 pt-2">
@@ -5136,14 +5141,28 @@
       const vatAmt = isTaxed ? Number((subtotal * rate / 100).toFixed(2)) : 0;
       const total = Number((subtotal + vatAmt).toFixed(2));
       const isoTime = `${inv.date || new Date().toISOString().slice(0, 10)}T${new Date().toTimeString().slice(0, 8)}Z`;
+      // v1.7.1: المرفوضة/المرتجعة/المستردة تظهر ملغية بوضوح حتى لا تُستغل كإيصال فاعل
+      const invCancelled = !!(inv.returned || inv.status==='rejected' || inv.status==='refunded' || inv.status==='void');
+      const cancelReason = inv.note ? String(inv.note).replace(/[<>&]/g,'') : (inv.status==='refunded' ? 'استُرد مبلغها وأُلغي الاشتراك المرتبط بها' : 'رُفض طلب الدفع ولم يُعتمد الاشتراك');
+      document.getElementById('zatcaInvWatermark').classList.toggle('hidden', !invCancelled);
+      document.getElementById('zatcaInvWatermark').classList.toggle('flex', invCancelled);
+      document.getElementById('zatcaInvCancelledBanner').classList.toggle('hidden', !invCancelled);
+      document.getElementById('zatcaInvCancelReason').textContent = invCancelled ? ('سبب الإلغاء: ' + cancelReason) : '';
+      document.getElementById('zatcaQrCancelled').classList.toggle('hidden', !invCancelled);
+      document.getElementById('zatcaQrCancelled').classList.toggle('flex', invCancelled);
+      document.getElementById('zatcaQrCanvas').style.opacity = invCancelled ? '0.25' : '1';
+      document.getElementById('zatcaQrCanvas').style.filter = invCancelled ? 'grayscale(1)' : '';
+      document.getElementById('zatcaQrCaption').textContent = invCancelled ? 'رمز ملغي — لا يصلح للتحقق من فاتورة فاعلة' : 'رقم الفاتورة للمراجعة';
+      document.getElementById('zatcaQrCaption').className = invCancelled ? 'text-[11px] text-rose-600 font-black text-center' : 'text-[11px] text-slate-500 text-center';
 
-      document.getElementById('zatcaInvTitle').textContent = isTaxed ? 'إيصال اشتراك' : 'إيصال اشتراك إلكتروني (الضريبة غير مفعّلة)';
+      document.getElementById('zatcaInvTitle').textContent = (isTaxed ? 'إيصال اشتراك' : 'إيصال اشتراك إلكتروني (الضريبة غير مفعّلة)') + (invCancelled ? ' — ⛔ ملغية' : '');
       document.getElementById('zatcaInvHeader').innerHTML = `
         <div class="flex justify-between"><span>اسم المنشأة:</span><strong>${tax.sellerName}</strong></div>
         <div class="flex justify-between"><span>الرقم الضريبي (VAT):</span><strong class="font-mono">${isTaxed ? tax.vatNumber : 'غير مفعّل حالياً'}</strong></div>
         <div class="flex justify-between"><span>السجل التجاري (CR):</span><strong class="font-mono">${tax.crNumber || '—'}</strong></div>
         <div class="flex justify-between"><span>العنوان الوطني:</span><span>${tax.address || '—'}</span></div>
         <div class="flex justify-between"><span>رقم الفاتورة والتاريخ:</span><strong class="font-mono">${inv.id} • ${isoTime}</strong></div>
+        <div class="flex justify-between"><span>حالة الفاتورة:</span><strong class="${invCancelled?'text-rose-600':'text-emerald-700'}">${invCancelled?'⛔ ملغية — مرتجعة':'فاعلة'}</strong></div>
         <div class="flex justify-between"><span>رقم الاشتراك:</span><strong class="font-mono" dir="ltr">${inv.subscriptionNo || (firebase.auth().currentUser ? ngSubscriptionNo(firebase.auth().currentUser.uid) : '—')}</strong></div>
       `;
 
@@ -5152,17 +5171,17 @@
           <td class="p-2 font-bold">${inv.tierName || 'اشتراك حِصن الشبكة'} (${inv.cycle || 'شهري'})</td>
           <td class="p-2 font-mono">${subtotal.toFixed(2)} ر.س</td>
           <td class="p-2 font-mono">${vatAmt.toFixed(2)} ر.س (${rate}%)</td>
-          <td class="p-2 font-mono font-bold">${total.toFixed(2)} ر.س</td>
+          <td class="p-2 font-mono font-bold ${invCancelled?'text-rose-600 line-through':''}">${invCancelled?'−':''}${total.toFixed(2)} ر.س</td>
         </tr>
       `;
 
       document.getElementById('zatcaInvTotals').innerHTML = `
         <div class="flex justify-between"><span>الإجمالي قبل الضريبة:</span><strong class="font-mono">${subtotal.toFixed(2)} ر.س</strong></div>
         <div class="flex justify-between"><span>ضريبة القيمة المضافة (${rate}%):</span><strong class="font-mono">${vatAmt.toFixed(2)} ر.س</strong></div>
-        <div class="flex justify-between text-sm pt-1.5 border-t border-slate-200"><strong>الإجمالي المستحق (${inv.method || 'مدى'}):</strong><strong class="font-mono text-emerald-700">${total.toFixed(2)} ر.س</strong></div>
+        <div class="flex justify-between text-sm pt-1.5 border-t border-slate-200"><strong>${invCancelled?'الإجمالي المرتجع — ملغي ولا يُحتسب إيراداً':'الإجمالي المستحق ('+(inv.method || 'مدى')+')'}:</strong><strong class="font-mono ${invCancelled?'text-rose-600 line-through':'text-emerald-700'}">${invCancelled?'−':''}${total.toFixed(2)} ر.س</strong></div>
       `;
 
-      const tlvPayload = buildZatcaTlvBase64(tax.sellerName, tax.vatNumber, isoTime, total, vatAmt);
+      const tlvPayload = invCancelled ? ('CANCELLED-RETURNED-INVOICE:'+inv.id+':'+cancelReason) : buildZatcaTlvBase64(tax.sellerName, tax.vatNumber, isoTime, total, vatAmt);
       drawRealQrToCanvas('zatcaQrCanvas', tlvPayload);
 
       const modal = document.getElementById('zatcaInvoiceModal');
@@ -7357,7 +7376,7 @@
         showToast(`تم إرسال الحملة الدعائية «${title}» بنجاح إلى ${matched.length} مشترك عبر (${channel}).`, 'تم إرسال الحملة');
       });
 
-      window.APP_VERSION='1.7.0';
+      window.APP_VERSION='1.7.1';
       document.querySelectorAll('[data-app-version]').forEach(el=>{el.textContent='v'+window.APP_VERSION;});
       // حقل كود الخصم فارغ دائماً رغم ملء المتصفح التلقائي
       (function(){ var touched=new WeakSet();
