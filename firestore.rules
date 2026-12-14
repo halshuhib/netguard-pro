@@ -8,11 +8,47 @@ service cloud.firestore {
       allow delete: if false;
     }
     match /payments/{id} {
-      allow create: if signedIn() && request.resource.data.uid == request.auth.uid
-        && request.resource.data.status == 'pending';
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.keys().hasOnly(['uid','email','invoiceId','tier','tierName','cycle','amount','promoCode','durationDays','kind','receipt','status','createdAt'])
+        && request.resource.data.amount is number
+        && request.resource.data.amount > 0 && request.resource.data.amount <= 10000
+        && request.resource.data.tier in ['basic','silver','gold']
+        && request.resource.data.cycle in ['weekly','monthly','yearly']
+        && request.resource.data.durationDays in [7,30,365]
+        && request.resource.data.receipt is string
+        && request.resource.data.receipt.size() > 100
+        && request.resource.data.receipt.size() <= 700000
+        && request.resource.data.invoiceId is string
+        && request.resource.data.invoiceId.size() <= 40;
       allow read: if signedIn() && (resource.data.uid == request.auth.uid || isOwner());
       allow update: if isOwner();
       allow delete: if false;
+    }
+    match /refundRequests/{id} {
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.keys().hasOnly(['uid','email','paymentId','invoiceId','amount','type','reason','status','createdAt'])
+        && request.resource.data.type in ['refund','compensation','cancel']
+        && request.resource.data.amount is number
+        && request.resource.data.amount >= 0 && request.resource.data.amount <= 10000
+        && request.resource.data.reason is string
+        && request.resource.data.reason.size() <= 500;
+      allow read: if signedIn() && (resource.data.uid == request.auth.uid || isOwner());
+      allow update: if isOwner();
+      allow delete: if false;
+    }
+    match /financeAudit/{id} {
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid','email','action','ref','amount','at'])
+        && request.resource.data.action is string
+        && request.resource.data.action.size() <= 60
+        && request.resource.data.amount is number;
+      allow read: if isOwner();
+      allow update, delete: if false;
     }
     match /platform/paymentSettings {
       allow read: if signedIn();
