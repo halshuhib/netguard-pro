@@ -3,6 +3,12 @@ chcp 65001 >nul
 title Hisn Al-Shabaka Assistant
 set "HISN_SELF=%~f0"
 powershell -NoProfile -ExecutionPolicy Bypass -Command "$c=Get-Content -LiteralPath $env:HISN_SELF -Raw -Encoding UTF8; iex (($c -split ('#PS'+'START'),2)[1])"
+if errorlevel 1 (
+  echo.
+  echo   Something went wrong while starting the assistant. The window stays open
+  echo   so you can read the reason above. Press any key to close.
+  pause >nul
+)
 exit /b
 #PSSTART
 $ErrorActionPreference = 'SilentlyContinue'
@@ -10,8 +16,21 @@ $ErrorActionPreference = 'SilentlyContinue'
 try { [Console]::InputEncoding = [System.Text.Encoding]::UTF8 } catch {}
 $OutputEncoding = [System.Text.Encoding]::UTF8
 function Esc($v){ if($null -eq $v){return ''}; return ([string]$v).Replace('&','&amp;').Replace('<','&lt;').Replace('>','&gt;') }
+$script:problems=@()
+function Note-Problem($msg){ $script:problems += $msg; Write-Host "  [!] $msg" -ForegroundColor Yellow }
+function Open-Page($target,$label){
+  Write-Host "  Opening $label ..."
+  try { Start-Process $target -ErrorAction Stop; Write-Host "  [OK] $label opened in your browser." -ForegroundColor Green; return $true } catch {}
+  try {
+    $p=Start-Process -FilePath "cmd.exe" -ArgumentList @("/c","start","",('"' + $target + '"')) -Wait -PassThru -WindowStyle Hidden -ErrorAction Stop
+    if ($p.ExitCode -eq 0) { Write-Host "  [OK] $label opened in your browser." -ForegroundColor Green; return $true }
+  } catch {}
+  try { Start-Process -FilePath "explorer.exe" -ArgumentList $target -ErrorAction Stop; Write-Host "  [OK] $label opened." -ForegroundColor Green; return $true } catch {}
+  Note-Problem "Could not open $label automatically. Please open it yourself: $target"
+  return $false
+}
 Write-Host ""
-Write-Host "  Welcome to Hisn Al-Shabaka Assistant" -ForegroundColor Cyan
+Write-Host "  Welcome to Hisn Al-Shabaka Assistant (v1.6.1)" -ForegroundColor Cyan
 Write-Host "  We read your real network from this PC: network name and connected devices."
 Write-Host "  No install. No browsing content. Nothing is sent without your OK."
 Write-Host ""
@@ -39,7 +58,7 @@ if ($signal) { Write-Host "  Signal         : $signal  $radio" }
 Write-Host "  This PC        : $myIp"
 Write-Host "  Gateway        : $gateway"
 Write-Host ""
-Write-Host "  Looking for connected devices (about 10 seconds)..."
+Write-Host "  [Step 1 of 4] Looking for connected devices (about 10 seconds)..."
 
 # --- 2) Ping sweep /24 then ARP ---
 $devices=@()
@@ -73,7 +92,7 @@ foreach ($d in $devices) {
 $modemModel=""; $modemBrand=""
 if ($gateway) {
   Write-Host ""
-  Write-Host "  Trying to recognise your modem..."
+  Write-Host "  [Step 2 of 4] Trying to recognise your modem..."
   $urls=@("http://$gateway/api/device/information","http://$gateway/")
   foreach ($u in $urls) {
     try {
@@ -116,7 +135,7 @@ $(if($modemModel -or $modemBrand){"<br>مودمك كما تعرفنا عليه: 
 <table><tr><th>الجهاز</th><th>العنوان</th><th>المعرف</th><th>الدور</th></tr>$rows</table>
 <p class=muted>جهاز لا تعرفه؟ غيّر كلمة مرور شبكتك أو نقطة اتصالك، ثم أعد تشغيل المساعد.</p></div>
 <div class=card><h3>خطوتك التالية</h3>
-<p>فتحنا لك هذا التقرير والمنصة تلقائياً. إن وافقت في نافذة المساعد على الإرسال (سؤال واحد فقط)، ستظهر شبكتك وأجهزتك في لوحتك بحِصن الشبكة.
+<p>فتحنا لك هذا التقرير والمنصة تلقائياً. إن نزّلت المساعد بالزر الأخضر داخل المنصة، فقد أرسل نتيجته لحسابك تلقائياً وستجد شبكتك وأجهزتك في لوحتك بحِصن الشبكة.
 وإن لم ينجح الإرسال، ستجد ملف <strong>hisn-network.json</strong> على سطح مكتبك:
 افتح المنصة واضغط «استيراد نتيجة المساعد» واختر الملف.</p>
 <p class=muted>حدود صادقة: هذا المساعد يقرأ شبكتك ولا يتحكم بالمودم بعد؛ التحكم الفعلي يحتاج اختباراً على مودمك الحقيقي، ولم يُختبر هذا المساعد على كل المودمات.</p></div></html>
@@ -132,21 +151,13 @@ $payload=@{
 $desktop=[Environment]::GetFolderPath("Desktop")
 $jsonPath=Join-Path $desktop "hisn-network.json"
 ($payload | ConvertTo-Json -Depth 6) | Out-File -FilePath $jsonPath -Encoding UTF8
-Start-Process $report
-Start-Process "https://halshuhib.github.io/netguard-pro/?v=160"
 Write-Host ""
-Write-Host "  Your Arabic report and the Hisn platform opened automatically."
-Write-Host "  Import file saved on your Desktop: hisn-network.json"
-
-# --- 6) Send technical scan to your account automatically (link code) ---
-# The platform prepared this file for YOUR account with a one-time code
-# after your explicit consent there. No password is asked or sent.
+Write-Host "  [Step 3 of 4] Sending the result to your Hisn account (if prepared for you)..."
 $linkCode="__HISN_LINK_CODE__"
 $apiKey="AIzaSyCQn4_1kDLx8zMziViefPHgoYUcWTX5bZY"
 $project="netguard-pro-5e206"
+$sentOk=$false
 if ($linkCode -notlike "*__HISN*") {
-  Write-Host ""
-  Write-Host "  Sending your network result to your Hisn account automatically..."
   try {
     $scanJson=$payload | ConvertTo-Json -Depth 6 -Compress
     if ($scanJson.Length -gt 59000) { throw "scan-too-large" }
@@ -157,18 +168,40 @@ if ($linkCode -notlike "*__HISN*") {
       completedAt=@{ timestampValue=$completedAt }
     } } | ConvertTo-Json -Depth 6
     $uri="https://firestore.googleapis.com/v1/projects/$project/databases/(default)/documents/assistantLinks/$linkCode`?updateMask.fieldPaths=status&updateMask.fieldPaths=scan&updateMask.fieldPaths=completedAt&key=$apiKey"
-    Invoke-RestMethod -Method Patch -Uri $uri -Body $patch -ContentType "application/json" | Out-Null
-    Write-Host "  Done - your network and devices are now in your Hisn account." -ForegroundColor Green
-    Write-Host "  Look at the platform page that opened: your devices appear automatically."
+    $headers=@{ Referer="https://halshuhib.github.io/netguard-pro/" }
+    Invoke-RestMethod -Method Patch -Uri $uri -Body $patch -ContentType "application/json" -Headers $headers -ErrorAction Stop | Out-Null
+    $sentOk=$true
+    Write-Host "  [OK] Done - your network and devices are now in your Hisn account." -ForegroundColor Green
   } catch {
-    Write-Host "  Automatic send did not work (code may have expired after 30 minutes)." -ForegroundColor Yellow
-    Write-Host "  Your data is safe: use the green button in the platform to prepare a fresh assistant,"
-    Write-Host "  or import hisn-network.json from your Desktop with the backup import button."
+    $detail=$_.Exception.Message
+    try { if ($_.ErrorDetails.Message) { $detail=$_.ErrorDetails.Message } } catch {}
+    Note-Problem "Automatic send did not work. Reason: $detail"
+    Write-Host "       The link code may have expired (30 minutes) or the internet dropped."
+    Write-Host "       Your data is safe: press the green button in the platform for a fresh"
+    Write-Host "       assistant, or import hisn-network.json from your Desktop (backup button)."
   }
 } else {
-  Write-Host ""
-  Write-Host "  Tip: for automatic linking, download the assistant with the green"
-  Write-Host "  button inside the platform - it arrives prepared for your account."
+  Write-Host "  This copy was not prepared for an account, so nothing was sent."
+  Write-Host "  Tip: use the green button inside the platform - it arrives prepared for you."
 }
 Write-Host ""
-Write-Host "  Thank you. Assistant finished."
+Write-Host "  [Step 4 of 4] Opening your report and the Hisn platform..."
+$openedReport=Open-Page $report "your Arabic report"
+Start-Sleep -Milliseconds 800
+$openedPlatform=Open-Page "https://halshuhib.github.io/netguard-pro/?v=161" "the Hisn platform"
+Write-Host ""
+Write-Host "  Import file saved on your Desktop: hisn-network.json"
+if ($script:problems.Count -gt 0) {
+  Write-Host ""
+  Write-Host "  Finished with $($script:problems.Count) problem(s) listed above with [!]." -ForegroundColor Yellow
+  Write-Host "  This window stays open so you can read the reason."
+  Write-Host "  Fallback: open the platform yourself at https://halshuhib.github.io/netguard-pro/"
+  Write-Host "  and use the backup import button with hisn-network.json from your Desktop."
+  [void](Read-Host "  Press Enter to close this window")
+} else {
+  Write-Host ""
+  if ($sentOk) { Write-Host "  All done. Look at the platform page: your devices appear automatically." -ForegroundColor Green }
+  else { Write-Host "  All done. Your report is open in your browser." -ForegroundColor Green }
+  Write-Host "  Thank you. This window closes in 10 seconds (or close it yourself)."
+  Start-Sleep -Seconds 10
+}
