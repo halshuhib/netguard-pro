@@ -177,6 +177,48 @@ service cloud.firestore {
           && request.resource.data.readAt is string && request.resource.data.readAt.size() <= 40);
       allow delete: if false;
     }
+    match /messages/{id} {
+      // بريد داخلي ثنائي الاتجاه (v1.5.4): المالك يراسل أي مشترك، والمشترك
+      // يراسل المالك فقط (toUid='owner')، والقراءة لطرفي الرسالة أو المالك
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['fromUid','fromEmail','fromName','toUid','toEmail','toName','subject','body','replyToId','status','readAt','archivedByFrom','archivedByTo','createdAt'])
+        && request.resource.data.fromUid == request.auth.uid
+        && request.resource.data.fromEmail == request.auth.token.email
+        && request.resource.data.fromName is string && request.resource.data.fromName.size() <= 120
+        && request.resource.data.toUid is string && request.resource.data.toUid.size() > 0 && request.resource.data.toUid.size() <= 128
+        && request.resource.data.toEmail is string && request.resource.data.toEmail.size() <= 120
+        && request.resource.data.toName is string && request.resource.data.toName.size() <= 120
+        && (isOwner() || (request.resource.data.toUid == 'owner'
+             && request.resource.data.toEmail == 'halshuhiyb@gmail.com'))
+        && request.resource.data.subject is string && request.resource.data.subject.size() >= 3 && request.resource.data.subject.size() <= 120
+        && request.resource.data.body is string && request.resource.data.body.size() >= 3 && request.resource.data.body.size() <= 2000
+        && request.resource.data.replyToId is string && request.resource.data.replyToId.size() <= 64
+        && request.resource.data.status == 'unread'
+        && request.resource.data.readAt == ''
+        && request.resource.data.archivedByFrom == false
+        && request.resource.data.archivedByTo == false
+        && request.resource.data.createdAt == request.time;
+      allow read: if signedIn() && (isOwner()
+        || resource.data.fromUid == request.auth.uid
+        || resource.data.toUid == request.auth.uid);
+      // تحديث حالة القراءة وأرشفة كل طرف لنسخته فقط، دون تعديل المحتوى
+      allow update: if signedIn()
+        && (isOwner() || resource.data.fromUid == request.auth.uid
+            || resource.data.toUid == request.auth.uid)
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['status','readAt','archivedByFrom','archivedByTo'])
+        && request.resource.data.status in ['unread','read']
+        && request.resource.data.readAt is string && request.resource.data.readAt.size() <= 40
+        && request.resource.data.archivedByFrom is bool
+        && request.resource.data.archivedByTo is bool
+        && (isOwner() || resource.data.toUid == request.auth.uid
+            || request.resource.data.status == resource.data.status)
+        && (isOwner() || resource.data.fromUid == request.auth.uid
+            || request.resource.data.archivedByFrom == resource.data.archivedByFrom)
+        && (isOwner() || resource.data.toUid == request.auth.uid
+            || request.resource.data.archivedByTo == resource.data.archivedByTo);
+      allow delete: if false;
+    }
     match /platform/coupons {
       allow read: if true;
       allow write: if isOwner()

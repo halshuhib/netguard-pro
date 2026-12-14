@@ -186,7 +186,7 @@
         </div>
 
         <div class="flex items-center gap-2">
-          <span class="text-xs text-slate-400 font-bold" data-app-version>v1.5.3</span><button id="pubRefreshBtn" class="p-2 rounded-xl bg-slate-900 text-cyan-300 font-bold border border-slate-700/80" title="تحديث">🔄</button><button id="pubThemeCycleBtn" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 text-xs font-bold flex items-center gap-1.5 border border-slate-700/80 transition" title="تبديل الثيم">
+          <span class="text-xs text-slate-400 font-bold" data-app-version>v1.5.4</span><button id="pubRefreshBtn" class="p-2 rounded-xl bg-slate-900 text-cyan-300 font-bold border border-slate-700/80" title="تحديث">🔄</button><button id="pubThemeCycleBtn" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 text-xs font-bold flex items-center gap-1.5 border border-slate-700/80 transition" title="تبديل الثيم">
             <i data-lucide="palette" class="w-4 h-4"></i>
             <span class="hidden sm:inline">الثيم</span>
           </button>
@@ -525,9 +525,10 @@
       <div class="flex items-center gap-2 sm:gap-3">
         <div class="flex items-center gap-2 bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5">
           <i data-lucide="crown" class="w-4 h-4 text-amber-400 shrink-0"></i>
-          <span class="text-xs text-slate-400" title="رقم الإصدار" data-app-version>v1.5.3</span><button id="refreshAppBtn" class="text-cyan-300 font-bold" title="تحديث">🔄</button><span id="currentUserLabel" class="text-xs sm:text-sm font-bold text-slate-100">زائر</span>
+          <span class="text-xs text-slate-400" title="رقم الإصدار" data-app-version>v1.5.4</span><button id="refreshAppBtn" class="text-cyan-300 font-bold" title="تحديث">🔄</button><span id="currentUserLabel" class="text-xs sm:text-sm font-bold text-slate-100">زائر</span>
         </div>
         <button id="notifBellBtn" class="hidden relative px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-100 text-xs sm:text-sm font-bold border border-slate-700 transition" title="تنبيهاتي">🔔<span id="notifBadge" class="hidden absolute -top-1.5 -left-1.5 min-w-[20px] px-1 py-0.5 rounded-full bg-rose-500 text-white text-[11px] font-black"></span></button>
+        <button id="mailHeadBtn" class="hidden relative px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-100 text-xs sm:text-sm font-bold border border-slate-700 transition" title="البريد الداخلي">✉️<span id="mailBadge" class="hidden absolute -top-1.5 -left-1.5 min-w-[20px] px-1 py-0.5 rounded-full bg-rose-500 text-white text-[11px] font-black"></span></button>
         <button id="logoutBtn" class="hidden px-3 py-2 rounded-xl bg-rose-900/60 hover:bg-rose-800 text-rose-200 text-xs sm:text-sm font-bold items-center gap-1.5 border border-rose-700 transition" title="تسجيل الخروج">
           <i data-lucide="log-out" class="w-4 h-4"></i><span>خروج</span>
         </button>
@@ -620,6 +621,10 @@
         <button data-tab="notifications" id="notificationsNavBtn" class="nav-item hidden w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-300 hover:bg-slate-800/70 transition">
           <span>🔔</span><span>تنبيهاتي</span>
           <span id="notifNavBadge" class="hidden mr-auto px-2 py-0.5 rounded-full bg-rose-500 text-white text-xs font-black"></span>
+        </button>
+        <button data-tab="mail" id="mailNavBtn" class="nav-item hidden w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-300 hover:bg-slate-800/70 transition">
+          <span>✉️</span><span>البريد الداخلي</span>
+          <span id="mailNavBadge" class="hidden mr-auto px-2 py-0.5 rounded-full bg-rose-500 text-white text-xs font-black"></span>
         </button>
         <div class="pt-2 mt-2 border-t border-slate-800 space-y-1">
           <button data-tab="manage-plans" id="managePlansNavBtn" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold text-emerald-300 hover:bg-emerald-500/10 transition">
@@ -1951,20 +1956,7 @@
                 تصدير نسخة احتياطية (JSON)
               </button>
             </div>
-            <div class="overflow-x-auto">
-              <table class="w-full text-right text-sm">
-                <thead class="text-xs text-slate-400 border-b border-slate-800">
-                  <tr>
-                    <th class="py-2.5 px-3">المشترك والتواصل</th>
-                    <th class="py-2.5 px-3">الباقة</th>
-                    <th class="py-2.5 px-3">الدورة</th>
-                    <th class="py-2.5 px-3">الحالة</th>
-                    <th class="py-2.5 px-3">الباقة والأرشفة (لا يوجد حذف)</th>
-                  </tr>
-                </thead>
-                <tbody id="subscribersTableBody" class="divide-y divide-slate-800/80"></tbody>
-              </table>
-            </div>
+            <div id="subscribersTableBody" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3"></div>
           </div>
 
           <!-- Provider Marketing & Promotional Messaging Center (Targets Active + Archived!) -->
@@ -2167,6 +2159,30 @@
         </div>
         <p id="notifSummary" class="text-xs text-cyan-200 font-bold"></p>
         <div id="notifList" class="space-y-3">سجّل الدخول لعرض تنبيهاتك 🌿</div>
+      </section>
+
+      <section id="tab-mail" class="tab-panel hidden space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div><h2 class="text-xl font-bold text-cyan-300">✉️ البريد الداخلي</h2>
+          <p class="text-sm text-slate-400" id="mailIntro">مراسلة داخل البوابة بين مالك النظام والمشتركين، دون بريد خارجي.</p></div>
+          <button id="mailReloadBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-100 font-bold text-sm border border-slate-600">🔄 تحديث</button>
+        </div>
+        <div class="glass-card rounded-2xl p-5 space-y-3 border border-cyan-500/30">
+          <h3 class="font-bold text-white">📝 رسالة جديدة</h3>
+          <label id="mailToWrap" class="hidden text-xs font-bold text-slate-300">المستلم
+            <select id="mailTo" class="mt-1 w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2.5 text-slate-100 text-sm"></select></label>
+          <p id="mailToFixed" class="hidden text-sm text-cyan-200 font-bold">إلى: مالك النظام 👑</p>
+          <input id="mailSubject" maxlength="120" placeholder="موضوع الرسالة (3–120 حرفاً)" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2.5 text-slate-100 text-sm">
+          <textarea id="mailBody" rows="4" maxlength="2000" placeholder="نص الرسالة (3–2000 حرف)" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2.5 text-slate-100 text-sm"></textarea>
+          <button id="mailSendBtn" type="button" class="px-5 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-black text-sm">✉️ إرسال داخل البوابة</button>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" data-mail-filter="inbox" class="mail-filter px-4 py-2 rounded-xl bg-cyan-500 text-slate-950 font-bold text-sm">📥 الوارد</button>
+          <button type="button" data-mail-filter="sent" class="mail-filter px-4 py-2 rounded-xl bg-slate-800 text-slate-100 font-bold text-sm border border-slate-600">📤 المرسل</button>
+          <button type="button" data-mail-filter="archived" class="mail-filter px-4 py-2 rounded-xl bg-slate-800 text-slate-100 font-bold text-sm border border-slate-600">🗄️ المؤرشف</button>
+        </div>
+        <p id="mailSummary" class="text-xs text-cyan-200 font-bold"></p>
+        <div id="mailList" class="space-y-3">سجّل الدخول لعرض بريدك الداخلي 🌿</div>
       </section>
 
       <section id="tab-notify-admin" class="tab-panel hidden space-y-5">
@@ -3558,6 +3574,7 @@
       if(tabId==='accounting'&&typeof window.ngReloadAccounting==='function') window.ngReloadAccounting();
       if(tabId==='notifications'&&typeof window.ngReloadNotifications==='function') window.ngReloadNotifications();
       if(tabId==='notify-admin'&&typeof window.ngReloadNotifyAdmin==='function') window.ngReloadNotifyAdmin();
+      if(tabId==='mail'&&typeof window.ngReloadMail==='function') window.ngReloadMail();
       // Resize charts when visible
       setTimeout(() => {
         Object.values(charts).forEach(c => c && c.resize && c.resize());
@@ -3625,6 +3642,7 @@
       setNavVis('monitoring', isProvider);
       setNavVis('accounting', isProvider);
       setNavVis('notifications', !!firebase.auth().currentUser);
+      setNavVis('mail', !!firebase.auth().currentUser);
       setNavVis('notify-admin', isProvider);
       setNavVis('promos', isProvider);
       setNavVis('finance', isProvider);
@@ -5184,32 +5202,42 @@
     function renderSubscribersTable() {
       const tbody = document.getElementById('subscribersTableBody');
       const tierNames = { free: 'المجانية', basic: 'الأساسية', silver: 'الفضية', gold: 'الذهبية' };
-      tbody.innerHTML = state.subscribers.map(u => `
-        <tr class="${u.archived ? 'opacity-70 bg-amber-500/5' : ''}">
-          <td class="py-2.5 px-3">
-            <div class="font-bold text-white">${u.name}</div>
-            <div class="text-[11px] text-slate-400 font-mono">${u.mobile || '--'} • ${u.email || '--'}</div>
-          </td>
-          <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full text-xs font-bold ${u.tier === 'gold' ? 'bg-amber-500/20 text-amber-300' : 'bg-cyan-500/20 text-cyan-300'}">${tierNames[u.tier]}</span></td>
-          <td class="py-2.5 px-3 text-slate-300">${u.cycle}</td>
-          <td class="py-2.5 px-3 font-bold text-xs ${u.archived ? 'text-amber-400' : 'text-emerald-400'}">${u.archived ? 'مؤرشف (قابل للإعلان)' : u.status}</td>
-          <td class="py-2.5 px-3">
-            ${u.locked ? '<span class="text-xs text-amber-400 font-bold">محمي (مزود الخدمة)</span>' : `
-              <div class="flex items-center gap-1.5">
-                <select data-sub-tier="${u.id}" class="px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white">
-                  <option value="free" ${u.tier === 'free' ? 'selected' : ''}>المجانية</option>
-                  <option value="basic" ${u.tier === 'basic' ? 'selected' : ''}>الأساسية</option>
-                  <option value="silver" ${u.tier === 'silver' ? 'selected' : ''}>الفضية</option>
-                  <option value="gold" ${u.tier === 'gold' ? 'selected' : ''}>الذهبية</option>
-                </select>
-                <button data-archive-sub="${u.id}" class="px-2.5 py-1 rounded-lg text-xs font-bold ${u.archived ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}">
-                  ${u.archived ? 'استعادة' : 'أرشفة'}
-                </button>
-              </div>
-            `}
-          </td>
-        </tr>
+      if(!state.subscribers.length){tbody.innerHTML='<p class="text-sm text-slate-400 md:col-span-2 xl:col-span-3">لا مشتركين في هذه القائمة بعد 🌿 — المشتركون الحقيقيون في تبويب «لوحة المشتركين وإدارة الاشتراكات».</p>';}
+      else tbody.innerHTML = state.subscribers.map(u => `
+        <article class="h-fit rounded-2xl bg-slate-900/80 border ${u.archived ? 'border-amber-500/40 opacity-80' : 'border-slate-700'} p-4 space-y-3 text-right">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="font-bold text-white truncate">${u.name}</div>
+              <div class="text-[11px] text-slate-400 font-mono break-all" dir="ltr">${u.email || '--'}</div>
+              <div class="text-[11px] text-slate-400 font-mono" dir="ltr">${u.mobile || '--'}</div>
+            </div>
+            <span class="shrink-0 px-2.5 py-1 rounded-full text-xs font-bold ${u.tier === 'gold' ? 'bg-amber-500/20 text-amber-300' : 'bg-cyan-500/20 text-cyan-300'}">${tierNames[u.tier] || u.tier}</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span class="px-2 py-1 rounded-lg bg-slate-800 text-slate-300">الدورة: ${u.cycle || '—'}</span>
+            <span class="px-2 py-1 rounded-lg font-bold ${u.archived ? 'bg-amber-500/15 text-amber-300' : 'bg-emerald-500/15 text-emerald-300'}">${u.archived ? 'مؤرشف (قابل للإعلان)' : (u.status || 'نشط')}</span>
+          </div>
+          ${u.locked ? '<span class="text-xs text-amber-400 font-bold">محمي (مزود الخدمة)</span>' : `
+          <div class="flex flex-wrap items-center gap-2 pt-1 border-t border-slate-800">
+            <button type="button" data-mail-sub="${u.email || ''}" data-mail-name="${u.name || ''}" class="px-3 py-1.5 rounded-lg bg-cyan-500 text-slate-950 text-xs font-black">✉️ بريد داخلي</button>
+            <select data-sub-tier="${u.id}" class="px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">
+              <option value="free" ${u.tier === 'free' ? 'selected' : ''}>المجانية</option>
+              <option value="basic" ${u.tier === 'basic' ? 'selected' : ''}>الأساسية</option>
+              <option value="silver" ${u.tier === 'silver' ? 'selected' : ''}>الفضية</option>
+              <option value="gold" ${u.tier === 'gold' ? 'selected' : ''}>الذهبية</option>
+            </select>
+            <button type="button" data-archive-sub="${u.id}" class="px-3 py-1.5 rounded-lg text-xs font-bold ${u.archived ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}">${u.archived ? 'استعادة' : 'أرشفة'}</button>
+          </div>`}
+        </article>
       `).join('');
+
+      tbody.querySelectorAll('[data-mail-sub]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (typeof window.ngMailToSubscriber === 'function')
+            window.ngMailToSubscriber(btn.dataset.mailSub, btn.dataset.mailName, '');
+          else showToast('البريد الداخلي يجهز، حدّث الصفحة بزر 🔄', 'البريد الداخلي');
+        });
+      });
 
       tbody.querySelectorAll('[data-archive-sub]').forEach(btn => {
         btn.addEventListener('click', async () => {
@@ -7014,7 +7042,7 @@
         showToast(`تم إرسال الحملة الدعائية «${title}» بنجاح إلى ${matched.length} مشترك عبر (${channel}).`, 'تم إرسال الحملة');
       });
 
-      window.APP_VERSION='1.5.3';
+      window.APP_VERSION='1.5.4';
       document.querySelectorAll('[data-app-version]').forEach(el=>{el.textContent='v'+window.APP_VERSION;});
       // حقل كود الخصم فارغ دائماً رغم ملء المتصفح التلقائي
       (function(){ var touched=new WeakSet();
@@ -8394,7 +8422,9 @@
       var actions=el('div','flex flex-wrap gap-2 pt-2');
       function act(label,cls,fn,disabled){var b=el('button','px-4 py-2 rounded-xl font-bold text-sm '+cls,label);
         b.type='button';b.disabled=!!disabled;if(disabled)b.classList.add('opacity-50');b.onclick=fn;actions.appendChild(b);return b;}
-      act('✉️ مراسلة بالبريد','bg-cyan-500 text-slate-950',function(){
+      act('✉️ بريد داخلي بالبوابة','bg-cyan-400 text-slate-950',function(){
+        if(window.ngMailToSubscriber)window.ngMailToSubscriber(c.email||'',c.name||'',c.uid||'');});
+      act('مراسلة بريد خارجي','bg-cyan-500 text-slate-950',function(){
         if(!c.email){popup('لا بريد مسجل لهذا المشترك 🌿','لحظة من فضلك');return;}
         location.href='mailto:'+encodeURIComponent(c.email)+'?subject='+encodeURIComponent('رسالة من حِصن الشبكة');});
       act('واتساب','bg-emerald-600 text-white',function(){
@@ -9583,6 +9613,183 @@
           else{mine=[];customers=[];loadedAdmin=false;renderMine();}});
       else setTimeout(watch,500);
     }
+    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',watch);
+    else watch();
+  })();
+  </script>
+
+  <!-- Internal portal mail (v1.5.4): owner <-> subscriber, archive never delete -->
+  <script>
+  (function(){
+    var OWNER='halshuhiyb@gmail.com';
+    var msgs=[], customers=[], filter='inbox', replyToId='';
+    function $(id){return document.getElementById(id);}
+    function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+    function popup(msg,title){var o=$('systemPopupOverlay');
+      if(o&&$('toastMsg')){$('popupTitle').textContent=title||'البريد الداخلي';
+        $('toastMsg').textContent=String(msg==null?'حدث خطأ غير متوقع، أعد المحاولة':msg)
+          .replace(/\bundefined\b/g,'خطأ غير معروف').replace(/\bnull\b/g,'—').replace(/\bNaN\b/g,'—');
+        o.classList.remove('hidden');o.classList.add('flex');}
+      else alert(msg);}
+    function err(e){return window.ngErr?ngErr(e):'تعذر الاتصال بقاعدة البيانات، أعد المحاولة';}
+    function user(){return window.firebase&&firebase.auth?firebase.auth().currentUser:null;}
+    function isOwner(){var u=user();return !!u&&u.email===OWNER;}
+    function ts(v){if(!v)return null;if(v.toDate)return v.toDate().getTime();
+      var t=new Date(v).getTime();return isNaN(t)?null:t;}
+    function fmt(v){var t=ts(v);return t?new Date(t).toLocaleString('ar-SA',{timeZone:'Asia/Riyadh'}):'—';}
+    function mineArchived(m){var u=user();if(!u)return false;
+      return m.fromUid===u.uid?!!m.archivedByFrom:!!m.archivedByTo;}
+    function isInbox(m){var u=user();if(!u)return false;
+      return isOwner()?m.toEmail===OWNER:m.toUid===u.uid;}
+    function unread(){return msgs.filter(function(m){return isInbox(m)&&m.status==='unread'&&!mineArchived(m);}).length;}
+    function badges(){var c=unread();
+      ['mailBadge','mailNavBadge'].forEach(function(id){var b=$(id);if(!b)return;
+        b.textContent=c>99?'99+':String(c);b.classList.toggle('hidden',!c);});
+      var h=$('mailHeadBtn');if(h)h.classList.toggle('hidden',!user());
+      var s=$('mailSummary');if(s)s.textContent=user()?('غير المقروء في الوارد: '+c):'';}
+    function render(){
+      var list=$('mailList');if(!list)return;list.innerHTML='';
+      var ow=isOwner();
+      if($('mailToWrap'))$('mailToWrap').classList.toggle('hidden',!ow);
+      if($('mailToFixed'))$('mailToFixed').classList.toggle('hidden',ow||!user());
+      if($('mailIntro'))$('mailIntro').textContent=ow?
+        'راسل أي مشترك من هنا أو من بطاقته، وتصلك ردودهم في الوارد.':
+        'راسل مالك النظام ورد على رسائله من داخل حسابك.';
+      if(!user()){list.textContent='سجّل الدخول لعرض بريدك الداخلي 🌿';badges();return;}
+      var rows=msgs.filter(function(m){
+        if(filter==='archived')return mineArchived(m);
+        if(mineArchived(m))return false;
+        return filter==='sent'?!isInbox(m):isInbox(m);});
+      if(!rows.length){list.appendChild(el('p','text-sm text-slate-400',
+        filter==='archived'?'لا رسائل مؤرشفة 🌿':filter==='sent'?'لم ترسل رسالة بعد 🌿':'لا رسائل واردة بعد 🌿'));
+        badges();return;}
+      rows.forEach(function(m){
+        var inbox=isInbox(m),un=inbox&&m.status==='unread'&&!mineArchived(m);
+        var card=el('article','glass-card rounded-2xl p-4 space-y-2 border '+
+          (un?'border-cyan-500/60 bg-cyan-500/5':'border-slate-700 opacity-90'));
+        var head=el('div','flex flex-wrap items-center gap-2');
+        head.appendChild(el('strong','text-white',m.subject||'رسالة'));
+        if(un)head.appendChild(el('span','px-2 py-0.5 rounded-full bg-rose-500 text-white text-[11px] font-black','جديدة'));
+        head.appendChild(el('span','text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-cyan-200 font-bold',
+          inbox?('من: '+(m.fromName||m.fromEmail||'—')):('إلى: '+(m.toName||m.toEmail||'—'))));
+        card.appendChild(head);
+        card.appendChild(el('p','text-sm text-slate-200 leading-7 whitespace-pre-wrap',m.body||''));
+        card.appendChild(el('p','text-[11px] text-slate-500',
+          fmt(m.createdAt)+(m.readAt?' • قُرئت: '+fmt(m.readAt):'')));
+        var actions=el('div','flex flex-wrap gap-2');
+        if(un){var rb=el('button','px-4 py-2 rounded-xl bg-emerald-600 text-white font-bold text-xs','✓ تعليم كمقروءة');
+          rb.type='button';rb.onclick=function(){patch(m,{status:'read',readAt:new Date().toISOString()});};
+          actions.appendChild(rb);}
+        if(inbox&&!mineArchived(m)){var rep=el('button','px-4 py-2 rounded-xl bg-cyan-500 text-slate-950 font-black text-xs','↩️ رد');
+          rep.type='button';rep.onclick=function(){startReply(m);};actions.appendChild(rep);}
+        if(!mineArchived(m)){var ab=el('button','px-4 py-2 rounded-xl bg-slate-800 text-slate-100 font-bold text-xs border border-slate-600','أرشفة');
+          ab.type='button';ab.onclick=async function(){
+            if(window.ngConfirmAction&&!await ngConfirmAction('⚠️ أرشفة رسالة',
+              'ستؤرشف رسالة «'+(m.subject||'')+'» من صندوقك دون حذف، وتبقى نسخة الطرف الآخر كما هي.','نعم، أرشفها'))return;
+            var p={};p[m.fromUid===user().uid?'archivedByFrom':'archivedByTo']=true;
+            if(un){p.status='read';p.readAt=new Date().toISOString();}
+            patch(m,p);};actions.appendChild(ab);}
+        else{var ub=el('button','px-4 py-2 rounded-xl bg-slate-800 text-slate-100 font-bold text-xs border border-slate-600','استعادة');
+          ub.type='button';ub.onclick=function(){var p={};
+            p[m.fromUid===user().uid?'archivedByFrom':'archivedByTo']=false;patch(m,p);};
+          actions.appendChild(ub);}
+        card.appendChild(actions);list.appendChild(card);});
+      badges();}
+    async function patch(m,p){
+      try{await firebase.firestore().collection('messages').doc(m.id).update(p);
+        Object.assign(m,p);render();}
+      catch(e){popup('تعذر تحديث الرسالة: '+err(e),'لحظة من فضلك');}}
+    function startReply(m){
+      replyToId=m.id;
+      if(isOwner()){var sel=$('mailTo');if(sel)sel.value=m.fromUid;}
+      $('mailSubject').value=/^رد:/.test(m.subject||'')?m.subject:'رد: '+(m.subject||'');
+      $('mailBody').value='';$('mailBody').focus();
+      $('mailSubject').scrollIntoView({behavior:'smooth',block:'center'});}
+    async function loadCustomers(){
+      if(!isOwner())return;
+      try{var snap=await firebase.firestore().collection('tenants').limit(500).get();
+        customers=[];
+        snap.forEach(function(doc){var d=doc.data(),prof={};
+          try{if(d.state)prof=(JSON.parse(d.state).userProfile)||{};}catch(e){}
+          var email=String(d.email||prof.email||'').toLowerCase();
+          if(email===OWNER)return;
+          customers.push({uid:doc.id,name:d.fullName||prof.fullName||'',email:email,
+            subNo:d.subscriptionNo||(window.ngSubscriptionNo?ngSubscriptionNo(doc.id):'')});});
+        customers.sort(function(a,b){return String(a.name||a.email).localeCompare(String(b.name||b.email),'ar');});
+        var sel=$('mailTo'),keep=sel.value;sel.innerHTML='';
+        customers.forEach(function(c){var o=document.createElement('option');o.value=c.uid;
+          o.textContent=(c.name||'مشترك')+' — '+(c.email||'دون بريد')+(c.subNo?' — '+c.subNo:'');
+          sel.appendChild(o);});
+        if(keep)sel.value=keep;
+      }catch(e){}}
+    async function load(){
+      var u=user();if(!u){msgs=[];render();return;}
+      try{var db=firebase.firestore(),seen={},out=[];
+        var queries=isOwner()?[db.collection('messages').limit(500).get()]
+          :[db.collection('messages').where('toUid','==',u.uid).limit(200).get(),
+            db.collection('messages').where('fromUid','==',u.uid).limit(200).get()];
+        var snaps=await Promise.all(queries);
+        snaps.forEach(function(snap){snap.forEach(function(d){
+          if(seen[d.id])return;seen[d.id]=1;var x=d.data();x.id=d.id;out.push(x);});});
+        msgs=out.sort(function(a,b){return (ts(b.createdAt)||0)-(ts(a.createdAt)||0);});
+      }catch(e){var list=$('mailList');
+        if(list)list.textContent='تعذر تحميل البريد الداخلي: '+err(e)+
+          ' — إن استمر، فقد تحتاج قواعد قاعدة البيانات إلى نشر.';}
+      if(isOwner())await loadCustomers();
+      render();}
+    async function send(){
+      var u=user();if(!u){popup('سجّل الدخول أولاً 🌿','لحظة من فضلك');return;}
+      var subject=$('mailSubject').value.trim(),body=$('mailBody').value.trim();
+      if(subject.length<3||subject.length>120){popup('اكتب موضوعاً من 3 إلى 120 حرفاً 🌿','بيانات ناقصة');return;}
+      if(body.length<3||body.length>2000){popup('اكتب نصاً من 3 إلى 2000 حرف 🌿','بيانات ناقصة');return;}
+      var to;
+      if(isOwner()){var uid=$('mailTo').value;
+        to=customers.filter(function(c){return c.uid===uid;})[0];
+        if(!to){popup('اختر مشتركاً له حساب حقيقي في المنصة 🌿','بيانات ناقصة');return;}}
+      else to={uid:'owner',email:OWNER,name:'مالك النظام'};
+      var btn=$('mailSendBtn');btn.disabled=true;var old=btn.textContent;btn.textContent='جارٍ الإرسال…';
+      try{
+        await firebase.firestore().collection('messages').add({
+          fromUid:u.uid,fromEmail:u.email||'',
+          fromName:isOwner()?'مالك النظام 👑':(u.displayName||u.email||'مشترك'),
+          toUid:to.uid,toEmail:to.email||'',toName:to.name||'',
+          subject:subject,body:body,replyToId:replyToId||'',
+          status:'unread',readAt:'',archivedByFrom:false,archivedByTo:false,
+          createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+        popup('أُرسلت رسالتك داخل البوابة إلى '+(to.name||to.email)+' ✓','تم الإرسال');
+        $('mailSubject').value='';$('mailBody').value='';replyToId='';
+        filter='sent';syncFilters();await load();
+      }catch(e){popup('تعذر إرسال الرسالة: '+err(e)+
+        '\nإن ظهر رفض صلاحية، فانشر قواعد قاعدة البيانات المحدثة أولاً.','لم تُرسل');}
+      finally{btn.disabled=false;btn.textContent=old;}}
+    function syncFilters(){
+      document.querySelectorAll('.mail-filter').forEach(function(x){
+        var on=x.getAttribute('data-mail-filter')===filter;
+        x.className='mail-filter px-4 py-2 rounded-xl font-bold text-sm '+
+          (on?'bg-cyan-500 text-slate-950':'bg-slate-800 text-slate-100 border border-slate-600');});}
+    window.ngMailToSubscriber=async function(email,name,uid){
+      if(!isOwner()){popup('مراسلة المشتركين من البريد الداخلي لمالك النظام فقط 🌿','لحظة من فضلك');return;}
+      if(typeof switchTab==='function')switchTab('mail');
+      await load();
+      var c=customers.filter(function(x){return (uid&&x.uid===uid)||
+        (email&&x.email===String(email).toLowerCase());})[0];
+      if(!c){popup('«'+(name||email||'هذا المشترك')+'» ليس له حساب حقيقي مسجل في المنصة بعد، فلا يصله بريد داخلي. المشتركون الحقيقيون في تبويب «لوحة المشتركين وإدارة الاشتراكات» ومن بطاقتهم زر «✉️ بريد داخلي بالبوابة».','لا حساب لهذا المشترك');return;}
+      $('mailTo').value=c.uid;
+      if(!$('mailSubject').value)$('mailSubject').value='رسالة من حِصن الشبكة';
+      $('mailBody').focus();
+      popup('اخترت مراسلة '+(c.name||c.email)+' داخل البوابة ✉️ اكتب رسالتك ثم إرسال.','البريد الداخلي');};
+    function watch(){
+      if(!$('mailList')){setTimeout(watch,500);return;}
+      document.querySelectorAll('.mail-filter').forEach(function(b){
+        b.onclick=function(){filter=b.getAttribute('data-mail-filter');syncFilters();render();};});
+      $('mailReloadBtn').onclick=load;
+      $('mailSendBtn').onclick=send;
+      $('mailHeadBtn').onclick=function(){if(typeof switchTab==='function')switchTab('mail');};
+      window.ngReloadMail=load;
+      if(window.firebase&&firebase.auth)
+        firebase.auth().onAuthStateChanged(function(u){
+          badges();if(u)load();else{msgs=[];customers=[];render();}});
+      else setTimeout(watch,500);}
     if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',watch);
     else watch();
   })();
