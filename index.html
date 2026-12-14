@@ -153,6 +153,10 @@
     ::-webkit-scrollbar-thumb:hover { background: #475569; }
     .ng-logo{background-image:var(--ng-logo);background-size:cover;background-position:center;border-radius:22%;box-shadow:0 8px 24px rgba(20,216,216,.25)}
     .ng-tagline{color:var(--brand-amber)}
+    .scene-btn{position:relative}
+    .scene-btn.scene-active{border-color:#14d8d8!important;background:rgba(20,216,216,.14)!important;box-shadow:0 0 0 2px rgba(20,216,216,.55),0 8px 24px rgba(20,216,216,.18)}
+    .scene-btn .scene-state{display:block;margin-top:2px;font-size:11px;font-weight:800;color:#94a3b8}
+    .scene-btn.scene-active .scene-state{color:#5eead4}
     .gauge-arc {
       transition: stroke-dashoffset 0.35s ease;
     }
@@ -749,7 +753,7 @@
           <div class="flex flex-wrap gap-2">
             <button id="quickKidsPauseBtn" class="px-3.5 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/30 text-sm font-bold flex items-center gap-2 transition">
               <i data-lucide="pause-circle" class="w-4 h-4"></i>
-              <span id="quickKidsPauseLabel">إيقاف إنترنت الأبناء</span>
+              <span id="quickKidsPauseLabel">إيقاف إنترنت الأبناء</span><span id="quickKidsPauseState" class="px-2 py-0.5 rounded-full text-[11px] font-black bg-slate-800 text-slate-300 border border-slate-600">يعمل الآن</span>
             </button>
             <button id="quickSpeedBtn" class="px-3.5 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-sm font-bold flex items-center gap-2 transition">
               <i data-lucide="zap" class="w-4 h-4"></i>
@@ -767,33 +771,37 @@
             </div>
             <span id="activeSceneBadge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">الوضع النشط: طبيعي</span>
           </div>
+          <div id="activeSceneStatus" class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-700 bg-slate-900/80 px-3 py-2.5">
+            <p id="activeSceneStatusText" class="text-xs sm:text-sm font-bold text-slate-200">الوضع الطبيعي يعمل الآن — كل الأجهزة بصلاحياتها المعتادة.</p>
+            <button type="button" id="stopSceneBtn" class="hidden px-3.5 py-2 rounded-xl bg-rose-500 hover:bg-rose-400 text-white text-xs sm:text-sm font-black">⏹ إيقاف الوضع والعودة للطبيعي</button>
+          </div>
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
             <button type="button" data-scene="prayer" class="scene-btn p-3 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-right transition flex items-center gap-2.5">
               <span class="w-9 h-9 rounded-lg bg-emerald-500/15 text-emerald-300 flex items-center justify-center shrink-0"><i data-lucide="moon-star" class="w-4 h-4"></i></span>
               <span class="min-w-0">
                 <strong class="block text-xs sm:text-sm text-white">وضع وقت الصلاة</strong>
-                <span class="block text-[11px] text-slate-400">إيقاف الترفيه 20 دقيقة</span>
+                <span class="block text-[11px] text-slate-400">إيقاف الترفيه 20 دقيقة</span><span class="scene-state">اضغط للتشغيل</span>
               </span>
             </button>
             <button type="button" data-scene="sleep" class="scene-btn p-3 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-right transition flex items-center gap-2.5">
               <span class="w-9 h-9 rounded-lg bg-indigo-500/15 text-indigo-300 flex items-center justify-center shrink-0"><i data-lucide="bed-double" class="w-4 h-4"></i></span>
               <span class="min-w-0">
                 <strong class="block text-xs sm:text-sm text-white">وضع وقت النوم</strong>
-                <span class="block text-[11px] text-slate-400">فصل أجهزة الأبناء ليلاً</span>
+                <span class="block text-[11px] text-slate-400">فصل أجهزة الأبناء ليلاً</span><span class="scene-state">اضغط للتشغيل</span>
               </span>
             </button>
             <button type="button" data-scene="study" class="scene-btn p-3 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-right transition flex items-center gap-2.5">
               <span class="w-9 h-9 rounded-lg bg-amber-500/15 text-amber-300 flex items-center justify-center shrink-0"><i data-lucide="book-open" class="w-4 h-4"></i></span>
               <span class="min-w-0">
                 <strong class="block text-xs sm:text-sm text-white">وضع المذاكرة</strong>
-                <span class="block text-[11px] text-slate-400">حجب الألعاب والتواصل</span>
+                <span class="block text-[11px] text-slate-400">حجب الألعاب والتواصل</span><span class="scene-state">اضغط للتشغيل</span>
               </span>
             </button>
             <button type="button" data-scene="normal" class="scene-btn p-3 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-cyan-500/50 text-right transition flex items-center gap-2.5">
               <span class="w-9 h-9 rounded-lg bg-cyan-500/15 text-cyan-300 flex items-center justify-center shrink-0"><i data-lucide="check-circle-2" class="w-4 h-4"></i></span>
               <span class="min-w-0">
                 <strong class="block text-xs sm:text-sm text-white">الوضع الطبيعي</strong>
-                <span class="block text-[11px] text-slate-400">إعادة كل الأجهزة للعمل</span>
+                <span class="block text-[11px] text-slate-400">إعادة كل الأجهزة للعمل</span><span class="scene-state">اضغط للتشغيل</span>
               </span>
             </button>
           </div>
@@ -3120,6 +3128,7 @@
       adPaused: false,
       currentAdIndex: 0,
       kidsPaused: false,
+      kidsPausedAt: '',
       guestEnabled: true,
       qosMode: 'balanced',
       monthlyQuotaGb: 1000,
@@ -3239,6 +3248,7 @@
       ],
       subscribers: [],
       activeScene: 'normal',
+      activeSceneStartedAt: '',
       alertsConfig: {
         enabled: false,
         channel: 'whatsapp',
@@ -3861,7 +3871,7 @@
       document.getElementById('kpiBlockedHits').textContent = totalHits.toLocaleString('en-US');
 
       // Quick kids pause label
-      document.getElementById('quickKidsPauseLabel').textContent = state.kidsPaused ? 'استئناف إنترنت الأبناء' : 'إيقاف إنترنت الأبناء';
+      renderKidsPauseState();
 
       // Alerts list
       const alerts = [];
@@ -4693,38 +4703,90 @@
     // =========================================================================
     // SMART SCENES, WEEKLY FAMILY DIGEST, PROMO CODES, INVOICES & ALERTS (OFF)
     // =========================================================================
+    const NG_SCENE_NAMES = { normal:'الوضع الطبيعي', prayer:'وضع وقت الصلاة', sleep:'وضع وقت النوم', study:'وضع المذاكرة' };
+    function ngSceneTime(iso){
+      if(!iso) return '';
+      const d=new Date(iso); if(isNaN(d)) return '';
+      return d.toLocaleTimeString('ar-SA',{hour:'numeric',minute:'2-digit'});
+    }
+    function renderKidsPauseState(){
+      const label=document.getElementById('quickKidsPauseLabel');
+      const badge=document.getElementById('quickKidsPauseState');
+      const btn=document.getElementById('quickKidsPauseBtn');
+      if(!label||!badge||!btn) return;
+      const paused=!!state.kidsPaused;
+      const since=ngSceneTime(state.kidsPausedAt);
+      label.textContent = paused ? '▶ استئناف إنترنت الأبناء' : 'إيقاف إنترنت الأبناء';
+      badge.textContent = paused ? ('⏸ متوقف الآن'+(since?' منذ '+since:'')) : 'يعمل الآن';
+      badge.className = 'px-2 py-0.5 rounded-full text-[11px] font-black border '+(paused?'bg-rose-500/25 text-rose-200 border-rose-400/60':'bg-emerald-500/15 text-emerald-300 border-emerald-500/40');
+      btn.setAttribute('aria-pressed', paused?'true':'false');
+      btn.title = paused ? 'إنترنت الأبناء متوقف الآن — اضغط لاستئنافه' : 'إنترنت الأبناء يعمل الآن — اضغط لإيقافه مؤقتاً';
+    }
     function renderSmartScenes() {
-      const labels = {
-        normal: 'الوضع النشط: طبيعي',
-        prayer: 'الوضع النشط: وقت الصلاة (20 دقيقة)',
-        sleep: 'الوضع النشط: وقت النوم (الأبناء متوقف)',
-        study: 'الوضع النشط: المذاكرة والاختبارات'
-      };
+      const scene = NG_SCENE_NAMES[state.activeScene] ? state.activeScene : 'normal';
+      const since = ngSceneTime(state.activeSceneStartedAt);
       const badge = document.getElementById('activeSceneBadge');
-      if (badge) badge.textContent = labels[state.activeScene] || labels.normal;
+      if (badge) {
+        badge.textContent = scene==='normal' ? '● الوضع الطبيعي يعمل الآن' : ('▶ يعمل الآن: '+NG_SCENE_NAMES[scene]+(since?' — منذ '+since:''));
+        badge.className = 'px-2.5 py-1 rounded-full text-xs font-black border '+(scene==='normal'
+          ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40'
+          : 'bg-cyan-500/25 text-cyan-100 border-cyan-300/70 shadow-[0_0_18px_rgba(20,216,216,.35)]');
+      }
+      const statusText=document.getElementById('activeSceneStatusText');
+      if(statusText) statusText.textContent = scene==='normal'
+        ? 'الوضع الطبيعي يعمل الآن — كل الأجهزة بصلاحياتها المعتادة. اختر وضعاً لتشغيله.'
+        : ('▶ «'+NG_SCENE_NAMES[scene]+'» يعمل الآن'+(since?' منذ '+since:'')+'. لإيقافه اضغط زر الإيقاف أو اضغط بطاقته المميزة، ولتشغيل وضع آخر اضغط بطاقته وسنؤكد معك أولاً.');
+      const stopBtn=document.getElementById('stopSceneBtn');
+      if(stopBtn) stopBtn.classList.toggle('hidden', scene==='normal');
       document.querySelectorAll('.scene-btn').forEach(btn => {
-        const active = btn.dataset.scene === (state.activeScene || 'normal');
+        const active = btn.dataset.scene === scene;
+        btn.classList.toggle('scene-active', active);
         btn.classList.toggle('border-cyan-500', active);
         btn.classList.toggle('bg-cyan-500/10', active);
         btn.classList.toggle('border-slate-700', !active);
+        btn.setAttribute('aria-pressed', active?'true':'false');
+        const st=btn.querySelector('.scene-state');
+        if(st) st.textContent = active
+          ? (scene==='normal' ? '● يعمل الآن' : '▶ يعمل الآن'+(since?' منذ '+since:'')+' — اضغط للإيقاف')
+          : 'اضغط للتشغيل';
       });
+      renderKidsPauseState();
     }
 
-    function applySmartScene(sceneKey) {
+    async function applySmartScene(sceneKey) {
+      const current = NG_SCENE_NAMES[state.activeScene] ? state.activeScene : 'normal';
+      // الضغط على الوضع العامل نفسه = إيقافه والعودة للطبيعي
+      if (sceneKey === current && sceneKey !== 'normal') sceneKey = 'normal';
+      if (sceneKey === current) { renderSmartScenes(); return; }
+      if (current !== 'normal' && window.ngConfirmAction) {
+        const stopping = sceneKey === 'normal';
+        const ok = await window.ngConfirmAction(
+          stopping ? '⚠️ إيقاف '+NG_SCENE_NAMES[current] : '⚠️ تبديل الوضع السريع',
+          stopping
+            ? '«'+NG_SCENE_NAMES[current]+'» يعمل الآن. هل تريد إيقافه والعودة للوضع الطبيعي وإعادة كل الأجهزة للعمل؟'
+            : '«'+NG_SCENE_NAMES[current]+'» يعمل الآن. تشغيل «'+NG_SCENE_NAMES[sceneKey]+'» سيوقف الوضع الحالي أولاً. هل تتابع؟',
+          stopping ? 'نعم، أوقفه وعد للطبيعي' : 'نعم، أوقف الحالي وشغّل الجديد', 'لا، أبقِ الحالي');
+        if (!ok) { renderSmartScenes(); return; }
+      }
       state.activeScene = sceneKey;
-      const kidsDevices = state.devices.filter(d => d.group === 'son' || d.group === 'daughter');
+      state.activeSceneStartedAt = sceneKey==='normal' ? '' : new Date().toISOString();
+      const kidsDevices = state.devices.filter(d => d.group === 'son' || d.group === 'daughter' || d.group === 'kids');
       if (sceneKey === 'prayer') {
-        kidsDevices.forEach(d => d.blocked = true);
-        showToast('تم تفعيل «وضع وقت الصلاة» — تم إيقاف أجهزة الأبناء والترفيه مؤقتاً لمدة 20 دقيقة.', 'أوضاع سريعة');
+        kidsDevices.forEach(d => { d.blocked = true; d.status='blocked'; });
+        state.kidsPaused = true; state.kidsPausedAt = state.activeSceneStartedAt;
+        showToast('▶ «وضع وقت الصلاة» يعمل الآن منذ '+ngSceneTime(state.activeSceneStartedAt)+' — أُوقفت أجهزة الأبناء والترفيه مؤقتاً. لإيقافه اضغط زر «إيقاف الوضع» أو بطاقته المميزة.', 'أوضاع سريعة');
       } else if (sceneKey === 'sleep') {
-        kidsDevices.forEach(d => d.blocked = true);
-        showToast('تم تفعيل «وضع وقت النوم» — تم فصل الإنترنت عن أجهزة الأبناء مع إبقاء أجهزة المنزل والمالك متصلة.', 'أوضاع سريعة');
+        kidsDevices.forEach(d => { d.blocked = true; d.status='blocked'; });
+        state.kidsPaused = true; state.kidsPausedAt = state.activeSceneStartedAt;
+        showToast('▶ «وضع وقت النوم» يعمل الآن منذ '+ngSceneTime(state.activeSceneStartedAt)+' — فُصل الإنترنت عن أجهزة الأبناء. لإيقافه اضغط زر «إيقاف الوضع» أو بطاقته المميزة.', 'أوضاع سريعة');
       } else if (sceneKey === 'study') {
-        kidsDevices.forEach(d => d.blocked = false);
-        showToast('تم تفعيل «وضع المذاكرة والاختبارات» — تم حجب الألعاب ومواقع التواصل وإبقاء المنصات التعليمية مفتوحة.', 'أوضاع سريعة');
+        kidsDevices.forEach(d => { d.blocked = false; d.status='online'; });
+        state.kidsPaused = false; state.kidsPausedAt = '';
+        showToast('▶ «وضع المذاكرة» يعمل الآن منذ '+ngSceneTime(state.activeSceneStartedAt)+' — حُجبت الألعاب والتواصل وبقيت المنصات التعليمية مفتوحة. لإيقافه اضغط زر «إيقاف الوضع» أو بطاقته المميزة.', 'أوضاع سريعة');
       } else {
-        kidsDevices.forEach(d => d.blocked = false);
-        showToast('تمت العودة للوضع الطبيعي — جميع الأجهزة تعمل بصلاحياتها المعتادة.', 'أوضاع سريعة');
+        kidsDevices.forEach(d => { d.blocked = false; d.status='online'; });
+        state.kidsPaused = false; state.kidsPausedAt = '';
+        showToast('⏹ أُوقف الوضع السابق وعاد «الوضع الطبيعي» يعمل الآن — جميع الأجهزة بصلاحياتها المعتادة.', 'أوضاع سريعة');
       }
       saveState();
       renderSmartScenes();
@@ -6188,20 +6250,36 @@
       });
 
       // Quick actions
-      document.getElementById('quickKidsPauseBtn').addEventListener('click', () => {
+      document.getElementById('quickKidsPauseBtn').addEventListener('click', async () => {
         if (!hasAccess('silver')) {
           showToast('الرقابة الأبوية متاحة في الباقة الفضية والذهبية');
           return;
         }
-        state.kidsPaused = !state.kidsPaused;
+        const pausing = !state.kidsPaused;
+        const sceneBlocking = state.activeScene==='prayer' || state.activeScene==='sleep';
+        if (window.ngConfirmAction) {
+          const ok = await window.ngConfirmAction(
+            pausing ? '⚠️ إيقاف إنترنت الأبناء' : '⚠️ استئناف إنترنت الأبناء',
+            pausing
+              ? 'إنترنت الأبناء يعمل الآن. هل تريد إيقافه مؤقتاً عن جميع أجهزة الأبناء؟ تستطيع استئنافه في أي وقت من الزر نفسه.'
+              : 'إنترنت الأبناء متوقف الآن'+(ngSceneTime(state.kidsPausedAt)?' منذ '+ngSceneTime(state.kidsPausedAt):'')+(sceneBlocking?' بسبب «'+NG_SCENE_NAMES[state.activeScene]+'» العامل الآن، واستئنافه سيوقف هذا الوضع ويعيد الوضع الطبيعي':'')+'. هل تريد استئنافه الآن؟',
+            pausing ? 'نعم، أوقف إنترنت الأبناء' : 'نعم، استأنف إنترنت الأبناء', 'لا، أبقِ الحالة كما هي');
+          if (!ok) { renderKidsPauseState(); return; }
+        }
+        state.kidsPaused = pausing;
+        state.kidsPausedAt = pausing ? new Date().toISOString() : '';
+        if (!pausing && sceneBlocking) { state.activeScene='normal'; state.activeSceneStartedAt=''; }
         state.devices.forEach(d => {
-          if (d.group === 'kids' || d.group === 'son' || d.group === 'daughter') d.status = state.kidsPaused ? 'blocked' : 'online';
+          if (d.group === 'kids' || d.group === 'son' || d.group === 'daughter') { d.status = state.kidsPaused ? 'blocked' : 'online'; d.blocked = state.kidsPaused; }
         });
         saveState();
         renderDevices();
         renderDashboardKPIs();
+        renderSmartScenes();
         dispatchGatewayCommand(state.kidsPaused ? 'pause_member' : 'resume_member', { group: 'kids' }, 'limits');
-        showToast(state.kidsPaused ? 'تم إيقاف الإنترنت عن أجهزة الأبناء' : 'تم استئناف الإنترنت لأجهزة الأبناء');
+        showToast(state.kidsPaused
+          ? '⏸ أُوقف إنترنت الأبناء الآن منذ '+ngSceneTime(state.kidsPausedAt)+' — الزر صار «استئناف إنترنت الأبناء» متى أردت إعادته.'
+          : '▶ استؤنف إنترنت الأبناء ويعمل الآن — الزر عاد «إيقاف إنترنت الأبناء».');
       });
       document.getElementById('quickSpeedBtn').addEventListener('click', () => {
         switchTab('speedtest');
@@ -6436,6 +6514,7 @@
       document.querySelectorAll('.scene-btn').forEach(btn => {
         btn.addEventListener('click', () => applySmartScene(btn.dataset.scene));
       });
+      document.getElementById('stopSceneBtn')?.addEventListener('click', () => applySmartScene('normal'));
 
       // Instant Alerts (Disabled by Default) listeners
       const syncAlertsState = () => {
@@ -7166,7 +7245,7 @@
         showToast(`تم إرسال الحملة الدعائية «${title}» بنجاح إلى ${matched.length} مشترك عبر (${channel}).`, 'تم إرسال الحملة');
       });
 
-      window.APP_VERSION='1.5.7';
+      window.APP_VERSION='1.5.8';
       document.querySelectorAll('[data-app-version]').forEach(el=>{el.textContent='v'+window.APP_VERSION;});
       // حقل كود الخصم فارغ دائماً رغم ملء المتصفح التلقائي
       (function(){ var touched=new WeakSet();
