@@ -176,7 +176,7 @@
         </div>
 
         <div class="flex items-center gap-2">
-          <span class="text-xs text-slate-400 font-bold" data-app-version>v1.4.7</span><button id="pubRefreshBtn" class="p-2 rounded-xl bg-slate-900 text-cyan-300 font-bold border border-slate-700/80" title="تحديث">🔄</button><button id="pubThemeCycleBtn" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 text-xs font-bold flex items-center gap-1.5 border border-slate-700/80 transition" title="تبديل الثيم">
+          <span class="text-xs text-slate-400 font-bold" data-app-version>v1.4.8</span><button id="pubRefreshBtn" class="p-2 rounded-xl bg-slate-900 text-cyan-300 font-bold border border-slate-700/80" title="تحديث">🔄</button><button id="pubThemeCycleBtn" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 text-xs font-bold flex items-center gap-1.5 border border-slate-700/80 transition" title="تبديل الثيم">
             <i data-lucide="palette" class="w-4 h-4"></i>
             <span class="hidden sm:inline">الثيم</span>
           </button>
@@ -515,7 +515,7 @@
       <div class="flex items-center gap-2 sm:gap-3">
         <div class="flex items-center gap-2 bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5">
           <i data-lucide="crown" class="w-4 h-4 text-amber-400 shrink-0"></i>
-          <span class="text-xs text-slate-400" title="رقم الإصدار" data-app-version>v1.4.7</span><button id="refreshAppBtn" class="text-cyan-300 font-bold" title="تحديث">🔄</button><span id="currentUserLabel" class="text-xs sm:text-sm font-bold text-slate-100">زائر</span>
+          <span class="text-xs text-slate-400" title="رقم الإصدار" data-app-version>v1.4.8</span><button id="refreshAppBtn" class="text-cyan-300 font-bold" title="تحديث">🔄</button><span id="currentUserLabel" class="text-xs sm:text-sm font-bold text-slate-100">زائر</span>
         </div>
         <button id="logoutBtn" class="hidden px-3 py-2 rounded-xl bg-rose-900/60 hover:bg-rose-800 text-rose-200 text-xs sm:text-sm font-bold items-center gap-1.5 border border-rose-700 transition" title="تسجيل الخروج">
           <i data-lucide="log-out" class="w-4 h-4"></i><span>خروج</span>
@@ -2904,7 +2904,9 @@
         try{ await ngRenderRefundRequests(); }catch(e){ console.warn('refund requests',e&&e.code); }
         try{ await ngSyncRevenueLedger(); }catch(e){ console.warn('revenue',e&&e.code); } }
       else if(!window.__ngApprovedTier) state.currentAccount='free';
-      if(typeof applyAccountUI==='function') applyAccountUI(); } else { state.currentAccount='free'; state.userProfile={fullName:'',mobile:'',email:''}; if(typeof applyAccountUI==='function') applyAccountUI(); } ngSyncAccountFields(); if(typeof ngSyncSessionUI==='function') ngSyncSessionUI();
+      if(typeof applyAccountUI==='function') applyAccountUI();
+      if(typeof renderPublicLanding==='function') renderPublicLanding();
+      } else { state.currentAccount='free'; window.__ngSub=null; window.__ngApprovedTier=null; state.userProfile={fullName:'',mobile:'',email:''}; if(typeof applyAccountUI==='function') applyAccountUI(); if(typeof renderPublicLanding==='function') renderPublicLanding(); } ngSyncAccountFields(); if(typeof ngSyncSessionUI==='function') ngSyncSessionUI();
       const pubLogin=document.getElementById('pubLoginBtn');
       const pubUser=document.getElementById('pubUserLabel');
       const pubOut=document.getElementById('pubLogoutBtn');
@@ -3994,6 +3996,26 @@
     // =========================================================================
     // PRICING CARDS
     // =========================================================================
+    // v1.4.8: current plan button is disabled; only upgrade/renew opens payment.
+    function ngPlanButtonState(k) {
+      const u = (window.firebase && firebase.auth) ? firebase.auth().currentUser : null;
+      const isProvider = state.currentAccount === 'provider';
+      if (isProvider) return k === 'gold'
+        ? { disabled: true, label: 'باقتك الحالية ✓', kind: 'current' }
+        : { disabled: true, label: 'مشمولة في وصولك الكامل 👑', kind: 'provider' };
+      if (!u) return k === 'free'
+        ? { disabled: false, label: 'ابدأ مجاناً', kind: 'register' }
+        : { disabled: false, label: 'اشترك الآن', kind: 'register' };
+      const sub = window.__ngSub || null;
+      const activeTier = getEffectiveTier();
+      const expiredTier = (sub && !sub.active && sub.paymentId && sub.expiredTier && sub.expiredTier !== 'free') ? sub.expiredTier : null;
+      if (k === activeTier) return { disabled: true, label: 'باقتك الحالية ✓', kind: 'current' };
+      if (expiredTier && k === expiredTier) return { disabled: false, label: 'تجديد ' + state.pricing[k].name, kind: 'renew' };
+      if (tierRank(k) < tierRank(activeTier)) return { disabled: true, label: 'باقة أدنى من باقتك', kind: 'lower' };
+      if (k === 'free') return { disabled: true, label: 'باقتك الحالية ✓', kind: 'current' };
+      return { disabled: false, label: activeTier === 'free' ? 'اشترك الآن' : 'ترقية الآن', kind: 'upgrade' };
+    }
+    window.ngPlanButtonState = ngPlanButtonState;
     function renderPricingCards() {
       document.getElementById('annualDiscountPill').textContent = `خصم ${state.annualDiscountPct}%`;
       const cycle = state.billingCycle;
@@ -4031,6 +4053,7 @@
         const strikePrice = promoDiscount > 0 ? p.price : p.oldPrice;
         const isGold = k === 'gold';
         const isCurrent = activeTier === k;
+        const btnState = ngPlanButtonState(k);
 
         return `
           <div class="glass-card rounded-2xl p-5 flex flex-col justify-between relative ${isGold ? 'border-amber-500/60 shadow-lg shadow-amber-500/10' : 'border-slate-800'}">
@@ -4052,8 +4075,8 @@
                 ${featuresMap[k].map(f => `<li class="flex items-center gap-2"><span class="text-emerald-400 font-bold">&#10003;</span><span>${f}</span></li>`).join('')}
               </ul>
             </div>
-            <button data-select-tier="${k}" class="mt-6 w-full py-2.5 rounded-xl text-sm font-bold transition ${isCurrent ? 'bg-slate-800 text-emerald-400 border border-emerald-500/40' : (isGold ? 'gold-gradient text-slate-950 hover:opacity-90' : 'bg-cyan-500 hover:bg-cyan-400 text-slate-950')}">
-              ${isProvider && isGold ? 'باقتك المجانية الدائمة (مزود الخدمة)' : (isCurrent ? 'باقتك الحالية' : 'اشترك الآن')}
+            <button data-select-tier="${k}" ${btnState.disabled ? 'disabled aria-disabled="true"' : ''} class="mt-6 w-full py-2.5 rounded-xl text-sm font-bold transition ${btnState.disabled ? 'bg-slate-800 text-emerald-400 border border-emerald-500/40 cursor-not-allowed opacity-80' : (isGold ? 'gold-gradient text-slate-950 hover:opacity-90' : 'bg-cyan-500 hover:bg-cyan-400 text-slate-950')}">
+              ${btnState.label}
             </button>
           </div>
         `;
@@ -4061,12 +4084,13 @@
 
       document.querySelectorAll('[data-select-tier]').forEach(btn => {
         btn.addEventListener('click', () => {
+          if (btn.disabled) return;
           const tierKey = btn.dataset.selectTier;
-          if (state.currentAccount === 'provider' && tierKey === 'gold') {
-            showToast('أنت تملك الباقة الذهبية مجاناً للأبد بصفتك مزود الخدمة (حسين الشهيب).');
-            return;
-          }
-          openCheckoutModal(tierKey);
+          const st = ngPlanButtonState(tierKey);
+          if (st.disabled) return;
+          if (st.kind === 'register') { openModalEl('registerModal');
+            showToast('أنشئ حسابك أولاً بالباقة المجانية، ثم رقِّ اشتراكك بشروط الدفع 🌿','ابدأ مجاناً'); return; }
+          openCheckoutModal(tierKey, { renew: st.kind === 'renew' });
         });
       });
     }
@@ -4094,10 +4118,23 @@
       }[targetTier || 'all'] || 'جميع الباقات المدفوعة';
     }
 
-    function openCheckoutModal(tierKey) {
-      pendingCheckoutTier = tierKey;
+    function openCheckoutModal(tierKey, opts) {
+      opts = opts || {};
       const info = state.pricing[tierKey];
+      if (!info) return false;
+      const u = (window.firebase && firebase.auth) ? firebase.auth().currentUser : null;
+      if (!u) { openModalEl('registerModal');
+        showToast('أنشئ حسابك أولاً بالباقة المجانية، ثم رقِّ اشتراكك بشروط الدفع 🌿','ابدأ مجاناً'); return false; }
+      if (state.currentAccount === 'provider') {
+        showToast('أنت مالك المنصة ووصولك كامل، لا تحتاج شراء باقة 🌿','مالك المنصة 👑'); return false; }
+      const st = ngPlanButtonState(tierKey);
+      if (st.disabled && !(opts.renew && st.kind === 'current' && tierKey !== 'free')) {
+        showToast(st.kind === 'current' ? 'هذه باقتك الحالية مفعّلة، اختر باقة أعلى للترقية 🌿' : 'هذه الباقة لا تحتاج دفعاً 🌿','باقتك الحالية ✓');
+        return false; }
       const p = calcTierPrice(tierKey, state.billingCycle);
+      if (tierKey === 'free' || !(p.price > 0)) {
+        showToast('الباقة المجانية مفعّلة دون فاتورة أو تحويل 🌿','باقتك الحالية ✓'); return false; }
+      pendingCheckoutTier = tierKey;
       const promo = getActivePromo();
       const discountAmt = (promoAppliesToTier(promo, tierKey) && p.price > 0) ? Math.round(p.price * promo.discountPct / 100) : 0;
       const subTotal = Math.max(0, p.price - discountAmt);
@@ -4105,6 +4142,8 @@
       const vatRate = taxEnabled ? Number(state.taxConfig.vatRate || 15) : 0;
       const vatAmt = taxEnabled ? Number((subTotal * vatRate / 100).toFixed(2)) : 0;
       const netTotal = Number((subTotal + vatAmt).toFixed(2));
+      if (!(netTotal > 0)) { pendingCheckoutTier = null;
+        showToast('لا تصدر فاتورة بمبلغ صفر؛ هذه الباقة لا تحتاج تحويلاً 🌿','لحظة من فضلك'); return false; }
       const cycleName = { weekly: 'أسبوعي', monthly: 'شهري', yearly: `سنوي (شامل خصم ${state.annualDiscountPct}%)` }[state.billingCycle];
 
       document.getElementById('checkoutSummary').innerHTML = `
@@ -4121,7 +4160,9 @@
       if(cu&&typeof ngLoadPaymentSettings==='function'){
         ngLoadPaymentSettings(cu).then(ok=>{ if(!ok) showToast('حسابات الاستلام غير مهيأة بعد؛ لا تحوّل حتى تظهر هنا وتواصل مع مزود الخدمة 🌿','لحظة من فضلك'); })
         .catch(e=>showToast('تعذر جلب حسابات الاستلام: '+ngErr(e),'لحظة من فضلك')); }
+      return true;
     }
+    window.openCheckoutModal = openCheckoutModal;
 
     // =========================================================================
     // SMART SCENES, WEEKLY FAMILY DIGEST, PROMO CODES, INVOICES & ALERTS (OFF)
@@ -4889,6 +4930,7 @@
           const promoDiscount = (promoAppliesToTier(activePromo, k) && p.price > 0) ? Math.round(p.price * activePromo.discountPct / 100) : 0;
           const displayPrice = Math.max(0, p.price - promoDiscount);
           const isGold = k === 'gold';
+          const btnState = ngPlanButtonState(k);
           return `
             <div class="glass-card rounded-2xl p-5 flex flex-col justify-between border ${isGold ? 'border-amber-500/60' : 'border-slate-800'}">
               <div>
@@ -4909,8 +4951,8 @@
                   <li>${info.features?.dnsFilter ? '&#10003;' : '&mdash;'} حجب المواقع والتطبيقات</li>
                 </ul>
               </div>
-              <button data-pub-pick="${k}" class="mt-5 w-full py-2.5 rounded-xl font-bold text-xs transition ${isGold ? 'gold-gradient text-slate-950' : 'bg-cyan-500 hover:bg-cyan-400 text-slate-950'}">
-                اختر ${info.name}
+              <button data-pub-pick="${k}" ${btnState.disabled ? 'disabled aria-disabled="true"' : ''} class="mt-5 w-full py-2.5 rounded-xl font-bold text-xs transition ${btnState.disabled ? 'bg-slate-800 text-emerald-400 border border-emerald-500/40 cursor-not-allowed opacity-80' : (isGold ? 'gold-gradient text-slate-950' : 'bg-cyan-500 hover:bg-cyan-400 text-slate-950')}">
+                ${btnState.kind === 'register' && k !== 'free' ? 'اختر ' + info.name : btnState.label}
               </button>
             </div>
           `;
@@ -4918,11 +4960,14 @@
 
         grid.querySelectorAll('[data-pub-pick]').forEach(btn => {
           btn.addEventListener('click', () => {
+            if (btn.disabled) return;
+            const st = ngPlanButtonState(btn.dataset.pubPick);
+            if (st.disabled) return;
             if(!firebase.auth().currentUser){ openModalEl('registerModal');
               showToast('أنشئ حسابك أولاً بالباقة المجانية، ثم رقِّ اشتراكك بشروط الدفع 🌿','ابدأ مجاناً'); return; }
             showPublicView(false);
             switchTab('pricing');
-            openCheckoutModal(btn.dataset.pubPick);
+            openCheckoutModal(btn.dataset.pubPick, { renew: st.kind === 'renew' });
           });
         });
       }
@@ -5778,6 +5823,12 @@
         const u=firebase.auth().currentUser;
         if(!u){ openModalEl('authLoginModal'); return; }
         if(!pendingCheckoutTier) return;
+        { const p0=calcTierPrice(pendingCheckoutTier,state.billingCycle);
+          const promo0=getActivePromo();
+          const amt0=Math.max(0,p0.price-((promo0&&promoAppliesToTier(promo0,pendingCheckoutTier))?Math.round(p0.price*promo0.discountPct/100):0));
+          if(pendingCheckoutTier==='free'||!(amt0>0)){ pendingCheckoutTier=null;
+            const cm0=document.getElementById('checkoutModal'); cm0.classList.add('hidden'); cm0.classList.remove('flex');
+            showToast('لا تصدر فاتورة بمبلغ صفر؛ الباقة المجانية مفعّلة دون تحويل 🌿','باقتك الحالية ✓'); return; } }
         if(!ngReceiptData){ showToast('أرفق صورة تأكيد التحويل أولاً ليصلنا طلبك مكتملاً 🌿','لحظة من فضلك'); return; }
         if(ngReceiptData.length>700000){ showToast('صورة التأكيد كبيرة؛ أعد رفعها بجودة أقل 🌿','لحظة من فضلك'); return; }
         try{ const pend=await firebase.firestore().collection('payments').where('uid','==',u.uid).where('status','==','pending').get();
@@ -6515,7 +6566,7 @@
         showToast(`تم إرسال الحملة الدعائية «${title}» بنجاح إلى ${matched.length} مشترك عبر (${channel}).`, 'تم إرسال الحملة');
       });
 
-      window.APP_VERSION='1.4.7';
+      window.APP_VERSION='1.4.8';
       document.querySelectorAll('[data-app-version]').forEach(el=>{el.textContent='v'+window.APP_VERSION;});
       ['regFullName','regMobile','regEmail','regPassword'].forEach(id=>{
         const el=document.getElementById(id); if(el) el.value=''; });
@@ -6567,7 +6618,7 @@
         const now=Date.now();
         best.active = best.legacy || best.expiresAt>now;
         best.daysLeft = best.expiresAt?Math.ceil((best.expiresAt-now)/86400000):null;
-        if(!best.active) best.tier='free';
+        if(!best.active){ best.expiredTier=best.tier; best.tier='free'; }
         return best; }
       window.ngSubState=ngSubState;
       async function ngRequestFinance(type,sub){
@@ -6598,8 +6649,8 @@
           '<button id="ngCompBtn" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-200 font-bold">طلب تعويض</button>'+
           '<button id="ngCancelBtn" class="px-4 py-2 rounded-xl bg-rose-900/60 text-rose-200 font-bold">إلغاء الاشتراك</button>':'')+
           '</div><p class="text-xs text-slate-400 leading-6">'+window.NG_FIN_POLICY+'</p>';
-        document.getElementById('ngRenewBtn').onclick=()=>{ const t=sub.active&&sub.tier!=='free'?sub.tier:'basic';
-          if(typeof openCheckout==='function') openCheckout(t); else showToast('اختر باقة من قسم الباقات للتجديد 🌿'); };
+        document.getElementById('ngRenewBtn').onclick=()=>{ const t=sub.active&&sub.tier!=='free'?sub.tier:((sub.expiredTier&&sub.expiredTier!=='free')?sub.expiredTier:'basic');
+          if(typeof openCheckoutModal==='function') openCheckoutModal(t,{renew:true}); else showToast('اختر باقة من قسم الباقات للتجديد 🌿'); };
         const rb=document.getElementById('ngRefundBtn'); if(rb) rb.onclick=()=>ngRequestFinance('refund',sub);
         const cb=document.getElementById('ngCompBtn'); if(cb) cb.onclick=()=>ngRequestFinance('compensation',sub);
         const xb=document.getElementById('ngCancelBtn'); if(xb) xb.onclick=()=>{ if(confirm('إلغاء التجديد مع بقاء الوصول حتى نهاية المدة المدفوعة؟')) ngRequestFinance('cancel',sub); };
@@ -7519,7 +7570,7 @@
     if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
   })();
   </script>
-  <!-- Subscription management (v1.4.7): owner-only, real tenants/payments, owner never a customer -->
+  <!-- Subscription management (v1.4.8): owner-only, real tenants/payments, owner never a customer -->
   <div id="subDetailModal" class="hidden fixed inset-0 z-50 items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4" role="dialog" aria-modal="true">
     <div class="w-full max-w-2xl max-h-[92vh] overflow-y-auto rounded-2xl bg-slate-900 border border-slate-700 p-5 space-y-3 text-right" dir="rtl">
       <div class="flex items-center justify-between gap-3">
