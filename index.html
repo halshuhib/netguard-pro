@@ -1008,20 +1008,21 @@
         </div>
 
         <div class="glass-card rounded-2xl p-4 border border-cyan-500/40 space-y-3">
-          <h3 class="font-bold text-white">🪟 مساعد الربط التلقائي لويندوز — يقرأ شبكتك الحقيقية</h3>
-          <p class="text-xs text-slate-300 leading-relaxed">عندك كمبيوتر ويندوز متصل بشبكتك؟ هذا المساعد الصغير يعمل بنقرتين دون تثبيت، ويخبرك باسم شبكتك والأجهزة المتصلة معك ويحاول التعرف على مودمك. لا يجمع محتوى تصفحك، ولا يرسل شيئاً دون موافقتك، وكلمة مرور مودمك لا تغادر جهازك أبداً.</p>
+          <h3 class="font-bold text-white">🪟 اربط شبكتك تلقائياً — زر واحد هنا، ونقرة تشغيل واحدة على ويندوز</h3>
+          <p class="text-xs text-slate-300 leading-relaxed">اضغط الزر الأخضر وسيُنزَّل مساعد صغير مهيأ لحسابك أنت برمز ربط لمرة واحدة. شغّله بنقرتين على كمبيوتر ويندوز المتصل بشبكتك، فيفحص شبكتك ويرسل النتيجة التقنية لحسابك تلقائياً وتظهر أجهزتك في مكانها هنا — دون كلمة مرور ودون استيراد يدوي. بصراحة: المتصفح لا يستطيع تشغيل ملف على ويندوز نيابة عنك، فنقرة التشغيل الواحدة منك لا بد منها حمايةً لك.</p>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-center text-xs">
-            <div class="p-3 rounded-xl bg-slate-900 border border-slate-700"><div class="text-2xl">⬇️</div><strong class="text-white block mt-1">1 — نزّل المساعد</strong><span class="text-slate-400">ملف واحد صغير</span></div>
-            <div class="p-3 rounded-xl bg-slate-900 border border-slate-700"><div class="text-2xl">🖱️🖱️</div><strong class="text-white block mt-1">2 — شغّله بنقرتين</strong><span class="text-slate-400">وأجب بنعم أو لا فقط</span></div>
-            <div class="p-3 rounded-xl bg-slate-900 border border-slate-700"><div class="text-2xl">🌿</div><strong class="text-white block mt-1">3 — شاهد شبكتك</strong><span class="text-slate-400">تقرير واضح، وربط اختياري بحسابك</span></div>
+            <div class="p-3 rounded-xl bg-slate-900 border border-slate-700"><div class="text-2xl">⬇️</div><strong class="text-white block mt-1">1 — اضغط الزر الأخضر</strong><span class="text-slate-400">ينزّل مساعداً مهيأً لحسابك</span></div>
+            <div class="p-3 rounded-xl bg-slate-900 border border-slate-700"><div class="text-2xl">🖱️🖱️</div><strong class="text-white block mt-1">2 — شغّله بنقرتين</strong><span class="text-slate-400">لا أسئلة ولا كلمة مرور</span></div>
+            <div class="p-3 rounded-xl bg-slate-900 border border-slate-700"><div class="text-2xl">🌿</div><strong class="text-white block mt-1">3 — تظهر شبكتك هنا</strong><span class="text-slate-400">تلقائياً في حسابك</span></div>
           </div>
-          <div class="flex flex-wrap gap-2">
-            <a href="assistant/hisn-assistant.bat?v=159" download class="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-black text-sm">⬇️ نزّل مساعد ويندوز</a>
-            <label class="px-4 py-2 rounded-xl bg-slate-800 border border-slate-600 text-slate-100 font-bold text-sm cursor-pointer">📥 استيراد نتيجة المساعد
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="ngAssistantLinkBtn" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm">🔗 اربط شبكتي تلقائياً</button>
+            <label class="px-4 py-2 rounded-xl bg-slate-800 border border-slate-600 text-slate-100 font-bold text-sm cursor-pointer">📥 استيراد يدوي (احتياطي)
               <input type="file" id="ngAssistantImport" accept=".json,application/json" class="hidden" />
             </label>
           </div>
-          <p class="text-[11px] text-slate-400">إن حذّرك ويندوز عند التشغيل فاختر «مزيد من المعلومات ← تشغيل على أي حال»؛ المساعد من منصتك نفسها. وإن لم ينجح الإرسال المباشر، استورد ملف <span dir="ltr">hisn-network.json</span> من سطح مكتبك بالزر أعلاه. بصراحة: المساعد يقرأ شبكتك ولا يتحكم بالمودم بعد، ولم يُختبر على كل المودمات.</p>
+          <div id="ngAssistantLinkStatus" class="hidden p-3 rounded-xl bg-slate-900 border border-emerald-500/40 text-xs text-slate-200 leading-relaxed"></div>
+          <p class="text-[11px] text-slate-400">إن حذّرك ويندوز عند التشغيل فاختر «مزيد من المعلومات ← تشغيل على أي حال»؛ المساعد من منصتك نفسها. رمز الربط لمرة واحدة وينتهي بعد 30 دقيقة. لا يجمع المساعد محتوى تصفحك، وكلمة مرور مودمك لا تغادر جهازك أبداً. بصراحة: المساعد يقرأ شبكتك ولا يتحكم بالمودم بعد، ولم يُختبر على كل المودمات.</p>
         </div>
 
         <div class="glass-card rounded-2xl p-4 border border-emerald-500/40 space-y-3">
@@ -7245,7 +7246,7 @@
         showToast(`تم إرسال الحملة الدعائية «${title}» بنجاح إلى ${matched.length} مشترك عبر (${channel}).`, 'تم إرسال الحملة');
       });
 
-      window.APP_VERSION='1.5.9';
+      window.APP_VERSION='1.6.0';
       document.querySelectorAll('[data-app-version]').forEach(el=>{el.textContent='v'+window.APP_VERSION;});
       // حقل كود الخصم فارغ دائماً رغم ملء المتصفح التلقائي
       (function(){ var touched=new WeakSet();
@@ -10169,11 +10170,11 @@
         'ستحصل على رمز ربط صغير؛ احتفظ به. الربط الفعلي يكتمل بمساعد المنزل داخل شبكتك وبتصريحك.',
         'لا تُدخل كلمة مرور مودمك في المنصة أبداً؛ لا نطلبها ولا نحفظها.']],
       ['🪟','مساعد الربط التلقائي لويندوز','يقرأ شبكتك الحقيقية من كمبيوترك بنقرتين.',
-       ['من تبويب «الأجهزة المدعومة عالمياً» اضغط «نزّل مساعد ويندوز» (ملف واحد، دون تثبيت).',
+       ['من تبويب «الأجهزة المدعومة عالمياً» اضغط الزر الأخضر «اربط شبكتي تلقائياً» فينزّل مساعد مهيأ لحسابك برمز ربط لمرة واحدة (ملف واحد، دون تثبيت).',
         'شغّله بنقرتين وأنت متصل بشبكتك. إن حذّرك ويندوز فاختر «مزيد من المعلومات ← تشغيل على أي حال».',
         'سيخبرك باسم شبكتك والأجهزة المتصلة معك، ويحاول التعرف على مودمك، ويفتح تقريراً واضحاً.',
-        'الربط بحسابك اختياري وبموافقتك فقط، ويرسل بيانات تقنية فقط: اسم الشبكة والأجهزة والطراز. لا كلمة مرور مودم ولا محتوى تصفح.',
-        'إن لم ينجح الإرسال، ستجد ملف hisn-network.json على سطح مكتبك؛ استورده من زر «استيراد نتيجة المساعد» في المنصة.',
+        'بموافقتك الصريحة في المنصة يرسل المساعد بيانات تقنية فقط لحسابك: اسم الشبكة والأجهزة والطراز، فتظهر أجهزتك في مكانها تلقائياً دون كلمة مرور أو استيراد يدوي. المتصفح لا يستطيع تشغيل الملف نيابة عنك، فنقرة التشغيل منك لا بد منها.',
+        'إن انتهى رمز الربط (30 دقيقة) أو تعذر الإرسال، اضغط الزر الأخضر مجدداً لرمز جديد، أو استورد ملف hisn-network.json من سطح مكتبك بزر الاستيراد الاحتياطي.',
         'بصراحة: المساعد يقرأ ولا يتحكم بالمودم بعد، ولم يُختبر على كل المودمات.']],
       ['📱','أنت على نقطة اتصال جوال؟','خيار شائع، ونرشدك فيه بصدق.',
        ['نقطة اتصال الجوال مدعومة جزئياً: بطاقة QR لمشاركة الشبكة مع ضيوفك ومتابعة استهلاكك من المنصة.',
@@ -10244,8 +10245,26 @@
       if(inp&&!inp.dataset.wired){inp.dataset.wired='1';inp.addEventListener('input',function(){renderGuide(inp.value);});}
       renderGuide('');
     }
-    // Windows assistant import: merge technical scan into account state
-    function wireImport(){
+    // Windows assistant (v1.6.0): integrated link flow. One button in the
+    // platform downloads an assistant pre-configured with a one-time link
+    // code for this account; running it scans and sends technical data to
+    // assistantLinks/{code}; this page listens and merges it into place.
+    // No platform password in the assistant, no manual import needed.
+    function mergeScan(data){
+      state.discoveredNetwork=data;
+      var added=0,updated=0;
+      (data.devices||[]).forEach(function(d){
+        if(!d||!d.mac)return;
+        var mac=String(d.mac).toUpperCase().replace(/-/g,':');
+        if(!Array.isArray(state.devices))state.devices=[];
+        var found=state.devices.find(function(x){return String(x.mac||'').toUpperCase().replace(/-/g,':')===mac;});
+        if(found){found.ip=d.ip||found.ip;found.status='online';if(d.name&&!found.name)found.name=d.name;updated++;}
+        else{state.devices.push({id:'dev_'+mac.replace(/:/g,''),name:d.name||('جهاز '+(d.ip||'')),personName:'',ip:d.ip||'',mac:mac,group:d.role==='gateway'?'home':'family',status:'online',limitMbps:0,usedGb:0,source:'assistant'});added++;}
+      });
+      saveState();if(typeof renderDevices==='function')renderDevices();
+      return {added:added,updated:updated};
+    }
+    function wireImport() {
       var inp=document.getElementById('ngAssistantImport');
       if(!inp||inp.dataset.wired)return;inp.dataset.wired='1';
       inp.addEventListener('change',function(){
@@ -10254,21 +10273,102 @@
           var data;try{data=JSON.parse(txt);}catch(e){showToast('هذا الملف لا يبدو نتيجة مساعد 🌿 اختر ملف hisn-network.json من سطح مكتبك.','لحظة من فضلك');return;}
           if(!data||data.format!=='hisn-assistant'||!Array.isArray(data.devices)){
             showToast('هذا الملف لا يبدو نتيجة مساعد حِصن الشبكة 🌿 شغّل المساعد أولاً ثم استورد ملفه.','لحظة من فضلك');return;}
-          state.discoveredNetwork=data;
-          var added=0,updated=0;
-          data.devices.forEach(function(d){
-            if(!d||!d.mac)return;
-            var mac=String(d.mac).toUpperCase();
-            var found=(state.devices||[]).find(function(x){return String(x.mac||'').toUpperCase()===mac;});
-            if(found){found.ip=d.ip||found.ip;found.status='online';updated++;}
-            else{state.devices.push({id:'dev_'+mac.replace(/:/g,''),name:d.name||('جهاز '+d.ip),personName:'',ip:d.ip||'',mac:mac,group:d.role==='gateway'?'home':'family',status:'online',limitMbps:0,usedGb:0,source:'assistant'});added++;}
-          });
-          saveState();if(typeof renderDevices==='function')renderDevices();
-          showToast('أحسنت 🌿 استوردنا شبكتك «'+(data.ssid||'')+'»: '+added+' جهاز جديد و'+updated+' محدّث. تجدها في تبويب إدارة الأجهزة.','تم الاستيراد ✓');
+          var r=mergeScan(data);
+          showToast('أحسنت 🌿 استوردنا شبكتك «'+(data.ssid||'')+'»: '+r.added+' جهاز جديد و'+r.updated+' محدّث. تجدها في تبويب إدارة الأجهزة.','تم الاستيراد ✓');
         }).catch(function(){showToast('تعذرت قراءة الملف — جرّب مجدداً 🌿','لحظة من فضلك');});
       });
     }
-    function init(){wireGuide();wireImport();}
+    var ngLinkUnsub=null;
+    function ngLinkStatus(html){
+      var box=document.getElementById('ngAssistantLinkStatus');if(!box)return;
+      box.classList.remove('hidden');box.textContent='';
+      var d=document.createElement('div');d.innerHTML=html;box.appendChild(d);
+    }
+    function ngLinkCode(){
+      var chars='ABCDEFGHJKMNPQRSTUVWXYZ23456789',out='';
+      var buf=new Uint32Array(12);crypto.getRandomValues(buf);
+      for(var i=0;i<12;i++)out+=chars[buf[i]%chars.length];
+      return out;
+    }
+    function ngWatchLink(code,uid){
+      if(ngLinkUnsub){try{ngLinkUnsub();}catch(e){}ngLinkUnsub=null;}
+      var ref=firebase.firestore().collection('assistantLinks').doc(code);
+      ngLinkUnsub=ref.onSnapshot(function(snap){
+        if(!snap.exists)return;
+        var d=snap.data()||{};
+        if(d.uid!==uid)return;
+        if(d.status==='done'&&d.scan){
+          var data;try{data=JSON.parse(d.scan);}catch(e){data=null;}
+          if(data&&data.format==='hisn-assistant'&&Array.isArray(data.devices)){
+            var r=mergeScan(data);
+            try{localStorage.removeItem('ngAssistantLink');}catch(e){}
+            ref.update({status:'consumed'}).catch(function(){});
+            ngLinkStatus('✅ <strong>وصلت شبكتك «'+String(data.ssid||'').replace(/[<>&"]/g,'')+'» إلى حسابك تلقائياً 🌿</strong><br>'+r.added+' جهاز جديد و'+r.updated+' محدّث — تجدها الآن في تبويب إدارة الأجهزة.');
+            showToast('وصلت شبكتك «'+(data.ssid||'')+'» إلى حسابك تلقائياً 🌿 أجهزتك الآن في تبويب إدارة الأجهزة.','تم الربط ✓');
+          }
+          if(ngLinkUnsub){try{ngLinkUnsub();}catch(e){}ngLinkUnsub=null;}
+        }else if(d.status==='pending'){
+          var exp=d.expiresAt&&d.expiresAt.toDate?d.expiresAt.toDate():null;
+          if(exp&&exp.getTime()<Date.now()){
+            ngLinkStatus('⏳ انتهت صلاحية رمز الربط قبل تشغيل المساعد. لا بأس 🌿 اضغط «اربط شبكتي تلقائياً» مجدداً وسنجهز رمزاً جديداً.');
+            try{localStorage.removeItem('ngAssistantLink');}catch(e){}
+            if(ngLinkUnsub){try{ngLinkUnsub();}catch(e){}ngLinkUnsub=null;}
+          }
+        }
+      },function(){});
+    }
+    function wireLink(){
+      var btn=document.getElementById('ngAssistantLinkBtn');
+      if(!btn||btn.dataset.wired)return;btn.dataset.wired='1';
+      // Resume listening if a link was created before a page reload.
+      try{
+        var saved=JSON.parse(localStorage.getItem('ngAssistantLink')||'null');
+        var u0=(window.firebase&&firebase.auth)?firebase.auth().currentUser:null;
+        if(saved&&saved.code&&u0&&saved.uid===u0.uid){
+          ngLinkStatus('⏳ ما زلنا بانتظار تشغيل المساعد على كمبيوترك… رمز ربطك <strong dir="ltr">'+saved.code+'</strong> — شغّل الملف الذي نزّلته وستظهر شبكتك هنا تلقائياً.');
+          ngWatchLink(saved.code,saved.uid);
+        }
+      }catch(e){}
+      btn.addEventListener('click',async function(){
+        var u=(window.firebase&&firebase.auth)?firebase.auth().currentUser:null;
+        if(!u){
+          showToast('سجّل دخولك أولاً 🌿 حتى يصل المساعد مهيأً لحسابك أنت وتظهر شبكتك في مكانها الصحيح.','خطوة واحدة أولاً');
+          if(typeof openModalEl==='function')openModalEl('authLoginModal');
+          return;
+        }
+        var ok=await window.ngConfirmAction('⚠️ ربط شبكتك تلقائياً',
+          'سنجهز مساعد ويندوز مهيأً لحسابك ('+u.email+') برمز ربط لمرة واحدة ينتهي بعد 30 دقيقة. بتشغيلك المساعد على كمبيوترك أنت توافق على إرسال بيانات تقنية فقط لحسابك: اسم الشبكة وبوابتها وقائمة الأجهزة وطراز المودم إن عُرف. لا كلمة مرور مودم ولا محتوى تصفح أبداً. المتصفح لا يستطيع تشغيل الملف نيابة عنك، فستشغّله بنقرتين بنفسك.',
+          'نعم، جهّز المساعد ونزّله','لا، ليس الآن');
+        if(!ok)return;
+        btn.disabled=true;var oldLabel=btn.textContent;btn.textContent='⏳ نجهز مساعدك…';
+        try{
+          var code=ngLinkCode();
+          var expires=new Date(Date.now()+30*60000);
+          await firebase.firestore().collection('assistantLinks').doc(code).set({
+            uid:u.uid,email:u.email,status:'pending',consent:true,
+            createdAt:firebase.firestore.FieldValue.serverTimestamp(),
+            expiresAt:firebase.firestore.Timestamp.fromDate(expires)
+          });
+          var resp=await fetch('assistant/hisn-assistant.bat?v=160',{cache:'no-store'});
+          if(!resp.ok)throw new Error('download-template');
+          var tpl=await resp.text();
+          if(tpl.indexOf('__HISN_LINK_CODE__')<0)throw new Error('download-template');
+          var configured=tpl.split('__HISN_LINK_CODE__').join(code);
+          var blob=new Blob([configured],{type:'application/octet-stream'});
+          var a=document.createElement('a');
+          a.href=URL.createObjectURL(blob);a.download='hisn-assistant.bat';
+          document.body.appendChild(a);a.click();a.remove();
+          setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
+          try{localStorage.setItem('ngAssistantLink',JSON.stringify({code:code,uid:u.uid}));}catch(e){}
+          ngLinkStatus('⬇️ <strong>نُزّل مساعدك المهيأ لحسابك 🌿</strong><br>افتح ملف <span dir="ltr">hisn-assistant.bat</span> من تنزيلاتك وشغّله بنقرتين على كمبيوتر ويندوز المتصل بشبكتك. رمز ربطك <strong dir="ltr">'+code+'</strong> صالح 30 دقيقة ولمرة واحدة. نحن نستمع الآن… وستظهر شبكتك هنا تلقائياً فور انتهاء الفحص، دون أي خطوة أخرى منك.');
+          showToast('نُزّل مساعدك المهيأ لحسابك 🌿 شغّله بنقرتين وستظهر شبكتك هنا تلقائياً.','خطوة أخيرة واحدة');
+          ngWatchLink(code,u.uid);
+        }catch(e){
+          showToast('تعذر تجهيز المساعد الآن: '+ngErr(e)+' — جرّب مجدداً بعد لحظات 🌿','لحظة من فضلك');
+        }finally{btn.disabled=false;btn.textContent=oldLabel;}
+      });
+    }
+    function init(){wireGuide();wireImport();wireLink();}
     if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
   })();
   </script>
