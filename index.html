@@ -4128,9 +4128,14 @@
       });
     }
 
+    function ngTodayRiyadh(){try{return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Riyadh',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());}catch(e){return new Date().toISOString().slice(0,10);}}
+    function promoCurrentlyValid(c){if(!c||!c.active||c.archived)return false;const t=ngTodayRiyadh();
+      if(c.startsAt&&t<c.startsAt)return false; if(c.expiresAt&&t>c.expiresAt)return false;
+      if(Number(c.maxUses)>0&&Number(c.usedCount??c.uses??0)>=Number(c.maxUses))return false;
+      return Number(c.discountPct)>0;}
     function getActivePromo() {
       if (!state.appliedPromoCode) return null;
-      return (state.promoCodes || []).find(c => c.active && c.code.toUpperCase() === state.appliedPromoCode.toUpperCase()) || null;
+      return (state.promoCodes || []).find(c => promoCurrentlyValid(c) && c.code.toUpperCase() === state.appliedPromoCode.toUpperCase()) || null;
     }
 
     function promoAppliesToTier(promo, tierKey) {
@@ -4420,7 +4425,7 @@
             <div class="flex flex-wrap items-center gap-2">
               <button type="button" data-share-promo="${c.code}" class="px-2.5 py-1.5 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 font-bold">نسخ رسالة ورابط النشر</button>
               <button type="button" data-toggle-promo="${c.code}" class="px-2.5 py-1.5 rounded-lg font-bold ${c.active ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-800 text-slate-400'}">${c.active ? 'نشط' : 'متوقف'}</button>
-              <button type="button" data-del-promo="${c.code}" class="px-2.5 py-1.5 rounded-lg bg-rose-500/20 text-rose-300 font-bold">حذف</button>
+              <button type="button" data-del-promo="${c.code}" class="px-2.5 py-1.5 rounded-lg bg-rose-500/20 text-rose-300 font-bold">أرشفة</button>
             </div>
           </div>`;
         }).join('') : '<p class="text-slate-400 text-center py-4">لا توجد أكواد مطابقة للبحث.</p>';
@@ -4438,13 +4443,14 @@
         adminPromoEl.querySelectorAll('[data-toggle-promo]').forEach(btn => {
           btn.addEventListener('click', () => {
             const c = state.promoCodes.find(x => x.code === btn.dataset.togglePromo);
-            if (c) { c.active = !c.active; saveState(); renderPromoAndInvoices(); renderPricingCards(); renderPublicLanding(); }
+            if (c) { c.active = !c.active; c.archived=!c.active; saveState(); renderPromoAndInvoices(); renderPricingCards(); renderPublicLanding(); if(window.ngSyncLegacyCoupons)window.ngSyncLegacyCoupons(true); }
           });
         });
         adminPromoEl.querySelectorAll('[data-del-promo]').forEach(btn => {
           btn.addEventListener('click', () => {
-            state.promoCodes = state.promoCodes.filter(x => x.code !== btn.dataset.delPromo);
+            {const c=state.promoCodes.find(x=>x.code===btn.dataset.delPromo); if(c){c.active=false;c.archived=true;}}
             saveState();
+            if(window.ngSyncLegacyCoupons)window.ngSyncLegacyCoupons(true);
             renderPromoAndInvoices();
             renderPricingCards();
             renderPublicLanding();
@@ -5946,7 +5952,7 @@
       // Promo Code Apply (shared for Dashboard & Public Landing Page + ?promo= URL auto-detect)
       const applyPromoCodeValue = (rawCode, silentIfInvalid = false) => {
         const code = String(rawCode || '').trim().toUpperCase();
-        const found = (state.promoCodes || []).find(c => c.active && c.code.toUpperCase() === code);
+        const found = (state.promoCodes || []).find(c => promoCurrentlyValid(c) && c.code.toUpperCase() === code);
         if (!found) {
           if (!silentIfInvalid) showToast('كود الخصم غير صالح أو غير نشط حالياً. تحقق من الكود وحاول مجدداً.', 'كود خصم غير صالح');
           return;
@@ -5997,6 +6003,7 @@
         }
         state.promoCodes.unshift({ code, influencer, platform, label, targetTier, discountPct: pct, commissionPct, active: true, uses: 0, revenue: 0, expiresAt });
         saveState();
+        if(window.ngSyncLegacyCoupons)window.ngSyncLegacyCoupons(true);
         renderPromoAndInvoices();
         e.target.reset();
         document.getElementById('newPromoPct').value = '15';
@@ -6619,7 +6626,7 @@
         showToast(`تم إرسال الحملة الدعائية «${title}» بنجاح إلى ${matched.length} مشترك عبر (${channel}).`, 'تم إرسال الحملة');
       });
 
-      window.APP_VERSION='1.4.10';
+      window.APP_VERSION='1.4.11';
       document.querySelectorAll('[data-app-version]').forEach(el=>{el.textContent='v'+window.APP_VERSION;});
       // حقل كود الخصم فارغ دائماً رغم ملء المتصفح التلقائي
       (function(){ var touched=new WeakSet();
@@ -7456,15 +7463,18 @@
       if(o&&document.getElementById('toastMsg')){document.getElementById('popupTitle').textContent=title||'أكواد الخصم';document.getElementById('toastMsg').textContent=String(msg==null?'حدث خطأ غير متوقع، أعد المحاولة':msg).replace(/\bundefined\b/g,'خطأ غير معروف').replace(/\bnull\b/g,'—').replace(/\bNaN\b/g,'—');o.classList.remove('hidden');o.classList.add('flex');}
       else alert(msg);}
     function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
-    function today(){return new Date().toISOString().slice(0,10);}
-    function valid(c){
-      if(!c||c.archived)return false;
+    function today(){try{return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Riyadh',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());}catch(e){return new Date().toISOString().slice(0,10);}}
+    function invalidReason(c){
+      if(!c||!c.code)return 'بيانات الكود ناقصة';
+      if(c.archived)return 'مؤرشف من المالك';
       var t=today();
-      if(c.startsAt&&t<c.startsAt)return false;
-      if(c.expiresAt&&t>c.expiresAt)return false;
-      if(Number(c.maxUses)>0&&Number(c.usedCount||0)>=Number(c.maxUses))return false;
-      return Number(c.pct)>0;
+      if(c.startsAt&&t<c.startsAt)return 'لم يبدأ سريانه بعد (يبدأ '+c.startsAt+' بتوقيت الرياض)';
+      if(c.expiresAt&&t>c.expiresAt)return 'انتهى سريانه في '+c.expiresAt+' بتوقيت الرياض';
+      if(Number(c.maxUses)>0&&Number(c.usedCount||0)>=Number(c.maxUses))return 'بلغ حد الاستخدام ('+c.maxUses+')';
+      if(!(Number(c.pct)>0))return 'نسبة الخصم غير صالحة';
+      return '';
     }
+    function valid(c){return !invalidReason(c);}
     function syncToState(){
       try{
         if(typeof state==='undefined')return;
@@ -7477,6 +7487,46 @@
           state.appliedPromoCode='';
       }catch(e){}
     }
+    var SEEDED=['TECH20','SARA15','KHALID25','RAMADAN20','SAUDI96'];
+    function legacyItems(){
+      try{if(typeof state==='undefined')return [];
+        return (state.promoCodes||[]).filter(function(c){return c&&c.source!=='platform'&&c.code&&SEEDED.indexOf(String(c.code).toUpperCase())<0;})
+        .map(function(c){return {code:String(c.code).trim().toUpperCase().replace(/\s+/g,''),
+          pct:Number(c.discountPct!=null?c.discountPct:c.pct)||0,
+          conditions:String(c.conditions||c.label||(c.influencer?('كود متابعي '+c.influencer):'')).slice(0,200),
+          targetTier:c.targetTier||'all',maxUses:Math.max(0,Number(c.maxUses)||0),
+          usedCount:Number(c.usedCount!=null?c.usedCount:c.uses)||0,
+          startsAt:c.startsAt||'',expiresAt:c.expiresAt||'',
+          archived:!!c.archived||c.active===false};})
+        .filter(function(c){return /^[A-Z0-9_-]{3,30}$/.test(c.code)&&c.pct>0;});
+      }catch(e){return [];}
+    }
+    var migrating=false;
+    async function migrateLegacy(forceUpdate){
+      var u=window.firebase&&firebase.auth?firebase.auth().currentUser:null;
+      if(!u||u.email!==OWNER||migrating)return false;
+      var legacy=legacyItems(); if(!legacy.length)return false;
+      migrating=true;
+      try{
+        if(!couponsLoaded)await loadCoupons();
+        var next=coupons.slice(),changed=false;
+        legacy.forEach(function(item){
+          var i=next.findIndex(function(c){return String(c.code).toUpperCase()===item.code;});
+          if(i<0){next.unshift(item);changed=true;}
+          else if(forceUpdate&&JSON.stringify(next[i])!==JSON.stringify(Object.assign({},next[i],item))){next[i]=Object.assign({},next[i],item);changed=true;}
+        });
+        if(!changed)return false;
+        var ref=firebase.firestore().collection('platform').doc('coupons');
+        await ref.set({items:next,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+        var back=await ref.get();
+        if(!back.exists||!Array.isArray(back.data().items))throw {code:'verify-empty'};
+        coupons=back.data().items;couponsLoaded=true;syncToState();renderBrowse();renderAdmin();
+        try{if(typeof renderPromoAndInvoices==='function')renderPromoAndInvoices();}catch(e){}
+        return true;
+      }catch(e){couponsError=ngErr(e);return false;}
+      finally{migrating=false;}
+    }
+    window.ngSyncLegacyCoupons=migrateLegacy;
     async function loadCoupons(){
       couponsError='';
       try{
@@ -7504,28 +7554,31 @@
     function openBrowse(){
       var m=document.getElementById('couponsModal');
       m.classList.remove('hidden');m.classList.add('flex');
-      if(!couponsLoaded)loadCoupons();else renderBrowse();
+      var list=document.getElementById('couponsList'); if(list)list.textContent='جارٍ جلب الأكواد…';
+      loadCoupons();
     }
     function closeBrowse(){var m=document.getElementById('couponsModal');m.classList.add('hidden');m.classList.remove('flex');}
     function renderBrowse(){
       var list=document.getElementById('couponsList'); if(!list)return;
       list.innerHTML='';
-      var rows=coupons.filter(valid);
+      var rows=coupons.slice().sort(function(a,b){return (valid(a)?0:1)-(valid(b)?0:1);});
       if(!rows.length){
         list.appendChild(el('p','text-slate-400 leading-7',
-          couponsError?'تعذر جلب الأكواد الآن ('+couponsError+') — قد تحتاج قواعد المنصة الجديدة للنشر أولاً. جرّب لاحقاً أو أدخل كودك يدوياً.':
+          couponsError?'تعذر جلب الأكواد الآن ('+couponsError+') — جرّب لاحقاً أو أدخل كودك يدوياً.':
           'لا أكواد خصم متاحة حالياً 🌿 تابعنا، وسنعلن الأكواد هنا عند إطلاقها.'));
         return;}
       rows.forEach(function(c){
+        var reason=invalidReason(c);
         var row=el('div','p-3 rounded-xl bg-slate-950 border border-amber-500/25 space-y-1');
         var head=el('div','flex flex-wrap items-center justify-between gap-2');
         head.appendChild(el('b','font-mono text-amber-300',c.code));
-        head.appendChild(el('span','px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 text-xs font-bold','خصم '+c.pct+'%'));
+        head.appendChild(el('span','px-2 py-0.5 rounded-full text-xs font-bold '+(reason?'bg-rose-500/15 text-rose-300':'bg-emerald-500/15 text-emerald-300'),reason?('غير ساري الآن — '+reason):('خصم '+c.pct+'%')));
         row.appendChild(head);
         row.appendChild(el('p','text-xs text-slate-300 leading-6',
           (c.conditions||'دون شروط إضافية')+' • '+(TIER_AR[c.targetTier]||TIER_AR.all)+
           (c.startsAt||c.expiresAt?' • السريان: '+(c.startsAt||'الآن')+' ← '+(c.expiresAt||'دون انتهاء'):' • دون مدة انتهاء')+
           (Number(c.maxUses)>0?' • المتبقي: '+Math.max(0,Number(c.maxUses)-Number(c.usedCount||0))+' من '+c.maxUses:' • استخدام غير محدود')));
+        if(reason){row.classList.add('opacity-70');list.appendChild(row);return;}
         var use=el('button','px-4 py-2 rounded-xl bg-amber-500 text-slate-950 font-bold text-xs','اختيار وتطبيق');
         use.type='button';
         use.onclick=function(){
@@ -7564,7 +7617,7 @@
       if(!coupons.length){list.textContent=couponsError?'تعذر جلب الأكواد: '+couponsError+' — انشر القواعد الجديدة أولاً.':'لا أكواد بعد. أضف أول كود من النموذج أعلاه 🌿';return;}
       coupons.forEach(function(c,idx){
         var row=el('div','p-3 rounded-xl bg-slate-900 border border-slate-700 space-y-1'+(c.archived?' opacity-60':''));
-        row.appendChild(el('b','text-slate-100 font-mono',c.code+' — خصم '+c.pct+'%'+(c.archived?' — مؤرشف':valid(c)?' — ساري':' — غير ساري الآن')));
+        row.appendChild(el('b','text-slate-100 font-mono',c.code+' — خصم '+c.pct+'%'+(c.archived?' — مؤرشف':valid(c)?' — ساري':' — غير ساري الآن: '+invalidReason(c))));
         row.appendChild(el('p','text-xs text-slate-400 leading-6',
           (c.conditions||'دون شروط')+' • '+(TIER_AR[c.targetTier]||TIER_AR.all)+
           ' • '+(c.startsAt||'الآن')+' ← '+(c.expiresAt||'دون انتهاء')+
@@ -7641,7 +7694,7 @@
       setTimeout(function(){try{if(typeof state!=='undefined'&&!state.appliedPromoCode)clearPromoInputs();}catch(e){clearPromoInputs();}},800);
       if(window.firebase&&firebase.firestore)loadCoupons();
       if(window.firebase&&firebase.auth)firebase.auth().onAuthStateChanged(function(u){
-        if(u&&u.email===OWNER)ensureAdmin();
+        if(u&&u.email===OWNER){ensureAdmin();[0,1500,4000,9000].forEach(function(d){setTimeout(function(){migrateLegacy(false);},d);});}
         var b=document.getElementById('couponsAdminBox');
         if(b)b.classList.toggle('hidden',!(u&&u.email===OWNER));
       });
