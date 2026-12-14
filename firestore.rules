@@ -269,7 +269,7 @@ service cloud.firestore {
     match /referrals/{inviteeUid} {
       // إحالة واحدة لكل مدعو (v1.7.2): ينشئها المدعو لنفسه عند التسجيل من
       // رابط محيله، ممنوعة ذاتياً، ورمز المحيل يجب أن يطابق سجله فعلاً.
-      // المكافأة يوسمها المالك فقط بعد اعتماد اشتراك المدعو المدفوع.
+      // المكافأة 10+10 أيام يوسمها المالك فقط بعد اعتماد اشتراك المدعو المدفوع، وحد الكود 5 مكافآت.
       allow create: if signedIn() && request.auth.uid == inviteeUid
         && request.resource.data.keys().hasOnly(['referrerUid','referrerCode','inviteeUid','inviteeEmail','status','createdAt'])
         && request.resource.data.inviteeUid == request.auth.uid
@@ -289,8 +289,10 @@ service cloud.firestore {
       allow update: if isOwner() && resource.data.status == 'registered'
         && request.resource.data.diff(resource.data).affectedKeys()
              .hasOnly(['status','rewardedAt','paymentId','invoiceId','rewardDays'])
-        && request.resource.data.status == 'rewarded'
-        && request.resource.data.rewardDays == 7;
+        && ((request.resource.data.status == 'rewarded'
+              && request.resource.data.rewardDays == 10)
+            || (request.resource.data.status == 'limit_reached'
+              && request.resource.data.rewardDays == 0));
       allow delete: if false;
     }
     match /platform/coupons {
