@@ -445,19 +445,6 @@
           </div>
         </div>
 
-        <!-- Public Social-Media Promo Code Bar -->
-        <div class="glass-card rounded-2xl p-4 border border-amber-500/25 flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-2 text-xs sm:text-sm">
-            <i data-lucide="ticket-percent" class="w-5 h-5 text-amber-400 shrink-0"></i>
-            <span class="font-bold text-white">لديك كود خصم من حساباتنا في التواصل الاجتماعي؟</span>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <input id="pubPromoInput" data-ng-coupon="1" type="text" value="" autocomplete="off" readonly autocapitalize="characters" spellcheck="false" placeholder="أدخل كود الخصم" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs font-mono uppercase w-52" />
-            <button type="button" id="pubApplyPromoBtn" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs">تطبيق الخصم</button>
-            <span id="pubAppliedPromoBadge" class="hidden px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs font-bold flex items-center gap-2"></span>
-          </div>
-        </div>
-
         <div id="pubPricingGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4"></div>
 
         <div class="glass-card rounded-2xl p-5 overflow-x-auto border border-slate-800">
@@ -1778,19 +1765,6 @@
               <span>سنوي</span>
               <span id="annualDiscountPill" class="px-2 py-0.5 rounded-full text-[11px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">خصم 25%</span>
             </button>
-          </div>
-        </div>
-
-        <!-- Promo Code Application Bar -->
-        <div class="glass-card rounded-2xl p-4 border border-cyan-500/25 flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-2 text-sm">
-            <i data-lucide="ticket-percent" class="w-5 h-5 text-amber-400"></i>
-            <span class="font-bold text-white">لديك كود خصم موسمي؟</span>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <input id="promoCodeInput" data-ng-coupon="1" type="text" value="" autocomplete="off" readonly autocapitalize="characters" spellcheck="false" placeholder="أدخل كود الخصم" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs font-mono uppercase w-44" />
-            <button type="button" id="applyPromoBtn" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs">تطبيق الكود</button>
-            <span id="appliedPromoBadge" class="hidden px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs font-bold flex items-center gap-2"></span>
           </div>
         </div>
 
@@ -3214,7 +3188,8 @@
         address: 'المنطقة الشرقية، المملكة العربية السعودية',
         phase: 'phase1'
       },
-      financeTransactions: []
+      financeTransactions: [],
+      seenNotices: []
     };
 
     let state = loadState(); state.currentAccount='free';
@@ -3249,14 +3224,31 @@
         if(n)n.value=w.name||''; if(m)m.value=w.mobile||''; }
       return !!(d.bankName||d.iban||(d.wallets||[]).some(w=>w.name&&w.mobile));
     }
+    // v1.6.9: إشعارات الرفض/الاعتماد والطلبات المالية تُعرض مرة واحدة فقط؛
+    // تُوسم مقروءة في حالة حساب المشترك (تُزامن سحابياً) دون حذف الطلب من سجله.
+    function ngShowNoticesOnce(list){
+      if(!Array.isArray(state.seenNotices)) state.seenNotices=[];
+      const fresh=(list||[]).filter(n=>n&&n.key&&!state.seenNotices.includes(n.key));
+      if(!fresh.length) return 0;
+      fresh.forEach(n=>state.seenNotices.push(n.key));
+      state.seenNotices=state.seenNotices.slice(-200);
+      if(fresh.length===1) showToast(fresh[0].msg,fresh[0].title);
+      else showToast(fresh.map(n=>'• '+n.msg).join('\n'),'تنبيهات حسابك');
+      saveState();
+      return fresh.length;
+    }
+    window.ngShowNoticesOnce=ngShowNoticesOnce;
     firebase.auth().onAuthStateChanged(async u=>{ if(u){ await ngLoadCloudState(u);
       try{ await ngLoadPaymentSettings(u); }catch(e){ showToast('تعذر جلب حسابات الاستلام: '+ngErr(e),'لحظة من فضلك'); }
       try{ const mine=await firebase.firestore().collection('payments').where('uid','==',u.uid).get();
-        const docs=[]; mine.forEach(doc=>{ docs.push(doc); const d=doc.data();
-          if(d.status==='rejected'&&d.note) showToast('رُفض طلب دفع سابق: '+d.note,'طلب دفع مرفوض');
-          if(d.status==='refunded') showToast('تم استرداد اشتراكك وتحويل المبلغ لحسابك 🌿','استرداد'); });
+        const docs=[]; const notices=[];
+        mine.forEach(doc=>{ docs.push(doc); const d=doc.data();
+          if(d.status==='rejected'&&d.note) notices.push({key:'pay:'+doc.id+':rejected:'+String(d.note).slice(0,120),msg:'رُفض طلب دفع سابق: '+d.note,title:'طلب دفع مرفوض'});
+          if(d.status==='approved') notices.push({key:'pay:'+doc.id+':approved',msg:'اعتُمد طلب دفعك'+(d.invoiceId?' ('+d.invoiceId+')':'')+' وفُعّلت باقتك 🌿',title:'تم اعتماد الدفع'});
+          if(d.status==='refunded') notices.push({key:'pay:'+doc.id+':refunded',msg:'تم استرداد اشتراكك وتحويل المبلغ لحسابك 🌿',title:'استرداد'}); });
         try{ const rr=await firebase.firestore().collection('refundRequests').where('uid','==',u.uid).get();
-          rr.forEach(doc=>{ const d=doc.data(); if(d.note&&(d.status==='rejected'||d.status==='compensated'||d.status==='cancelled'||d.status==='refunded')) showToast(d.note,'طلبك المالي'); }); }catch(e){}
+          rr.forEach(doc=>{ const d=doc.data(); if(d.note&&(d.status==='rejected'||d.status==='compensated'||d.status==='cancelled'||d.status==='refunded')) notices.push({key:'fin:'+doc.id+':'+d.status+':'+String(d.note).slice(0,120),msg:d.note,title:'طلبك المالي'}); }); }catch(e){}
+        ngShowNoticesOnce(notices);
         if(u.email!==window.NG_OWNER_EMAIL&&typeof ngSubState==='function'){ const sub=ngSubState(docs);
           try{ const td=await firebase.firestore().collection('tenants').doc(u.uid).get();
             const g=td.exists?td.data().giftSubscription:null;
@@ -3265,13 +3257,13 @@
               sub.tier=g.tier;sub.active=true;sub.expiresAt=gExp;sub.legacy=false;
               sub.daysLeft=Math.ceil((gExp-Date.now())/86400000);sub.gift=g;
               window.__ngGift=g;
-              showToast('🎁 مُنحت ترقية هدية إلى '+(state.pricing[g.tier]?.name||g.tier)+' حتى '+new Date(gExp).toLocaleDateString('ar-SA')+' — '+(g.reasonLabel||'هدية من مالك المنصة')+' 🌿','ترقية هدية');
+              ngShowNoticesOnce([{key:'gift:'+(g.id||(g.tier+':'+g.expiresAt)),msg:'🎁 مُنحت ترقية هدية إلى '+(state.pricing[g.tier]?.name||g.tier)+' حتى '+new Date(gExp).toLocaleDateString('ar-SA')+' — '+(g.reasonLabel||'هدية من مالك المنصة')+' 🌿',title:'ترقية هدية'}]);
             } else window.__ngGift=null;
           }catch(e){ window.__ngGift=null; }
           window.__ngSub=sub;
           window.__ngApprovedTier=sub.active?sub.tier:null; state.currentAccount=sub.active?sub.tier:'free';
           if(sub.active&&sub.daysLeft!==null&&sub.daysLeft<=7) showToast('اشتراكك ينتهي خلال '+sub.daysLeft+' يوم، جدّد من لوحتك ليمتد دون انقطاع 🌿','قرب الانتهاء');
-          if(!sub.active&&sub.paymentId) showToast('انتهى اشتراكك المدفوع؛ بياناتك محفوظة ويمكنك التجديد 🌿','انتهى الاشتراك');
+          if(!sub.active&&sub.paymentId) ngShowNoticesOnce([{key:'expired:'+sub.paymentId,msg:'انتهى اشتراكك المدفوع؛ بياناتك محفوظة ويمكنك التجديد 🌿',title:'انتهى الاشتراك'}]);
           if(typeof ngRenderSubBox==='function') ngRenderSubBox(sub); }
       }catch(e){ showToast('تعذر جلب حالة اشتراكك: '+ngErr(e),'لحظة من فضلك'); }
       if(u.email!==window.NG_OWNER_EMAIL){ try{ await firebase.firestore().collection('tenants').doc(u.uid)
@@ -4589,6 +4581,30 @@
       return { disabled: false, label: activeTier === 'free' ? 'اشترك الآن' : 'ترقية الآن', kind: 'upgrade' };
     }
     window.ngPlanButtonState = ngPlanButtonState;
+    // v1.6.9: اختيار كود الخصم من داخل بطاقة الباقة نفسها لا صندوق فوق الباقات
+    function ngCouponSelectHtml(k){
+      if(k==='free') return '';
+      const codes=(state.promoCodes||[]).filter(c=>promoCurrentlyValid(c)&&promoAppliesToTier(c,k));
+      const esc=v=>String(v).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+      const opts=['<option value="">بلا كود خصم</option>'].concat(codes.map(c=>
+        `<option value="${esc(c.code)}" ${state.appliedPromoCode===c.code?'selected':''}>${esc(c.code)} — خصم ${Number(c.discountPct)||0}%</option>`)).join('');
+      return `<label class="block mt-3 text-xs font-bold text-amber-300">🎟️ كود الخصم
+        <select data-card-coupon="${k}" onchange="ngPickCardCoupon(this)" class="mt-1 w-full px-3 py-2 rounded-xl bg-slate-900 border border-amber-500/40 text-white text-xs font-bold">${opts}</select>
+      </label>${codes.length?'':'<p class="text-[11px] text-slate-500 mt-1">لا أكواد سارية لهذه الباقة حالياً</p>'}`;
+    }
+    function ngPickCardCoupon(sel){
+      const code=String(sel.value||'').trim().toUpperCase();
+      if(!code){ state.appliedPromoCode=''; }
+      else{
+        const found=(state.promoCodes||[]).find(c=>promoCurrentlyValid(c)&&String(c.code).toUpperCase()===code);
+        if(!found){ showToast('كود الخصم غير سارٍ الآن 🌿','كود الخصم'); }
+        state.appliedPromoCode=found?found.code:'';
+      }
+      const ci=document.getElementById('checkoutCouponInput'); if(ci)ci.value=state.appliedPromoCode;
+      saveState(); renderPricingCards(); renderPublicLanding();
+      if(typeof renderPromoAndInvoices==='function')renderPromoAndInvoices();
+    }
+    window.ngPickCardCoupon=ngPickCardCoupon;
     function renderPricingCards() {
       document.getElementById('annualDiscountPill').textContent = `خصم ${state.annualDiscountPct}%`;
       const cycle = state.billingCycle;
@@ -4644,6 +4660,7 @@
                   <span class="text-xs text-cyan-400 font-bold">${p.unit}</span>
                 </div>
               </div>
+              ${ngCouponSelectHtml(k)}
               <ul class="mt-4 space-y-2 text-xs text-slate-300">
                 ${featuresMap[k].map(f => `<li class="flex items-center gap-2"><span class="text-emerald-400 font-bold">&#10003;</span><span>${f}</span></li>`).join('')}
               </ul>
@@ -4716,6 +4733,7 @@
       if (tierKey === 'free' || !(p.price > 0)) {
         showToast('الباقة المجانية مفعّلة دون فاتورة أو تحويل 🌿','باقتك الحالية ✓'); return false; }
       pendingCheckoutTier = tierKey;
+      const _ci=document.getElementById('checkoutCouponInput'); if(_ci)_ci.value=state.appliedPromoCode||'';
       window.__ngPendingInvoiceId=(opts.keepInvoice&&window.__ngPendingInvoiceId)?window.__ngPendingInvoiceId:('INV-'+new Date().getFullYear()+'-'+Date.now().toString(36).toUpperCase());
       window.__ngPendingSubNo=ngSubscriptionNo(u.uid);
       const promo = getActivePromo();
@@ -5604,6 +5622,7 @@
                     <span class="text-xs text-cyan-400 font-bold">${p.unit}</span>
                   </div>
                 </div>
+                ${ngCouponSelectHtml(k)}
                 <ul class="mt-3 space-y-1.5 text-xs text-slate-300">
                   <li>&#10003; ${info.maxModems >= 999 ? 'مودمات غير محدودة' : `حتى ${info.maxModems} مودم`}</li>
                   <li>&#10003; ${info.maxDevices >= 999 ? 'أجهزة متصلة غير محدودة' : `حتى ${info.maxDevices} جهازاً متصلاً`}</li>
@@ -7319,7 +7338,7 @@
         showToast(`تم إرسال الحملة الدعائية «${title}» بنجاح إلى ${matched.length} مشترك عبر (${channel}).`, 'تم إرسال الحملة');
       });
 
-      window.APP_VERSION='1.6.8';
+      window.APP_VERSION='1.6.9';
       document.querySelectorAll('[data-app-version]').forEach(el=>{el.textContent='v'+window.APP_VERSION;});
       // حقل كود الخصم فارغ دائماً رغم ملء المتصفح التلقائي
       (function(){ var touched=new WeakSet();
