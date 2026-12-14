@@ -176,7 +176,7 @@
         </div>
 
         <div class="flex items-center gap-2">
-          <span class="text-xs text-slate-400 font-bold" data-app-version>v1.4.6</span><button id="pubRefreshBtn" class="p-2 rounded-xl bg-slate-900 text-cyan-300 font-bold border border-slate-700/80" title="تحديث">🔄</button><button id="pubThemeCycleBtn" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 text-xs font-bold flex items-center gap-1.5 border border-slate-700/80 transition" title="تبديل الثيم">
+          <span class="text-xs text-slate-400 font-bold" data-app-version>v1.4.7</span><button id="pubRefreshBtn" class="p-2 rounded-xl bg-slate-900 text-cyan-300 font-bold border border-slate-700/80" title="تحديث">🔄</button><button id="pubThemeCycleBtn" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 text-xs font-bold flex items-center gap-1.5 border border-slate-700/80 transition" title="تبديل الثيم">
             <i data-lucide="palette" class="w-4 h-4"></i>
             <span class="hidden sm:inline">الثيم</span>
           </button>
@@ -515,7 +515,7 @@
       <div class="flex items-center gap-2 sm:gap-3">
         <div class="flex items-center gap-2 bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5">
           <i data-lucide="crown" class="w-4 h-4 text-amber-400 shrink-0"></i>
-          <span class="text-xs text-slate-400" title="رقم الإصدار" data-app-version>v1.4.6</span><button id="refreshAppBtn" class="text-cyan-300 font-bold" title="تحديث">🔄</button><span id="currentUserLabel" class="text-xs sm:text-sm font-bold text-slate-100">زائر</span>
+          <span class="text-xs text-slate-400" title="رقم الإصدار" data-app-version>v1.4.7</span><button id="refreshAppBtn" class="text-cyan-300 font-bold" title="تحديث">🔄</button><span id="currentUserLabel" class="text-xs sm:text-sm font-bold text-slate-100">زائر</span>
         </div>
         <button id="logoutBtn" class="hidden px-3 py-2 rounded-xl bg-rose-900/60 hover:bg-rose-800 text-rose-200 text-xs sm:text-sm font-bold items-center gap-1.5 border border-rose-700 transition" title="تسجيل الخروج">
           <i data-lucide="log-out" class="w-4 h-4"></i><span>خروج</span>
@@ -614,6 +614,10 @@
           <button data-tab="admin" id="adminNavBtn" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold text-amber-300 hover:bg-amber-500/10 transition">
             <i data-lucide="settings-2" class="w-4 h-4"></i>
             <span>لوحة المزود والإعلانات</span>
+          </button>
+          <button data-tab="subscriptions" id="subscriptionsNavBtn" class="nav-item hidden w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold text-cyan-300 hover:bg-cyan-500/10 transition">
+            <i data-lucide="users" class="w-4 h-4"></i>
+            <span>إدارة الاشتراكات</span>
           </button>
           <button data-tab="promos" id="promosNavBtn" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold text-cyan-300 hover:bg-cyan-500/10 transition">
             <i data-lucide="ticket-percent" class="w-4 h-4"></i>
@@ -1747,7 +1751,7 @@
             <p class="text-sm text-slate-400">تحكم كامل بالبنر الإعلاني المدفوع، أسعار الباقات، نسبة الخصم السنوي، وحسابات المشتركين.</p>
           </div>
           <span class="px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-xs font-bold">
-            اشتراكك: الذهبية — مجاني دائم (Super Admin)
+            👑 مالك المنصة — وصول كامل، لا اشتراك عميل ولا يُحسب ضمن العملاء أو الإيرادات
           </span>
         </div>
 
@@ -1863,7 +1867,7 @@
             <div class="flex flex-wrap items-center justify-between gap-2">
               <h3 class="font-bold text-white flex items-center gap-2">
                 <i data-lucide="users" class="w-5 h-5 text-indigo-400"></i>
-                <span>إدارة المشتركين والباقات</span>
+                <span>إدارة المشتركين والباقات — الصفحة الكاملة في تبويب «إدارة الاشتراكات»</span>
               </h3>
               <button id="exportBackupBtn" class="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 text-xs font-bold border border-slate-700">
                 تصدير نسخة احتياطية (JSON)
@@ -1936,6 +1940,29 @@
       </section>
 
       <!-- TAB: DEDICATED INFLUENCER & SOCIAL MEDIA PROMO CODES PAGE -->
+      <section id="tab-subscriptions" class="tab-panel hidden space-y-5">
+        <div>
+          <h2 class="text-xl font-bold text-cyan-300">👥 إدارة الاشتراكات</h2>
+          <p class="text-sm text-slate-400">اسم كل مشترك وباقته وحالته من بيانات حقيقية، واضغط أي بطاقة لعرض التفاصيل الكاملة.</p>
+        </div>
+        <p id="subsOwnerCard" class="glass-card rounded-2xl p-4 text-sm text-amber-200 border-amber-500/40"></p>
+        <div class="flex flex-wrap gap-2">
+          <input id="subsSearch" placeholder="ابحث بالاسم أو البريد أو الجوال…" class="flex-1 min-w-[180px] rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-slate-100 text-sm">
+          <select id="subsTierFilter" class="rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-slate-100 text-sm">
+            <option value="all">كل الباقات</option><option value="free">المجانية</option>
+            <option value="basic">الأساسية</option><option value="silver">الفضية</option><option value="gold">الذهبية</option>
+          </select>
+          <select id="subsStatusFilter" class="rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-slate-100 text-sm">
+            <option value="all">كل الحالات</option><option value="active">نشط</option>
+            <option value="cancelled">ملغي التجديد</option><option value="pending">بانتظار اعتماد الدفع</option>
+            <option value="expired">منتهٍ</option><option value="free">مجانية</option><option value="archived">مؤرشف</option>
+          </select>
+          <button id="subsReloadBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-100 font-bold text-sm border border-slate-600">🔄 تحديث</button>
+        </div>
+        <p id="subsSummary" class="text-xs text-cyan-200 font-bold leading-6"></p>
+        <div id="subsList" class="space-y-3">جارٍ التحميل…</div>
+      </section>
+
       <section id="tab-promos" class="tab-panel hidden space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -2950,6 +2977,8 @@
           const lp=merged.userProfile||{};
           if(String(lp.email||'').toLowerCase()===window.NG_OWNER_EMAIL && lp.mobile==='0500000000')
             merged.userProfile={fullName:'',mobile:'',email:''};
+          merged.subscribers=(merged.subscribers||[]).filter(u=>String(u.email||'').toLowerCase()!==window.NG_OWNER_EMAIL&&!u.locked);
+          merged.financeTransactions=(merged.financeTransactions||[]).filter(t=>!(t.source==='payment'&&String(t.desc||'').includes(window.NG_OWNER_EMAIL)));
           if(merged.referral && merged.referral.code==='NG-HUSSEIN26')
             merged.referral={code:'',invitedCount:0,freeDaysEarned:0};
           return merged;
@@ -2973,7 +3002,9 @@
     async function ngLoadCloudState(u){
       try{ const doc=await firebase.firestore().collection('tenants').doc(u.uid).get();
         if(doc.exists&&doc.data().state){ const cloud=JSON.parse(doc.data().state);
-          Object.assign(state,cloud); state.userProfile=ngSanitizeProfile(cloud.userProfile,u); }
+          Object.assign(state,cloud); state.userProfile=ngSanitizeProfile(cloud.userProfile,u);
+          state.subscribers=(state.subscribers||[]).filter(x=>String(x.email||'').toLowerCase()!==window.NG_OWNER_EMAIL&&!x.locked);
+          state.financeTransactions=(state.financeTransactions||[]).filter(t=>!(t.source==='payment'&&String(t.desc||'').includes(window.NG_OWNER_EMAIL))); }
       }catch(e){ console.warn('load',e.code); showToast('تعذر تحميل بياناتك السحابية — تعمل الآن بنسخة هذا الجهاز.','لحظة من فضلك'); }
     }
 
@@ -3165,8 +3196,8 @@
       (function(){var u=firebase.auth().currentUser;var l=document.getElementById('currentUserLabel');
       if(l) l.textContent=u?(u.email===window.NG_OWNER_EMAIL?'حسين الشهيب — مالك النظام 👑':u.email):'زائر';
       var b=document.getElementById('logoutBtn'); if(b){b.classList.toggle('hidden',!u);b.classList.toggle('flex',!!u);}})();
-      document.getElementById('planBadgeText').textContent = isProvider ? 'مزود الخدمة — الذهبية' : tierInfo.name;
-      document.getElementById('planStatusTag').textContent = isProvider ? 'مجاني دائم' : (tier === 'free' ? 'محدود' : 'نشط');
+      document.getElementById('planBadgeText').textContent = isProvider ? '👑 مالك المنصة' : tierInfo.name;
+      document.getElementById('planStatusTag').textContent = isProvider ? 'وصول كامل' : (tier === 'free' ? 'محدود' : 'نشط');
       document.getElementById('planUserDisplay').textContent = isProvider ? 'حسين الشهيب — مالك النظام 👑' : ((firebase.auth().currentUser||{}).email||'زائر');
 
       // Max devices KPI
@@ -3211,6 +3242,7 @@
       setNavVis('expert', isProvider || !!tierFeatures.qos);
       setNavVis('manage-plans', isProvider);
       setNavVis('admin', isProvider);
+      setNavVis('subscriptions', isProvider);
       setNavVis('promos', isProvider);
       setNavVis('finance', isProvider);
 
@@ -4450,7 +4482,7 @@
       const marginPct = totalRev > 0 ? Math.round((netProfit / totalRev) * 100) : 0;
 
       // Estimate MRR from active non-provider subscribers
-      const activeSubs = (state.subscribers || []).filter(u => !u.archived && !u.locked);
+      const activeSubs = (state.subscribers || []).filter(u => !u.archived && !u.locked && String(u.email||'').toLowerCase()!==window.NG_OWNER_EMAIL);
       const mrr = activeSubs.reduce((s, u) => s + Number(state.pricing[u.tier]?.monthly || 0), 0);
 
       const kpiGrid = document.getElementById('financeKpiGrid');
@@ -6483,7 +6515,7 @@
         showToast(`تم إرسال الحملة الدعائية «${title}» بنجاح إلى ${matched.length} مشترك عبر (${channel}).`, 'تم إرسال الحملة');
       });
 
-      window.APP_VERSION='1.4.6';
+      window.APP_VERSION='1.4.7';
       document.querySelectorAll('[data-app-version]').forEach(el=>{el.textContent='v'+window.APP_VERSION;});
       ['regFullName','regMobile','regEmail','regPassword'].forEach(id=>{
         const el=document.getElementById(id); if(el) el.value=''; });
@@ -6577,6 +6609,7 @@
           if(!Array.isArray(state.financeTransactions)) state.financeTransactions=[];
           let added=0;
           snap.forEach(doc=>{ const d=doc.data();
+            if(String(d.email||'').toLowerCase()===window.NG_OWNER_EMAIL) return;
             if(state.financeTransactions.some(t=>t.ref===d.invoiceId&&t.type==='subscription')) return;
             state.financeTransactions.unshift({id:'FIN-'+String(d.invoiceId||doc.id).replace(/[^A-Za-z0-9]/g,''),ref:d.invoiceId||doc.id,
               date:(d.reviewedAt&&d.reviewedAt.toDate?d.reviewedAt.toDate():new Date()).toISOString().slice(0,10),
@@ -7153,7 +7186,8 @@
         }catch(e){}
         customers=[];
         tSnap.forEach(function(doc){var d=doc.data();
-          if((d.email||'')===OWNER)return;
+          var _prof={}; try{if(d.state)_prof=(JSON.parse(d.state).userProfile)||{};}catch(e){}
+          if(String(d.email||_prof.email||'').toLowerCase()===OWNER)return;
           var prof={};
           try{if(d.state){var st=JSON.parse(d.state);prof=st.userProfile||{};}}catch(e){}
           var pay=pays[doc.id];
@@ -7483,6 +7517,201 @@
       });
     }
     if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+  })();
+  </script>
+  <!-- Subscription management (v1.4.7): owner-only, real tenants/payments, owner never a customer -->
+  <div id="subDetailModal" class="hidden fixed inset-0 z-50 items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4" role="dialog" aria-modal="true">
+    <div class="w-full max-w-2xl max-h-[92vh] overflow-y-auto rounded-2xl bg-slate-900 border border-slate-700 p-5 space-y-3 text-right" dir="rtl">
+      <div class="flex items-center justify-between gap-3">
+        <h3 class="font-bold text-white text-lg" id="subDetailTitle">تفاصيل المشترك</h3>
+        <button type="button" id="subDetailCloseBtn" class="px-3 py-1 rounded-lg bg-slate-800 text-slate-200 font-bold" aria-label="إغلاق">×</button>
+      </div>
+      <div id="subDetailBody" class="space-y-3 text-sm"></div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var OWNER='halshuhiyb@gmail.com';
+    var TIERS={free:'المجانية',basic:'الأساسية',silver:'الفضية',gold:'الذهبية'};
+    var CYCLES={weekly:'أسبوعي',monthly:'شهري',yearly:'سنوي'};
+    var PAYST={pending:'قيد المراجعة',approved:'معتمد',rejected:'مرفوض',refunded:'مسترد',cancelled:'ملغي التجديد'};
+    var customers=[], ownerDoc=null, loaded=false;
+    function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+    function popup(msg,title){var o=document.getElementById('systemPopupOverlay');
+      if(o&&document.getElementById('toastMsg')){document.getElementById('popupTitle').textContent=title||'إدارة الاشتراكات';
+        document.getElementById('toastMsg').textContent=String(msg==null?'حدث خطأ غير متوقع، أعد المحاولة':msg).replace(/\bundefined\b/g,'خطأ غير معروف').replace(/\bnull\b/g,'—').replace(/\bNaN\b/g,'—');
+        o.classList.remove('hidden');o.classList.add('flex');} else alert(msg);}
+    function ts(v){if(!v)return null; if(v.toDate)return v.toDate().getTime(); var t=new Date(v).getTime(); return isNaN(t)?null:t;}
+    function fmt(t){return t?new Date(t).toLocaleDateString('ar-SA'):'—';}
+    function waNum(m){var d=String(m||'').replace(/\D/g,'');
+      if(d.indexOf('05')===0)d='966'+d.slice(1); else if(d.indexOf('5')===0&&d.length===9)d='966'+d;
+      return d.length>=11?d:'';}
+    function expiry(p){var b=ts(p.expiresAt);return b?b+(Number(p.extensionDays)||0)*86400000:null;}
+    function build(tenants,payments,refunds){
+      customers=[];ownerDoc=null;
+      var byUid={},rfByUid={};
+      payments.forEach(function(p){(byUid[p.uid]=byUid[p.uid]||[]).push(p);});
+      refunds.forEach(function(r){(rfByUid[r.uid]=rfByUid[r.uid]||[]).push(r);});
+      tenants.forEach(function(t){
+        var prof={}; try{if(t.state)prof=(JSON.parse(t.state).userProfile)||{};}catch(e){}
+        var email=String(t.email||prof.email||'').toLowerCase();
+        if(email===OWNER){ownerDoc=t;return;}
+        var pays=(byUid[t.id]||[]).slice().sort(function(a,b){return (ts(b.createdAt)||0)-(ts(a.createdAt)||0);});
+        var current=null;
+        pays.forEach(function(p){if(p.status!=='approved'&&p.status!=='cancelled')return;
+          if(!current||(expiry(p)||Infinity)>(expiry(current)||Infinity))current=p;});
+        var exp=current?expiry(current):null;
+        var active=!!current&&(!exp||exp>Date.now());
+        var pending=pays.filter(function(p){return p.status==='pending';});
+        var status=t.subscriptionArchived?'archived':active?(current.status==='cancelled'?'cancelled':'active')
+          :pending.length?'pending':current?'expired':'free';
+        customers.push({uid:t.id,name:t.fullName||prof.fullName||'',email:email,
+          mobile:t.mobile||prof.mobile||'',consent:t.marketingConsent===true,
+          archived:!!t.subscriptionArchived,createdAt:ts(t.createdAt),
+          tier:active?current.tier:'free',status:status,current:current,expiry:exp,
+          start:current?(ts(current.reviewedAt)||ts(current.createdAt)):null,
+          amount:current?Number(current.amount||0):(pending[0]?Number(pending[0].amount||0):0),
+          payments:pays,refunds:rfByUid[t.id]||[]});
+      });
+      customers.sort(function(a,b){return String(a.name||a.email).localeCompare(String(b.name||b.email),'ar');});
+    }
+    var STATUS={active:'نشط',cancelled:'نشط — ملغي التجديد',pending:'بانتظار اعتماد الدفع',expired:'منتهٍ',free:'مجانية',archived:'مؤرشف'};
+    function visible(){
+      var q=(document.getElementById('subsSearch').value||'').trim().toLowerCase();
+      var tier=document.getElementById('subsTierFilter').value;
+      var st=document.getElementById('subsStatusFilter').value;
+      return customers.filter(function(c){
+        if(tier!=='all'&&c.tier!==tier)return false;
+        if(st!=='all'&&c.status!==st)return false;
+        if(q&&[c.name,c.email,c.mobile].join(' ').toLowerCase().indexOf(q)<0)return false;
+        return true;});
+    }
+    function render(){
+      var list=document.getElementById('subsList');if(!list)return;
+      var sum=document.getElementById('subsSummary');
+      var act=customers.filter(function(c){return c.status==='active'||c.status==='cancelled';}).length;
+      var pend=customers.filter(function(c){return c.status==='pending';}).length;
+      sum.textContent='العملاء: '+customers.length+' • اشتراك مدفوع نشط: '+act+' • بانتظار اعتماد دفع: '+pend+
+        ' • مالك المنصة لا يُحسب ضمن العملاء ولا الإيرادات 👑';
+      var own=document.getElementById('subsOwnerCard');
+      own.textContent=ownerDoc?'👑 مالك المنصة: وصول كامل بلا اشتراك عميل، واشتراكه الخاص موسوم منفصلاً ولا يدخل عدّ العملاء أو الإيرادات.'
+        :'👑 مالك المنصة: وصول كامل بلا اشتراك عميل.';
+      var rows=visible();list.innerHTML='';
+      if(!rows.length){list.appendChild(el('p','text-slate-400 p-3',
+        customers.length?'لا مشتركون مطابقون للبحث أو التصفية.':'لا مشتركون مسجلون بعد 🌿 ستظهر هنا حسابات العملاء الحقيقية فور تسجيلهم.'));return;}
+      rows.forEach(function(c){
+        var card=el('button','w-full text-right p-4 rounded-2xl bg-slate-900 border border-slate-700 hover:border-cyan-500/60 transition space-y-1');
+        card.type='button';
+        var head=el('div','flex flex-wrap items-center justify-between gap-2');
+        head.appendChild(el('span','font-bold text-white',c.name||'مشترك دون اسم'));
+        head.appendChild(el('span','px-2.5 py-0.5 rounded-full text-xs font-bold '+(c.status==='active'?'bg-emerald-500/20 text-emerald-300':c.status==='pending'?'bg-amber-500/20 text-amber-300':'bg-slate-700/60 text-slate-300'),
+          (TIERS[c.tier]||c.tier)+' • '+STATUS[c.status]));
+        card.appendChild(head);
+        var meta=el('div','text-xs text-slate-400');meta.dir='ltr';meta.style.textAlign='right';
+        meta.textContent=[c.email||'دون بريد',c.mobile||'دون جوال'].join(' • ');card.appendChild(meta);
+        card.appendChild(el('div','text-xs text-slate-300',
+          'البدء: '+fmt(c.start)+' • الانتهاء: '+(c.current&&!c.expiry?'دون تاريخ مسجل':fmt(c.expiry))+
+          ' • المبلغ: '+c.amount+' ر.س • طلبات الدفع: '+c.payments.length+' — اضغط للتفاصيل'));
+        card.onclick=function(){openDetail(c);};
+        list.appendChild(card);});
+    }
+    function line(parent,label,value){var p=el('p','text-slate-300');
+      p.appendChild(el('b','text-slate-100',label+': '));p.appendChild(document.createTextNode(value));parent.appendChild(p);}
+    function openDetail(c){
+      var modal=document.getElementById('subDetailModal'),body=document.getElementById('subDetailBody');
+      document.getElementById('subDetailTitle').textContent='👤 '+(c.name||'مشترك');
+      body.innerHTML='';
+      line(body,'البريد',c.email||'—');line(body,'الجوال',c.mobile||'—');
+      line(body,'الباقة',(TIERS[c.tier]||c.tier)+(c.current?' • دورة '+(CYCLES[c.current.cycle]||c.current.cycle||'—'):''));
+      line(body,'الحالة',STATUS[c.status]);
+      line(body,'بدء الاشتراك',fmt(c.start));
+      line(body,'الانتهاء',c.current&&!c.expiry?'معتمد سابقاً دون تاريخ انتهاء مسجل':fmt(c.expiry)+
+        (c.expiry?' (متبقي '+Math.max(0,Math.ceil((c.expiry-Date.now())/86400000))+' يوم)':''));
+      line(body,'المبلغ',c.amount+' ر.س (دون ضريبة)');
+      line(body,'الموافقة التسويقية',c.consent?'✓ موافق على الترويج':'✕ غير موافق على الترويج');
+      line(body,'تاريخ التسجيل',fmt(c.createdAt));
+      body.appendChild(el('h4','font-bold text-white pt-2','💳 سجل طلبات الدفع'));
+      if(!c.payments.length)body.appendChild(el('p','text-slate-400','لا طلبات دفع بعد.'));
+      c.payments.forEach(function(p){body.appendChild(el('p','text-xs text-slate-300 p-2 rounded-lg bg-slate-950 border border-slate-800',
+        (p.invoiceId||'')+' • '+(p.tierName||TIERS[p.tier]||p.tier||'')+' • '+(CYCLES[p.cycle]||'')+' • '+Number(p.amount||0)+
+        ' ر.س • '+(PAYST[p.status]||p.status)+' • '+fmt(ts(p.createdAt))+
+        (p.note?' • ملاحظة: '+p.note:'')));});
+      body.appendChild(el('h4','font-bold text-white pt-2','↩️ طلبات الاسترداد والتعويض والإلغاء'));
+      if(!c.refunds.length)body.appendChild(el('p','text-slate-400','لا طلبات مالية.'));
+      c.refunds.forEach(function(r){body.appendChild(el('p','text-xs text-slate-300 p-2 rounded-lg bg-slate-950 border border-slate-800',
+        ({refund:'استرداد',compensation:'تعويض',cancel:'إلغاء'}[r.type]||r.type)+' • '+Number(r.amount||0)+' ر.س • '+
+        (r.status||'')+' • '+fmt(ts(r.createdAt))+(r.note?' • '+r.note:'')));});
+      var actions=el('div','flex flex-wrap gap-2 pt-2');
+      function act(label,cls,fn,disabled){var b=el('button','px-4 py-2 rounded-xl font-bold text-sm '+cls,label);
+        b.type='button';b.disabled=!!disabled;if(disabled)b.classList.add('opacity-50');b.onclick=fn;actions.appendChild(b);return b;}
+      act('✉️ مراسلة بالبريد','bg-cyan-500 text-slate-950',function(){
+        if(!c.email){popup('لا بريد مسجل لهذا المشترك 🌿','لحظة من فضلك');return;}
+        location.href='mailto:'+encodeURIComponent(c.email)+'?subject='+encodeURIComponent('رسالة من حِصن الشبكة');});
+      act('واتساب','bg-emerald-600 text-white',function(){
+        var n=waNum(c.mobile);if(!n){popup('لا رقم جوال صالح لواتساب لهذا المشترك 🌿','لحظة من فضلك');return;}
+        window.open('https://wa.me/'+n+'?text='+encodeURIComponent('مرحباً '+(c.name||'')+' 🌿 من حِصن الشبكة'),' _blank'.trim(),'noopener');});
+      act('🎁 تمديد تعويضي موثق','bg-amber-500 text-slate-950',async function(){
+        if(!c.current){popup('لا اشتراك معتمد لتمديده؛ التمديد يكون على طلب دفع معتمد 🌿','لحظة من فضلك');return;}
+        var days=parseInt(prompt('أيام التمديد التعويضي:','7'),10);
+        if(!days||days<1||days>365){popup('أدخل عدد أيام صحيحاً بين 1 و365','لحظة من فضلك');return;}
+        var reason=prompt('سبب التمديد (يُوثق في سجل التدقيق):','تعويض من مالك المنصة');
+        if(reason===null)return;
+        try{
+          var ref=firebase.firestore().collection('payments').doc(c.current.id);
+          var fresh=await ref.get();var cur=Number(fresh.data().extensionDays)||0;
+          await ref.update({extensionDays:cur+days});
+          var u=firebase.auth().currentUser;
+          await firebase.firestore().collection('financeAudit').add({uid:u.uid,email:u.email,
+            action:'compensation_extension_'+days+'d',ref:String(c.current.invoiceId||c.current.id),
+            amount:0,at:firebase.firestore.FieldValue.serverTimestamp()}).catch(function(){});
+          popup('مُدّد اشتراك '+(c.name||c.email)+' '+days+' يوم تعويضاً ووُثّق في سجل التدقيق ✓','تم التمديد');
+          closeDetail();load();
+        }catch(e){popup('تعذر التمديد: '+ngErr(e),'لحظة من فضلك');}
+      },!c.current);
+      act(c.archived?'استعادة من الأرشيف':'أرشفة المشترك','bg-slate-800 text-slate-100 border border-slate-600',async function(){
+        try{
+          await firebase.firestore().collection('tenants').doc(c.uid).set(
+            {subscriptionArchived:!c.archived,subscriptionArchivedAt:firebase.firestore.FieldValue.serverTimestamp(),
+             subscriptionArchivedBy:firebase.auth().currentUser.email},{merge:true});
+          popup(c.archived?'استُعيد المشترك من الأرشيف ✓':'أُرشف المشترك دون حذف؛ بياناته محفوظة وقابلة للاستعادة ✓','إدارة الاشتراكات');
+          closeDetail();load();
+        }catch(e){popup('تعذر تغيير الأرشفة: '+ngErr(e),'لحظة من فضلك');}
+      });
+      body.appendChild(actions);
+      modal.classList.remove('hidden');modal.classList.add('flex');
+    }
+    function closeDetail(){var m=document.getElementById('subDetailModal');
+      m.classList.add('hidden');m.classList.remove('flex');}
+    async function load(){
+      var list=document.getElementById('subsList');if(!list)return;
+      list.textContent='جارٍ تحميل المشتركين…';
+      try{
+        var tSnap=await firebase.firestore().collection('tenants').limit(500).get();
+        var tenants=[];tSnap.forEach(function(d){var x=d.data();x.id=d.id;tenants.push(x);});
+        var payments=[],refunds=[];
+        try{var pSnap=await firebase.firestore().collection('payments').get();
+          pSnap.forEach(function(d){var x=d.data();x.id=d.id;payments.push(x);});}catch(e){}
+        try{var rSnap=await firebase.firestore().collection('refundRequests').get();
+          rSnap.forEach(function(d){var x=d.data();x.id=d.id;refunds.push(x);});}catch(e){}
+        build(tenants,payments,refunds);loaded=true;render();
+      }catch(e){list.textContent='تعذر تحميل المشتركين: '+ngErr(e);}
+    }
+    function watch(){
+      if(!(window.firebase&&firebase.auth)){setTimeout(watch,500);return;}
+      document.getElementById('subDetailCloseBtn').onclick=closeDetail;
+      document.getElementById('subDetailModal').addEventListener('click',function(e){if(e.target.id==='subDetailModal')closeDetail();});
+      document.addEventListener('keydown',function(e){if(e.key==='Escape')closeDetail();});
+      ['subsSearch','subsTierFilter','subsStatusFilter'].forEach(function(id){
+        var n=document.getElementById(id);if(n)n.addEventListener('input',function(){if(loaded)render();});});
+      var reload=document.getElementById('subsReloadBtn');if(reload)reload.onclick=load;
+      firebase.auth().onAuthStateChanged(function(u){
+        var nav=document.querySelector('.nav-item[data-tab="subscriptions"]');
+        var isOwner=!!u&&u.email===OWNER;
+        if(nav)nav.classList.toggle('hidden',!isOwner);
+        if(isOwner)load();
+      });
+    }
+    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',watch);else watch();
   })();
   </script>
 </body>
