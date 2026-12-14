@@ -244,7 +244,9 @@ service cloud.firestore {
           && request.resource.data.scan is string
           && request.resource.data.scan.size() >= 10
           && request.resource.data.scan.size() <= 60000
-          && request.resource.data.completedAt == request.time)
+          && request.resource.data.completedAt is timestamp
+          && request.resource.data.completedAt <= request.time + duration.value(5, 'm')
+          && request.resource.data.completedAt >= resource.data.createdAt)
         // صاحب الحساب يوسمه مستهلكاً بعد الدمج
         || (signedIn() && resource.data.uid == request.auth.uid
           && resource.data.status == 'done'

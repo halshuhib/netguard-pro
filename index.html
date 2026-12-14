@@ -1017,7 +1017,7 @@
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <button type="button" id="ngAssistantLinkBtn" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm">🔗 اربط شبكتي تلقائياً</button>
-            <a href="https://halshuhib.github.io/netguard-pro/?v=161" target="_blank" rel="noopener" class="px-4 py-2 rounded-xl bg-slate-800 border border-cyan-500/50 text-cyan-200 font-bold text-sm">🌐 افتح المنصة (رابط احتياطي)</a>
+            <a href="https://halshuhib.github.io/netguard-pro/?v=162" target="_blank" rel="noopener" class="px-4 py-2 rounded-xl bg-slate-800 border border-cyan-500/50 text-cyan-200 font-bold text-sm">🌐 افتح المنصة (رابط احتياطي)</a>
             <label class="px-4 py-2 rounded-xl bg-slate-800 border border-slate-600 text-slate-100 font-bold text-sm cursor-pointer">📥 استيراد يدوي (احتياطي)
               <input type="file" id="ngAssistantImport" accept=".json,application/json" class="hidden" />
             </label>
@@ -7248,7 +7248,7 @@
         showToast(`تم إرسال الحملة الدعائية «${title}» بنجاح إلى ${matched.length} مشترك عبر (${channel}).`, 'تم إرسال الحملة');
       });
 
-      window.APP_VERSION='1.6.1';
+      window.APP_VERSION='1.6.2';
       document.querySelectorAll('[data-app-version]').forEach(el=>{el.textContent='v'+window.APP_VERSION;});
       // حقل كود الخصم فارغ دائماً رغم ملء المتصفح التلقائي
       (function(){ var touched=new WeakSet();
@@ -10319,6 +10319,55 @@
         }
       },function(){});
     }
+
+    // v1.6.2 reliable fallback: assistant opens platform with compressed
+    // scan in URL fragment (#scan=gzip-base64url). Fragment never reaches
+    // any server; signed-in account merges it automatically, then clears it.
+    async function ngDecodeScan(enc){
+      var b64=enc.replace(/-/g,'+').replace(/_/g,'/');
+      while(b64.length%4)b64+='=';
+      var bin=atob(b64),bytes=new Uint8Array(bin.length);
+      for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+      try{
+        var ds=new DecompressionStream('gzip');
+        var txt=await new Response(new Blob([bytes]).stream().pipeThrough(ds)).text();
+        return JSON.parse(txt);
+      }catch(e){ return JSON.parse(new TextDecoder().decode(bytes)); }
+    }
+    var ngPendingScan=null,ngScanMerged=false;
+    function ngTryMergePendingScan(){
+      if(!ngPendingScan||ngScanMerged)return;
+      var u=(window.firebase&&firebase.auth)?firebase.auth().currentUser:null;
+      if(!u)return;
+      ngScanMerged=true;
+      var data=ngPendingScan;ngPendingScan=null;
+      try{sessionStorage.removeItem('ngPendingScan');}catch(e){}
+      var r=mergeScan(data);
+      ngLinkStatus('✅ <strong>وصلت شبكتك «'+String(data.ssid||'').replace(/[<>&"]/g,'')+'» إلى حسابك تلقائياً 🌿</strong><br>'+r.added+' جهاز جديد و'+r.updated+' محدّث — تجدها الآن في تبويب إدارة الأجهزة.');
+      showToast('وصلت شبكتك «'+(data.ssid||'')+'» إلى حسابك تلقائياً 🌿 أجهزتك الآن في تبويب إدارة الأجهزة.','تم الربط ✓');
+    }
+    function ngCaptureFragmentScan(){
+      var m=(location.hash||'').match(/[#&]scan=([A-Za-z0-9_-]+)/);
+      if(m){
+        try{sessionStorage.setItem('ngPendingScan',m[1]);}catch(e){}
+        try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}
+      }
+      var enc=null;
+      try{enc=sessionStorage.getItem('ngPendingScan');}catch(e){}
+      if(!enc)return;
+      ngDecodeScan(enc).then(function(data){
+        if(data&&data.format==='hisn-assistant'&&Array.isArray(data.devices)){
+          ngPendingScan=data;
+          var u=(window.firebase&&firebase.auth)?firebase.auth().currentUser:null;
+          if(u)ngTryMergePendingScan();
+          else{
+            ngLinkStatus('🌿 وصل فحص شبكتك «'+String(data.ssid||'').replace(/[<>&"]/g,'')+'». سجّل دخولك وستظهر أجهزتك في حسابك تلقائياً.');
+            showToast('وصل فحص شبكتك 🌿 سجّل دخولك وستظهر أجهزتك تلقائياً.','خطوة واحدة');
+            if(window.firebase&&firebase.auth)firebase.auth().onAuthStateChanged(function(u2){if(u2)ngTryMergePendingScan();});
+          }
+        }
+      }).catch(function(){ try{sessionStorage.removeItem('ngPendingScan');}catch(e){} });
+    }
     function wireLink(){
       var btn=document.getElementById('ngAssistantLinkBtn');
       if(!btn||btn.dataset.wired)return;btn.dataset.wired='1';
@@ -10351,7 +10400,7 @@
             createdAt:firebase.firestore.FieldValue.serverTimestamp(),
             expiresAt:firebase.firestore.Timestamp.fromDate(expires)
           });
-          var resp=await fetch('assistant/hisn-assistant.bat?v=161',{cache:'no-store'});
+          var resp=await fetch('assistant/hisn-assistant.bat?v=162',{cache:'no-store'});
           if(!resp.ok)throw new Error('download-template');
           var tpl=await resp.text();
           if(tpl.indexOf('__HISN_LINK_CODE__')<0)throw new Error('download-template');
@@ -10370,7 +10419,7 @@
         }finally{btn.disabled=false;btn.textContent=oldLabel;}
       });
     }
-    function init(){wireGuide();wireImport();wireLink();}
+    function init(){wireGuide();wireImport();wireLink();ngCaptureFragmentScan();}
     if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
   })();
   </script>
