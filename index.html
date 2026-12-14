@@ -3214,7 +3214,8 @@
         address: 'المنطقة الشرقية، المملكة العربية السعودية',
         phase: 'phase1'
       },
-      financeTransactions: []
+      financeTransactions: [],
+      seenNotices: []
     };
 
     let state = loadState(); state.currentAccount='free';
@@ -3249,14 +3250,31 @@
         if(n)n.value=w.name||''; if(m)m.value=w.mobile||''; }
       return !!(d.bankName||d.iban||(d.wallets||[]).some(w=>w.name&&w.mobile));
     }
+    // v1.6.9: إشعارات الرفض/الاعتماد والطلبات المالية تُعرض مرة واحدة فقط؛
+    // تُوسم مقروءة في حالة حساب المشترك (تُزامن سحابياً) دون حذف الطلب من سجله.
+    function ngShowNoticesOnce(list){
+      if(!Array.isArray(state.seenNotices)) state.seenNotices=[];
+      const fresh=(list||[]).filter(n=>n&&n.key&&!state.seenNotices.includes(n.key));
+      if(!fresh.length) return 0;
+      fresh.forEach(n=>state.seenNotices.push(n.key));
+      state.seenNotices=state.seenNotices.slice(-200);
+      if(fresh.length===1) showToast(fresh[0].msg,fresh[0].title);
+      else showToast(fresh.map(n=>'• '+n.msg).join('\n'),'تنبيهات حسابك');
+      saveState();
+      return fresh.length;
+    }
+    window.ngShowNoticesOnce=ngShowNoticesOnce;
     firebase.auth().onAuthStateChanged(async u=>{ if(u){ await ngLoadCloudState(u);
       try{ await ngLoadPaymentSettings(u); }catch(e){ showToast('تعذر جلب حسابات الاستلام: '+ngErr(e),'لحظة من فضلك'); }
       try{ const mine=await firebase.firestore().collection('payments').where('uid','==',u.uid).get();
-        const docs=[]; mine.forEach(doc=>{ docs.push(doc); const d=doc.data();
-          if(d.status==='rejected'&&d.note) showToast('رُفض طلب دفع سابق: '+d.note,'طلب دفع مرفوض');
-          if(d.status==='refunded') showToast('تم استرداد اشتراكك وتحويل المبلغ لحسابك 🌿','استرداد'); });
+        const docs=[]; const notices=[];
+        mine.forEach(doc=>{ docs.push(doc); const d=doc.data();
+          if(d.status==='rejected'&&d.note) notices.push({key:'pay:'+doc.id+':rejected:'+String(d.note).slice(0,120),msg:'رُفض طلب دفع سابق: '+d.note,title:'طلب دفع مرفوض'});
+          if(d.status==='approved') notices.push({key:'pay:'+doc.id+':approved',msg:'اعتُمد طلب دفعك'+(d.invoiceId?' ('+d.invoiceId+')':'')+' وفُعّلت باقتك 🌿',title:'تم اعتماد الدفع'});
+          if(d.status==='refunded') notices.push({key:'pay:'+doc.id+':refunded',msg:'تم استرداد اشتراكك وتحويل المبلغ لحسابك 🌿',title:'استرداد'}); });
         try{ const rr=await firebase.firestore().collection('refundRequests').where('uid','==',u.uid).get();
-          rr.forEach(doc=>{ const d=doc.data(); if(d.note&&(d.status==='rejected'||d.status==='compensated'||d.status==='cancelled'||d.status==='refunded')) showToast(d.note,'طلبك المالي'); }); }catch(e){}
+          rr.forEach(doc=>{ const d=doc.data(); if(d.note&&(d.status==='rejected'||d.status==='compensated'||d.status==='cancelled'||d.status==='refunded')) notices.push({key:'fin:'+doc.id+':'+d.status+':'+String(d.note).slice(0,120),msg:d.note,title:'طلبك المالي'}); }); }catch(e){}
+        ngShowNoticesOnce(notices);
         if(u.email!==window.NG_OWNER_EMAIL&&typeof ngSubState==='function'){ const sub=ngSubState(docs);
           try{ const td=await firebase.firestore().collection('tenants').doc(u.uid).get();
             const g=td.exists?td.data().giftSubscription:null;
@@ -3265,13 +3283,13 @@
               sub.tier=g.tier;sub.active=true;sub.expiresAt=gExp;sub.legacy=false;
               sub.daysLeft=Math.ceil((gExp-Date.now())/86400000);sub.gift=g;
               window.__ngGift=g;
-              showToast('🎁 مُنحت ترقية هدية إلى '+(state.pricing[g.tier]?.name||g.tier)+' حتى '+new Date(gExp).toLocaleDateString('ar-SA')+' — '+(g.reasonLabel||'هدية من مالك المنصة')+' 🌿','ترقية هدية');
+              ngShowNoticesOnce([{key:'gift:'+(g.id||(g.tier+':'+g.expiresAt)),msg:'🎁 مُنحت ترقية هدية إلى '+(state.pricing[g.tier]?.name||g.tier)+' حتى '+new Date(gExp).toLocaleDateString('ar-SA')+' — '+(g.reasonLabel||'هدية من مالك المنصة')+' 🌿',title:'ترقية هدية'}]);
             } else window.__ngGift=null;
           }catch(e){ window.__ngGift=null; }
           window.__ngSub=sub;
           window.__ngApprovedTier=sub.active?sub.tier:null; state.currentAccount=sub.active?sub.tier:'free';
           if(sub.active&&sub.daysLeft!==null&&sub.daysLeft<=7) showToast('اشتراكك ينتهي خلال '+sub.daysLeft+' يوم، جدّد من لوحتك ليمتد دون انقطاع 🌿','قرب الانتهاء');
-          if(!sub.active&&sub.paymentId) showToast('انتهى اشتراكك المدفوع؛ بياناتك محفوظة ويمكنك التجديد 🌿','انتهى الاشتراك');
+          if(!sub.active&&sub.paymentId) ngShowNoticesOnce([{key:'expired:'+sub.paymentId,msg:'انتهى اشتراكك المدفوع؛ بياناتك محفوظة ويمكنك التجديد 🌿',title:'انتهى الاشتراك'}]);
           if(typeof ngRenderSubBox==='function') ngRenderSubBox(sub); }
       }catch(e){ showToast('تعذر جلب حالة اشتراكك: '+ngErr(e),'لحظة من فضلك'); }
       if(u.email!==window.NG_OWNER_EMAIL){ try{ await firebase.firestore().collection('tenants').doc(u.uid)
@@ -7319,7 +7337,7 @@
         showToast(`تم إرسال الحملة الدعائية «${title}» بنجاح إلى ${matched.length} مشترك عبر (${channel}).`, 'تم إرسال الحملة');
       });
 
-      window.APP_VERSION='1.6.8';
+      window.APP_VERSION='1.6.9';
       document.querySelectorAll('[data-app-version]').forEach(el=>{el.textContent='v'+window.APP_VERSION;});
       // حقل كود الخصم فارغ دائماً رغم ملء المتصفح التلقائي
       (function(){ var touched=new WeakSet();
