@@ -1767,7 +1767,7 @@
         <div id="adminWorkspace" class="space-y-6">
           <div class="glass-card rounded-2xl p-5 space-y-4 border-emerald-500/40">
             <h3 class="font-bold text-white text-lg">🏦 حسابات استلام التحويل — بنكية ومحافظ رقمية</h3>
-            <p class="text-sm text-slate-400">تظهر للمشترك في فاتورته ليحوّل إليها ويرفق تأكيد التحويل، ولا يُفعَّل اشتراكه إلا بعد تأكدك من الاستلام.</p>
+            <p class="text-sm text-slate-400">تظهر للمشترك في فاتورته ليحوّل إليها، وإرفاق الوصل اختياري: يكفي أن يرسل إثبات التحويل لواتساب المنصة أو يصلك إشعار التحويل، ولا يُفعَّل اشتراكه إلا بعد تأكدك من الاستلام.</p>
             <div class="grid sm:grid-cols-3 gap-2">
               <input id="setBankName" placeholder="اسم البنك" class="px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white">
               <input id="setAccountName" placeholder="اسم صاحب الحساب" class="px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white">
@@ -1782,6 +1782,8 @@
               <input id="setWallet3Name" placeholder="اسم المحفظة ٣" class="px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white">
               <input id="setWallet3Mobile" placeholder="رقم جوال المحفظة ٣" dir="ltr" class="px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white">
             </div>
+            <p class="font-bold text-emerald-300">💬 واتساب المنصة (يظهر للمشترك في فاتورته ليرسل إثبات التحويل)</p>
+            <input id="setPlatformWhatsapp" placeholder="رقم واتساب المنصة 05xxxxxxxx" dir="ltr" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white">
             <button id="savePaymentSettingsBtn" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold">حفظ حسابات الاستلام</button>
           </div>
           <!-- Paid Ad Banner Manager -->
@@ -1947,7 +1949,7 @@
         </div>
         <p id="subsOwnerCard" class="glass-card rounded-2xl p-4 text-sm text-amber-200 border-amber-500/40"></p>
         <div class="flex flex-wrap gap-2">
-          <input id="subsSearch" placeholder="ابحث بالاسم أو البريد أو الجوال…" class="flex-1 min-w-[180px] rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-slate-100 text-sm">
+          <input id="subsSearch" placeholder="ابحث بالاسم أو البريد أو الجوال أو رقم الاشتراك…" class="flex-1 min-w-[180px] rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-slate-100 text-sm">
           <select id="subsTierFilter" class="rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-slate-100 text-sm">
             <option value="all">كل الباقات</option><option value="free">المجانية</option>
             <option value="basic">الأساسية</option><option value="silver">الفضية</option><option value="gold">الذهبية</option>
@@ -2515,15 +2517,20 @@
         <p>اسم الحساب: <b id="payAccountName">—</b></p>
         <p class="flex items-center gap-2">الآيبان: <b id="payIban" dir="ltr" class="font-mono">—</b>
           <button type="button" id="copyIbanBtn" class="px-2 py-1 rounded-lg bg-cyan-500/20 text-cyan-300 text-xs font-bold">نسخ</button></p>
-        <div id="payWallets" class="space-y-1"></div><p class="text-slate-400 text-xs">أو حوّل لأي محفظة رقمية أعلاه برقم الجوال. اكتب رقم الفاتورة في ملاحظة التحويل، ثم أرفق صورة تأكيد التحويل أدناه. يُفعَّل اشتراكك بعد تأكدنا من استلام المبلغ.</p>
+        <div id="payWallets" class="space-y-1"></div>
+        <p id="payWhatsappRow" class="hidden">💬 واتساب المنصة: <b id="payWhatsappNum" dir="ltr" class="font-mono">—</b></p>
+        <p class="text-slate-400 text-xs">أو حوّل لأي محفظة رقمية أعلاه برقم الجوال. اكتب رقم الفاتورة في ملاحظة التحويل. إرفاق صورة الوصل اختياري: يكفي إرسال إثبات التحويل لواتساب المنصة، أو سيصلنا إشعار التحويل. يُفعَّل اشتراكك بعد تأكدنا من استلام المبلغ.</p>
       </div>
       <div>
-        <label class="block text-xs text-slate-400 font-bold mb-1">صورة تأكيد التحويل (إلزامية)</label>
+        <label class="block text-xs text-slate-400 font-bold mb-1">صورة تأكيد التحويل (اختيارية — أو أرسلها واتساب المنصة)</label>
         <input id="receiptFile" type="file" accept="image/*" class="w-full text-sm text-slate-300" />
         <img id="receiptPreview" class="hidden mt-2 rounded-xl max-h-40 mx-auto" alt="معاينة تأكيد التحويل" />
       </div>
+      <button id="checkoutWhatsappBtn" type="button" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm">
+        💬 إرسال إثبات التحويل واتساب المنصة
+      </button>
       <button id="confirmCheckoutBtn" type="button" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm">
-        إرسال تأكيد التحويل للمراجعة
+        إرسال الطلب للمراجعة
       </button>
       <p class="text-xs text-slate-400 text-center">حالة طلبك ستظهر «قيد المراجعة» حتى اعتماد التفعيل، وتصلك ملاحظة عند الرفض لتصحيحها.</p>
     </div>
@@ -2876,7 +2883,13 @@
         cp.className='px-2 py-1 rounded-lg bg-cyan-500/20 text-cyan-300 text-xs font-bold'; cp.textContent='نسخ الرقم';
         cp.onclick=()=>{navigator.clipboard?.writeText(w.mobile);showToast('نُسخ رقم المحفظة 🌿');};
         row.appendChild(cp); wl.appendChild(row); }); }
+      const waRow=document.getElementById('payWhatsappRow');
+      if(waRow){ const num=String(d.whatsapp||'').trim();
+        waRow.classList.toggle('hidden',!num);
+        const wn=document.getElementById('payWhatsappNum'); if(wn) wn.textContent=num||'—'; }
       const isOwner=!!u&&u.email===window.NG_OWNER_EMAIL;
+      const waSet=document.getElementById('setPlatformWhatsapp');
+      if(waSet) waSet.value=isOwner?(d.whatsapp||''):'';
       ['setBankName','setAccountName','setIban'].forEach((id,i)=>{
         const el=document.getElementById(id); if(el) el.value=isOwner?([d.bankName,d.accountName,d.iban][i]||''):''; });
       for(let i=0;i<3;i++){ const w=isOwner?((d.wallets||[])[i]||{}):{};
@@ -2899,6 +2912,8 @@
           if(!sub.active&&sub.paymentId) showToast('انتهى اشتراكك المدفوع؛ بياناتك محفوظة ويمكنك التجديد 🌿','انتهى الاشتراك');
           if(typeof ngRenderSubBox==='function') ngRenderSubBox(sub); }
       }catch(e){ showToast('تعذر جلب حالة اشتراكك: '+ngErr(e),'لحظة من فضلك'); }
+      if(u.email!==window.NG_OWNER_EMAIL){ try{ await firebase.firestore().collection('tenants').doc(u.uid)
+        .set({subscriptionNo:ngSubscriptionNo(u.uid)},{merge:true}); }catch(e){} }
       if(u.email===window.NG_OWNER_EMAIL){ state.currentAccount='provider';
         try{ await ngRenderPendingPayments(); }catch(e){ console.warn('pending payments',e&&e.code); }
         try{ await ngRenderRefundRequests(); }catch(e){ console.warn('refund requests',e&&e.code); }
@@ -3018,6 +3033,24 @@
       return 'حدث خطأ غير متوقع، أعد المحاولة';
     }
     window.ngErr=ngErr;
+    // Stable unique subscription number per subscriber (v1.4.9): derived deterministically
+    // from the account uid, so it never changes on upgrade/renewal and existing
+    // subscribers get theirs at first display without any data migration.
+    function ngSubscriptionNo(uid){
+      const str=String(uid||''); if(!str) return '';
+      let h1=0x811c9dc5,h2=0x01000193^0x9e3779b9;
+      for(let i=0;i<str.length;i++){ const c=str.charCodeAt(i);
+        h1=Math.imul(h1^c,0x01000193)>>>0;
+        h2=Math.imul(h2^(c+((h2<<5)>>>0)),0x85ebca6b)>>>0; }
+      const part=h=>h.toString(36).toUpperCase().padStart(7,'0').slice(-5);
+      return 'HS-'+part(h1)+'-'+part(h2);
+    }
+    window.ngSubscriptionNo=ngSubscriptionNo;
+    function ngCopySubNo(no){ if(!no) return;
+      (navigator.clipboard?navigator.clipboard.writeText(no):Promise.reject())
+        .then(()=>showToast('نُسخ رقم اشتراكك '+no+' 🌿','رقم الاشتراك'))
+        .catch(()=>showToast('رقم اشتراكك: '+no,'رقم الاشتراك')); }
+    window.ngCopySubNo=ngCopySubNo;
     function showToast(msg, title = 'إشعار النظام') {
       const overlay = document.getElementById('systemPopupOverlay');
       document.getElementById('popupTitle').textContent = title;
@@ -4135,6 +4168,8 @@
       if (tierKey === 'free' || !(p.price > 0)) {
         showToast('الباقة المجانية مفعّلة دون فاتورة أو تحويل 🌿','باقتك الحالية ✓'); return false; }
       pendingCheckoutTier = tierKey;
+      window.__ngPendingInvoiceId='INV-'+new Date().getFullYear()+'-'+Date.now().toString(36).toUpperCase();
+      window.__ngPendingSubNo=ngSubscriptionNo(u.uid);
       const promo = getActivePromo();
       const discountAmt = (promoAppliesToTier(promo, tierKey) && p.price > 0) ? Math.round(p.price * promo.discountPct / 100) : 0;
       const subTotal = Math.max(0, p.price - discountAmt);
@@ -4148,6 +4183,8 @@
 
       document.getElementById('checkoutSummary').innerHTML = `
         <div class="flex justify-between"><span class="text-slate-400">الباقة:</span><strong class="text-white">${info.name}</strong></div>
+        <div class="flex justify-between items-center"><span class="text-slate-400">رقم اشتراكك:</span><span class="flex items-center gap-2"><strong class="text-cyan-300 font-mono" dir="ltr">${window.__ngPendingSubNo}</strong><button type="button" onclick="ngCopySubNo('${window.__ngPendingSubNo}')" class="px-2 py-1 rounded-lg bg-cyan-500/20 text-cyan-300 text-xs font-bold">نسخ</button></span></div>
+        <div class="flex justify-between"><span class="text-slate-400">رقم الفاتورة:</span><strong class="text-slate-200 font-mono" dir="ltr">${window.__ngPendingInvoiceId}</strong></div>
         <div class="flex justify-between"><span class="text-slate-400">دورة الاشتراك:</span><strong class="text-cyan-400">${cycleName}</strong></div>
         <div class="flex justify-between"><span class="text-slate-400">السعر الأساسي:</span><span class="text-slate-200">${p.price} ر.س</span></div>
         ${discountAmt > 0 ? `<div class="flex justify-between"><span class="text-emerald-400">خصم الكوبون (${promo.code} — ${promo.discountPct}%):</span><strong class="text-emerald-400">-${discountAmt} ر.س</strong></div>` : ''}
@@ -4456,6 +4493,7 @@
         <div class="flex justify-between"><span>السجل التجاري (CR):</span><strong class="font-mono">${tax.crNumber || '—'}</strong></div>
         <div class="flex justify-between"><span>العنوان الوطني:</span><span>${tax.address || '—'}</span></div>
         <div class="flex justify-between"><span>رقم الفاتورة والتاريخ:</span><strong class="font-mono">${inv.id} • ${isoTime}</strong></div>
+        <div class="flex justify-between"><span>رقم الاشتراك:</span><strong class="font-mono" dir="ltr">${inv.subscriptionNo || (firebase.auth().currentUser ? ngSubscriptionNo(firebase.auth().currentUser.uid) : '—')}</strong></div>
       `;
 
       document.getElementById('zatcaInvItemsBody').innerHTML = `
@@ -5813,9 +5851,24 @@
         const img=new Image(); img.onload=()=>{ const c=document.createElement('canvas');
           const sc=Math.min(1,900/img.width); c.width=img.width*sc; c.height=img.height*sc;
           c.getContext('2d').drawImage(img,0,0,c.width,c.height);
-          ngReceiptData=c.toDataURL('image/jpeg',0.72);
+          ngReceiptData=c.toDataURL('image/jpeg',0.72); window.__ngNoReceiptConfirmed=false;
           const pv=document.getElementById('receiptPreview'); pv.src=ngReceiptData; pv.classList.remove('hidden'); };
         img.src=URL.createObjectURL(f); });
+      document.getElementById('checkoutWhatsappBtn')?.addEventListener('click',()=>{
+        const u=firebase.auth().currentUser;
+        const num=String((window.NG_PAY&&window.NG_PAY.whatsapp)||'').replace(/\D/g,'');
+        let d=num; if(d.indexOf('05')===0)d='966'+d.slice(1); else if(d.indexOf('5')===0&&d.length===9)d='966'+d;
+        if(d.length<11){ showToast('رقم واتساب المنصة غير مهيأ بعد؛ أرفق صورة الوصل هنا أو تواصل مع مزود الخدمة 🌿','لحظة من فضلك'); return; }
+        const p=pendingCheckoutTier?calcTierPrice(pendingCheckoutTier,state.billingCycle):{price:0};
+        const promo=getActivePromo();
+        const amt=Math.max(0,p.price-((promo&&promoAppliesToTier(promo,pendingCheckoutTier))?Math.round(p.price*promo.discountPct/100):0));
+        const msg='مرحباً حِصن الشبكة 🌿 حوّلت مبلغ اشتراكي وأرسل إثبات التحويل.\n'+
+          'رقم الاشتراك: '+(u?ngSubscriptionNo(u.uid):'')+'\n'+
+          'رقم الفاتورة: '+(window.__ngPendingInvoiceId||'')+'\n'+
+          'الباقة: '+((pendingCheckoutTier&&state.pricing[pendingCheckoutTier])?state.pricing[pendingCheckoutTier].name:'')+'\n'+
+          'المبلغ: '+amt+' ر.س\n'+
+          'بريدي: '+(u?u.email:'');
+        window.open('https://wa.me/'+d+'?text='+encodeURIComponent(msg),'_blank','noopener'); });
       document.getElementById('copyIbanBtn')?.addEventListener('click',()=>{
         navigator.clipboard?.writeText(document.getElementById('payIban').textContent.trim());
         showToast('نُسخ الآيبان 🌿'); });
@@ -5829,18 +5882,21 @@
           if(pendingCheckoutTier==='free'||!(amt0>0)){ pendingCheckoutTier=null;
             const cm0=document.getElementById('checkoutModal'); cm0.classList.add('hidden'); cm0.classList.remove('flex');
             showToast('لا تصدر فاتورة بمبلغ صفر؛ الباقة المجانية مفعّلة دون تحويل 🌿','باقتك الحالية ✓'); return; } }
-        if(!ngReceiptData){ showToast('أرفق صورة تأكيد التحويل أولاً ليصلنا طلبك مكتملاً 🌿','لحظة من فضلك'); return; }
+        if(!ngReceiptData && !window.__ngNoReceiptConfirmed){
+          window.__ngNoReceiptConfirmed=true;
+          showToast('لم ترفق صورة الوصل، وهذا مقبول 🌿 اضغط «إرسال الطلب للمراجعة» مرة أخرى للإرسال دون صورة، ثم أرسل إثبات التحويل لواتساب المنصة أو انتظر وصول إشعار التحويل إلينا، وسيُفعَّل اشتراكك بعد تأكدنا من الاستلام.','إرسال دون وصل؟');
+          return; }
         if(ngReceiptData.length>700000){ showToast('صورة التأكيد كبيرة؛ أعد رفعها بجودة أقل 🌿','لحظة من فضلك'); return; }
         try{ const pend=await firebase.firestore().collection('payments').where('uid','==',u.uid).where('status','==','pending').get();
           if(!pend.empty){ showToast('لديك طلب دفع معلق قيد المراجعة؛ انتظر قراره قبل طلب جديد 🌿','طلب معلق موجود'); return; } }
         catch(e){ showToast('تعذر التحقق من طلباتك السابقة: '+ngErr(e),'لحظة من فضلك'); return; }
         const p=calcTierPrice(pendingCheckoutTier,state.billingCycle);
-        const invId='INV-'+new Date().getFullYear()+'-'+Date.now().toString(36).toUpperCase();
+        const invId=window.__ngPendingInvoiceId||('INV-'+new Date().getFullYear()+'-'+Date.now().toString(36).toUpperCase());
         try{
           await firebase.firestore().collection('payments').add({
             uid:u.uid,email:u.email,invoiceId:invId,tier:pendingCheckoutTier,
             tierName:state.pricing[pendingCheckoutTier].name,cycle:state.billingCycle,
-            amount:Math.max(0,p.price-((getActivePromo()&&promoAppliesToTier(getActivePromo(),pendingCheckoutTier))?Math.round(p.price*getActivePromo().discountPct/100):0)),promoCode:(getActivePromo()&&promoAppliesToTier(getActivePromo(),pendingCheckoutTier))?getActivePromo().code:'',durationDays:{weekly:7,monthly:30,yearly:365}[state.billingCycle]||30,kind:'subscription',receipt:ngReceiptData,status:'pending',
+            amount:Math.max(0,p.price-((getActivePromo()&&promoAppliesToTier(getActivePromo(),pendingCheckoutTier))?Math.round(p.price*getActivePromo().discountPct/100):0)),promoCode:(getActivePromo()&&promoAppliesToTier(getActivePromo(),pendingCheckoutTier))?getActivePromo().code:'',durationDays:{weekly:7,monthly:30,yearly:365}[state.billingCycle]||30,kind:'subscription',receipt:ngReceiptData||'',subscriptionNo:ngSubscriptionNo(u.uid),status:'pending',
             createdAt:firebase.firestore.FieldValue.serverTimestamp()});
           if(!Array.isArray(state.invoices)) state.invoices=[];
           state.invoices.unshift({id:invId,date:new Date().toISOString().slice(0,10),
@@ -5849,7 +5905,8 @@
           if(typeof ngAudit==='function') ngAudit('payment_submitted',invId,p.price);
           saveState(); renderPromoAndInvoices();
           const cm=document.getElementById('checkoutModal'); cm.classList.add('hidden'); cm.classList.remove('flex');
-          showToast('وصلنا تأكيد تحويلك برقم فاتورة '+invId+'، وسيُفعَّل اشتراكك فور تأكدنا من استلام المبلغ 🌿','طلبك قيد المراجعة');
+          window.__ngNoReceiptConfirmed=false; window.__ngPendingInvoiceId=null;
+          showToast((ngReceiptData?'وصلنا تأكيد تحويلك':'وصلنا طلبك دون صورة وصل')+' برقم فاتورة '+invId+' ورقم اشتراكك '+ngSubscriptionNo(u.uid)+'، وسيُفعَّل اشتراكك فور تأكدنا من استلام المبلغ'+(ngReceiptData?'':' — أرسل إثبات التحويل لواتساب المنصة أو انتظر وصول إشعار التحويل إلينا')+' 🌿','طلبك قيد المراجعة');
         }catch(err){ showToast('تعذر إرسال الطلب: '+ngErr(err),'لحظة من فضلك'); }
       });
       // عند فتح الدفع: جلب بيانات حساب المالك
@@ -6566,7 +6623,7 @@
         showToast(`تم إرسال الحملة الدعائية «${title}» بنجاح إلى ${matched.length} مشترك عبر (${channel}).`, 'تم إرسال الحملة');
       });
 
-      window.APP_VERSION='1.4.8';
+      window.APP_VERSION='1.4.9';
       document.querySelectorAll('[data-app-version]').forEach(el=>{el.textContent='v'+window.APP_VERSION;});
       ['regFullName','regMobile','regEmail','regPassword'].forEach(id=>{
         const el=document.getElementById(id); if(el) el.value=''; });
@@ -6585,10 +6642,11 @@
           const iban=document.getElementById('setIban').value.trim().replace(/\s/g,'');
           const wallets=[1,2,3].map(i=>({name:document.getElementById('setWallet'+i+'Name').value.trim(),
             mobile:document.getElementById('setWallet'+i+'Mobile').value.trim()})).filter(w=>w.name&&w.mobile);
+          const whatsapp=(document.getElementById('setPlatformWhatsapp')?.value||'').trim();
           if(!((bankName&&iban)||wallets.length)){ showToast('أدخل اسم البنك والآيبان، أو محفظة واحدة على الأقل باسمها ورقم جوالها، ثم اضغط حفظ 🌿','بيانات ناقصة'); return; }
           btn.disabled=true; const oldTxt=btn.textContent; btn.textContent='جارٍ الحفظ…';
           try{ const ref=firebase.firestore().collection('platform').doc('paymentSettings');
-            await ref.set({bankName,accountName,iban,wallets,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+            await ref.set({bankName,accountName,iban,wallets,whatsapp,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
             const back=await ref.get({source:'server'}); const d=back.exists?back.data():{};
             if(!((d.bankName&&d.iban)||(d.wallets||[]).length)) throw {code:'verify-empty'};
             if(typeof ngLoadPaymentSettings==='function') await ngLoadPaymentSettings(u);
@@ -6640,7 +6698,9 @@
           shell.prepend(box); }
         const expTxt=sub.legacy?'اشتراك معتمد سابقاً دون تاريخ انتهاء مسجل — جدّد لتثبيت مدة واضحة':
           sub.expiresAt?('ينتهي في '+new Date(sub.expiresAt).toLocaleDateString('ar-SA')+' (متبقي '+sub.daysLeft+' يوم)'):'';
+        const subNo=(()=>{const cu=firebase.auth().currentUser;return cu?ngSubscriptionNo(cu.uid):'';})();
         box.innerHTML='<h3 class="font-bold text-white">🧾 اشتراكي والمالية</h3>'+
+          (subNo?'<p class="text-sm text-slate-300">رقم اشتراكك لإثبات ملكيتك: <b class="text-cyan-300 font-mono" dir="ltr">'+subNo+'</b> <button id="ngCopySubNoBtn" class="px-2 py-1 rounded-lg bg-cyan-500/20 text-cyan-300 text-xs font-bold">نسخ</button></p>':'')+
           '<p class="text-sm text-slate-300">'+(sub.active?('باقتك الفعالة: <b>'+sub.tier+'</b> — '+expTxt+(sub.cancelled?' — ملغي التجديد، الوصول حتى نهاية المدة':'')):'لا اشتراك مدفوع فعال حالياً؛ بياناتك محفوظة ويمكنك التجديد أو الترقية.')+'</p>'+
           (sub.active&&sub.daysLeft!==null&&sub.daysLeft<=7?'<p class="text-sm text-amber-300 font-bold">⚠️ اشتراكك يقترب من الانتهاء، جدّد الآن ليمتد من تاريخ انتهائه دون انقطاع.</p>':'')+
           '<div class="flex flex-wrap gap-2">'+
@@ -6649,6 +6709,7 @@
           '<button id="ngCompBtn" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-200 font-bold">طلب تعويض</button>'+
           '<button id="ngCancelBtn" class="px-4 py-2 rounded-xl bg-rose-900/60 text-rose-200 font-bold">إلغاء الاشتراك</button>':'')+
           '</div><p class="text-xs text-slate-400 leading-6">'+window.NG_FIN_POLICY+'</p>';
+        const cpBtn=document.getElementById('ngCopySubNoBtn'); if(cpBtn) cpBtn.onclick=()=>ngCopySubNo(subNo);
         document.getElementById('ngRenewBtn').onclick=()=>{ const t=sub.active&&sub.tier!=='free'?sub.tier:((sub.expiredTier&&sub.expiredTier!=='free')?sub.expiredTier:'basic');
           if(typeof openCheckoutModal==='function') openCheckoutModal(t,{renew:true}); else showToast('اختر باقة من قسم الباقات للتجديد 🌿'); };
         const rb=document.getElementById('ngRefundBtn'); if(rb) rb.onclick=()=>ngRequestFinance('refund',sub);
@@ -6737,7 +6798,13 @@
             row.querySelector('b').textContent=d.email+' • '+d.tierName;
             row.querySelectorAll('span')[0].textContent=d.amount;
             row.querySelectorAll('span')[1].textContent=d.invoiceId;
-            row.querySelector('img').src=d.receipt||'';
+            const imgEl=row.querySelector('img');
+            if(d.receipt){ imgEl.src=d.receipt; }
+            else { imgEl.remove();
+              const noR=document.createElement('p');
+              noR.className='text-amber-300 font-bold text-xs p-2 rounded-lg bg-amber-500/10 border border-amber-500/30';
+              noR.textContent='📭 طلب بلا وصل مرفق — تحقق من إشعار التحويل أو إثبات واتساب المنصة قبل الاعتماد'+(d.subscriptionNo?' • رقم الاشتراك: '+d.subscriptionNo:'');
+              row.insertBefore(noR,row.querySelector('.flex')); }
             const [okBtn,noBtn]=row.querySelectorAll('button');
             okBtn.onclick=async()=>{ okBtn.disabled=noBtn.disabled=true; try{ const fresh=await doc.ref.get(); if(fresh.data().status!=='pending'){showToast('هذا الطلب عولج سابقاً','لحظة من فضلك');row.remove();return;}
               const dur=Number(d.durationDays)||{weekly:7,monthly:30,yearly:365}[d.cycle]||30;
@@ -7177,7 +7244,7 @@
       return customers.filter(function(c){
         if(f==='active'&&!c.active)return false;
         if(f==='inactive'&&c.active)return false;
-        if(q&&[c.name,c.email,c.mobile].join(' ').toLowerCase().indexOf(q)<0)return false;
+        if(q&&[c.name,c.email,c.mobile,c.subNo].join(' ').toLowerCase().indexOf(q)<0)return false;
         return true;});
     }
     function chosen(){return customers.filter(function(c){return selected[c.uid];});}
@@ -7616,7 +7683,8 @@
         var pending=pays.filter(function(p){return p.status==='pending';});
         var status=t.subscriptionArchived?'archived':active?(current.status==='cancelled'?'cancelled':'active')
           :pending.length?'pending':current?'expired':'free';
-        customers.push({uid:t.id,name:t.fullName||prof.fullName||'',email:email,
+        customers.push({uid:t.id,subNo:t.subscriptionNo||(window.ngSubscriptionNo?window.ngSubscriptionNo(t.id):''),
+          name:t.fullName||prof.fullName||'',email:email,
           mobile:t.mobile||prof.mobile||'',consent:t.marketingConsent===true,
           archived:!!t.subscriptionArchived,createdAt:ts(t.createdAt),
           tier:active?current.tier:'free',status:status,current:current,expiry:exp,
@@ -7660,6 +7728,7 @@
         card.appendChild(head);
         var meta=el('div','text-xs text-slate-400');meta.dir='ltr';meta.style.textAlign='right';
         meta.textContent=[c.email||'دون بريد',c.mobile||'دون جوال'].join(' • ');card.appendChild(meta);
+        if(c.subNo)card.appendChild(el('div','text-xs text-cyan-300 font-mono','رقم الاشتراك: '+c.subNo));
         card.appendChild(el('div','text-xs text-slate-300',
           'البدء: '+fmt(c.start)+' • الانتهاء: '+(c.current&&!c.expiry?'دون تاريخ مسجل':fmt(c.expiry))+
           ' • المبلغ: '+c.amount+' ر.س • طلبات الدفع: '+c.payments.length+' — اضغط للتفاصيل'));
@@ -7672,6 +7741,9 @@
       var modal=document.getElementById('subDetailModal'),body=document.getElementById('subDetailBody');
       document.getElementById('subDetailTitle').textContent='👤 '+(c.name||'مشترك');
       body.innerHTML='';
+      line(body,'رقم الاشتراك',c.subNo||'—');
+      if(c.subNo){var cpB=el('button','px-3 py-1.5 rounded-lg bg-cyan-500/20 text-cyan-300 text-xs font-bold','نسخ رقم الاشتراك');
+        cpB.type='button';cpB.onclick=function(){if(window.ngCopySubNo)window.ngCopySubNo(c.subNo);};body.appendChild(cpB);}
       line(body,'البريد',c.email||'—');line(body,'الجوال',c.mobile||'—');
       line(body,'الباقة',(TIERS[c.tier]||c.tier)+(c.current?' • دورة '+(CYCLES[c.current.cycle]||c.current.cycle||'—'):''));
       line(body,'الحالة',STATUS[c.status]);
