@@ -133,57 +133,42 @@ $desktop=[Environment]::GetFolderPath("Desktop")
 $jsonPath=Join-Path $desktop "hisn-network.json"
 ($payload | ConvertTo-Json -Depth 6) | Out-File -FilePath $jsonPath -Encoding UTF8
 Start-Process $report
-Start-Process "https://halshuhib.github.io/netguard-pro/?v=159"
+Start-Process "https://halshuhib.github.io/netguard-pro/?v=160"
 Write-Host ""
 Write-Host "  Your Arabic report and the Hisn platform opened automatically."
 Write-Host "  Import file saved on your Desktop: hisn-network.json"
 
-# --- 6) Optional: link to your Hisn account (technical data only, with consent) ---
-Write-Host ""
-Write-Host "  Optional: send ONLY technical data to your Hisn account:"
-Write-Host "  network name, gateway, device list, modem model if known."
-Write-Host "  Never modem password. Never browsing content."
-$send=Read-Host "  Send to your account? Type y for yes, anything else for no"
-if ($send -ne "y") { Write-Host "  OK - nothing was sent. Your report is open. Bye."; return }
-$email=Read-Host "  Your platform email"
-$secure=Read-Host "  Your platform password (not saved)" -AsSecureString
-$password=[Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure))
+# --- 6) Send technical scan to your account automatically (link code) ---
+# The platform prepared this file for YOUR account with a one-time code
+# after your explicit consent there. No password is asked or sent.
+$linkCode="__HISN_LINK_CODE__"
 $apiKey="AIzaSyCQn4_1kDLx8zMziViefPHgoYUcWTX5bZY"
 $project="netguard-pro-5e206"
-try {
-  $headers=@{ Referer="https://halshuhib.github.io/netguard-pro/" }
-  $authBody=@{ email=$email; password=$password; returnSecureToken=$true } | ConvertTo-Json
-  $auth=Invoke-RestMethod -Method Post -Uri "https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=$apiKey" -Body $authBody -ContentType "application/json" -Headers $headers
-  $uid=$auth.localId; $idToken=$auth.idToken
-  $authHeaders=@{ Authorization="Bearer $idToken"; Referer="https://halshuhib.github.io/netguard-pro/" }
-  $base="https://firestore.googleapis.com/v1/projects/$project/databases/(default)/documents"
-  $doc=Invoke-RestMethod -Method Get -Uri "$base/tenants/$uid" -Headers $authHeaders
-  $state=@{}
-  if ($doc.fields.state.stringValue) { $state=$doc.fields.state.stringValue | ConvertFrom-Json }
-  $devList=@($devices | ForEach-Object {
-    @{ id=("dev_"+($_.mac -replace ':','')); name=$(if($_.name){$_.name}else{"جهاز "+$_.ip});
-       personName=""; ip=$_.ip; mac=$_.mac; group=$(if($_.role -eq "gateway"){"home"}else{"family"});
-       status="online"; limitMbps=0; usedGb=0; source="assistant"; lastSeen=$nowIso }
-  })
-  $state | Add-Member -NotePropertyName discoveredNetwork -NotePropertyValue $payload -Force
-  $existing=@(); if ($state.devices) { $existing=@($state.devices) }
-  foreach ($d in $devList) {
-    $found=$existing | Where-Object { $_.mac -eq $d.mac } | Select-Object -First 1
-    if ($found) { $found.ip=$d.ip; $found.status="online" } else { $existing+=[PSCustomObject]$d }
+if ($linkCode -notlike "*__HISN*") {
+  Write-Host ""
+  Write-Host "  Sending your network result to your Hisn account automatically..."
+  try {
+    $scanJson=$payload | ConvertTo-Json -Depth 6 -Compress
+    if ($scanJson.Length -gt 59000) { throw "scan-too-large" }
+    $completedAt=(Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ss.fffZ")
+    $patch=@{ fields=@{
+      status=@{ stringValue="done" }
+      scan=@{ stringValue=$scanJson }
+      completedAt=@{ timestampValue=$completedAt }
+    } } | ConvertTo-Json -Depth 6
+    $uri="https://firestore.googleapis.com/v1/projects/$project/databases/(default)/documents/assistantLinks/$linkCode`?updateMask.fieldPaths=status&updateMask.fieldPaths=scan&updateMask.fieldPaths=completedAt&key=$apiKey"
+    Invoke-RestMethod -Method Patch -Uri $uri -Body $patch -ContentType "application/json" | Out-Null
+    Write-Host "  Done - your network and devices are now in your Hisn account." -ForegroundColor Green
+    Write-Host "  Look at the platform page that opened: your devices appear automatically."
+  } catch {
+    Write-Host "  Automatic send did not work (code may have expired after 30 minutes)." -ForegroundColor Yellow
+    Write-Host "  Your data is safe: use the green button in the platform to prepare a fresh assistant,"
+    Write-Host "  or import hisn-network.json from your Desktop with the backup import button."
   }
-  $state | Add-Member -NotePropertyName devices -NotePropertyValue $existing -Force
-  $stateJson=$state | ConvertTo-Json -Depth 12 -Compress
-  if ($stateJson.Length -gt 780000) { throw "state-too-large" }
-  $patch=@{ fields=@{
-    state=@{ stringValue=$stateJson }
-    updatedAt=@{ stringValue=$nowIso }
-  } } | ConvertTo-Json -Depth 6
-  Invoke-RestMethod -Method Patch -Uri "$base/tenants/$uid`?updateMask.fieldPaths=state&updateMask.fieldPaths=updatedAt" -Headers $authHeaders -Body $patch -ContentType "application/json" | Out-Null
-  Write-Host "  Done - your network and devices are now in your Hisn dashboard." -ForegroundColor Green
-} catch {
-  Write-Host "  Direct send did not work - your data is safe on this PC." -ForegroundColor Yellow
-  Write-Host "  In the platform use Import assistant result and pick hisn-network.json from Desktop."
+} else {
+  Write-Host ""
+  Write-Host "  Tip: for automatic linking, download the assistant with the green"
+  Write-Host "  button inside the platform - it arrives prepared for your account."
 }
-$password=$null; [GC]::Collect()
 Write-Host ""
 Write-Host "  Thank you. Assistant finished."
