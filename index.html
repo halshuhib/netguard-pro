@@ -186,7 +186,7 @@
         </div>
 
         <div class="flex items-center gap-2">
-          <span class="text-xs text-slate-400 font-bold" data-app-version>v1.5.5</span><button id="pubRefreshBtn" class="p-2 rounded-xl bg-slate-900 text-cyan-300 font-bold border border-slate-700/80" title="تحديث">🔄</button><button id="pubThemeCycleBtn" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 text-xs font-bold flex items-center gap-1.5 border border-slate-700/80 transition" title="تبديل الثيم">
+          <span class="text-xs text-slate-400 font-bold" data-app-version>v1.5.6</span><button id="pubRefreshBtn" class="p-2 rounded-xl bg-slate-900 text-cyan-300 font-bold border border-slate-700/80" title="تحديث">🔄</button><button id="pubThemeCycleBtn" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 text-xs font-bold flex items-center gap-1.5 border border-slate-700/80 transition" title="تبديل الثيم">
             <i data-lucide="palette" class="w-4 h-4"></i>
             <span class="hidden sm:inline">الثيم</span>
           </button>
@@ -234,7 +234,7 @@
           <!-- Executive Trust Strip -->
           <div class="grid grid-cols-3 gap-3 pt-3 border-t border-slate-800/80 max-w-lg text-xs">
             <div><strong class="text-white block text-sm">24/7</strong><span class="text-slate-400">حماية DNS مستمرة</span></div>
-            <div><strong class="text-emerald-400 block text-sm">ChaCha20</strong><span class="text-slate-400">تشفير محلي للراوتر</span></div>
+            <div><strong class="text-emerald-400 block text-sm">تشفير قوي</strong><span class="text-slate-400">بيانات مودمك تبقى في منزلك</span></div>
             <div><strong class="text-amber-300 block text-sm">0% ضريبة</strong><span class="text-slate-400">أسعار باقات صافية</span></div>
           </div>
         </div>
@@ -422,7 +422,7 @@
           <div class="glass-card rounded-2xl p-5 space-y-2 border border-slate-800">
             <div class="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center"><i data-lucide="lock" class="w-5 h-5"></i></div>
             <h3 class="font-bold text-white">خصوصية كاملة بتشفير محلي</h3>
-            <p class="text-xs text-slate-400 leading-relaxed">بيانات دخول المودم لا تغادر منزلك أبداً وتُشفّر بـ ChaCha20 + HMAC، مع حجب مواقع وتطبيقات 24/7 عبر DNS السحابي.</p>
+            <p class="text-xs text-slate-400 leading-relaxed">بيانات دخول مودمك لا تغادر منزلك أبداً وتُحفظ مشفرة، مع حجب المواقع والتطبيقات الضارة على مدار الساعة.</p>
           </div>
         </div>
       </section>
@@ -525,7 +525,7 @@
       <div class="flex items-center gap-2 sm:gap-3">
         <div class="flex items-center gap-2 bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5">
           <i data-lucide="crown" class="w-4 h-4 text-amber-400 shrink-0"></i>
-          <span class="text-xs text-slate-400" title="رقم الإصدار" data-app-version>v1.5.5</span><button id="refreshAppBtn" class="text-cyan-300 font-bold" title="تحديث">🔄</button><span id="currentUserLabel" class="text-xs sm:text-sm font-bold text-slate-100">زائر</span>
+          <span class="text-xs text-slate-400" title="رقم الإصدار" data-app-version>v1.5.6</span><button id="refreshAppBtn" class="text-cyan-300 font-bold" title="تحديث">🔄</button><span id="currentUserLabel" class="text-xs sm:text-sm font-bold text-slate-100">زائر</span>
         </div>
         <button id="notifBellBtn" class="hidden relative px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-100 text-xs sm:text-sm font-bold border border-slate-700 transition" title="تنبيهاتي">🔔<span id="notifBadge" class="hidden absolute -top-1.5 -left-1.5 min-w-[20px] px-1 py-0.5 rounded-full bg-rose-500 text-white text-[11px] font-black"></span></button>
         <button id="mailHeadBtn" class="hidden relative px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-100 text-xs sm:text-sm font-bold border border-slate-700 transition" title="البريد الداخلي">✉️<span id="mailBadge" class="hidden absolute -top-1.5 -left-1.5 min-w-[20px] px-1 py-0.5 rounded-full bg-rose-500 text-white text-[11px] font-black"></span></button>
@@ -579,9 +579,13 @@
           <span>🌍</span>
           <span>الأجهزة المدعومة عالمياً</span>
         </button>
+        <button data-tab="guide" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-300 hover:bg-slate-800/70 transition">
+          <span>📖</span>
+          <span>دليل المستخدم</span>
+        </button>
         <button data-tab="gateway" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-300 hover:bg-slate-800/70 transition">
           <i data-lucide="router" class="w-4 h-4 text-emerald-400"></i>
-          <span>البوابة المحلية</span>
+          <span>مساعد المنزل</span>
           <span id="navGatewayBadge" class="mr-auto text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold">متصل</span>
         </button>
         <button data-tab="devices" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-300 hover:bg-slate-800/70 transition">
@@ -946,11 +950,11 @@
         <!-- Live Current Network Telemetry Card -->
         <div id="currentNetworkCard" class="hidden glass-card rounded-2xl p-4 border border-emerald-500/40 space-y-2 text-xs">
           <div class="flex items-center justify-between">
-            <span class="font-bold text-emerald-300 text-sm">بيانات الشبكة الحالية المقروءة من جهازك</span>
+            <span class="font-bold text-emerald-300 text-sm">🌿 لمحة عن اتصالك الآن</span>
             <span id="liveNetOnlineBadge" class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold">متصل بالإنترنت</span>
           </div>
           <div id="currentNetworkDetails" class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1"></div>
-          <p class="text-[11px] text-slate-400">بصدق: المتصفح لا يعرف اسم شبكتك (SSID) ولا يميّز يقيناً نقطة اتصال جوال من مودم منزلي، ولا يقرأ المودم أو الأجهزة المتصلة. لمعرفة نوع اتصالك وتأكيده وفحص دعم مودمك افتح تبويب «🌍 الأجهزة المدعومة عالمياً».</p>
+          <p class="text-[11px] text-slate-400">هذه لمحة لطيفة مما يراه متصفحك فقط. المتصفح لا يعرف اسم شبكتك ولا يقرأ مودمك، فلا يميّز وحده بين نقطة اتصال جوال ومودم منزلي — ولا بأس في ذلك. إن أردت أن نرشدك بحسب اتصالك فعلاً، افتح تبويب «🌍 الأجهزة المدعومة عالمياً» واختر نوع اتصالك، وسنتولى الباقي معك خطوة بخطوة.</p>
         </div>
 
         <!-- Tier Modem & Device Quota Banner -->
@@ -972,53 +976,86 @@
       </section>
 
 
-      <!-- TAB: SUPPORTED DEVICES WORLDWIDE + CONNECTION TYPE (v1.5.5) -->
+      <!-- TAB: SUPPORTED DEVICES WORLDWIDE + CONNECTION TYPE (v1.5.6) -->
       <section id="tab-supported" class="tab-panel hidden space-y-5">
         <div>
-          <h2 class="text-xl font-bold text-white">🌍 الأجهزة المدعومة عالمياً وفحص نوع اتصالك</h2>
-          <p class="text-sm text-slate-400">قائمة واسعة مصنفة بشركات عالمية، محدثة بتاريخ 2026-12-14. ليست حصراً لكل أجهزة العالم؛ غياب طرازك لا يعني استحالة دعمه، بل أنه غير مدرج أو غير مختبر بعد. مستوى الدعم يعني ما تستطيع البوابة المحلية داخل شبكتك تنفيذه عند توفرها، لا تحكماً من صفحة الويب وحدها.</p>
+          <h2 class="text-xl font-bold text-white">🌍 أهلاً بك — لنتعرف على اتصالك وجهازك</h2>
+          <p class="text-sm text-slate-400">لا تحتاج أي خبرة تقنية هنا 🌿 أجب عن سؤال واحد بسيط عن اتصالك، ثم ابحث عن جهازك باسمه كما هو مكتوب على الملصق، وسنخبرك بوضوح ما الذي تستطيع الاستفادة منه وخطوتك التالية. قائمتنا واسعة ومحدثة بتاريخ 2026-12-14، وإن لم تجد جهازك فهذا لا يعني استحالة دعمه — أخبرنا عنه وسنراجع إمكانية إضافته.</p>
         </div>
 
         <div class="glass-card rounded-2xl p-4 border border-cyan-500/40 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 class="font-bold text-white">📶 نوع اتصالك الآن — كما يراه متصفحك</h3>
-            <button type="button" id="ngConnRecheckBtn" class="px-3 py-1.5 rounded-lg bg-cyan-500 text-slate-950 text-xs font-black">إعادة الفحص</button>
+            <h3 class="font-bold text-white">📶 أولاً: كيف تتصل بالإنترنت الآن؟</h3>
+            <button type="button" id="ngConnRecheckBtn" class="px-3 py-1.5 rounded-lg bg-cyan-500 text-slate-950 text-xs font-black">حدّث اللمحة</button>
           </div>
           <div id="ngConnDetails" class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs"></div>
-          <p class="text-xs text-amber-300">بصدق: المتصفح لا يعرف اسم شبكتك (SSID) ولا يميّز يقيناً نقطة اتصال جوال من مودم منزلي؛ «Wi-Fi» قد تكون أيّاً منهما، وبعض المتصفحات (سفاري مثلاً) لا تعلن نوع الاتصال أصلاً. لذلك أكّد أنت نوع اتصالك:</p>
+          <p class="text-xs text-slate-300">الأرقام أعلاه لمحة تقريبية من متصفحك. المتصفح لا يعرف اسم شبكتك، فلا يجزم إن كانت نقطة اتصال جوال أم مودماً منزلياً — لذلك نسألك أنت، فأنت الأدرى بجهازك. اختر الأقرب لحالتك، وإن لم تكن متأكداً فاختر «لا أعرف» وسنساعدك على معرفته بسهولة:</p>
           <div class="flex flex-wrap gap-2" id="ngConnConfirmBtns">
             <button type="button" data-conn-type="hotspot" class="px-3 py-2 rounded-xl bg-slate-800 border border-slate-600 text-slate-100 text-xs font-bold">📱 نقطة اتصال جوال</button>
             <button type="button" data-conn-type="modem" class="px-3 py-2 rounded-xl bg-slate-800 border border-slate-600 text-slate-100 text-xs font-bold">📡 مودم / راوتر منزلي</button>
             <button type="button" data-conn-type="fiber" class="px-3 py-2 rounded-xl bg-slate-800 border border-slate-600 text-slate-100 text-xs font-bold">🔌 ألياف ضوئية</button>
-            <button type="button" data-conn-type="unknown" class="px-3 py-2 rounded-xl bg-slate-800 border border-slate-600 text-slate-100 text-xs font-bold">لا أعرف</button>
+            <button type="button" data-conn-type="unknown" class="px-3 py-2 rounded-xl bg-slate-800 border border-slate-600 text-slate-100 text-xs font-bold">🤷 لا أعرف — ساعدني</button>
           </div>
           <div id="ngConnGuidance" class="hidden p-3 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-200 leading-relaxed"></div>
         </div>
 
-        <div class="glass-card rounded-2xl p-4 border border-emerald-500/40 space-y-3">
-          <h3 class="font-bold text-white">🔎 هل مودمك مدعوم؟</h3>
+        <div class="glass-card rounded-2xl p-4 border border-cyan-500/40 space-y-3">
+          <h3 class="font-bold text-white">🪟 مساعد الربط التلقائي لويندوز — يقرأ شبكتك الحقيقية</h3>
+          <p class="text-xs text-slate-300 leading-relaxed">عندك كمبيوتر ويندوز متصل بشبكتك؟ هذا المساعد الصغير يعمل بنقرتين دون تثبيت، ويخبرك باسم شبكتك والأجهزة المتصلة معك ويحاول التعرف على مودمك. لا يجمع محتوى تصفحك، ولا يرسل شيئاً دون موافقتك، وكلمة مرور مودمك لا تغادر جهازك أبداً.</p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-center text-xs">
+            <div class="p-3 rounded-xl bg-slate-900 border border-slate-700"><div class="text-2xl">⬇️</div><strong class="text-white block mt-1">1 — نزّل المساعد</strong><span class="text-slate-400">ملف واحد صغير</span></div>
+            <div class="p-3 rounded-xl bg-slate-900 border border-slate-700"><div class="text-2xl">🖱️🖱️</div><strong class="text-white block mt-1">2 — شغّله بنقرتين</strong><span class="text-slate-400">وأجب بنعم أو لا فقط</span></div>
+            <div class="p-3 rounded-xl bg-slate-900 border border-slate-700"><div class="text-2xl">🌿</div><strong class="text-white block mt-1">3 — شاهد شبكتك</strong><span class="text-slate-400">تقرير واضح، وربط اختياري بحسابك</span></div>
+          </div>
           <div class="flex flex-wrap gap-2">
-            <input id="ngSupportSearch" type="text" placeholder="ابحث بالشركة أو الطراز: مثال H155-381 أو Deco أو هواوي" class="flex-1 min-w-[220px] px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm" />
+            <a href="assistant/hisn-assistant.bat" download class="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-black text-sm">⬇️ نزّل مساعد ويندوز</a>
+            <label class="px-4 py-2 rounded-xl bg-slate-800 border border-slate-600 text-slate-100 font-bold text-sm cursor-pointer">📥 استيراد نتيجة المساعد
+              <input type="file" id="ngAssistantImport" accept=".json,application/json" class="hidden" />
+            </label>
+          </div>
+          <p class="text-[11px] text-slate-400">إن حذّرك ويندوز عند التشغيل فاختر «مزيد من المعلومات ← تشغيل على أي حال»؛ المساعد من منصتك نفسها. وإن لم ينجح الإرسال المباشر، استورد ملف <span dir="ltr">hisn-network.json</span> من سطح مكتبك بالزر أعلاه. بصراحة: المساعد يقرأ شبكتك ولا يتحكم بالمودم بعد، ولم يُختبر على كل المودمات.</p>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4 border border-emerald-500/40 space-y-3">
+          <h3 class="font-bold text-white">🔎 ثانياً: هل جهازك مدعوم؟ ابحث باسمه</h3>
+          <p class="text-xs text-slate-400">اكتب اسم الشركة أو رقم الطراز كما تراه على ملصق الجهاز (مثال: H155-381 أو هواوي). لا تعرف الطراز؟ لا بأس — جرّب اسم الشركة فقط، أو أرسل لنا ملاحظة وسنساعدك.</p>
+          <div class="flex flex-wrap gap-2">
+            <input id="ngSupportSearch" type="text" placeholder="مثال: H155-381 أو هواوي أو Deco" class="flex-1 min-w-[220px] px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm" />
             <select id="ngSupportLevel" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm">
               <option value="">كل مستويات الدعم</option>
-              <option value="full">مدعوم كلياً عبر البوابة</option>
+              <option value="full">مدعوم كلياً</option>
               <option value="partial">مدعوم جزئياً</option>
               <option value="unsupported">غير مدعوم بعد</option>
             </select>
             <select id="ngSupportCat" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm">
               <option value="">كل الفئات</option>
               <option value="5g">مودمات 5G/4G</option>
-              <option value="fiber">ألياف ONT</option>
+              <option value="fiber">جهاز ألياف منزلي</option>
               <option value="router">راوتر منزلي</option>
-              <option value="mesh">Mesh</option>
+              <option value="mesh">شبكة منزلية موسّعة (Mesh)</option>
               <option value="pro">احترافي</option>
-              <option value="hotspot">نقطة اتصال / MiFi</option>
+              <option value="hotspot">نقطة اتصال / جهاز محمول</option>
             </select>
-            <button type="button" id="ngSupportCheckBtn" class="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 font-black text-sm">افحص الدعم</button>
+            <button type="button" id="ngSupportCheckBtn" class="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 font-black text-sm">ابحث عن جهازي</button>
           </div>
           <div id="ngSupportResult" class="hidden p-3 rounded-xl text-xs leading-relaxed"></div>
           <p id="ngSupportCount" class="text-xs text-slate-400"></p>
           <div id="ngSupportList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        </div>
+      </section>
+
+      <!-- TAB: USER GUIDE (v1.5.6) simple Arabic, searchable -->
+      <section id="tab-guide" class="tab-panel hidden space-y-5">
+        <div>
+          <h2 class="text-xl font-bold text-white">📖 دليل المستخدم — أهلاً بك 🌿</h2>
+          <p class="text-sm text-slate-400">دليل بسيط بلغة سهلة، دون مصطلحات تقنية. ابحث عن أي كلمة، أو افتح القسم الذي تحتاجه. وإن لم تجد جوابك فأرسل لنا ملاحظة وسنساعدك.</p>
+        </div>
+        <input id="ngGuideSearch" type="text" placeholder="🔎 ابحث في الدليل: مثال كلمة مرور، ضيوف، دفع، مودم…" class="w-full px-4 py-3 rounded-2xl bg-slate-900 border border-slate-700 text-white text-sm" />
+        <p id="ngGuideNoResults" class="hidden text-sm text-slate-400">لم نجد نتيجة مطابقة 🌿 جرّب كلمة أبسط، أو أرسل لنا ملاحظة من زر «أرسل ملاحظة» وسنرد عليك.</p>
+        <div id="ngGuideSections" class="space-y-3"></div>
+        <div class="glass-card rounded-2xl p-4 border border-amber-500/40 space-y-2">
+          <h3 class="font-bold text-white">🤝 وعدنا لك بصراحة</h3>
+          <p class="text-xs text-slate-300 leading-relaxed">صفحة الويب وحدها لا تقرأ مودمك ولا تتحكم به؛ لذلك عندنا مساعد ويندوز يقرأ شبكتك من جهازك، ومساعد منزل للتحكم الفعلي بتصريحك. ما لم يُختبر على جهازك الحقيقي لن ندّعي أنه يعمل عندك. كلمة مرور مودمك لا نطلبها هنا ولا نحفظها، ولا نجمع محتوى تصفحك أبداً.</p>
         </div>
       </section>
 
@@ -1028,18 +1065,18 @@
           <div>
             <h2 class="text-xl font-bold text-white flex items-center gap-2">
               <i data-lucide="router" class="w-6 h-6 text-emerald-400"></i>
-              <span>البوابة المحلية والربط الفعلي بالراوتر</span>
+              <span>مساعد المنزل — الربط الفعلي بمودمك</span>
             </h2>
-            <p class="text-sm text-slate-400">مزامنة مباشرة مع <code>بوابة حِصن الشبكة المحلية</code> كل 30 ثانية + حماية DNS سحابية 24/7.</p>
+            <p class="text-sm text-slate-400">مساعد صغير يعمل داخل منزلك بتصريحك لينفّذ أوامرك على مودمك، مع حماية تصفح تعمل على مدار الساعة. لا تحتاج فهم التفاصيل التقنية — سنرشدك خطوة بخطوة عند التفعيل.</p>
           </div>
           <div class="flex flex-wrap gap-2">
             <button id="cmdDiscoverRouterBtn" class="px-3.5 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-sm flex items-center gap-1.5 transition">
               <i data-lucide="radar" class="w-4 h-4"></i>
-              <span>فحص واكتشاف الراوتر (discover_router)</span>
+              <span>ابحث عن مودمي في المنزل</span>
             </button>
             <button id="cmdRevokeConsentBtn" class="px-3.5 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/40 font-bold text-sm flex items-center gap-1.5 transition">
               <i data-lucide="shield-off" class="w-4 h-4"></i>
-              <span>إلغاء التصريح (revoke_consent)</span>
+              <span>إلغاء تصريح المساعد</span>
             </button>
           </div>
         </div>
@@ -1057,17 +1094,17 @@
           <div class="glass-card rounded-2xl p-4">
             <span class="text-xs text-slate-400">الراوتر المكتشف</span>
             <p id="gwModemModel" class="mt-2 text-base font-bold text-white">Brovi / Huawei H155-381</p>
-            <p class="text-xs text-cyan-400 mt-1 font-mono" id="gwModemIp">192.168.8.1 • HiLink API</p>
+            <p class="text-xs text-cyan-400 mt-1 font-mono" id="gwModemIp">بانتظار ربط مودمك</p>
           </div>
           <div class="glass-card rounded-2xl p-4">
-            <span class="text-xs text-slate-400">تشفير بيانات المودم</span>
-            <p class="mt-2 text-base font-bold text-amber-300">ChaCha20 + HMAC</p>
+            <span class="text-xs text-slate-400">حماية بيانات مودمك</span>
+            <p class="mt-2 text-base font-bold text-amber-300">مشفرة ومحفوظة في منزلك</p>
             <p class="text-xs text-slate-400 mt-1">محلي فقط — لا تُرسل كلمة المرور للسحابة</p>
           </div>
           <div class="glass-card rounded-2xl p-4">
-            <span class="text-xs text-slate-400">وضع الحماية الهجين (24/7)</span>
-            <p id="gwHybridMode" class="mt-2 text-base font-bold text-cyan-300">Gateway + Cloud DNS</p>
-            <p class="text-xs text-slate-400 mt-1">حجب المواقع يعمل حتى عند إغلاق الجهاز</p>
+            <span class="text-xs text-slate-400">حماية التصفح</span>
+            <p id="gwHybridMode" class="mt-2 text-base font-bold text-cyan-300">تعمل على مدار الساعة</p>
+            <p class="text-xs text-slate-400 mt-1">حجب المواقع الضارة يعمل حتى عند إغلاق جهازك</p>
           </div>
         </div>
 
@@ -2860,80 +2897,95 @@
       </div>
     </div>
   </div>
-  <!-- MODAL: Pair New Modem Wizard -->
+  <!-- MODAL: Pair New Modem Wizard (v1.5.6 simple friendly steps) -->
   <div id="addModemModal" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden items-center justify-center p-4">
     <div class="glass-card rounded-2xl max-w-lg w-full p-6 space-y-4 border border-cyan-500/40 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <h3 class="text-lg font-bold text-white flex items-center gap-2">
           <i data-lucide="router" class="w-5 h-5 text-cyan-400"></i>
-          <span>معالج ربط مودم جديد عن بُعد</span>
+          <span>نربط مودمك معاً، خطوة بخطوة 🌿</span>
         </h3>
-        <button id="closeAddModemModal" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+        <button id="closeAddModemModal" class="text-slate-400 hover:text-white" aria-label="إغلاق"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
-      <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 space-y-2 text-xs">
-        <div class="flex items-center justify-between gap-2">
-          <span class="font-bold text-amber-300">افتح صفحة مودمك بنفسك — لا اكتشاف تلقائي</span>
-          <button type="button" id="modalAutoDetectModemBtn" class="px-3 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold">
-            افتح صفحة المودم
-          </button>
-        </div>
-        <p id="modalDetectStatus" class="text-slate-300">صفحة الويب لا تستطيع قراءة مودمك أو اكتشافه أو معرفة عنوانه؛ المتصفح يمنع ذلك. اختر عنوان بوابة شائعاً أسفل أو اكتب عنوان مودمك من ملصقه، وستُفتح صفحة المودم في تبويب جديد لتدخل بياناتك هناك لا هنا. الربط الفعلي والتحكم يحتاج بوابة محلية تعمل على جهاز داخل شبكتك؛ بدونها يبقى المودم «بانتظار البوابة المحلية» ولا يُنفَّذ أي أمر.</p>
-        <div class="flex flex-wrap gap-1.5" id="commonGatewayBtns">
-          <button type="button" data-gateway-ip="192.168.8.1" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-600 text-slate-100 font-mono font-bold">192.168.8.1 هواوي/بروفي</button>
-          <button type="button" data-gateway-ip="192.168.1.1" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-600 text-slate-100 font-mono font-bold">192.168.1.1</button>
-          <button type="button" data-gateway-ip="192.168.0.1" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-600 text-slate-100 font-mono font-bold">192.168.0.1</button>
-          <button type="button" data-gateway-ip="192.168.100.1" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-600 text-slate-100 font-mono font-bold">192.168.100.1 ألياف</button>
-          <button type="button" data-gateway-ip="10.0.0.1" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-600 text-slate-100 font-mono font-bold">10.0.0.1</button>
-        </div>
-      </div>
-      <form id="addModemForm" class="space-y-3">
-        <div>
-          <label class="block text-xs text-slate-400 mb-1">اسم الموقع أو المودم</label>
-          <input id="newModemLabel" type="text" required placeholder="مثال: راوتر المنزل الرئيسي، راوتر الاستراحة" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm" />
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">الشركة والطراز</label>
-            <select id="newModemModel" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm">
-              <option value="Brovi / Huawei 5G (H155-381 / H158-381 / CPE Pro 5)">Brovi / Huawei 5G (H155-381 / H158-381 — STC/Zain/Mobily)</option>
-              <option value="Huawei Fiber ONT (OptiXstar LG8245X6 / HG8245Q2)">Huawei Fiber ONT (OptiXstar LG8245X6 / HG8245Q2 — ألياف)</option>
-              <option value="Nokia Fiber ONT (G-2425G-A / Beacon)">Nokia Fiber ONT (G-2425G-A — ألياف STC/سلام)</option>
-              <option value="ZTE 5G CPE (MC888 / MC801A / G5 Pro)">ZTE 5G CPE (MC888 / MC801A / G5 Pro)</option>
-              <option value="TP-Link (Deco Mesh / Archer AX / NX510v)">TP-Link (Deco Mesh / Archer / 5G)</option>
-              <option value="Asus / Netgear Nighthawk / Orbi">Asus / Netgear Nighthawk / Orbi</option>
-              <option value="MikroTik / OpenWrt / UniFi">MikroTik / OpenWrt / Ubiquiti UniFi</option>
-              <option value="مودم آخر (عبر Cloud DNS)">مودم آخر (عبر DNS السحابي)</option>
-            </select>
+      <p class="text-sm text-slate-300 leading-relaxed">أهلاً بك! لا تحتاج أي خبرة تقنية. ثلاث خطوات بسيطة فقط، وإن توقفت عند أي خطوة فاختر «لا أعرف» وسنرشدك. لن نطلب منك كلمة مرور مودمك هنا أبداً.</p>
+      <form id="addModemForm" class="space-y-4">
+        <div class="space-y-2">
+          <p class="text-sm font-bold text-white">الخطوة 1 من 3 — كيف تتصل بالإنترنت في منزلك؟</p>
+          <div class="flex flex-wrap gap-2" id="wizardConnBtns">
+            <button type="button" data-wizard-conn="modem" class="px-3 py-2 rounded-xl bg-slate-800 border border-slate-600 text-slate-100 text-xs font-bold">📡 عندي مودم منزلي</button>
+            <button type="button" data-wizard-conn="fiber" class="px-3 py-2 rounded-xl bg-slate-800 border border-slate-600 text-slate-100 text-xs font-bold">🔌 عندي ألياف</button>
+            <button type="button" data-wizard-conn="hotspot" class="px-3 py-2 rounded-xl bg-slate-800 border border-slate-600 text-slate-100 text-xs font-bold">📱 نقطة اتصال جوال</button>
+            <button type="button" data-wizard-conn="unknown" class="px-3 py-2 rounded-xl bg-slate-800 border border-slate-600 text-slate-100 text-xs font-bold">🤷 لا أعرف — ساعدني</button>
           </div>
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">العنوان المحلي للمودم (IP)</label>
-            <input id="newModemIp" type="text" placeholder="مثال: 192.168.8.1 — من ملصق المودم" autocomplete="off" required class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm font-mono" />
-          </div>
+          <div id="wizardConnGuidance" class="hidden p-3 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-200 leading-relaxed"></div>
         </div>
-        <div>
-          <label class="block text-xs text-slate-400 mb-1">طريقة الربط للإدارة من خارج الشبكة</label>
-          <select id="newModemMode" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm">
-            <option value="hybrid">هجين: البوابة المحلية + DNS سحابي 24/7 (موصى به)</option>
-            <option value="gateway">البوابة المحلية فقط (بوابة حِصن الشبكة المحلية)</option>
-            <option value="dns">DNS السحابي فقط (بدون جهاز كمبيوتر في المنزل)</option>
+        <div class="space-y-2">
+          <p class="text-sm font-bold text-white">الخطوة 2 من 3 — ما الاسم الذي تحب أن نسمي به مودمك؟</p>
+          <input id="newModemLabel" type="text" required placeholder="مثال: مودم المنزل، مودم الاستراحة" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm" />
+          <p class="text-[11px] text-slate-400">اسم من اختيارك أنت فقط، لتتعرف عليه في لوحتك.</p>
+        </div>
+        <div class="space-y-2">
+          <p class="text-sm font-bold text-white">الخطوة 3 من 3 — ما شركة مودمك وطرازه؟</p>
+          <select id="newModemModel" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm">
+            <option value="Brovi / Huawei 5G (H155-381 / H158-381 / CPE Pro 5)">هواوي / بروفي 5G — مثل H155-381</option>
+            <option value="Huawei Fiber ONT (OptiXstar LG8245X6 / HG8245Q2)">هواوي ألياف</option>
+            <option value="Nokia Fiber ONT (G-2425G-A / Beacon)">نوكيا ألياف</option>
+            <option value="ZTE 5G CPE (MC888 / MC801A / G5 Pro)">ZTE — مثل MC888</option>
+            <option value="TP-Link (Deco Mesh / Archer AX / NX510v)">TP-Link — مثل Deco أو Archer</option>
+            <option value="Asus / Netgear Nighthawk / Orbi">ASUS أو Netgear</option>
+            <option value="MikroTik / OpenWrt / UniFi">MikroTik أو UniFi أو OpenWrt</option>
+            <option value="مودم آخر (عبر Cloud DNS)">🤷 لا أعرف / جهاز آخر — ساعدوني</option>
           </select>
+          <p class="text-[11px] text-slate-400">الطراز مكتوب على ملصق أسفل المودم أو خلفه. لا تعرفه؟ اختر «لا أعرف» وأكمل، وسنساعدك.</p>
         </div>
-        <div class="p-3 rounded-xl bg-slate-900/90 border border-amber-500/30 space-y-2 text-xs">
-          <p class="font-bold text-amber-300">🔒 لا تُدخل كلمة مرور المودم هنا إطلاقاً</p>
-          <p class="text-slate-400">كلمة مرور المودم لا تُحفظ في السحابة ولا في هذه المنصة. تُدخلها فقط في صفحة المودم نفسها، أو محلياً على جهاز البوابة المحلية داخل شبكتك بتصريح صريح منك قابل للإلغاء، حيث تُحفظ مشفرة على ذلك الجهاز وحده.</p>
+        <details class="p-3 rounded-xl bg-slate-900/70 border border-slate-700 space-y-3">
+          <summary class="text-xs font-bold text-cyan-300 cursor-pointer">تفاصيل اختيارية — تخطَّها إن أردت، لن يتأثر ربطك</summary>
+          <div class="space-y-3 pt-2">
+            <div class="space-y-2 text-xs">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-bold text-slate-200">فتح صفحة مودمك (اختياري)</span>
+                <button type="button" id="modalAutoDetectModemBtn" class="px-3 py-1 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold">افتح صفحة المودم</button>
+              </div>
+              <p id="modalDetectStatus" class="text-slate-400 leading-relaxed">إن أردت رؤية صفحة إعدادات مودمك، اختر أحد العناوين الجاهزة أسفل وستُفتح في تبويب جديد، وأدخل بياناتك هناك فقط. صفحة الويب لا تقرأ مودمك ولا تعرف عنوانه وحدها — وهذا لحمايتك. وإن لم تفتح الصفحة فلا بأس، أكمل هنا.</p>
+              <div class="flex flex-wrap gap-1.5" id="commonGatewayBtns">
+                <button type="button" data-gateway-ip="192.168.8.1" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-600 text-slate-100 font-mono font-bold">192.168.8.1 هواوي/بروفي</button>
+                <button type="button" data-gateway-ip="192.168.1.1" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-600 text-slate-100 font-mono font-bold">192.168.1.1</button>
+                <button type="button" data-gateway-ip="192.168.0.1" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-600 text-slate-100 font-mono font-bold">192.168.0.1</button>
+                <button type="button" data-gateway-ip="192.168.100.1" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-600 text-slate-100 font-mono font-bold">192.168.100.1 ألياف</button>
+                <button type="button" data-gateway-ip="10.0.0.1" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-600 text-slate-100 font-mono font-bold">10.0.0.1</button>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">عنوان صفحة المودم (اختياري — من ملصق المودم)</label>
+              <input id="newModemIp" type="text" placeholder="مثال: 192.168.8.1 — أو اتركه فارغاً" autocomplete="off" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm font-mono" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">كيف تريد إدارة شبكتك؟</label>
+              <select id="newModemMode" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm">
+                <option value="hybrid">الأفضل لمعظم الناس: مساعد المنزل + حماية تصفح دائمة</option>
+                <option value="gateway">مساعد المنزل فقط</option>
+                <option value="dns">حماية التصفح فقط — دون جهاز إضافي في المنزل</option>
+              </select>
+              <p class="text-[11px] text-slate-400 mt-1">«مساعد المنزل» برنامج صغير يعمل داخل منزلك بتصريحك لينفّذ أوامرك على المودم. و«حماية التصفح» تحجب المواقع الضارة على مدار الساعة.</p>
+            </div>
+          </div>
+        </details>
+        <div class="p-3 rounded-xl bg-slate-900/90 border border-emerald-500/30 space-y-1 text-xs">
+          <p class="font-bold text-emerald-300">🔒 خصوصيتك محفوظة</p>
+          <p class="text-slate-400">لا تُدخل كلمة مرور مودمك هنا أبداً؛ لا نحفظها ولا نطلبها. إن احتجتها ففي صفحة المودم نفسها فقط.</p>
         </div>
-        <!-- Unsupported Modem Report to System Admin -->
-        <div id="unsupportedModemBox" class="hidden p-3 rounded-xl bg-rose-500/10 border border-rose-500/40 space-y-2 text-xs">
-          <p class="font-bold text-rose-300">هذا المودم غير مدعوم بالكامل حالياً!</p>
-          <p class="text-slate-300">أدخل اسم الشركة ورقم الطراز لإرسال بياناته مباشرة إلى مدير النظام (حسين الشهيب) لتطوير الدعم له، مع إمكانية تشغيله مؤقتاً عبر DNS السحابي.</p>
-          <div><label class="block text-[11px] text-amber-300 font-bold mb-1">اسم الشركة والطراز وإصدار النظام</label><input id="unsupportedModelDetails" type="text" placeholder="مثال: ZTE F660 v7" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-white" /></div>
+        <div id="unsupportedModemBox" class="hidden p-3 rounded-xl bg-amber-500/10 border border-amber-500/40 space-y-2 text-xs">
+          <p class="font-bold text-amber-300">🌿 لا بأس، سنساعدك</p>
+          <p class="text-slate-300">اكتب ما تعرفه عن جهازك (الشركة أو أي رقم على الملصق)، وسنراجع إمكانية دعمه ونرشدك. تستطيع إكمال الإضافة الآن والاستفادة من حماية التصفح.</p>
+          <div><label class="block text-[11px] text-amber-300 font-bold mb-1">ما المكتوب على ملصق جهازك؟</label><input id="unsupportedModelDetails" type="text" placeholder="مثال: ZTE F660 — أو أي كلمة تراها" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-white" /></div>
           <button type="button" id="sendUnsupportedModemBtn" class="w-full py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold">
-            إرسال بيانات المودم لمدير النظام للتطوير
+            أخبرونا عن جهازي
           </button>
         </div>
         <button type="submit" class="w-full py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-sm">
-          إنشاء وتوليد بيانات ربط المودم
+          ✓ أضف مودمي
         </button>
+        <p class="text-[11px] text-slate-400 text-center">بعد الإضافة سنعطيك رمز ربط صغيراً، وتكمل متى شئت — لا استعجال.</p>
       </form>
     </div>
   </div>
@@ -2963,7 +3015,7 @@
         <h3 class="text-lg font-bold text-rose-400">تأكيد إلغاء تصريح البوابة المحلية</h3>
         <button id="closeRevokeModal" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
-      <p class="text-sm text-slate-300 leading-relaxed">سيتم إرسال أمر <code>revoke_consent</code> فوراً إلى <code>بوابة حِصن الشبكة المحلية</code> لحذف ملف بيانات الدخول المشفّر محلياً (<code>gateway_credentials.enc.json</code>) وإيقاف التحكم عن بُعد.</p>
+      <p class="text-sm text-slate-300 leading-relaxed">سنطلب من مساعد المنزل حذف بيانات دخول المودم المحفوظة عنده وإيقاف التحكم فوراً. تستطيع إعادة التصريح متى شئت.</p>
       <div class="flex gap-2">
         <button id="confirmRevokeBtn" class="flex-1 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-400 text-white font-bold text-sm">نعم، إلغاء التصريح الآن</button>
         <button id="cancelRevokeBtn" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm">تراجع</button>
@@ -5957,7 +6009,7 @@
           const remaining = state.modems.length - 1;
           document.getElementById('unbindModemWarningText').textContent = remaining === 0
             ? `أنت على وشك فك ربط آخر مودم («${target.label}»). سيؤدي ذلك إلى إيقاف التحكم بالأجهزة وشبكة الضيوف والرقابة الأبوية وفصل البوابة المحلية فوراً حتى تربط مودماً جديداً.`
-            : `هل أنت متأكد من فك ربط المودم «${target.label}»؟ سيتم فصل البوابة والأجهزة المرتبطة به فوراً وإرسال أمر revoke_consent.`;
+            : `هل أنت متأكد من فك ربط المودم «${target.label}»؟ سيتم فصل البوابة والأجهزة المرتبطة به فوراً وإيقاف مساعد المنزل عنه.`;
           document.getElementById('confirmUnbindModemModal').classList.remove('hidden');
           document.getElementById('confirmUnbindModemModal').classList.add('flex');
         });
@@ -6867,7 +6919,7 @@
       document.getElementById('openAddModemBtn').addEventListener('click', () => {
         const maxModems = getMaxModemsForTier();
         if (state.modems.length >= maxModems) {
-          showToast(`وصلت للحد الأقصى لأجهزة المودم في باقتك (${maxModems} مودم). قم بالترقية لإضافة المزيد.`);
+          showToast(`باقتك الحالية تسمح بـ${maxModems} مودم، وقد أضفته 🌿 إن احتجت مودماً إضافياً فالترقية تفتح لك المزيد.`,'باقتك الحالية');
           switchTab('pricing');
           return;
         }
@@ -6882,7 +6934,7 @@
         e.preventDefault();
         const maxModems = getMaxModemsForTier();
         if (state.modems.length >= maxModems) {
-          showToast(`الحد الأقصى في باقتك هو ${maxModems} مودم.`);
+          showToast(`باقتك الحالية تسمح بـ${maxModems} مودم 🌿`,'باقتك الحالية');
           return;
         }
         const code = 'NG-' + Math.floor(1000 + Math.random() * 9000) + '-SA';
@@ -6912,7 +6964,7 @@
         dispatchGatewayCommand('discover_router', { modemId: newModem.id, pairingCode: code, ip: newModem.ip }, 'discover');
         document.getElementById('addModemModal').classList.add('hidden');
         document.getElementById('addModemForm').reset();
-        showToast(`أُضيف المودم «بانتظار البوابة المحلية» ورمز ربطه ${code}. الربط الفعلي يتم عند تشغيل البوابة المحلية داخل شبكتك وإدخال الرمز فيها.`,'بانتظار البوابة المحلية');
+        showToast(`أحسنت 🌿 أضفنا مودمك، ورمز ربطه ${code} — احتفظ به. خطوتك التالية متى شئت: شغّل مساعد المنزل داخل شبكتك وأدخل الرمز فيه ليكتمل الربط الفعلي. وحتى ذلك الحين مزايا المنصة متاحة لك.`,'تمت الإضافة ✓');
       });
 
       renderModems();
@@ -6961,19 +7013,19 @@
         const details = document.getElementById('currentNetworkDetails');
         const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
         const isOnline = navigator.onLine;
-        const netType = conn?.type ? conn.type : (conn?.effectiveType ? 'فعال: '+conn.effectiveType+' (النوع غير معلن)' : 'غير معروف من هذا المتصفح');
-        const downlink = conn?.downlink ? `${conn.downlink} Mbps (تقدير المتصفح)` : '--';
-        const rtt = conn?.rtt ? `${conn.rtt} ms (تقدير المتصفح)` : '--';
+        const netType = conn?.type ? conn.type : (conn?.effectiveType ? 'قوة تقريبية: '+conn.effectiveType.toUpperCase() : 'لم يخبرنا متصفحك — لا بأس');
+        const downlink = conn?.downlink ? `${conn.downlink} Mbps تقريباً` : '--';
+        const rtt = conn?.rtt ? `${conn.rtt} ms تقريباً` : '--';
 
         document.getElementById('liveNetOnlineBadge').textContent = isOnline ? 'متصل بالإنترنت' : 'غير متصل';
         details.innerHTML = `
-          <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800"><span class="text-slate-400 block">نوع الاتصال</span><strong class="text-white">${netType}</strong></div>
-          <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800"><span class="text-slate-400 block">السرعة التقديرية</span><strong class="text-emerald-400">${downlink}</strong></div>
-          <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800"><span class="text-slate-400 block">زمن الاستجابة (RTT)</span><strong class="text-cyan-400">${rtt}</strong></div>
-          <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800"><span class="text-slate-400 block">حالة البوابة المحلية</span><strong class="text-amber-300">${state.gateway?.connected ? 'متصلة (بوابة حِصن الشبكة المحلية)' : 'بانتظار تشغيل البوابة'}</strong></div>
+          <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800"><span class="text-slate-400 block">اتصالك كما يراه المتصفح</span><strong class="text-white">${netType}</strong></div>
+          <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800"><span class="text-slate-400 block">سرعة تقريبية</span><strong class="text-emerald-400">${downlink}</strong></div>
+          <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800"><span class="text-slate-400 block">سرعة الاستجابة تقريباً</span><strong class="text-cyan-400">${rtt}</strong></div>
+          <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800"><span class="text-slate-400 block">مساعد المنزل</span><strong class="text-amber-300">${state.gateway?.connected ? 'يعمل ✓' : 'لم يُشغَّل بعد — سنرشدك عند الحاجة'}</strong></div>
         `;
         card.classList.remove('hidden');
-        showToast('هذه بيانات اتصال متصفحك فقط؛ لا يعرف المتصفح اسم شبكتك ولا يميز نقطة اتصال جوال من مودم. أكّد نوع اتصالك في تبويب الأجهزة المدعومة عالمياً.', 'نوع اتصالك');
+        showToast('أهلاً بك 🌿 هذه لمحة سريعة عن اتصالك كما يراه متصفحك. المتصفح لا يعرف اسم شبكتك، فلا يستطيع الجزم إن كنت على نقطة اتصال جوال أم مودم منزلي — وهذا طبيعي تماماً. خطوتك التالية بسيطة: افتح تبويب «🌍 الأجهزة المدعومة عالمياً» واختر نوع اتصالك بضغطة واحدة، وسنرشدك من هناك.', 'نوع اتصالك 🌿');
       });
 
       // Account Modal Sub-Tabs + Change Password + Recovery + Eye toggles
@@ -7036,14 +7088,31 @@
         const statusEl = document.getElementById('modalDetectStatus');
         const clean = String(ip||'').trim();
         if (!/^(192\.168\.\d{1,3}\.\d{1,3}|10\.\d{1,3}\.\d{1,3}\.\d{1,3}|172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3})$/.test(clean)) {
-          statusEl.textContent = 'اكتب عنوان بوابة محلياً صحيحاً من ملصق المودم (مثل 192.168.8.1) أو اختر عنواناً شائعاً أسفل. صفحة الويب لا تستطيع اكتشافه عنك.';
-          showToast('اكتب عنوان المودم المحلي أو اختر عنواناً شائعاً 🌿','عنوان المودم');
+          statusEl.textContent = '🌿 لا بأس، هذه الخطوة اختيارية. إن أردت فتح صفحة مودمك فاختر أحد العناوين الجاهزة أسفل، أو انسخ العنوان من ملصق المودم. وإن لم تعرفه فتخطَّ هذه الخطوة تماماً وأكمل — سنساعدك لاحقاً.';
+          showToast('اختر عنواناً جاهزاً من الأزرار، أو تخطَّ هذه الخطوة فهي اختيارية 🌿','لا بأس');
           return;
         }
         document.getElementById('newModemIp').value = clean;
-        statusEl.textContent = 'فتحنا http://' + clean + ' في تبويب جديد — هذا عنوان اخترته أنت، لم نفحصه ولم نكتشفه. إن ظهرت صفحة دخول المودم فأدخل بياناتك هناك لا هنا، وإن لم تظهر جرّب عنواناً آخر من ملصق المودم. الربط الفعلي يحتاج بوابة محلية داخل شبكتك.';
+        statusEl.textContent = 'فتحنا صفحة العنوان الذي اخترته في تبويب جديد 🌿 إن ظهرت صفحة دخول مودمك فأدخل بياناتك هناك فقط. وإن لم تظهر فلا بأس — جرّب عنواناً آخر من الملصق، أو أغلق التبويب وأكمل هنا؛ هذه الخطوة اختيارية.';
         window.open('http://' + clean, '_blank', 'noopener');
       }
+      // v1.5.6: friendly wizard connection choices with "لا أعرف" guidance
+      var NG_WIZARD_GUIDANCE={
+        modem:'📡 رائع 🌿 أكمل الخطوتين التاليتين: سمِّ مودمك واختر شركته وطرازه من الملصق، ثم اضغط «أضف مودمي».',
+        fiber:'🔌 أهلاً بك على الألياف 🌿 أكمل الخطوتين التاليتين واختر شركة جهازك؛ وإن كان عندك راوتر إضافي بعد جهاز الألياف فاختر شركته هو.',
+        hotspot:'📱 أنت على نقطة اتصال جوال 🌿 لا يوجد مودم منزلي لربطه الآن، وهذا طبيعي. تستطيع إغلاق هذه النافذة والاستفادة من بطاقة QR للضيوف ومتابعة الاستهلاك من لوحتك. وإن أضفت مودماً منزلياً لاحقاً فعد إلى هنا وسنربطه معاً.',
+        unknown:'🤷 لا بأس أبداً 🌿 انظر اسم الشبكة في إعدادات Wi-Fi بجهازك: إن كان اسم جوال شخص تعرفه فهي نقطة اتصال، وإن كان اسم شركة اتصالات أو راوتر المنزل فهو مودم. ما زلت غير متأكد؟ أكمل الخطوتين التاليتين بما تعرفه واختر «لا أعرف» في الطراز، وسنساعدك بعدها.'};
+      document.querySelectorAll('#wizardConnBtns [data-wizard-conn]').forEach(function(btn){
+        btn.addEventListener('click',function(){
+          document.querySelectorAll('#wizardConnBtns [data-wizard-conn]').forEach(function(b){
+            var on=b===btn;
+            b.className='px-3 py-2 rounded-xl text-xs font-bold '+(on?'bg-cyan-500 text-slate-950':'bg-slate-800 border border-slate-600 text-slate-100');
+          });
+          var g=document.getElementById('wizardConnGuidance');
+          g.classList.remove('hidden');g.textContent=NG_WIZARD_GUIDANCE[btn.dataset.wizardConn]||'';
+          try{localStorage.setItem('ngConnType',btn.dataset.wizardConn);}catch(e){}
+        });
+      });
       document.getElementById('modalAutoDetectModemBtn').addEventListener('click', () => {
         ngOpenModemPage(document.getElementById('newModemIp').value);
       });
@@ -7065,7 +7134,7 @@
         saveState();
         renderUnsupportedRoutersAdmin();
         document.getElementById('unsupportedModelDetails').value = '';
-        showToast(`تم إرسال بيانات المودم «${details}» إلى مدير النظام للبحث وتطوير دعمه في النظام.`, 'طلب تطوير جهاز جديد');
+        showToast(`شكراً لك 🌿 وصلنا اسم جهازك «${details}» وسنراجع إمكانية دعمه.`, 'وصلنا طلبك');
       });
 
       // Provider Marketing Broadcast Form (Targets Active + Archived Subscribers)
@@ -7097,7 +7166,7 @@
         showToast(`تم إرسال الحملة الدعائية «${title}» بنجاح إلى ${matched.length} مشترك عبر (${channel}).`, 'تم إرسال الحملة');
       });
 
-      window.APP_VERSION='1.5.5';
+      window.APP_VERSION='1.5.6';
       document.querySelectorAll('[data-app-version]').forEach(el=>{el.textContent='v'+window.APP_VERSION;});
       // حقل كود الخصم فارغ دائماً رغم ملء المتصفح التلقائي
       (function(){ var touched=new WeakSet();
@@ -9673,7 +9742,7 @@
   })();
   </script>
 
-  <!-- Internal portal mail (v1.5.5): owner <-> subscriber, archive never delete -->
+  <!-- Internal portal mail (v1.5.6): owner <-> subscriber, archive never delete -->
   <script>
   (function(){
     var OWNER='halshuhiyb@gmail.com';
@@ -9855,28 +9924,28 @@
   })();
   </script>
 
-  <!-- Supported devices worldwide + connection type (v1.5.5): honest, not exhaustive -->
+  <!-- Supported devices worldwide + connection type (v1.5.6): honest, not exhaustive -->
   <script>
   (function(){
     // [brand, brandAr, model, category, level, note]
     var DEVICES=[
-    ['Huawei','هواوي','H155-381','5g','full','Brovi 5G Wi-Fi 6 — واجهة HiLink للبوابة المحلية'],
-    ['Brovi','بروفي','H155-381','5g','full','5G Wi-Fi 6 — واجهة HiLink للبوابة المحلية'],
-    ['Huawei','هواوي','H122-373','5g','full','5G CPE Pro — HiLink'],
-    ['Huawei','هواوي','H112-372','5g','full','5G CPE Pro — HiLink'],
+    ['Huawei','هواوي','H155-381','5g','full','Brovi 5G Wi-Fi 6 — دعم كامل بمساعد المنزل'],
+    ['Brovi','بروفي','H155-381','5g','full','5G Wi-Fi 6 — دعم كامل بمساعد المنزل'],
+    ['Huawei','هواوي','H122-373','5g','full','5G CPE Pro — دعم كامل'],
+    ['Huawei','هواوي','H112-372','5g','full','5G CPE Pro — دعم كامل'],
     ['Huawei','هواوي','H158-381','5g','partial','5G حديث — دعم جزئي حتى اكتمال اختباره'],
     ['Huawei','هواوي','B535-235','5g','partial','4G CPE — بحسب واجهته'],
     ['Huawei','هواوي','B618s-22d','5g','partial','4G CPE — بحسب واجهته'],
-    ['Huawei','هواوي','OptiXstar HG8245Q2','fiber','partial','ألياف ONT — غالباً مقيد من مزود الخدمة'],
-    ['Huawei','هواوي','OptiXstar LG8245X6','fiber','partial','ألياف ONT — غالباً مقيد من مزود الخدمة'],
+    ['Huawei','هواوي','OptiXstar HG8245Q2','fiber','partial','جهاز ألياف — غالباً مقيد من شركة الاتصالات'],
+    ['Huawei','هواوي','OptiXstar LG8245X6','fiber','partial','جهاز ألياف — غالباً مقيد من شركة الاتصالات'],
     ['Huawei','هواوي','E5576','hotspot','partial','MiFi محمول — إعداد ومشاركة دون تحكم ويب'],
     ['ZTE','زد تي إي','MC888','5g','partial','5G CPE — بحسب واجهته'],
     ['ZTE','زد تي إي','MC801A','5g','partial','5G CPE — بحسب واجهته'],
     ['ZTE','زد تي إي','G5 Pro','5g','partial','5G CPE — بحسب واجهته'],
-    ['ZTE','زد تي إي','F660','fiber','partial','ألياف ONT — غالباً مقيد من المزود'],
+    ['ZTE','زد تي إي','F660','fiber','partial','جهاز ألياف — غالباً مقيد من شركة الاتصالات'],
     ['ZTE','زد تي إي','MF79U','hotspot','partial','مودم USB/محمول — جزئي'],
     ['Nokia','نوكيا','FastMile 5G Gateway 3','5g','partial','بوابة 5G منزلية'],
-    ['Nokia','نوكيا','G-2425G-A','fiber','partial','ألياف ONT'],
+    ['Nokia','نوكيا','G-2425G-A','fiber','partial','جهاز ألياف'],
     ['Nokia','نوكيا','Beacon 3','mesh','partial','Mesh منزلي'],
     ['TP-Link','تي بي لينك','NX510v','5g','partial','5G Wi-Fi 6'],
     ['TP-Link','تي بي لينك','Archer MR600','5g','partial','4G+ راوتر شريحة'],
@@ -9925,10 +9994,10 @@
     ['Apple','آبل','نقطة اتصال آيفون','hotspot','partial','إعداد ومشاركة — لا تحكم بالمتصلين من الويب'],
     ['Huawei','هواوي','نقطة اتصال جوال هواوي','hotspot','partial','إعداد ومشاركة QR واستهلاك يدوي — لا تحكم بالمتصلين من الويب']
     ];
-    var LEVELS={full:['مدعوم كلياً عبر البوابة المحلية','bg-emerald-500/20 text-emerald-300 border-emerald-500/40'],
+    var LEVELS={full:['مدعوم كلياً ✓','bg-emerald-500/20 text-emerald-300 border-emerald-500/40'],
       partial:['مدعوم جزئياً','bg-amber-500/20 text-amber-300 border-amber-500/40'],
       unsupported:['غير مدعوم بعد','bg-rose-500/20 text-rose-300 border-rose-500/40']};
-    var CATS={'5g':'مودم 5G/4G',fiber:'ألياف ONT',router:'راوتر منزلي',mesh:'Mesh',pro:'احترافي',hotspot:'نقطة اتصال / MiFi'};
+    var CATS={'5g':'مودم شريحة 5G/4G',fiber:'جهاز ألياف منزلي',router:'راوتر منزلي',mesh:'شبكة منزلية موسّعة',pro:'جهاز احترافي',hotspot:'نقطة اتصال / محمول'};
     function $(id){return document.getElementById(id);}
     function norm(v){return String(v==null?'':v).toLowerCase().trim()
       .replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[\s_\-./]+/g,'');}
@@ -9951,42 +10020,42 @@
         card.appendChild(el('p','text-xs text-slate-400',d[0]+' • '+CATS[d[3]]+' • '+d[5]));
         box.appendChild(card);
       });
-      $('ngSupportCount').textContent='المعروض '+list.length+' من '+DEVICES.length+' جهازاً مدرجاً (قائمة محدثة 2026-12-14، ليست حصراً لكل أجهزة العالم).';
-      if(!list.length)box.appendChild(el('p','text-sm text-slate-400','لا نتائج مطابقة — جرّب اسم الشركة بالإنجليزية أو رقم الطراز كما على ملصق الجهاز.'));
+      $('ngSupportCount').textContent='نعرض لك '+list.length+' من '+DEVICES.length+' جهازاً في قائمتنا المحدثة (2026-12-14). لم تجد جهازك؟ أخبرنا عنه وسنساعدك.';
+      if(!list.length)box.appendChild(el('p','text-sm text-slate-400','لم نجد نتيجة مطابقة بعد 🌿 جرّب اسم الشركة بالإنجليزية (مثل Huawei) أو رقم الطراز كما هو على ملصق الجهاز، أو أرسل لنا ملاحظة باسم جهازك وسنساعدك.'));
     }
     function checkSupport(){
       var q=$('ngSupportSearch').value.trim(),box=$('ngSupportResult');
       box.classList.remove('hidden');
       if(!q){box.className='p-3 rounded-xl text-xs leading-relaxed bg-slate-900 border border-slate-700 text-slate-200';
-        box.textContent='اكتب الشركة أو الطراز أولاً، مثال: H155-381 أو Deco X50 أو هواوي.';return;}
+        box.textContent='🌿 خطوة صغيرة أولاً: اكتب اسم الشركة أو رقم الطراز كما على ملصق جهازك، مثال: H155-381 أو هواوي. لا تعرفه؟ اكتب اسم الشركة فقط وسنعرض أجهزتها.';return;}
       var exact=DEVICES.filter(function(d){return norm(d[2])===norm(q)||norm(d[0]+d[2])===norm(q)||norm(d[1]+d[2])===norm(q);});
       var found=exact.length?exact:DEVICES.filter(function(d){return matches(d,q);});
       if(found.length){
         var best=found.slice().sort(function(a,b){return {full:0,partial:1,unsupported:2}[a[4]]-{full:0,partial:1,unsupported:2}[b[4]];})[0];
         box.className='p-3 rounded-xl text-xs leading-relaxed border '+LEVELS[best[4]][1]+' bg-slate-900';
         box.textContent=(exact.length?'نتيجة فحص «'+q+'»: ':'أقرب نتيجة لـ«'+q+'»: ')+best[1]+' '+best[2]+' — '+LEVELS[best[4]][0]+'. '+best[5]+
-          (best[4]==='full'?' التنفيذ الفعلي عبر بوابة محلية داخل شبكتك بتصريحك، لا من صفحة الويب وحدها.':
-           best[4]==='partial'?' مزايا المنصة الإدارية متاحة، وتنفيذ الأوامر على الشبكة بحسب واجهة جهازك وبوابة محلية.':
-           ' مزايا المنصة الإدارية متاحة، لكن تنفيذ الأوامر على هذا الجهاز غير مدعوم بعد.');
+          (best[4]==='full'?' خطوتك التالية: اربطه من تبويب «أجهزة المودم» وسنرشدك؛ التحكم الفعلي يتم بمساعد صغير داخل منزلك وبتصريحك، حمايةً لك.':
+           best[4]==='partial'?' تستطيع الاستفادة من مزايا المنصة الآن، وبعض أوامر الشبكة تعتمد على جهازك — اربطه وسنخبرك بما يعمل عندك فعلاً.':
+           ' مزايا المنصة متاحة لك، لكن التحكم بهذا الجهاز نفسه غير مدعوم بعد — لا تشترِ بديلاً على عجل، أخبرنا وسنقترح الأنسب.');
       }else{
         box.className='p-3 rounded-xl text-xs leading-relaxed border bg-slate-900 '+LEVELS.unsupported[1];
-        box.textContent='نتيجة فحص «'+q+'»: غير مدعوم بعد / غير مدرج في قائمتنا المحدثة. هذا لا يعني استحالة دعمه؛ أرسل شركته وطرازه من زر «أرسل ملاحظة» وسنراجع إمكانية دعمه بحسب الطلب. مزايا المنصة الإدارية والتجربة متاحة لك الآن.';
+        box.textContent='بحثنا عن «'+q+'» ولم نجده في قائمتنا بعد 🌿 هذا لا يعني أنه لن يُدعم؛ أرسل لنا شركته وطرازه من زر «أرسل ملاحظة» وسنراجع إمكانية دعمه. وفي هذه الأثناء مزايا المنصة متاحة لك كاملة للتجربة.';
       }
       renderList();
     }
     function connInfo(){
       var c=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
       var type=c&&c.type?c.type:null, eff=c&&c.effectiveType?c.effectiveType:null;
-      var typeAr={wifi:'Wi-Fi (واي فاي — قد يكون مودماً أو نقطة اتصال جوال)',cellular:'بيانات جوال (هذا الجهاز نفسه على شبكة جوال)',
-        ethernet:'كيبل شبكة (Ethernet)',none:'لا اتصال',unknown:'غير معلن من المتصفح',bluetooth:'بلوتوث',wimax:'WiMAX',other:'أخرى'};
-      return {online:!!navigator.onLine,type:type,typeAr:type?(typeAr[type]||type):'غير معروف — هذا المتصفح لا يعلن نوع الاتصال',
-        eff:eff,downlink:c&&c.downlink?c.downlink+' Mbps (تقدير متصفح)':'--',
-        rtt:c&&c.rtt?c.rtt+' ms (تقدير متصفح)':'--',saveData:c?!!c.saveData:null};
+      var typeAr={wifi:'واي فاي (قد يكون مودماً أو نقطة اتصال جوال)',cellular:'بيانات جوال من هذا الجهاز نفسه',
+        ethernet:'كيبل شبكة',none:'لا اتصال',unknown:'لم يخبرنا المتصفح — لا بأس',bluetooth:'بلوتوث',wimax:'WiMAX',other:'أخرى'};
+      return {online:!!navigator.onLine,type:type,typeAr:type?(typeAr[type]||type):'لم يخبرنا متصفحك — اختر أنت أسفل',
+        eff:eff,downlink:c&&c.downlink?c.downlink+' Mbps تقريباً':'--',
+        rtt:c&&c.rtt?c.rtt+' ms تقريباً':'--',saveData:c?!!c.saveData:null};
     }
     function renderConn(){
       var i=connInfo(),box=$('ngConnDetails');if(!box)return;box.textContent='';
-      [['حالة الإنترنت',i.online?'متصل':'غير متصل'],['نوع الاتصال المعلن',i.typeAr],
-       ['النوع الفعال',i.eff?i.eff.toUpperCase():'--'],['سرعة / استجابة تقديرية',i.downlink+' • '+i.rtt]
+      [['الإنترنت عندك',i.online?'يعمل ✓':'غير متصل حالياً'],['اتصالك كما يراه المتصفح',i.typeAr],
+       ['قوة الشبكة التقريبية',i.eff?i.eff.toUpperCase():'—'],['سرعة تقريبية',i.downlink+' • استجابة '+i.rtt]
       ].forEach(function(pair){
         var d=el('div','p-2.5 rounded-xl bg-slate-900 border border-slate-800');
         d.appendChild(el('span','text-slate-400 block',pair[0]));
@@ -9994,40 +10063,135 @@
       });
     }
     var GUIDANCE={
-      hotspot:'📱 أنت على نقطة اتصال جوال: مدعومة جزئياً. تستطيع إدارة المشاركة من جوالك نفسه (اسم الشبكة وكلمة المرور وحد البيانات)، وتوليد بطاقة QR للضيوف ومتابعة الاستهلاك يدوياً من المنصة. صفحة الويب لا تستطيع إيقاف نقطة الاتصال أو حظر متصل بها أو معرفة أسمائهم؛ ذلك من إعدادات جوالك فقط. إن أردت تحكماً كاملاً بأبناء وضيوف فمودم منزلي مدعوم مع بوابة محلية هو الطريق.',
-      modem:'📡 أنت على مودم/راوتر منزلي: افحص دعم طرازك في صندوق «هل مودمك مدعوم؟» أسفل. إن كان مدعوماً كلياً أو جزئياً فاربطه من تبويب أجهزة المودم، والتنفيذ الفعلي عبر بوابة محلية داخل شبكتك بتصريحك؛ صفحة الويب وحدها لا تقرأ المودم.',
-      fiber:'🔌 أنت على ألياف: جهاز الألياف ONT غالباً مقيد من مزود الخدمة ودعمه جزئي. الحل العملي: راوتر منزلي مدعوم خلف ONT بوضع الجسر إن أتاحه المزود، مع بوابة محلية للتنفيذ.',
-      unknown:'لا بأس: انظر اسم الشبكة في إعدادات Wi-Fi بجهازك؛ إن كان اسم جوال شخص تعرفه فهي نقطة اتصال، وإن كان اسم شركة الاتصالات أو راوتر المنزل فهو مودم. ثم اختر التأكيد المناسب هنا، وافحص طراز جهازك أسفل.'};
-    function confirmConn(t){
-      try{localStorage.setItem('ngConnType',t);}catch(e){}
-      document.querySelectorAll('#ngConnConfirmBtns [data-conn-type]').forEach(function(b){
-        var on=b.getAttribute('data-conn-type')===t;
-        b.className='px-3 py-2 rounded-xl text-xs font-bold '+(on?'bg-cyan-500 text-slate-950':'bg-slate-800 border border-slate-600 text-slate-100');
-      });
-      var g=$('ngConnGuidance');g.classList.remove('hidden');g.textContent=GUIDANCE[t]||'';
-    }
-    var wired=false;
-    window.ngRenderSupported=function(){
-      renderConn();renderList();
-      if(wired)return;wired=true;
-      $('ngConnRecheckBtn').onclick=renderConn;
-      ['ngSupportSearch','ngSupportLevel','ngSupportCat'].forEach(function(id){
-        $(id).addEventListener('input',renderList);$(id).addEventListener('change',renderList);});
-      $('ngSupportSearch').addEventListener('keydown',function(e){if(e.key==='Enter')checkSupport();});
-      $('ngSupportCheckBtn').onclick=checkSupport;
-      document.querySelectorAll('#ngConnConfirmBtns [data-conn-type]').forEach(function(b){
-        b.onclick=function(){confirmConn(b.getAttribute('data-conn-type'));};});
-      var saved=null;try{saved=localStorage.getItem('ngConnType');}catch(e){}
-      if(saved&&GUIDANCE[saved])confirmConn(saved);
-      if(navigator.connection&&navigator.connection.addEventListener)
-        navigator.connection.addEventListener('change',renderConn);
-      window.addEventListener('online',renderConn);window.addEventListener('offline',renderConn);
-    };
+      hotspot:'📱 أهلاً بك على نقطة اتصال جوالك 🌿 هذا خيار شائع ومريح، ونستطيع مساعدتك فيه جزئياً: توليد بطاقة QR لمشاركة الشبكة مع ضيوفك، ومتابعة استهلاكك، وإرشادك لإعدادات المشاركة من جوالك نفسه (اسم الشبكة وكلمتها وحد البيانات). بصراحة لطيفة: صفحة الويب لا تستطيع إيقاف نقطة الاتصال أو معرفة من اتصل بها أو حظره؛ ذلك بيدك من إعدادات جوالك فقط. خطوتك التالية: جرّب بطاقة QR للضيوف من لوحتك، وإن أردت لاحقاً تحكماً أكمل بأبنائك وضيوفك فمودم منزلي مدعوم هو الطريق — ابحث عن طرازه أسفل متى شئت.',
+      modem:'📡 ممتاز، عندك مودم منزلي 🌿 خطوتك التالية: ابحث عن طراز مودمك في صندوق البحث أسفل (اسمه مكتوب على ملصق الجهاز). إن ظهر مدعوماً فاربطه من تبويب «أجهزة المودم» وسنمشي معك خطوة بخطوة. تذكير بسيط: التحكم الفعلي بالمودم يحتاج مساعداً صغيراً يعمل داخل منزلك بتصريحك، لأن صفحة الويب وحدها لا تصل إلى مودمك — وهذا لحمايتك أنت.',
+      fiber:'🔌 أهلاً بك على الألياف 🌿 جهاز الألياف الذي تركّبه شركة الاتصالات يكون غالباً مقيداً منها، فدعمه جزئي. الحل العملي الذي يستخدمه كثيرون: راوتر منزلي مدعوم يوصل بعد جهاز الألياف. خطوتك التالية: ابحث عن طراز راوترك إن وجد أسفل، أو أرسل لنا ملاحظة بما عندك وسنقترح عليك الأنسب دون أن تشتري شيئاً على عجل.',
+      unknown:'🤷 لا بأس أبداً، كثيرون لا يعرفون — وسنساعدك 🌿 جرّب هذه الخطوة البسيطة: افتح إعدادات Wi-Fi في جهازك وانظر اسم الشبكة المتصل بها. إن كان اسم جوال شخص تعرفه (مثل اسمك أو اسم أحد أهلك) فهي نقطة اتصال جوال. وإن كان اسم شركة اتصالات أو كلمة مثل Home أو راوتر، فهو غالباً مودم منزلي. عرفت الآن؟ اختر الزر المناسب أعلاه وسنرشدك. وما زلت غير متأكد؟ أرسل لنا ملاحظة وسنساعدك شخصياً.'};
     window.ngSupportedDevices=DEVICES;
     if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){if($('ngSupportList'))window.ngRenderSupported();});
     else if($('ngSupportList'))window.ngRenderSupported();
   })();
   </script>
 
+  <!-- User guide + Windows assistant import (v1.5.6) -->
+  <script>
+  (function(){
+    var SECTIONS=[
+      ['🚀','البدء السريع في دقائق','ابدأ مجاناً دون دفع، وتعرّف على لوحتك.',
+       ['اضغط «ابدأ الآن مجاناً» وأنشئ حسابك ببريدك وكلمة مرور تختارها؛ باقتك المجانية تُفعَّل تلقائياً دون فاتورة.',
+        'من لوحتك سترى شبكتك وأجهزتك وباقتك. جرّب قياس السرعة الحقيقي من تبويب «قياس السرعة».',
+        'رقم اشتراكك ثابت ويظهر في حسابك؛ احتفظ به فهو إثبات ملكيتك عند التواصل معنا.',
+        'نسيت كلمة المرور؟ من نافذة الدخول اختر الاستعادة وسيصلك رابط على بريدك.']],
+      ['📡','ربط مودمك خطوة بخطوة','ثلاث خطوات بسيطة، وخيار «لا أعرف» دائماً موجود.',
+       ['افتح تبويب «أجهزة المودم» ثم «ربط مودم جديد».',
+        'الخطوة 1: اختر نوع اتصالك (مودم منزلي، ألياف، نقطة اتصال جوال، أو لا أعرف وسنساعدك).',
+        'الخطوة 2: سمِّ مودمك اسماً تحبه مثل «مودم المنزل».',
+        'الخطوة 3: اختر شركة المودم وطرازه من الملصق أسفل الجهاز، أو اختر «لا أعرف».',
+        'ستحصل على رمز ربط صغير؛ احتفظ به. الربط الفعلي يكتمل بمساعد المنزل داخل شبكتك وبتصريحك.',
+        'لا تُدخل كلمة مرور مودمك في المنصة أبداً؛ لا نطلبها ولا نحفظها.']],
+      ['🪟','مساعد الربط التلقائي لويندوز','يقرأ شبكتك الحقيقية من كمبيوترك بنقرتين.',
+       ['من تبويب «الأجهزة المدعومة عالمياً» اضغط «نزّل مساعد ويندوز» (ملف واحد، دون تثبيت).',
+        'شغّله بنقرتين وأنت متصل بشبكتك. إن حذّرك ويندوز فاختر «مزيد من المعلومات ← تشغيل على أي حال».',
+        'سيخبرك باسم شبكتك والأجهزة المتصلة معك، ويحاول التعرف على مودمك، ويفتح تقريراً واضحاً.',
+        'الربط بحسابك اختياري وبموافقتك فقط، ويرسل بيانات تقنية فقط: اسم الشبكة والأجهزة والطراز. لا كلمة مرور مودم ولا محتوى تصفح.',
+        'إن لم ينجح الإرسال، ستجد ملف hisn-network.json على سطح مكتبك؛ استورده من زر «استيراد نتيجة المساعد» في المنصة.',
+        'بصراحة: المساعد يقرأ ولا يتحكم بالمودم بعد، ولم يُختبر على كل المودمات.']],
+      ['📱','أنت على نقطة اتصال جوال؟','خيار شائع، ونرشدك فيه بصدق.',
+       ['نقطة اتصال الجوال مدعومة جزئياً: بطاقة QR لمشاركة الشبكة مع ضيوفك ومتابعة استهلاكك من المنصة.',
+        'إيقاف نقطة الاتصال أو معرفة من اتصل بها أو حظره يكون من إعدادات جوالك فقط؛ صفحة الويب لا تستطيع ذلك.',
+        'إن أردت تحكماً أكمل بأبنائك وضيوفك لاحقاً، فمودم منزلي مدعوم هو الطريق — ابحث عن طرازه في تبويب الأجهزة المدعومة.']],
+      ['👨‍👩‍👧','الأبناء وحدود الاستخدام','أوقات وحدود بلطف، دون تجسس على المحتوى.',
+       ['من تبويب «إدارة الأبناء» أضف أبناءك وأجهزتهم وحدد أوقات الاستخدام ووقت النوم الرقمي.',
+        'وضع التركيز والامتحانات يساعد على تقليل المشتتات في أوقات الدراسة.',
+        'نحن لا نجمع محتوى تصفح أبنائك ولا رسائلهم؛ الحدود على الوقت والمواقع المحجوبة فقط.',
+        'تنفيذ الحظر فعلياً على الشبكة يحتاج مودماً مدعوماً ومساعد منزل بتصريحك؛ دون ذلك تبقى الإعدادات جاهزة للتفعيل.']],
+      ['🎟️','شبكة الضيوف وبطاقة QR','شارك شبكتك بأمان دون إعطاء كلمتك الأصلية.',
+       ['من تبويب «شبكة الضيوف» ولّد اسم شبكة وكلمة مرور قوية وبطاقة QR يمسحها ضيفك بكاميرا جواله.',
+        'غيّر كلمة مرور الضيوف متى شئت، خاصة بعد زيارة كبيرة.',
+        'تفعيل شبكة ضيوف منفصلة فعلياً يكون من إعدادات مودمك أو بمساعد المنزل إن دعمها مودمك؛ البطاقة وحدها لا تنشئ الشبكة.']],
+      ['🛡️','حماية التصفح والمواقع','حجب الضار وغير اللائق على مدار الساعة.',
+       ['من تبويب «المواقع والتطبيقات» فعّل فئات الحجب التي تناسب أسرتك.',
+        'حماية التصفح تعمل دون جهاز إضافي عند ضبطها على مودمك أو أجهزتك بحسب الإرشادات في المنصة.',
+        'موقع حُجب بالخطأ؟ أضفه لقائمة السماح أو أخبرنا بملاحظة.']],
+      ['💎','الباقات والدفع بالتحويل','مجانية دائمة، وترقية بتحويل بسيط دون بوابات دفع.',
+       ['الباقة المجانية دائمة وتُفعَّل تلقائياً عند إنشاء حسابك، دون فاتورة.',
+        'للترقية اختر باقة أعلى؛ ستظهر فاتورة بالمبلغ فقط دون ضريبة، وحسابات الاستلام وواتساب المنصة.',
+        'حوّل المبلغ بنكياً أو بمحفظة برقم الجوال، ثم أرسل طلبك؛ إرفاق صورة الوصل اختياري، ويكفي إرسال إثبات التحويل لواتساب المنصة مع رقم اشتراكك.',
+        'نفعّل باقتك بعد التأكد من الاستلام، ويظهر تاريخ انتهائها في حسابك، وننبهك قبل انتهائها.',
+        'عندك كود خصم؟ اكتبه في حقل الكود أو استعرض الأكواد السارية بزر الاستعراض واختر منها.',
+        'الترقية من باقة مدفوعة لأعلى تُحسب بفرق السعر عن الأيام المتبقية فقط، لا بالسعر الكامل.']],
+      ['↩️','الاسترداد والتعويض والإلغاء','حقوقك واضحة ومكتوبة.',
+       ['من صندوق «اشتراكي والمالية» في حسابك تستطيع طلب استرداد أو تعويض أو إلغاء التجديد.',
+        'الاسترداد يتم يدوياً بعد مراجعة طلبك وتوثيقه، ويوقف الاشتراك المدفوع.',
+        'التعويض يكون بتمديد أيام اشتراكك. والإلغاء يبقي وصولك حتى نهاية مدتك المدفوعة.',
+        'كل عملية مالية موثقة في سجل لا يُحذف، وتستطيع متابعة حالة طلبك من حسابك.']],
+      ['✉️','التواصل والتنبيهات والملاحظات','نحن قريبون منك داخل المنصة.',
+       ['زر «أرسل ملاحظة» يصلنا مباشرة، زائراً كنت أو مشتركاً.',
+        'البريد الداخلي في لوحتك يتيح مراسلة مالك المنصة والرد عليك داخل حسابك.',
+        'تنبيهات المنصة تصلك بجرس وشارة عدد غير المقروء؛ افتحها وعلّمها كمقروءة أو أرشفها.',
+        'للدفع والاستفسارات العاجلة، واتساب المنصة ظاهر في فاتورة الترقية.']],
+      ['❓','أسئلة شائعة','أجوبة قصيرة لأكثر ما يُسأل.',
+       ['هل المنصة مجانية؟ نعم، باقة مجانية دائمة، والمدفوعة اختيارية بتحويل بنكي أو محفظة.',
+        'هل تطلبون كلمة مرور مودمي؟ أبداً في المنصة؛ إن احتجتها ففي صفحة المودم نفسها أو محلياً على جهازك فقط.',
+        'هل ترون تصفحي أو تصفح أبنائي؟ لا نجمع محتوى التصفح إطلاقاً.',
+        'جهازي غير مدرج في الأجهزة المدعومة، ماذا أفعل؟ أرسل لنا شركته وطرازه بملاحظة وسنراجع دعمه؛ مزايا المنصة متاحة لك الآن.',
+        'أنا على نقطة اتصال جوال فقط، هل أستفيد؟ نعم جزئياً: بطاقة QR للضيوف ومتابعة استهلاك وإرشادات، والتحكم الكامل يحتاج مودماً منزلياً.',
+        'كيف أعرف نوع اتصالي؟ افتح تبويب الأجهزة المدعومة واختر الأقرب، أو «لا أعرف» وسنساعدك خطوة بخطوة.']]
+    ];
+    function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+    function renderGuide(q){
+      var box=document.getElementById('ngGuideSections');if(!box)return;box.textContent='';
+      q=(q||'').trim();var shown=0;
+      SECTIONS.forEach(function(sec){
+        var hay=sec[1]+' '+sec[2]+' '+sec[3].join(' ');
+        if(q&&hay.indexOf(q)<0)return;shown++;
+        var card=el('div','glass-card rounded-2xl p-4 border border-slate-700 space-y-2');
+        var head=el('div','flex items-center gap-3');
+        head.appendChild(el('span','text-2xl',sec[0]));
+        var titles=el('div','');
+        titles.appendChild(el('h3','font-bold text-white',sec[1]));
+        titles.appendChild(el('p','text-xs text-slate-400',sec[2]));
+        head.appendChild(titles);card.appendChild(head);
+        var list=el('ol','space-y-1.5 text-sm text-slate-200 leading-relaxed list-decimal pr-5');
+        sec[3].forEach(function(step){list.appendChild(el('li','',step));});
+        card.appendChild(list);box.appendChild(card);
+      });
+      var none=document.getElementById('ngGuideNoResults');
+      if(none)none.classList.toggle('hidden',shown>0);
+    }
+    window.ngRenderGuide=function(){renderGuide(document.getElementById('ngGuideSearch')?.value||'');};
+    function wireGuide(){
+      var inp=document.getElementById('ngGuideSearch');
+      if(inp&&!inp.dataset.wired){inp.dataset.wired='1';inp.addEventListener('input',function(){renderGuide(inp.value);});}
+      renderGuide('');
+    }
+    // Windows assistant import: merge technical scan into account state
+    function wireImport(){
+      var inp=document.getElementById('ngAssistantImport');
+      if(!inp||inp.dataset.wired)return;inp.dataset.wired='1';
+      inp.addEventListener('change',function(){
+        var f=inp.files&&inp.files[0];inp.value='';if(!f)return;
+        f.text().then(function(txt){
+          var data;try{data=JSON.parse(txt);}catch(e){showToast('هذا الملف لا يبدو نتيجة مساعد 🌿 اختر ملف hisn-network.json من سطح مكتبك.','لحظة من فضلك');return;}
+          if(!data||data.format!=='hisn-assistant'||!Array.isArray(data.devices)){
+            showToast('هذا الملف لا يبدو نتيجة مساعد حِصن الشبكة 🌿 شغّل المساعد أولاً ثم استورد ملفه.','لحظة من فضلك');return;}
+          state.discoveredNetwork=data;
+          var added=0,updated=0;
+          data.devices.forEach(function(d){
+            if(!d||!d.mac)return;
+            var mac=String(d.mac).toUpperCase();
+            var found=(state.devices||[]).find(function(x){return String(x.mac||'').toUpperCase()===mac;});
+            if(found){found.ip=d.ip||found.ip;found.status='online';updated++;}
+            else{state.devices.push({id:'dev_'+mac.replace(/:/g,''),name:d.name||('جهاز '+d.ip),personName:'',ip:d.ip||'',mac:mac,group:d.role==='gateway'?'home':'family',status:'online',limitMbps:0,usedGb:0,source:'assistant'});added++;}
+          });
+          saveState();if(typeof renderDevices==='function')renderDevices();
+          showToast('أحسنت 🌿 استوردنا شبكتك «'+(data.ssid||'')+'»: '+added+' جهاز جديد و'+updated+' محدّث. تجدها في تبويب إدارة الأجهزة.','تم الاستيراد ✓');
+        }).catch(function(){showToast('تعذرت قراءة الملف — جرّب مجدداً 🌿','لحظة من فضلك');});
+      });
+    }
+    function init(){wireGuide();wireImport();}
+    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+  })();
+  </script>
 </body>
 </html>
