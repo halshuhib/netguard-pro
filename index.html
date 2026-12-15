@@ -2872,19 +2872,19 @@ body:not(.theme-light) #heroStartBtn,body:not(.theme-light) .bg-gradient-to-l.fr
             </label>
           </div>
           <p class="text-sm text-slate-400 leading-7">الافتراضي <b>إيقاف</b> والأسعار صافية بلا ضريبة. لا تُفعّلها إلا إذا كانت منشأتك مسجلة في ضريبة القيمة المضافة لدى هيئة الزكاة والضريبة والجمارك؛ عند التفعيل تُضاف النسبة إلى فواتير الاشتراك الجديدة فقط، وتظهر في الفاتورة برقمك الضريبي ورمز QR للفاتورة الضريبية المبسطة، ولا تتغير الفواتير السابقة.</p>
-          <div id="zatcaSettingsBody" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+          <div id="zatcaSettingsBody" class="opacity-50 pointer-events-none grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
             <div><label class="block text-slate-300 font-bold mb-1">اسم المنشأة (كما في السجل)</label>
-              <input id="zatcaSellerName" type="text" placeholder="حِصن الشبكة" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white"></div>
+              <input disabled id="zatcaSellerName" type="text" placeholder="حِصن الشبكة" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white"></div>
             <div><label class="block text-slate-300 font-bold mb-1">الرقم الضريبي (15 رقماً)</label>
-              <input id="zatcaVatNumber" type="text" inputmode="numeric" maxlength="15" placeholder="3xxxxxxxxxxxxx3" dir="ltr" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white font-mono"></div>
+              <input disabled id="zatcaVatNumber" type="text" inputmode="numeric" maxlength="15" placeholder="3xxxxxxxxxxxxx3" dir="ltr" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white font-mono"></div>
             <div><label class="block text-slate-300 font-bold mb-1">نسبة الضريبة %</label>
-              <input id="zatcaVatRate" type="number" min="0" max="25" step="0.01" value="15" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white font-mono"></div>
+              <input disabled id="zatcaVatRate" type="number" min="0" max="25" step="0.01" value="15" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white font-mono"></div>
             <div><label class="block text-slate-300 font-bold mb-1">السجل التجاري (اختياري)</label>
-              <input id="zatcaCrNumber" type="text" dir="ltr" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white font-mono"></div>
+              <input disabled id="zatcaCrNumber" type="text" dir="ltr" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white font-mono"></div>
             <div><label class="block text-slate-300 font-bold mb-1">العنوان الوطني (اختياري)</label>
-              <input id="zatcaAddress" type="text" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white"></div>
+              <input disabled id="zatcaAddress" type="text" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white"></div>
             <div><label class="block text-slate-300 font-bold mb-1">مرحلة الفوترة</label>
-              <select id="zatcaPhaseSelect" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white">
+              <select disabled id="zatcaPhaseSelect" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white">
                 <option value="phase1">المرحلة الأولى — إصدار وحفظ</option>
                 <option value="phase2">المرحلة الثانية — ربط وتكامل (يتطلب مزوداً معتمداً)</option>
               </select></div>
@@ -4706,33 +4706,45 @@ body:not(.theme-light) #heroStartBtn,body:not(.theme-light) .bg-gradient-to-l.fr
         const vatNumber=document.getElementById('zatcaVatNumber').value.trim();
         const vatRate=Math.max(0,Math.min(25,Number(document.getElementById('zatcaVatRate').value)||0));
         if(enabled && !/^3\d{13}3$/.test(vatNumber)){
-          document.getElementById('zatcaMasterToggle').checked=false;
-          showToast('لتفعيل الضريبة أدخل الرقم الضريبي الصحيح: 15 رقماً يبدأ وينتهي بـ 3 كما في شهادة التسجيل لدى هيئة الزكاة والضريبة والجمارك 🌿','لحظة من فضلك');
-          renderZatcaSettingsUI(); return false; }
+          if(window.ngApplyTaxToggleUI)ngApplyTaxToggleUI(true);
+          showToast('لتفعيل الضريبة أدخل الرقم الضريبي الصحيح: 15 رقماً يبدأ وينتهي بـ 3 كما في شهادة التسجيل لدى هيئة الزكاة والضريبة والجمارك 🌿 الحقول مفتوحة الآن، أكملها ثم اضغط حفظ.','لحظة من فضلك');
+          document.getElementById('zatcaVatNumber').focus(); return false; }
         if(enabled && !(vatRate>0)){
-          document.getElementById('zatcaMasterToggle').checked=false;
-          showToast('أدخل نسبة ضريبة أكبر من صفر (المعتادة 15%) 🌿','لحظة من فضلك'); renderZatcaSettingsUI(); return false; }
+          if(window.ngApplyTaxToggleUI)ngApplyTaxToggleUI(true);
+          showToast('أدخل نسبة ضريبة أكبر من صفر (المعتادة 15%) 🌿','لحظة من فضلك');
+          document.getElementById('zatcaVatRate').focus(); return false; }
         const cfg={enabled:enabled,vatRate:vatRate||15,
           sellerName:document.getElementById('zatcaSellerName').value.trim()||'حِصن الشبكة',
           vatNumber:vatNumber,crNumber:document.getElementById('zatcaCrNumber').value.trim(),
           address:document.getElementById('zatcaAddress').value.trim(),
           phase:document.getElementById('zatcaPhaseSelect').value||'phase1'};
         const u=firebase.auth().currentUser;
-        if(!u||u.email!==window.NG_OWNER_EMAIL){ showToast('إعدادات الضريبة لمالك المنصة فقط 🌿','لحظة من فضلك'); renderZatcaSettingsUI(); return false; }
+        if(!u||u.email!==window.NG_OWNER_EMAIL){ showToast('إعدادات الضريبة لمالك المنصة فقط 🌿','لحظة من فضلك'); return false; }
         try{
           const ref=firebase.firestore().collection('platform').doc('taxSettings');
           await ref.set(Object.assign({},cfg,{updatedAt:firebase.firestore.FieldValue.serverTimestamp()}));
           const back=await ref.get({source:'server'});
-          if(!back.exists||back.data().enabled!==cfg.enabled) throw new Error('readback');
-          state.taxConfig=cfg; saveState(); renderZatcaSettingsUI();
+          if(!back.exists||back.data().enabled!==cfg.enabled||Number(back.data().vatRate)!==cfg.vatRate||(back.data().vatNumber||'')!==cfg.vatNumber) throw new Error('readback');
+          state.taxConfig=cfg; window.__ngTaxDirty=false; saveState(); renderZatcaSettingsUI();
           const note=document.getElementById('ngTaxNote');
           if(note)note.textContent=cfg.enabled?('🧾 الضريبة مفعّلة بنسبة '+cfg.vatRate+'% على فواتير الاشتراك الجديدة، وتظهر برقمك الضريبي في الفاتورة الضريبية المبسطة.'):'🧾 الضريبة غير مفعّلة حالياً فالفواتير صافية، والدفع تحويل بنكي أو محفظة برقم الجوال باعتماد المالك.';
           if(showMsg)showToast(cfg.enabled?('تم تفعيل ضريبة القيمة المضافة ('+cfg.vatRate+'%) وحفظها وقراءتها راجعاً من الخادم ✓ تظهر على الفواتير الجديدة فقط.'):'تم إيقاف الضريبة وحفظه ✓ عادت الفواتير الجديدة صافية بلا ضريبة.','إعدادات الضريبة');
           return true;
-        }catch(e){ showToast('تعذر حفظ إعدادات الضريبة: '+ngErr(e)+' — تأكد أن قواعد platform/taxSettings منشورة 🌿','لحظة من فضلك'); renderZatcaSettingsUI(); return false; }
+        }catch(e){ showToast('تعذر حفظ إعدادات الضريبة: '+ngErr(e)+' — تأكد أن قواعد platform/taxSettings منشورة، وبياناتك المكتوبة باقية كما هي 🌿','لحظة من فضلك'); return false; }
       }
       var _zb=document.getElementById('zatcaSaveBtn');
       if(_zb&&!_zb.dataset.ngBound){_zb.dataset.ngBound='1';_zb.addEventListener('click',()=>saveZatcaFromUI(true));}
+      var _zt=document.getElementById('zatcaMasterToggle');
+      if(_zt&&!_zt.dataset.ngBound){_zt.dataset.ngBound='1';
+        _zt.addEventListener('change',function(){
+          window.__ngTaxDirty=true;
+          if(window.ngApplyTaxToggleUI)ngApplyTaxToggleUI(_zt.checked);
+          if(_zt.checked){var f=document.getElementById('zatcaVatNumber');
+            if(f&&!/^3\d{13}3$/.test(f.value.trim()))f.focus();}
+        });
+        ['zatcaSellerName','zatcaVatNumber','zatcaVatRate','zatcaCrNumber','zatcaAddress','zatcaPhaseSelect']
+          .forEach(function(id){var n=document.getElementById(id);
+            if(n)n.addEventListener('input',function(){window.__ngTaxDirty=true;});});}
       /* v1.9.8: تبديل الضريبة وحده لا يحفظ؛ الحفظ بزر الحفظ بعد إكمال البيانات */
       document.getElementById('saveZatcaSettingsBtn')?.addEventListener('click', () => saveZatcaFromUI(true));
       document.getElementById('previewSampleZatcaBtn')?.addEventListener('click', () => {
@@ -6367,31 +6379,39 @@ body:not(.theme-light) #heroStartBtn,body:not(.theme-light) .bg-gradient-to-l.fr
       modal.classList.add('flex');
     }
 
+    /* v2.0.0: التفعيل يفتح الحقول فوراً والإيقاف يقفلها، دون مسح ما كتبه المالك */
+    window.ngApplyTaxToggleUI=function(enabled){
+      var body=document.getElementById('zatcaSettingsBody');
+      var badge=document.getElementById('zatcaMasterBadge');
+      if(!body)return;
+      body.classList.toggle('opacity-50',!enabled);
+      body.classList.toggle('pointer-events-none',!enabled);
+      body.querySelectorAll('input,select,textarea').forEach(function(n){n.disabled=!enabled;});
+      if(badge){
+        var saved=!!(state.taxConfig&&state.taxConfig.enabled);
+        if(enabled&&!saved){badge.textContent='جارٍ التفعيل — أكمل البيانات ثم اضغط حفظ';
+          badge.className='px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40';}
+        else if(enabled){badge.textContent='مفعّلة ('+((state.taxConfig||{}).vatRate??15)+'% VAT — ZATCA)';
+          badge.className='px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';}
+        else{badge.textContent=saved?'جارٍ الإيقاف — اضغط حفظ للتأكيد':'غير مفعّلة افتراضياً (0% ضريبة)';
+          badge.className='px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-800 text-slate-400 border border-slate-700';}}
+    };
     function renderZatcaSettingsUI() {
       const tax = Object.assign({enabled:false,vatRate:15,sellerName:'حِصن الشبكة',vatNumber:'',crNumber:'',address:'',phase:'phase1'}, state.taxConfig||{});
       const toggle = document.getElementById('zatcaMasterToggle');
-      const badge = document.getElementById('zatcaMasterBadge');
       const body = document.getElementById('zatcaSettingsBody');
-      if (!toggle || !badge || !body) return;
-      toggle.checked = !!tax.enabled;
-      document.getElementById('zatcaSellerName').value = tax.sellerName || '';
-      document.getElementById('zatcaVatNumber').value = tax.vatNumber || '';
-      document.getElementById('zatcaCrNumber').value = tax.crNumber || '';
-      document.getElementById('zatcaAddress').value = tax.address || '';
-      document.getElementById('zatcaVatRate').value = tax.vatRate ?? 15;
-      document.getElementById('zatcaPhaseSelect').value = tax.phase || 'phase1';
-
-      if (tax.enabled) {
-        badge.textContent = `مفعّلة (${tax.vatRate}% VAT — ZATCA)`;
-        badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
-        body.classList.remove('opacity-50', 'pointer-events-none');
-      } else {
-        badge.textContent = 'غير مفعّلة افتراضياً (0% ضريبة)';
-        badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-800 text-slate-400 border border-slate-700';
-        body.classList.add('opacity-50', 'pointer-events-none');
+      if (!toggle || !body) return;
+      if (!window.__ngTaxDirty) {
+        toggle.checked = !!tax.enabled;
+        document.getElementById('zatcaSellerName').value = tax.sellerName || '';
+        document.getElementById('zatcaVatNumber').value = tax.vatNumber || '';
+        document.getElementById('zatcaCrNumber').value = tax.crNumber || '';
+        document.getElementById('zatcaAddress').value = tax.address || '';
+        document.getElementById('zatcaVatRate').value = tax.vatRate ?? 15;
+        document.getElementById('zatcaPhaseSelect').value = tax.phase || 'phase1';
       }
+      window.ngApplyTaxToggleUI(toggle.checked);
     }
-
     // =========================================================================
     // FINANCIAL MANAGEMENT & REPORTS ENGINE (0% VAT — SAR)
     // =========================================================================

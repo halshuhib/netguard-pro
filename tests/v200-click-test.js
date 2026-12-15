@@ -15,7 +15,8 @@ const dom=new JSDOM(html,{url:'https://halshuhib.github.io/netguard-pro/?v=200',
     {id:'FIN-1',date:'2026-12-14',type:'subscription',desc:'اعتماد دفع اشتراك الأساسية',method:'تحويل بنكي',amount:29,ref:'INV-2026-4210'},
     {id:'FIN-2',date:'2026-12-15',type:'expense',desc:'مصروفات تشغيلية, خوادم "تجريبية"',method:'محفظة',amount:10.5}]}));
   const snap=docs=>({docs,forEach(fn){docs.forEach(fn);}});
-  const coll=name=>({doc:()=>({get:async()=>({exists:false,data:()=>({})}),set:async()=>{},update:async()=>{}}),
+  const taxStore={};
+  const coll=name=>({doc:(id)=>({get:async()=>({exists:!!taxStore[id],data:()=>taxStore[id]||{}}),set:async d=>{taxStore[id]=d;},update:async()=>{}}),
     where:()=>({get:async()=>snap([])}),orderBy:()=>({limit:()=>({get:async()=>snap([])})}),
     limit:()=>({get:async()=>snap([])}),
     get:async()=>snap(name==='payments'?payments.map(p=>({id:p.id,data:()=>({...p})})):[]),add:async d=>d});
@@ -48,5 +49,24 @@ function assert(x,m){if(!x)throw new Error(m)}
   const fbuf=Buffer.from(await blobs[1].arrayBuffer());
   assert(fbuf.slice(0,2).toString()==='PK','finance xlsx zip signature');
   fs.writeFileSync('/tmp/hisn-finance-test.xlsx',fbuf);
-  console.log('v200 click test OK journal',jbuf.length,'finance',fbuf.length);process.exit(0);
+  // tax toggle: off locks fields, on unlocks immediately, save reads back, off locks again
+  const toggle=d.getElementById('zatcaMasterToggle'),vat=d.getElementById('zatcaVatNumber');
+  assert(vat.disabled,'tax fields locked while off');
+  toggle.click();await tick(150);
+  assert(toggle.checked&&!vat.disabled&&!d.getElementById('zatcaSellerName').disabled
+    &&!d.getElementById('zatcaPhaseSelect').disabled,'tax on unlocks fields');
+  vat.value='300000000000003';vat.dispatchEvent(new w.Event('input',{bubbles:true}));
+  d.getElementById('zatcaSellerName').value='حِصن الشبكة';
+  d.getElementById('zatcaSaveBtn').click();await tick(400);
+  assert(toggle.checked&&!vat.disabled,'tax stays enabled after save');
+  assert(d.getElementById('zatcaMasterBadge').textContent.includes('مفعّلة'),'tax badge enabled');
+  toggle.click();await tick(150);
+  assert(!toggle.checked&&vat.disabled,'tax off locks fields');
+  d.getElementById('zatcaSaveBtn').click();await tick(400);
+  assert(!toggle.checked&&vat.disabled,'tax off saved and locked');
+  // re-enable with invalid number: fields stay open and typed value is kept
+  toggle.click();await tick(150);vat.value='123';
+  d.getElementById('zatcaSaveBtn').click();await tick(300);
+  assert(toggle.checked&&!vat.disabled&&vat.value==='123','invalid vat keeps fields open');
+  console.log('v200 click test OK journal',jbuf.length,'finance',fbuf.length,'tax toggle OK');process.exit(0);
 })().catch(e=>{console.error(e);process.exit(1);});
