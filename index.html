@@ -276,7 +276,7 @@ body.theme-light #pubAdBannerSlot .text-slate-200,body.theme-light #adBannerCont
 </style>
 
 <style id="ng-layout-197">
-/* v1.9.7 إعادة تصميم تخطيط فعلية: بطل مركزي وبينتو وخدمات وخطوات ومقارنة وأسئلة */
+/* v1.9.8 إعادة تصميم تخطيط فعلية: بطل مركزي وبينتو وخدمات وخطوات ومقارنة وأسئلة */
 #publicLandingView>div.max-w-7xl{max-width:1440px;padding-top:2.2rem}
 #publicLandingView section{scroll-margin-top:120px}
 .ng-sec-head{text-align:center;max-width:820px;margin:0 auto 2.2rem}
@@ -379,6 +379,62 @@ body:not(.theme-light) .ng-nav-label{color:#7E968A}
 @media(max-width:1020px){.ng-bento{grid-template-columns:1fr 1fr}.ng-guard{grid-column:1/-1;order:-1}.ng-services{grid-template-columns:1fr 1fr}.ng-steps-grid{grid-template-columns:1fr}.ng-footer-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:640px){.ng-bento,.ng-services,.ng-footer-grid{grid-template-columns:1fr}.ng-guard-metrics{grid-template-columns:1fr 1fr}.ng-hero-cta button,.ng-hero-cta a{width:100%;justify-content:center}.ng-steps,.ng-final-cta{border-radius:32px}}
 </style>
+
+<style id="ng-theme-fix-198">
+/* v1.9.8 تناسق ألوان الخطوط مع كل الثيمات: فاتح وداكن ومناسبات */
+#pub-hero h1{font-size:clamp(2.6rem,6vw,5.1rem)}
+#publicLandingView>nav .max-w-7xl{flex-wrap:nowrap}
+#pubUserLabel{max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:1240px){#publicLandingView>nav .hidden.md\:flex{display:none!important}}
+@media(max-width:640px){#pubUserLabel{display:none!important}}
+/* الداكن: تظليل العنوان لا يبقى نعناعياً فاتحاً تحت نص أبيض */
+body:not(.theme-light){background:radial-gradient(900px 480px at 92% -5%,rgba(0,166,118,.22),transparent 60%),linear-gradient(180deg,#0A1628,#0B2230 55%,#081826)!important;color:#E8F2EC!important}
+body:not(.theme-light) .ng-hero-mark{background:linear-gradient(180deg,transparent 58%,rgba(0,166,118,.55) 58%,rgba(0,166,118,.55) 92%,transparent 92%);color:#fff}
+body:not(.theme-light) #pub-hero h1{color:#F4FAF6}
+body:not(.theme-light) .ng-sec-badge{background:rgba(0,166,118,.18);border-color:rgba(110,231,183,.45);color:#6EE7B7}
+body:not(.theme-light) .ng-sec-head h2{color:#F4FAF6}
+body:not(.theme-light) .ng-trust{color:#A9BDB3}
+body:not(.theme-light) #publicLandingView>nav,body:not(.theme-light) #appShellView>header{background:rgba(10,22,40,.92)!important;border:1px solid #27424B!important;color:#E8F2EC!important;backdrop-filter:blur(16px)}
+body:not(.theme-light) #publicLandingView>nav a{color:#D7E6DD}
+body:not(.theme-light) #publicLandingView>nav a:hover{color:#5EEAD4}
+body:not(.theme-light) .glass-card{background:color-mix(in srgb,var(--bg-card) 92%,transparent);color:var(--text-main)}
+body:not(.theme-light) .text-white,body:not(.theme-light) .text-slate-100{color:#F4FAF6!important}
+body:not(.theme-light) .text-slate-200{color:#E2EDE6!important}
+body:not(.theme-light) .text-slate-300{color:#C9D8D2!important}
+body:not(.theme-light) .text-slate-400{color:#A9BDB3!important}
+body:not(.theme-light) .text-slate-500{color:#8FA89A!important}
+body:not(.theme-light) input:not([type=checkbox]):not([type=radio]),body:not(.theme-light) select,body:not(.theme-light) textarea{background:#0D1E2B!important;color:#F4FAF6!important;border-color:#33505C!important}
+body:not(.theme-light) input::placeholder,body:not(.theme-light) textarea::placeholder{color:#7E968A!important}
+body:not(.theme-light) .bg-slate-800,body:not(.theme-light) .bg-slate-700{background-color:#1B3442!important;color:#E8F2EC!important}
+body:not(.theme-light) .border-slate-800,body:not(.theme-light) .border-slate-700{border-color:#27424B!important}
+body:not(.theme-light) #sidebar{background:rgba(10,22,40,.94)!important;border:1px solid #27424B;border-radius:30px;margin:1rem .5rem 1rem 0}
+body:not(.theme-light) .nav-item{color:#C9D8D2!important;border-radius:999px!important;border-right:0!important}
+body:not(.theme-light) .nav-item:hover{background:rgba(0,166,118,.16)!important;color:#fff!important}
+body:not(.theme-light) .nav-item.active{background:linear-gradient(135deg,#007A57,#00A676)!important;color:#fff!important}
+body:not(.theme-light) .nav-item.active *{color:#fff!important}
+body:not(.theme-light) footer{color:#A9BDB3!important;border-color:#27424B!important}
+body:not(.theme-light) footer h4{color:#F4FAF6!important}
+body:not(.theme-light) [id$="Modal"]>div,body:not(.theme-light) #ngConfirmOverlay>div,body:not(.theme-light) #systemPopupOverlay>div{background:#0D1E2B!important;color:#E8F2EC!important;border:1px solid #33505C!important;border-radius:32px!important}
+body:not(.theme-light) .theme-card .text-white{color:#fff!important}
+/* الفاتح: الأقسام الداكنة تبقى نصوصها بيضاء، وبطاقات الثيم الداكنة لا تُقلب */
+body.theme-light .ng-guard,body.theme-light .ng-steps,body.theme-light .ng-final-cta{color:#fff}
+body.theme-light .ng-guard h2,body.theme-light .ng-guard h3,body.theme-light .ng-steps h2,body.theme-light .ng-steps h3,body.theme-light .ng-final-cta h2{color:#fff!important}
+body.theme-light .ng-guard p,body.theme-light .ng-steps p,body.theme-light .ng-final-cta p{color:#D9EADF!important}
+body.theme-light .theme-card.bg-slate-900,body.theme-light .theme-card.bg-indigo-950,body.theme-light .theme-card.bg-emerald-950{background-color:#101F38!important}
+body.theme-light .theme-card .text-white{color:#fff!important}
+body.theme-light .theme-card .text-slate-400{color:#B9C9BC!important}
+body.theme-light .theme-card .text-indigo-200{color:#C7D2FE!important}
+body.theme-light .theme-card .text-emerald-200{color:#A7F3D0!important}
+body.theme-light .theme-card .text-amber-300{color:#FCD34D!important}
+body.theme-light .theme-card .text-teal-200{color:#99F6E4!important}
+body.theme-light .theme-card .text-green-300{color:#86EFAC!important}
+body.theme-light #pubAdBannerSlot .text-white,body.theme-light #adBannerContainer .text-white{color:#fff!important}
+body.theme-light .ng-hero-mark{color:var(--hisn-navy)}
+/* أزرار ملونة: نص مقروء في الحالتين */
+.bg-cyan-500,.bg-emerald-500{color:#04231B!important}
+body.theme-light .bg-cyan-500,body.theme-light .bg-emerald-500{color:#fff!important}
+.bg-rose-600,.bg-rose-500{color:#fff!important}
+</style>
 </head>
 <body class="min-h-screen flex flex-col theme-light theme-hisn">
 
@@ -397,7 +453,6 @@ body:not(.theme-light) .ng-nav-label{color:#7E968A}
           <div class="ng-logo w-10 h-10 shrink-0" role="img" aria-label="شعار حِصن الشبكة — قبة حماية فوق بيت"></div>
           <div class="flex items-center gap-2">
             <span class="leading-tight"><span class="text-lg font-bold text-white tracking-tight block">حِصن الشبكة <span class="text-cyan-400 text-[11px] font-normal">NetGuard Pro</span></span><span class="ng-tagline text-[11px] font-bold block">شبكتك… تحت سيطرتك</span></span>
-            <span class="hidden sm:inline-block text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">حسين الشهيب</span>
           </div>
         </div>
 
@@ -410,7 +465,7 @@ body:not(.theme-light) .ng-nav-label{color:#7E968A}
         </div>
 
         <div class="flex items-center gap-2">
-          <span class="text-xs text-slate-400 font-bold" data-app-version>v1.9.7</span><button id="pubRefreshBtn" class="p-2 rounded-xl bg-slate-900 text-cyan-300 font-bold border border-slate-700/80" title="تحديث">🔄</button><button id="pubThemeCycleBtn" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 text-xs font-bold flex items-center gap-1.5 border border-slate-700/80 transition" title="تبديل الثيم">
+          <span class="text-xs text-slate-400 font-bold" data-app-version>v1.9.8</span><button id="pubRefreshBtn" class="p-2 rounded-xl bg-slate-900 text-cyan-300 font-bold border border-slate-700/80" title="تحديث">🔄</button><button id="pubThemeCycleBtn" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 text-xs font-bold flex items-center gap-1.5 border border-slate-700/80 transition" title="تبديل الثيم">
             <i data-lucide="palette" class="w-4 h-4"></i>
             <span class="hidden sm:inline">الثيم</span>
           </button>
@@ -426,7 +481,7 @@ body:not(.theme-light) .ng-nav-label{color:#7E968A}
 
     <div class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-12 flex-1">
 
-      <!-- v1.9.7 بطل مركزي + شبكة بينتو لوحة حراسة -->
+      <!-- v1.9.8 بطل مركزي + شبكة بينتو لوحة حراسة -->
       <section id="pub-hero">
         <div class="ng-sec-badge">🛡️ حِصن الشبكة — قبة حماية لبيتك</div>
         <div class="ng-logo ng-hero-logo" role="img" aria-label="شعار حِصن الشبكة — قبة حماية"></div>
@@ -437,7 +492,7 @@ body:not(.theme-light) .ng-nav-label{color:#7E968A}
           <a href="#pub-workbench" class="ng-cta-ghost">⚡ جرّب الأدوات المجانية</a>
           <button id="heroLoginBtn" style="display:none" class="ng-cta-ghost">تسجيل الدخول</button>
         </div>
-        <div class="ng-trust"><span><b>باقة مجانية</b> دائمة</span><span><b>0% ضريبة</b> أسعار صافية</span><span><b>خصوصية</b> بيانات المودم في منزلك</span></div>
+        <div class="ng-trust"><span><b>باقة مجانية</b> دائمة</span><span><b>أسعار واضحة</b> قبل الدفع</span><span><b>خصوصية</b> بيانات المودم في منزلك</span></div>
 
         <div class="ng-bento">
           <div class="ng-bento-col">
@@ -608,7 +663,7 @@ body:not(.theme-light) .ng-nav-label{color:#7E968A}
         </div>
       </section>
 
-      <!-- v1.9.7 شبكة خدمات ثلاثية مرقمة -->
+      <!-- v1.9.8 شبكة خدمات ثلاثية مرقمة -->
       <section id="pub-bento">
         <div class="ng-sec-head">
           <span class="ng-sec-badge">بوابات الحماية</span>
@@ -625,7 +680,7 @@ body:not(.theme-light) .ng-nav-label{color:#7E968A}
         </div>
       </section>
 
-      <!-- v1.9.7 قسم داكن: منهجية الحراسة -->
+      <!-- v1.9.8 قسم داكن: منهجية الحراسة -->
       <section id="pub-steps" class="ng-steps">
         <div class="ng-sec-head">
           <span class="ng-sec-badge">منهجية الحراسة</span>
@@ -643,7 +698,7 @@ body:not(.theme-light) .ng-nav-label{color:#7E968A}
             <h3>وعدنا الصادق 🌿</h3>
             <ul class="ng-check" style="color:#E8F2EC">
               <li>لا قيم وهمية: قيمة حقيقية أو «--»</li>
-              <li>لا ضريبة ولا بوابات دفع معقدة</li>
+              <li>لا بوابات دفع معقدة، والسعر النهائي يظهر قبل التحويل</li>
               <li>تحويل بنكي وتفعيل بعد الاستلام</li>
               <li>أرشفة واستعادة، لا حذف لبياناتك</li>
             </ul>
@@ -651,7 +706,7 @@ body:not(.theme-light) .ng-nav-label{color:#7E968A}
         </div>
       </section>
 
-      <!-- v1.9.7 مقارنة قبل/بعد -->
+      <!-- v1.9.8 مقارنة قبل/بعد -->
       <section id="pub-compare">
         <div class="ng-sec-head">
           <span class="ng-sec-badge">قبل حِصن وبعده</span>
@@ -672,7 +727,7 @@ body:not(.theme-light) .ng-nav-label{color:#7E968A}
         </div>
       </section>
 
-      <!-- v1.9.7 أسئلة شائعة أكورديون -->
+      <!-- v1.9.8 أسئلة شائعة أكورديون -->
       <section id="pub-faq">
         <div class="ng-sec-head">
           <span class="ng-sec-badge">أسئلة شائعة</span>
@@ -681,7 +736,7 @@ body:not(.theme-light) .ng-nav-label{color:#7E968A}
         <div class="ng-faq">
           <details><summary>هل توجد باقة مجانية فعلاً؟</summary><p>نعم، باقة مجانية دائمة لقياس السرعة وبطاقة QR الضيوف وفحص شبكتك، وترقّي متى أردت مزايا الأسرة والألياف.</p></details>
           <details><summary>هل يدعم مودم الألياف من زين أو STC أو موبايلي؟</summary><p>نعم بخدمات ألياف مخصصة: قراءة أجهزة وحارس غريبة وتقارير وQR وإرشاد إعداد، مع صدق كامل حول ما تسمح به شركة الاتصالات من تحكم.</p></details>
-          <details><summary>كيف أدفع؟</summary><p>تحويل بنكي أو محفظة برقم الجوال، وإرفاق الوصل اختياري أو عبر واتساب المنصة، ويُفعَّل اشتراكك بعد تأكدنا من الاستلام. لا ضريبة مضافة.</p></details>
+          <details><summary>كيف أدفع؟</summary><p>تحويل بنكي أو محفظة برقم الجوال، وإرفاق الوصل اختياري أو عبر واتساب المنصة، ويُفعَّل اشتراكك بعد تأكدنا من الاستلام، ويظهر السعر النهائي في الفاتورة قبل التحويل.</p></details>
           <details><summary>هل تصل بيانات مودمي إلى السحابة؟</summary><p>لا. بيانات دخول المودم لا تُحفظ في السحابة؛ المساعد يقرأ بيانات تقنية بموافقتك فقط، دون محتوى تصفح.</p></details>
           <details><summary>عندي كود إحالة، كيف أستفيد؟</summary><p>أدخله أثناء إنشاء حسابك؛ إن كان لصاحبه اشتراك مدفوع سارٍ تأخذ نفس باقته 10 أيام ثم ترجع للمجانية، ويُزاد صاحب الكود 10 أيام.</p></details>
         </div>
@@ -691,7 +746,7 @@ body:not(.theme-light) .ng-nav-label{color:#7E968A}
       <section id="pub-pricing" class="space-y-6">
         <div class="ng-sec-head" style="margin-bottom:.6rem">
             <span class="ng-sec-badge">الباقات والاشتراكات</span>
-            <h2>باقات شفافة بدون ضريبة</h2>
+            <h2>باقات شفافة بسعر نهائي واضح</h2>
             <p>اختر أسبوعياً أو شهرياً أو وفّر مع الاشتراك السنوي. الافتراضي دائماً بلا خصم حتى تختار كودك بنفسك.</p>
           </div>
         <div class="flex flex-wrap items-center justify-center gap-4">
@@ -727,18 +782,18 @@ body:not(.theme-light) .ng-nav-label{color:#7E968A}
         <p>ابدأ بالباقة المجانية اليوم، واربط شبكتك في دقائق، ودع التنبيهات الاستباقية تحرس بيتك بهدوء.</p>
         <button type="button" data-ng-final-start class="px-8 py-3.5 bg-white font-black shadow-xl" style="color:#007A57;font-size:1.05rem">ابدأ الآن مجاناً</button>
       </section>
-    <!-- تذييل متعدد الأعمدة v1.9.7 -->
+    <!-- تذييل متعدد الأعمدة v1.9.8 -->
     <footer class="border-t border-slate-800/80 py-10 px-4 text-sm text-slate-400">
       <section class="ng-footer-grid">
         <div><strong class="text-white text-lg">حِصن الشبكة</strong><span class="block mt-1" style="line-height:1.9">شبكتك… تحت سيطرتك. منصة عربية لإدارة شبكة المنزل وحماية الأسرة.</span></div>
         <div><h4 class="text-white">الخدمات</h4><a href="#pub-workbench">الأدوات المجانية</a><a href="#pub-bento">بوابات الحماية</a><a href="#pub-steps">كيف يعمل؟</a></div>
         <div><h4 class="text-white">المنصة</h4><a href="#pub-pricing">الباقات</a><a href="#pub-compare">قبل وبعد</a><a href="#pub-faq">الأسئلة الشائعة</a></div>
-        <div><h4 class="text-white">تواصل</h4><a href="mailto:halshuhiyb@gmail.com">✉️ راسلنا بالبريد</a><span class="block mt-1">تصميم وتطوير: حسين يوسف الشهيب</span></div>
+        <div><h4 class="text-white">تواصل</h4><a href="mailto:halshuhiyb@gmail.com">✉️ راسلنا بالبريد</a><span class="block mt-1">إدارة حِصن الشبكة</span></div>
       </section>
       <div class="flex flex-wrap items-center justify-center gap-2">
         <button type="button" data-ng-feedback-open class="px-4 py-2 rounded-xl bg-cyan-500/15 border border-cyan-400/40 text-cyan-200 font-bold">💬 أرسل ملاحظة</button>
       </div>
-      <p class="text-center text-xs mt-5">&copy; 2026 حِصن الشبكة (NetGuard Pro) • <span data-app-version>v1.9.7</span></p>
+      <p class="text-center text-xs mt-5">&copy; 2026 حِصن الشبكة (NetGuard Pro) • <span data-app-version>v1.9.8</span></p>
     </footer>
   </div>
 
@@ -760,7 +815,7 @@ body:not(.theme-light) .ng-nav-label{color:#7E968A}
           <div class="flex items-center gap-2">
             <h1 class="text-lg font-bold text-white leading-tight">حِصن الشبكة <span class="text-cyan-400 text-sm font-normal">NetGuard Pro</span></h1>
             <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">
-              حسين الشهيب
+              إدارة حِصن الشبكة
             </span>
           </div>
           <p class="text-xs"><span class="ng-tagline font-bold">شبكتك… تحت سيطرتك</span> <span class="text-slate-400">• إدارة الشبكات المنزلية والرقابة الذكية</span></p>
@@ -784,7 +839,7 @@ body:not(.theme-light) .ng-nav-label{color:#7E968A}
       <div class="flex items-center gap-2 sm:gap-3">
         <div class="flex items-center gap-2 bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5">
           <i data-lucide="crown" class="w-4 h-4 text-amber-400 shrink-0"></i>
-          <span class="text-xs text-slate-400" title="رقم الإصدار" data-app-version>v1.9.7</span><button id="refreshAppBtn" class="text-cyan-300 font-bold" title="تحديث">🔄</button><span id="currentUserLabel" class="text-xs sm:text-sm font-bold text-slate-100">زائر</span>
+          <span class="text-xs text-slate-400" title="رقم الإصدار" data-app-version>v1.9.8</span><button id="refreshAppBtn" class="text-cyan-300 font-bold" title="تحديث">🔄</button><span id="currentUserLabel" class="text-xs sm:text-sm font-bold text-slate-100">زائر</span>
         </div>
         <button id="notifBellBtn" class="hidden relative px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-100 text-xs sm:text-sm font-bold border border-slate-700 transition" title="تنبيهاتي">🔔<span id="notifBadge" class="hidden absolute -top-1.5 -left-1.5 min-w-[20px] px-1 py-0.5 rounded-full bg-rose-500 text-white text-[11px] font-black"></span></button>
         <button id="mailHeadBtn" class="hidden relative px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-100 text-xs sm:text-sm font-bold border border-slate-700 transition" title="البريد الداخلي">✉️<span id="mailBadge" class="hidden absolute -top-1.5 -left-1.5 min-w-[20px] px-1 py-0.5 rounded-full bg-rose-500 text-white text-[11px] font-black"></span></button>
@@ -935,6 +990,9 @@ body:not(.theme-light) .ng-nav-label{color:#7E968A}
             <i data-lucide="landmark" class="w-4 h-4"></i>
             <span>الإدارة المالية والتقارير</span>
           </button>
+          <button data-tab="documents" id="documentsNavBtn" class="nav-item hidden w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold text-amber-300 hover:bg-amber-500/10 transition">
+            <span>📚</span><span>وثائق النظام (PDF)</span>
+          </button>
         </div>
       </div>
 
@@ -943,7 +1001,7 @@ body:not(.theme-light) .ng-nav-label{color:#7E968A}
           <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
           <span>متصل بخدمة حِصن الشبكة</span>
         </div>
-        <p>تطوير وإشراف: <strong class="text-slate-200">حسين الشهيب</strong></p>
+        <p>إدارة وتشغيل: <strong class="text-slate-200">إدارة حِصن الشبكة</strong></p>
       </div>
     </aside>
 
@@ -2119,7 +2177,7 @@ body:not(.theme-light) .ng-nav-label{color:#7E968A}
 
         <div id="managePlansLockedNotice" class="hidden glass-card rounded-2xl p-8 text-center space-y-3 border-amber-500/40">
           <i data-lucide="lock" class="w-10 h-10 text-amber-400 mx-auto"></i>
-          <h3 class="text-lg font-bold text-white">إدارة الباقات مخصّصة لمزود الخدمة (حسين الشهيب)</h3>
+          <h3 class="text-lg font-bold text-white">إدارة الباقات مخصّصة لمزود الخدمة </h3>
           <p class="text-sm text-slate-400">سجّل الدخول بحساب مالك النظام لتعديل الباقات وخصائصها.</p>
           <button id="plansSwitchProviderBtn" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm">
             تسجيل الدخول كمالك النظام
@@ -2179,7 +2237,18 @@ body:not(.theme-light) .ng-nav-label{color:#7E968A}
           <!-- v1.5.1: Safe reset with mandatory encrypted backup (owner only, archive never delete) -->
           <div id="ngSafeResetCard" class="glass-card rounded-2xl p-5 space-y-4 border-2 border-rose-500/50">
             <h3 class="font-bold text-white text-lg">🗄️ النسخة الاحتياطية والتصفير الآمن — مالك المنصة فقط</h3>
-            <p class="text-sm text-slate-300 leading-relaxed">التصفير هنا <b class="text-amber-300">أرشفة دون حذف نهائي</b>: يُؤرشف المشتركون وطلبات الدفع والملاحظات وطلبات الاسترداد، ويبقى حسابك وإعدادات الاستلام وأكواد الخصم والمحاسبة وسجل التدقيق كما هي. لا يُفعَّل زر التصفير إلا بعد تصدير نسخة احتياطية كاملة مشفرة بكلمة تختارها في هذه الجلسة.</p>
+            <p class="text-sm text-slate-300 leading-relaxed">التصفير هنا <b class="text-amber-300">أرشفة دون حذف نهائي</b>: يُؤرشف المشتركون التجريبيون وطلبات الدفع والاسترداد والملاحظات والتذاكر والاعتمادات المالية والتنبيهات والرسائل والفواتير والقيود المحلية، ويبقى حساب المالك وإعدادات الاستلام والضريبة وأكواد الخصم والبنرات وسجل التدقيق كما هي، دون حذف أي مستند. لا يُفعَّل زر التصفير إلا بعد تصدير نسخة احتياطية كاملة مشفرة بكلمة تختارها في هذه الجلسة.</p>
+
+            <div class="rounded-2xl bg-slate-950 border border-emerald-500/30 p-4 space-y-2 text-sm leading-7">
+              <h4 class="font-bold text-emerald-300">✅ تجهيز تجربتك هذا الأسبوع إدارياً ومالياً</h4>
+              <ol class="list-decimal pr-5 space-y-1 text-slate-300">
+                <li>ادخل بحساب مالك المنصة، وصدّر نسخة احتياطية مشفرة بكلمة تختارها واحفظ الملف.</li>
+                <li>أكّد حفظ النسخة واكتب «تصفير» ثم نفّذ التصفير الآمن — أرشفة دون حذف.</li>
+                <li>سجّل حساباً تجريبياً جديداً ببريد آخر، وجرّب باقة مدفوعة وفاتورتها دون تحويل حقيقي.</li>
+                <li>من حساب المالك: راجع طلب الدفع واعتمده أو ارفضه، وتأكد من الباقة والانتهاء والقيد المحاسبي.</li>
+                <li>جرّب كوبون خصم وإحالة وتذكرة دعم وتنبيهاً وبريداً داخلياً، ثم أضف محاسباً ومساعداً إدارياً من قسم الموظفين.</li>
+              </ol>
+            </div>
             <div class="grid sm:grid-cols-2 gap-3">
               <div>
                 <label class="block text-xs text-slate-300 font-bold mb-1">كلمة تشفير النسخة الاحتياطية (8 أحرف فأكثر — احفظها، لا يمكن الاستعادة دونها)</label>
@@ -2686,13 +2755,13 @@ body:not(.theme-light) .ng-nav-label{color:#7E968A}
 
       </section>
 
-      <!-- TAB: FINANCIAL MANAGEMENT & REPORTS (Provider Only — 0% VAT) -->
+      <!-- TAB: FINANCIAL MANAGEMENT & REPORTS (Provider Only; VAT optional, off by default) -->
       <section id="tab-finance" class="tab-panel hidden space-y-6">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 class="text-xl font-bold text-white flex items-center gap-2">
               <i data-lucide="landmark" class="w-6 h-6 text-emerald-400"></i>
-              <span>الإدارة المالية والتقارير (بدون ضريبة — 0% VAT)</span>
+              <span>الإدارة المالية والتقارير</span>
             </h2>
             <p class="text-sm text-slate-400">متابعة الإيرادات (الاشتراكات والإعلانات)، المصروفات التشغيلية، عمولات المشاهير، وقائمة الدخل والتصدير.</p>
           </div>
@@ -2751,7 +2820,41 @@ body:not(.theme-light) .ng-nav-label{color:#7E968A}
           </div>
         </div>
 
-        <div class="glass-card rounded-2xl p-4 border border-cyan-500/25 text-sm text-slate-300">🧾 الفواتير دون ضريبة قيمة مضافة نهائياً، والدفع تحويل بنكي أو محفظة برقم الجوال باعتماد المالك.</div>
+
+        <!-- v1.9.8 ضريبة اختيارية: مغلقة افتراضياً، تُفعَّل فقط إن سُجلت المنشأة لدى هيئة الزكاة والضريبة والجمارك -->
+        <div class="glass-card rounded-2xl p-5 border border-amber-500/30 space-y-4" id="ngTaxCard">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h3 class="font-bold text-white flex items-center gap-2"><span>🧾 ضريبة القيمة المضافة (هيئة الزكاة والضريبة والجمارك)</span>
+            <span id="zatcaMasterBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-800 text-slate-400 border border-slate-700">غير مفعّلة افتراضياً (0% ضريبة)</span></h3>
+            <label class="flex items-center gap-2 font-bold text-sm cursor-pointer">
+              <input type="checkbox" id="zatcaMasterToggle" class="w-5 h-5 accent-emerald-500">
+              <span>تفعيل الضريبة على الفواتير</span>
+            </label>
+          </div>
+          <p class="text-sm text-slate-400 leading-7">الافتراضي <b>إيقاف</b> والأسعار صافية بلا ضريبة. لا تُفعّلها إلا إذا كانت منشأتك مسجلة في ضريبة القيمة المضافة لدى هيئة الزكاة والضريبة والجمارك؛ عند التفعيل تُضاف النسبة إلى فواتير الاشتراك الجديدة فقط، وتظهر في الفاتورة برقمك الضريبي ورمز QR للفاتورة الضريبية المبسطة، ولا تتغير الفواتير السابقة.</p>
+          <div id="zatcaSettingsBody" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+            <div><label class="block text-slate-300 font-bold mb-1">اسم المنشأة (كما في السجل)</label>
+              <input id="zatcaSellerName" type="text" placeholder="حِصن الشبكة" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white"></div>
+            <div><label class="block text-slate-300 font-bold mb-1">الرقم الضريبي (15 رقماً)</label>
+              <input id="zatcaVatNumber" type="text" inputmode="numeric" maxlength="15" placeholder="3xxxxxxxxxxxxx3" dir="ltr" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white font-mono"></div>
+            <div><label class="block text-slate-300 font-bold mb-1">نسبة الضريبة %</label>
+              <input id="zatcaVatRate" type="number" min="0" max="25" step="0.01" value="15" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white font-mono"></div>
+            <div><label class="block text-slate-300 font-bold mb-1">السجل التجاري (اختياري)</label>
+              <input id="zatcaCrNumber" type="text" dir="ltr" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white font-mono"></div>
+            <div><label class="block text-slate-300 font-bold mb-1">العنوان الوطني (اختياري)</label>
+              <input id="zatcaAddress" type="text" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white"></div>
+            <div><label class="block text-slate-300 font-bold mb-1">مرحلة الفوترة</label>
+              <select id="zatcaPhaseSelect" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white">
+                <option value="phase1">المرحلة الأولى — إصدار وحفظ</option>
+                <option value="phase2">المرحلة الثانية — ربط وتكامل (يتطلب مزوداً معتمداً)</option>
+              </select></div>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <button type="button" id="zatcaSaveBtn" class="px-6 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs">حفظ إعدادات الضريبة</button>
+            <span class="text-xs text-slate-400">يُحفظ في إعدادات المنصة ويصل كل العملاء قبل الدفع، ويُقرأ راجعاً من الخادم قبل إعلان النجاح.</span>
+          </div>
+        </div>
+        <div class="glass-card rounded-2xl p-4 border border-cyan-500/25 text-sm text-slate-300" id="ngTaxNote">🧾 الضريبة غير مفعّلة حالياً فالفواتير صافية، والدفع تحويل بنكي أو محفظة برقم الجوال باعتماد المالك.</div>
 
         <!-- Record New Financial Transaction Form (All Fields Labeled) -->
         <div class="glass-card rounded-2xl p-5 border border-cyan-500/25 space-y-4">
@@ -2830,6 +2933,19 @@ body:not(.theme-light) .ng-nav-label{color:#7E968A}
               <tbody id="financeLedgerBody" class="divide-y divide-slate-800/70"></tbody>
             </table>
           </div>
+        </div>
+      </section>
+
+      <!-- TAB: OWNER DOCUMENTS (v1.9.8) -->
+      <section id="tab-documents" class="tab-panel hidden space-y-6">
+        <div>
+          <h2 class="text-xl font-bold text-white flex items-center gap-2"><span>📚 وثائق النظام — مالك المنصة فقط</span></h2>
+          <p class="text-sm text-slate-400 leading-7">وثائق رسمية محدثة مع إصدار المنصة: وثيقة النظام، دليل الاستخدام، المعمارية، التحليل والتصميم، المالية والضريبة، الأمان، والتشغيل والموظفون. اضغط «تنزيل PDF» فيفتح مستنداً جاهزاً للطباعة؛ اختر «حفظ بصيغة PDF» وجهةً في نافذة الطباعة.</p>
+        </div>
+        <div id="ngDocsGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+        <div class="glass-card rounded-2xl p-5 space-y-3">
+          <h3 class="font-bold text-white">معاينة الوثيقة</h3>
+          <div id="ngDocPreview" class="text-sm leading-8 text-slate-300">اختر وثيقة من الأعلى لمعاينتها هنا قبل التنزيل.</div>
         </div>
       </section>
 
@@ -3737,7 +3853,7 @@ body:not(.theme-light) .ng-nav-label{color:#7E968A}
       const pubOut=document.getElementById('pubLogoutBtn');
       if(pubLogin) pubLogin.classList.toggle('hidden',!!u);
       if(pubUser){ pubUser.classList.toggle('hidden',!u);
-        pubUser.textContent=u?(u.email===window.NG_OWNER_EMAIL?'حسين الشهيب — مالك النظام 👑':u.email):''; }
+        pubUser.textContent=u?(u.email===window.NG_OWNER_EMAIL?'مالك المنصة 👑':u.email):''; }
       if(pubOut) pubOut.classList.toggle('hidden',!u); });
     let adTimer = null;
     let charts = {};
@@ -3926,7 +4042,7 @@ body:not(.theme-light) .ng-nav-label{color:#7E968A}
           if (!Array.isArray(merged.promoCodes)) merged.promoCodes = structuredClone(DEFAULT_STATE.promoCodes);
           if (!Array.isArray(merged.invoices)) merged.invoices = structuredClone(DEFAULT_STATE.invoices);
           if (!Array.isArray(merged.financeTransactions)) merged.financeTransactions = structuredClone(DEFAULT_STATE.financeTransactions);
-          merged.taxConfig = {enabled:false,vatRate:0,sellerName:'حِصن الشبكة',vatNumber:'',crNumber:'',address:'',phase:''};
+          merged.taxConfig = Object.assign({enabled:false,vatRate:15,sellerName:'حِصن الشبكة',vatNumber:'',crNumber:'',address:'',phase:'phase1'}, merged.taxConfig||{}); if(!merged.taxConfig.enabled) merged.taxConfig.vatRate=Number(merged.taxConfig.vatRate)||15;
           merged.alertsConfig = Object.assign(structuredClone(DEFAULT_STATE.alertsConfig), parsed.alertsConfig || {});
           merged.referral = Object.assign(structuredClone(DEFAULT_STATE.referral), parsed.referral || {});
           merged.promoCodes=(merged.promoCodes||[]).map(c=>['TECH20','SARA15','KHALID25','RAMADAN20','SAUDI96'].includes(c.code)?Object.assign({},c,{uses:0,revenue:0}):c);
@@ -4471,11 +4587,11 @@ body:not(.theme-light) .ng-nav-label{color:#7E968A}
       const tierInfo = state.pricing[tier];
 
       (function(){var u=firebase.auth().currentUser;var l=document.getElementById('currentUserLabel');
-      if(l) l.textContent=u?(u.email===window.NG_OWNER_EMAIL?'حسين الشهيب — مالك النظام 👑':u.email):'زائر';
+      if(l) l.textContent=u?(u.email===window.NG_OWNER_EMAIL?'مالك المنصة 👑':u.email):'زائر';
       var b=document.getElementById('logoutBtn'); if(b){b.classList.toggle('hidden',!u);b.classList.toggle('flex',!!u);}})();
       document.getElementById('planBadgeText').textContent = isProvider ? '👑 مالك المنصة' : tierInfo.name;
       document.getElementById('planStatusTag').textContent = isProvider ? 'وصول كامل' : (tier === 'free' ? 'مفعلة تلقائياً ✓' : 'نشط');
-      document.getElementById('planUserDisplay').textContent = isProvider ? 'حسين الشهيب — مالك النظام 👑' : ((firebase.auth().currentUser||{}).email||'زائر');
+      document.getElementById('planUserDisplay').textContent = isProvider ? 'مالك المنصة 👑' : ((firebase.auth().currentUser||{}).email||'زائر');
 
       // Max devices KPI
       document.getElementById('kpiMaxDevices').textContent = tierInfo.maxDevices >= 999 ? '/ غير محدود' : `/ حد أقصى ${tierInfo.maxDevices}`;
@@ -4528,6 +4644,7 @@ body:not(.theme-light) .ng-nav-label{color:#7E968A}
       setNavVis('notify-admin', isProvider);
       setNavVis('promos', isProvider);
       setNavVis('finance', isProvider);
+      setNavVis('documents', isProvider);
 
       // Admin & Manage Plans access
       document.getElementById('adminLockedNotice').classList.toggle('hidden', isProvider);
@@ -4543,22 +4660,39 @@ body:not(.theme-light) .ng-nav-label{color:#7E968A}
       renderPromoAndInvoices();
       renderZatcaSettingsUI();
       renderFinanceDashboard();
-      const saveZatcaFromUI = (showMsg = false) => {
-        state.taxConfig = {
-          enabled: document.getElementById('zatcaMasterToggle').checked,
-          sellerName: document.getElementById('zatcaSellerName').value.trim() || 'مؤسسة حِصن الشبكة لتقنية المعلومات',
-          vatNumber: document.getElementById('zatcaVatNumber').value.trim() || '',
-          crNumber: document.getElementById('zatcaCrNumber').value.trim(),
-          address: document.getElementById('zatcaAddress').value.trim(),
-          vatRate: Math.max(0, Math.min(25, Number(document.getElementById('zatcaVatRate').value) || 15)),
-          phase: document.getElementById('zatcaPhaseSelect').value || 'phase1'
-        };
-        saveState();
-        renderZatcaSettingsUI();
-        renderFinanceDashboard();
-        if (showMsg) showToast(state.taxConfig.enabled ? `تم تفعيل ضريبة القيمة المضافة (${state.taxConfig.vatRate}%) والفاتورة الضريبية المبسطة (ZATCA) بنجاح.` : 'تم إيقاف الضريبة — عادت جميع الأسعار بدون ضريبة (0%).', 'إعدادات الزكاة والضريبة');
-      };
-      document.getElementById('zatcaMasterToggle')?.addEventListener('change', () => saveZatcaFromUI(true));
+      const saveZatcaFromUI = async (showMsg = false) => {
+        const enabled=document.getElementById('zatcaMasterToggle').checked;
+        const vatNumber=document.getElementById('zatcaVatNumber').value.trim();
+        const vatRate=Math.max(0,Math.min(25,Number(document.getElementById('zatcaVatRate').value)||0));
+        if(enabled && !/^3\d{13}3$/.test(vatNumber)){
+          document.getElementById('zatcaMasterToggle').checked=false;
+          showToast('لتفعيل الضريبة أدخل الرقم الضريبي الصحيح: 15 رقماً يبدأ وينتهي بـ 3 كما في شهادة التسجيل لدى هيئة الزكاة والضريبة والجمارك 🌿','لحظة من فضلك');
+          renderZatcaSettingsUI(); return false; }
+        if(enabled && !(vatRate>0)){
+          document.getElementById('zatcaMasterToggle').checked=false;
+          showToast('أدخل نسبة ضريبة أكبر من صفر (المعتادة 15%) 🌿','لحظة من فضلك'); renderZatcaSettingsUI(); return false; }
+        const cfg={enabled:enabled,vatRate:vatRate||15,
+          sellerName:document.getElementById('zatcaSellerName').value.trim()||'حِصن الشبكة',
+          vatNumber:vatNumber,crNumber:document.getElementById('zatcaCrNumber').value.trim(),
+          address:document.getElementById('zatcaAddress').value.trim(),
+          phase:document.getElementById('zatcaPhaseSelect').value||'phase1'};
+        const u=firebase.auth().currentUser;
+        if(!u||u.email!==window.NG_OWNER_EMAIL){ showToast('إعدادات الضريبة لمالك المنصة فقط 🌿','لحظة من فضلك'); renderZatcaSettingsUI(); return false; }
+        try{
+          const ref=firebase.firestore().collection('platform').doc('taxSettings');
+          await ref.set(Object.assign({},cfg,{updatedAt:firebase.firestore.FieldValue.serverTimestamp()}));
+          const back=await ref.get({source:'server'});
+          if(!back.exists||back.data().enabled!==cfg.enabled) throw new Error('readback');
+          state.taxConfig=cfg; saveState(); renderZatcaSettingsUI();
+          const note=document.getElementById('ngTaxNote');
+          if(note)note.textContent=cfg.enabled?('🧾 الضريبة مفعّلة بنسبة '+cfg.vatRate+'% على فواتير الاشتراك الجديدة، وتظهر برقمك الضريبي في الفاتورة الضريبية المبسطة.'):'🧾 الضريبة غير مفعّلة حالياً فالفواتير صافية، والدفع تحويل بنكي أو محفظة برقم الجوال باعتماد المالك.';
+          if(showMsg)showToast(cfg.enabled?('تم تفعيل ضريبة القيمة المضافة ('+cfg.vatRate+'%) وحفظها وقراءتها راجعاً من الخادم ✓ تظهر على الفواتير الجديدة فقط.'):'تم إيقاف الضريبة وحفظه ✓ عادت الفواتير الجديدة صافية بلا ضريبة.','إعدادات الضريبة');
+          return true;
+        }catch(e){ showToast('تعذر حفظ إعدادات الضريبة: '+ngErr(e)+' — تأكد أن قواعد platform/taxSettings منشورة 🌿','لحظة من فضلك'); renderZatcaSettingsUI(); return false; }
+      }
+      var _zb=document.getElementById('zatcaSaveBtn');
+      if(_zb&&!_zb.dataset.ngBound){_zb.dataset.ngBound='1';_zb.addEventListener('click',()=>saveZatcaFromUI(true));}
+      /* v1.9.8: تبديل الضريبة وحده لا يحفظ؛ الحفظ بزر الحفظ بعد إكمال البيانات */
       document.getElementById('saveZatcaSettingsBtn')?.addEventListener('click', () => saveZatcaFromUI(true));
       document.getElementById('previewSampleZatcaBtn')?.addEventListener('click', () => {
         openZatcaInvoiceModal({ id: 'ZATCA-2026-0001', date: new Date().toISOString().slice(0, 10), tierName: 'الباقة الذهبية', cycle: 'شهري', method: 'مدى Mada', amount: 59 });
@@ -5734,6 +5868,7 @@ body:not(.theme-light) .ng-nav-label{color:#7E968A}
       if (tierKey === 'free' || !(p.price > 0)) {
         showToast('الباقة المجانية مفعّلة دون فاتورة أو تحويل 🌿','باقتك الحالية ✓'); return false; }
       pendingCheckoutTier = tierKey; window.__ngPendingCheckoutTier=tierKey;
+      if(window.ngLoadTaxSettings&&!window.__ngTaxLoaded){window.__ngTaxLoaded=true;window.ngLoadTaxSettings().then(()=>{if(pendingCheckoutTier===tierKey)openCheckoutModal(tierKey,{renew:true,keepInvoice:true});});}
       const _ci=document.getElementById('checkoutCouponInput'); if(_ci)_ci.value=ngAppliedPromoCode(tierKey);
       if(window.ngFillCheckoutCouponList) window.ngFillCheckoutCouponList();
       window.__ngPendingInvoiceId=(opts.keepInvoice&&window.__ngPendingInvoiceId)?window.__ngPendingInvoiceId:('INV-'+new Date().getFullYear()+'-'+Date.now().toString(36).toUpperCase());
@@ -5774,6 +5909,16 @@ body:not(.theme-light) .ng-nav-label{color:#7E968A}
       return true;
     }
     window.openCheckoutModal = openCheckoutModal;
+    window.ngLoadTaxSettings=async function(){
+      try{ const d=await firebase.firestore().collection('platform').doc('taxSettings').get();
+        if(d.exists){ const t=d.data();
+          state.taxConfig={enabled:!!t.enabled,vatRate:Number(t.vatRate)||15,sellerName:t.sellerName||'حِصن الشبكة',vatNumber:t.vatNumber||'',crNumber:t.crNumber||'',address:t.address||'',phase:t.phase||'phase1'};
+          if(typeof renderZatcaSettingsUI==='function')renderZatcaSettingsUI();
+          const note=document.getElementById('ngTaxNote');
+          if(note)note.textContent=state.taxConfig.enabled?('🧾 الضريبة مفعّلة بنسبة '+state.taxConfig.vatRate+'% على فواتير الاشتراك الجديدة.'):'🧾 الضريبة غير مفعّلة حالياً فالفواتير صافية، والدفع تحويل بنكي أو محفظة برقم الجوال باعتماد المالك.';
+        } }catch(e){}
+      return state.taxConfig; };
+    if(window.firebase&&firebase.firestore) window.ngLoadTaxSettings();
     window.ngRefreshCheckoutInvoice = function(){
       if(!pendingCheckoutTier) return false;
       return openCheckoutModal(pendingCheckoutTier,{renew:true,keepInvoice:true});
@@ -5893,7 +6038,7 @@ body:not(.theme-light) .ng-nav-label{color:#7E968A}
       } else {
         badge.textContent = 'معطّل افتراضياً';
         badge.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-800 text-slate-400 border border-slate-700';
-        body.classList.add('opacity-50', 'pointer-events-none');
+        body.classList.remove('opacity-50', 'pointer-events-none');
       }
     }
 
@@ -6125,11 +6270,11 @@ body:not(.theme-light) .ng-nav-label{color:#7E968A}
     }
 
     function openZatcaInvoiceModal(inv) {
-      const tax = {enabled:false,vatRate:0,sellerName:'حِصن الشبكة',vatNumber:'',crNumber:''};
-      const isTaxed = false;
-      const rate = isTaxed ? Number(tax.vatRate || 15) : 0;
-      const subtotal = Number(inv.subtotal != null ? inv.subtotal : inv.amount || 0);
-      const vatAmt = isTaxed ? Number((subtotal * rate / 100).toFixed(2)) : 0;
+      const tax = Object.assign({enabled:false,vatRate:15,sellerName:'حِصن الشبكة',vatNumber:'',crNumber:'',address:''}, state.taxConfig||{});
+      const isTaxed = inv.vatAmount!=null ? Number(inv.vatAmount)>0 : !!tax.enabled;
+      const rate = isTaxed ? Number(inv.vatRate!=null?inv.vatRate:(tax.vatRate||15)) : 0;
+      const subtotal = Number(inv.subtotal != null ? inv.subtotal : (isTaxed&&inv.amount!=null ? Number(inv.amount)/(1+rate/100) : inv.amount || 0));
+      const vatAmt = inv.vatAmount!=null ? Number(inv.vatAmount) : (isTaxed ? Number((subtotal * rate / 100).toFixed(2)) : 0);
       const total = Number((subtotal + vatAmt).toFixed(2));
       const isoTime = `${inv.date || new Date().toISOString().slice(0, 10)}T${new Date().toTimeString().slice(0, 8)}Z`;
       // v1.7.1: المرفوضة/المرتجعة/المستردة تظهر ملغية بوضوح حتى لا تُستغل كإيصال فاعل
@@ -6146,7 +6291,7 @@ body:not(.theme-light) .ng-nav-label{color:#7E968A}
       document.getElementById('zatcaQrCaption').textContent = invCancelled ? 'رمز ملغي — لا يصلح للتحقق من فاتورة فاعلة' : 'رقم الفاتورة للمراجعة';
       document.getElementById('zatcaQrCaption').className = invCancelled ? 'text-[11px] text-rose-600 font-black text-center' : 'text-[11px] text-slate-500 text-center';
 
-      document.getElementById('zatcaInvTitle').textContent = (isTaxed ? 'إيصال اشتراك' : 'إيصال اشتراك إلكتروني (الضريبة غير مفعّلة)') + (invCancelled ? ' — ⛔ ملغية' : '');
+      document.getElementById('zatcaInvTitle').textContent = (isTaxed ? 'فاتورة ضريبية مبسطة' : 'إيصال اشتراك إلكتروني (الضريبة غير مفعّلة)') + (invCancelled ? ' — ⛔ ملغية' : '');
       document.getElementById('zatcaInvHeader').innerHTML = `
         <div class="flex justify-between"><span>اسم المنشأة:</span><strong>${tax.sellerName}</strong></div>
         <div class="flex justify-between"><span>الرقم الضريبي (VAT):</span><strong class="font-mono">${isTaxed ? tax.vatNumber : 'غير مفعّل حالياً'}</strong></div>
@@ -6172,7 +6317,8 @@ body:not(.theme-light) .ng-nav-label{color:#7E968A}
         <div class="flex justify-between text-sm pt-1.5 border-t border-slate-200"><strong>${invCancelled?'الإجمالي المرتجع — ملغي ولا يُحتسب إيراداً':'الإجمالي المستحق ('+(inv.method || 'مدى')+')'}:</strong><strong class="font-mono ${invCancelled?'text-rose-600 line-through':'text-emerald-700'}">${invCancelled?'−':''}${total.toFixed(2)} ر.س</strong></div>
       `;
 
-      const tlvPayload = invCancelled ? ('CANCELLED-RETURNED-INVOICE:'+inv.id+':'+cancelReason) : buildZatcaTlvBase64(tax.sellerName, tax.vatNumber, isoTime, total, vatAmt);
+      const tlvPayload = invCancelled ? ('CANCELLED-RETURNED-INVOICE:'+inv.id+':'+cancelReason) : (isTaxed ? buildZatcaTlvBase64(tax.sellerName, tax.vatNumber, isoTime, total, vatAmt) : ('HISN-INVOICE:'+inv.id));
+      document.getElementById('zatcaQrCaption').textContent = invCancelled ? 'رمز ملغي — لا يصلح للتحقق من فاتورة فاعلة' : (isTaxed ? 'رمز QR للفاتورة الضريبية المبسطة' : 'رقم الفاتورة للمراجعة');
       drawRealQrToCanvas('zatcaQrCanvas', tlvPayload);
 
       const modal = document.getElementById('zatcaInvoiceModal');
@@ -6181,7 +6327,7 @@ body:not(.theme-light) .ng-nav-label{color:#7E968A}
     }
 
     function renderZatcaSettingsUI() {
-      const tax = {enabled:false,vatRate:0,sellerName:'حِصن الشبكة',vatNumber:'',crNumber:''};
+      const tax = Object.assign({enabled:false,vatRate:15,sellerName:'حِصن الشبكة',vatNumber:'',crNumber:'',address:'',phase:'phase1'}, state.taxConfig||{});
       const toggle = document.getElementById('zatcaMasterToggle');
       const badge = document.getElementById('zatcaMasterBadge');
       const body = document.getElementById('zatcaSettingsBody');
@@ -6593,14 +6739,14 @@ body:not(.theme-light) .ng-nav-label{color:#7E968A}
       const hero=document.getElementById('heroStartBtn');
       if(pubLogin) pubLogin.style.display=u?'none':'inline-block';
       if(pubUser){ pubUser.style.display=u?'':'none';
-        pubUser.textContent=u?(u.email===window.NG_OWNER_EMAIL?'حسين الشهيب — مالك النظام 👑':u.email):''; }
+        pubUser.textContent=u?(u.email===window.NG_OWNER_EMAIL?'مالك المنصة 👑':u.email):''; }
       if(pubOut) pubOut.style.display=u?'':'none';
       if(hero) hero.textContent=u?'الذهاب إلى لوحة التحكم':'ابدأ الآن مجاناً';
       const hl=document.getElementById('heroLoginBtn'); if(hl) hl.style.display=u?'none':'inline-block';
       if(pubUser) pubUser.style.display=u?'inline-block':'none';
       if(pubOut) pubOut.style.display=u?'inline-block':'none';
       const lbl=document.getElementById('currentUserLabel');
-      if(lbl) lbl.textContent=u?(u.email===window.NG_OWNER_EMAIL?'حسين الشهيب — مالك النظام 👑':u.email):'زائر';
+      if(lbl) lbl.textContent=u?(u.email===window.NG_OWNER_EMAIL?'مالك المنصة 👑':u.email):'زائر';
       const out=document.getElementById('logoutBtn');
       if(out){ out.classList.toggle('hidden',!u); out.classList.toggle('flex',!!u); }
     }
@@ -7582,7 +7728,7 @@ body:not(.theme-light) .ng-nav-label{color:#7E968A}
         const q=pendingCheckoutTier?ngUpgradeQuote(pendingCheckoutTier):null;
         const p=pendingCheckoutTier?(q?{price:q.amount}:calcTierPrice(pendingCheckoutTier,state.billingCycle)):{price:0};
         const promo=getActivePromo(pendingCheckoutTier);
-        const amt=Math.max(1,p.price-((promo&&promoAppliesToTier(promo,pendingCheckoutTier))?Math.round(p.price*promo.discountPct/100):0));
+        const amtSub=Math.max(0,p.price-((promo&&promoAppliesToTier(promo,pendingCheckoutTier))?Math.round(p.price*promo.discountPct/100):0)); const amt=Number((amtSub+(state.taxConfig&&state.taxConfig.enabled?amtSub*Number(state.taxConfig.vatRate||15)/100:0)).toFixed(2));
         const msg='مرحباً حِصن الشبكة 🌿 حوّلت مبلغ اشتراكي وأرسل إثبات التحويل.\n'+
           'رقم الاشتراك: '+(u?ngSubscriptionNo(u.uid):'')+'\n'+
           'رقم الفاتورة: '+(window.__ngPendingInvoiceId||'')+'\n'+
@@ -7619,14 +7765,18 @@ body:not(.theme-light) .ng-nav-label{color:#7E968A}
         const effCycle=quote?quote.cycle:state.billingCycle;
         const promoNow=getActivePromo(pendingCheckoutTier);
         const discountNow=(promoNow&&promoAppliesToTier(promoNow,pendingCheckoutTier))?Math.round(p.price*promoNow.discountPct/100):0;
-        const finalAmount=Math.max(1,p.price-discountNow);
+        const subtotalNow=Math.max(0,p.price-discountNow);
+        const taxOn=!!(state.taxConfig&&state.taxConfig.enabled);
+        const vatRateNow=taxOn?Number(state.taxConfig.vatRate||15):0;
+        const vatAmountNow=taxOn?Number((subtotalNow*vatRateNow/100).toFixed(2)):0;
+        const finalAmount=Number((subtotalNow+vatAmountNow).toFixed(2));
         if(!(finalAmount>0)){ showToast('لا تصدر فاتورة بمبلغ صفر أو سالب 🌿','لحظة من فضلك'); return; }
         const invId=window.__ngPendingInvoiceId||('INV-'+new Date().getFullYear()+'-'+Date.now().toString(36).toUpperCase());
         try{
           await firebase.firestore().collection('payments').add({
             uid:u.uid,email:u.email,invoiceId:invId,tier:pendingCheckoutTier,
             tierName:state.pricing[pendingCheckoutTier].name,cycle:effCycle,
-            amount:finalAmount,promoCode:(promoNow&&promoAppliesToTier(promoNow,pendingCheckoutTier))?promoNow.code:'',durationDays:quote?quote.cycleDays:({weekly:7,monthly:30,yearly:365}[state.billingCycle]||30),kind:quote?'upgrade_proration':'subscription',
+            amount:finalAmount,subtotal:subtotalNow,vatRate:vatRateNow,vatAmount:vatAmountNow,promoCode:(promoNow&&promoAppliesToTier(promoNow,pendingCheckoutTier))?promoNow.code:'',durationDays:quote?quote.cycleDays:({weekly:7,monthly:30,yearly:365}[state.billingCycle]||30),kind:quote?'upgrade_proration':'subscription',
             fromTier:quote?quote.fromTier:'',fromTierName:quote?quote.fromTierName:'',
             remainingDays:quote?quote.remainingDays:0,cycleDays:quote?quote.cycleDays:0,
             currentPrice:quote?quote.currentPrice:0,targetPrice:quote?quote.targetPrice:p.price,
@@ -7636,7 +7786,7 @@ body:not(.theme-light) .ng-nav-label{color:#7E968A}
           if(!Array.isArray(state.invoices)) state.invoices=[];
           state.invoices.unshift({id:invId,date:new Date().toISOString().slice(0,10),
             tierName:state.pricing[pendingCheckoutTier].name,cycle:effCycle,
-            method:'تحويل بنكي',amount:finalAmount,status:'pending',returned:false,note:quote?('ترقية نسبية من '+quote.fromTierName+' — '+quote.remainingDays+' يوم متبقٍ — الانتهاء كما هو — قيد المراجعة'):'قيد المراجعة — بانتظار تأكيد الاستلام'});
+            method:'تحويل بنكي',amount:finalAmount,subtotal:subtotalNow,vatRate:vatRateNow,vatAmount:vatAmountNow,status:'pending',returned:false,note:quote?('ترقية نسبية من '+quote.fromTierName+' — '+quote.remainingDays+' يوم متبقٍ — الانتهاء كما هو — قيد المراجعة'):'قيد المراجعة — بانتظار تأكيد الاستلام'});
           if(typeof ngAudit==='function') ngAudit(quote?'upgrade_proration_submitted':'payment_submitted',invId,finalAmount);
           saveState(); renderPromoAndInvoices();
           const cm=document.getElementById('checkoutModal'); cm.classList.add('hidden'); cm.classList.remove('flex');
@@ -8441,7 +8591,7 @@ body:not(.theme-light) .ng-nav-label{color:#7E968A}
         showToast(`تم إرسال الحملة الدعائية «${title}» بنجاح إلى ${matched.length} مشترك عبر (${channel}).`, 'تم إرسال الحملة');
       });
 
-      window.APP_VERSION='1.9.7';
+      window.APP_VERSION='1.9.8';
       document.querySelectorAll('[data-app-version]').forEach(el=>{el.textContent='v'+window.APP_VERSION;});
       // حقل كود الخصم فارغ دائماً رغم ملء المتصفح التلقائي
       (function(){ var touched=new WeakSet();
@@ -10678,20 +10828,24 @@ body:not(.theme-light) .ng-nav-label{color:#7E968A}
       return v;}
     async function fetchAll(){
       var db=firebase.firestore(),out={};
-      var cols=['tenants','payments','refundRequests','feedback','financeAudit'];
+      var cols=['tenants','payments','refundRequests','feedback','financeAudit','supportTickets','financeApprovals','notifications','messages'];
       for(var i=0;i<cols.length;i++){var snap=await db.collection(cols[i]).get();
         out[cols[i]]=[];snap.forEach(function(d){out[cols[i]].push({id:d.id,data:ser(d.data())});});}
       out.platform={};
-      var names=['paymentSettings','coupons'];
+      var names=['paymentSettings','coupons','banners','taxSettings'];
       for(var j=0;j<names.length;j++){var doc=await db.collection('platform').doc(names[j]).get();
         out.platform[names[j]]=doc.exists?ser(doc.data()):null;}
       out.ownerState=(typeof state!=='undefined')?ser(JSON.parse(JSON.stringify(state))):null;
       return out;}
     function counts(d){return {tenants:d.tenants.length,payments:d.payments.length,
       refundRequests:d.refundRequests.length,feedback:d.feedback.length,
-      financeAudit:d.financeAudit.length};}
+      financeAudit:d.financeAudit.length,supportTickets:(d.supportTickets||[]).length,
+      financeApprovals:(d.financeApprovals||[]).length,notifications:(d.notifications||[]).length,
+      messages:(d.messages||[]).length};}
     function countsText(c){return 'مشتركون/حسابات '+c.tenants+'، طلبات دفع '+c.payments+
       '، طلبات استرداد '+c.refundRequests+'، ملاحظات '+c.feedback+
+      '، تذاكر '+(c.supportTickets||0)+'، اعتمادات مالية '+(c.financeApprovals||0)+
+      '، تنبيهات '+(c.notifications||0)+'، رسائل '+(c.messages||0)+
       '، سجل تدقيق '+c.financeAudit;}
     function refreshResetBtn(){
       var btn=$('ngSafeResetBtn');if(!btn)return;
@@ -10777,9 +10931,33 @@ body:not(.theme-light) .ng-nav-label{color:#7E968A}
           ops.push(function(b){b.update(db.collection('feedback').doc(d.id),{
             status:'archived',updatedAt:firebase.firestore.FieldValue.serverTimestamp(),
             reviewedBy:u.email});});});
+        (current.supportTickets||[]).forEach(function(d){
+          if(d.data&&d.data.status==='archived')return; archived.supportTickets=(archived.supportTickets||0)+1;
+          ops.push(function(b){b.set(db.collection('supportTickets').doc(d.id),{
+            status:'archived',dataResetId:resetId,
+            updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});});});
+        (current.financeApprovals||[]).forEach(function(d){
+          if(d.data&&d.data.status==='archived')return; archived.financeApprovals=(archived.financeApprovals||0)+1;
+          ops.push(function(b){b.set(db.collection('financeApprovals').doc(d.id),{
+            status:'archived',decidedBy:u.email,
+            decidedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});});});
+        (current.notifications||[]).forEach(function(d){
+          if(d.data&&d.data.archived)return; archived.notifications=(archived.notifications||0)+1;
+          ops.push(function(b){b.set(db.collection('notifications').doc(d.id),{
+            archived:true,status:'archived',dataResetId:resetId},{merge:true});});});
+        (current.messages||[]).forEach(function(d){
+          if(d.data&&d.data.archivedByFrom&&d.data.archivedByTo)return; archived.messages=(archived.messages||0)+1;
+          ops.push(function(b){b.set(db.collection('messages').doc(d.id),{
+            archivedByFrom:true,archivedByTo:true,status:'read'},{merge:true});});});
         await commitChunks(ops);
         if(typeof state!=='undefined'){
+          if(!Array.isArray(state.resetArchive))state.resetArchive=[];
+          state.resetArchive.unshift({id:resetId,at:new Date().toISOString(),
+            subscribers:JSON.parse(JSON.stringify(state.subscribers||[])),
+            invoices:JSON.parse(JSON.stringify(state.invoices||[])),
+            financeTransactions:JSON.parse(JSON.stringify(state.financeTransactions||[]))});
           if(Array.isArray(state.subscribers))state.subscribers.forEach(function(x){x.archived=true;x.status='مؤرشف';});
+          state.invoices=[]; state.financeTransactions=[];
           if(!Array.isArray(state.resetLog))state.resetLog=[];
           state.resetLog.unshift({id:resetId,at:new Date().toISOString(),by:u.email,
             archived:archived,backupCounts:backupDone.counts});
@@ -10851,6 +11029,12 @@ body:not(.theme-light) .ng-nav-label{color:#7E968A}
         if(d.platform&&d.platform.paymentSettings)
           ops.push(function(b){b.set(db.collection('platform').doc('paymentSettings'),
             deser(d.platform.paymentSettings),{merge:true});});
+        if(d.platform&&d.platform.taxSettings)
+          ops.push(function(b){b.set(db.collection('platform').doc('taxSettings'),
+            deser(d.platform.taxSettings),{merge:true});});
+        if(d.platform&&d.platform.banners)
+          ops.push(function(b){b.set(db.collection('platform').doc('banners'),
+            deser(d.platform.banners),{merge:true});});
         if(d.platform&&d.platform.coupons)
           ops.push(function(b){b.set(db.collection('platform').doc('coupons'),
             deser(d.platform.coupons),{merge:true});});
@@ -11747,7 +11931,7 @@ body:not(.theme-light) .ng-nav-label{color:#7E968A}
     function ts(v){if(!v)return 0;if(v.toDate)return v.toDate().getTime();var t=new Date(v).getTime();return isNaN(t)?0:t;}
     function fmtDate(t){return t?new Date(t).toLocaleDateString('ar-SA'):'—';}
     var STATUS_AR={new:'جديدة',processing:'قيد المعالجة',waiting:'بانتظار ردك',resolved:'تم الحل',closed:'مغلقة',archived:'مؤرشفة'};
-    var ROLE_AR={support:'دعم',accountant:'محاسب',supervisor:'مشرف'};
+    var ROLE_AR={support:'دعم',accountant:'محاسب',assistant:'مساعد إداري',supervisor:'مشرف'};
 
     /* ---------- generic modal ---------- */
     function makeModal(id,title){
@@ -11789,7 +11973,7 @@ body:not(.theme-light) .ng-nav-label{color:#7E968A}
         'نحرص على استمرارية الخدمة دون ضمان مطلق، ونعلن حالة المنصة داخل صفحة «حالة الخدمة».'
       ];
       lines.forEach(function(t){b.appendChild(h('p','text-sm text-slate-300 leading-7','• '+t));});
-      b.appendChild(h('p','text-xs text-slate-500','آخر تحديث: ديسمبر 2026 — حِصن الشبكة (NetGuard Pro)، تصميم وتطوير حسين يوسف الشهيب.'));
+      b.appendChild(h('p','text-xs text-slate-500','آخر تحديث: ديسمبر 2026 — حِصن الشبكة (NetGuard Pro)، تصميم وتطوير إدارة حِصن الشبكة.'));
       toggle(legalModal,true);
     }
 
@@ -11953,8 +12137,8 @@ body:not(.theme-light) .ng-nav-label{color:#7E968A}
         snap.docs.forEach(function(d){var x=d.data();
           var r=h('div','flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-950 border border-slate-800 px-3 py-2');
           r.appendChild(h('span','text-sm text-slate-200',d.id+' — '+(ROLE_AR[x.role]||x.role)+(x.archived?' (مؤرشف)':'')));
-          r.appendChild(btn(x.archived?'استعادة':'أرشفة',null,function(){
-            if(!confirm('⚠️ '+(x.archived?'استعادة':'أرشفة')+' صلاحية '+d.id+'؟'))return;
+          r.appendChild(btn(x.archived?'استعادة':'أرشفة',null,async function(){
+            if(!await window.ngConfirmAction('⚠️ '+(x.archived?'استعادة':'أرشفة')+' صلاحية موظف',(x.archived?'ستعود صلاحية ':'ستنقطع صلاحية ')+d.id+' ('+(ROLE_AR[x.role]||x.role)+') '+(x.archived?'للعمل في المنصة.':'فوراً دون حذف حسابه.'),'نعم، '+(x.archived?'استعد الصلاحية':'أرشف الصلاحية')))return;
             db().collection('teamMembers').doc(d.id).update({archived:!x.archived,updatedAt:firebase.firestore.FieldValue.serverTimestamp()})
               .then(function(){popup('حُدثت صلاحية العضو ✓','تم');loadTeam();})
               .catch(function(e){popup('تعذر التحديث: '+((window.ngErr&&ngErr(e))||e.message),'عذراً');});
@@ -12013,15 +12197,24 @@ body:not(.theme-light) .ng-nav-label{color:#7E968A}
       var sReports=sec('📊 تقارير شهرية — نمو وإيرادات وتجديدات وتسرب');
       var reports=h('div','space-y-2');reports.id='ngReports';sReports.appendChild(reports);
       sReports.appendChild(btn('🔄 حساب التقارير',null,loadReports));
-      var sTeam=sec('👥 أدوار الفريق — دعم ومحاسب ومشرف');
-      sTeam.appendChild(h('p','text-xs text-slate-400 leading-6','العضو يسجل في المنصة ببريده أولاً، ثم تضيفه هنا. الدعم والمشرف يردان على التذاكر، والمحاسب والمشرف يريان المدفوعات، والاعتماد الثنائي يمنع منشئ الطلب من اعتماده.'));
+      var sTeam=sec('👥 الموظفون وأدوار الفريق — محاسب ومساعد إداري ودعم ومشرف');
+      sTeam.appendChild(h('p','text-xs text-slate-400 leading-6','كيف تضيف موظفاً؟ ١) يسجل الموظف حساباً عادياً في المنصة ببريده وكلمة مرور يختارها بنفسه (لا ترسل له كلمة مرورك أبداً). ٢) اكتب بريده نفسه هنا واختر وظيفته واضغط «إضافة العضو» وأكّد التحذير. ٣) يدخل الموظف بحسابه فتعمل صلاحيات وظيفته. لإيقافه اضغط «أرشفة» بجانب اسمه فتنقطع صلاحيته دون حذف حسابه، و«استعادة» تعيدها.'));
+      var guideBox=h('div','grid sm:grid-cols-2 gap-2 text-xs leading-6');
+      [['🧮 المحاسب','يرى طلبات الدفع والمدفوعات، ينشئ طلبات اعتماد ثنائي (استرداد/هدية/تمديد) ويعتمد طلبات غيره، ويراجع التقارير والمحاسبة. لا يعتمد دفعاً ولا يفعّل اشتراكاً ولا يغير الأسعار أو إعدادات المنصة، ولا يعتمد طلباً أنشأه بنفسه.'],
+       ['🗂️ المساعد الإداري','يرد على تذاكر الدعم ويغير حالتها، ويراجع صندوق الملاحظات ويصنفها ويؤرشفها، ويتابع طلبات العملاء إدارياً. لا يرى المدفوعات ولا يعتمد عمليات مالية ولا يغير الأسعار.'],
+       ['🎧 الدعم','يرد على تذاكر الدعم فقط ويغير حالتها.'],
+       ['👑 المشرف','أوسع صلاحية بعد المالك: تذاكر ومدفوعات واعتماد ثنائي. امنحه لمن تثق به تماماً فقط.']]
+      .forEach(function(g){var c=h('div','rounded-2xl bg-slate-950 border border-slate-800 px-3 py-2');
+        c.appendChild(h('p','font-bold text-slate-200',g[0]));c.appendChild(h('p','text-slate-400',g[1]));guideBox.appendChild(c);});
+      sTeam.appendChild(guideBox);
       var teamEmail=inp('بريد العضو المسجل');teamEmail.type='email';teamEmail.dir='ltr';
-      var teamRole=sel([['support','دعم'],['accountant','محاسب'],['supervisor','مشرف']]);
+      var teamRole=sel([['accountant','محاسب'],['assistant','مساعد إداري'],['support','دعم'],['supervisor','مشرف']]);
       var teamRow=h('div','grid sm:grid-cols-3 gap-2');teamRow.appendChild(teamEmail);teamRow.appendChild(teamRole);
-      teamRow.appendChild(btn('إضافة العضو','px-4 py-2 rounded-xl bg-cyan-500 text-slate-950 font-bold text-sm',function(){
+      teamRow.appendChild(btn('إضافة العضو','px-4 py-2 rounded-xl bg-cyan-500 text-slate-950 font-bold text-sm',async function(){
         var email=teamEmail.value.trim().toLowerCase();
         if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){popup('أدخل بريداً صحيحاً للعضو 🌿','لحظة من فضلك');return;}
-        if(!confirm('⚠️ منح '+email+' دور «'+ROLE_AR[teamRole.value]+'» في المنصة؟'))return;
+        if(email===OWNER){popup('هذا بريد مالك المنصة، وصلاحيته كاملة أصلاً 🌿','لحظة من فضلك');return;}
+        if(!await window.ngConfirmAction('⚠️ منح صلاحية موظف','سيحصل '+email+' على وظيفة «'+ROLE_AR[teamRole.value]+'» في المنصة عند دخوله بحسابه المسجل بهذا البريد. تأكد أن البريد يخص موظفك فعلاً.','نعم، امنح الصلاحية'))return;
         db().collection('teamMembers').doc(email).set({role:teamRole.value,archived:false,addedBy:OWNER,createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()})
           .then(function(){teamEmail.value='';popup('أُضيف العضو بدوره ✓','تم');loadTeam();})
           .catch(function(e){popup('تعذرت الإضافة: '+((window.ngErr&&ngErr(e))||e.message),'عذراً');});
@@ -12655,7 +12848,7 @@ body:not(.theme-light) .ng-nav-label{color:#7E968A}
   })();
   </script>
 <script>
-/* v1.9.7 مقارنة قبل/بعد ودعوة ختامية */
+/* v1.9.8 مقارنة قبل/بعد ودعوة ختامية */
 (function(){
   document.addEventListener('click',function(e){
     var b=e.target.closest?e.target.closest('[data-compare]'):null;
@@ -12667,5 +12860,127 @@ body:not(.theme-light) .ng-nav-label{color:#7E968A}
   });
 })();
 </script>
+
+  <!-- v1.9.8 وثائق مالك المنصة: PDF بالطباعة، محتوى من نظام المنصة الفعلي -->
+  <script>
+  (function(){
+    'use strict';
+    var OWNER=window.NG_OWNER_EMAIL||'halshuhiyb@gmail.com';
+    function $(id){return document.getElementById(id);}
+    function isOwner(){var u=window.firebase&&firebase.auth&&firebase.auth().currentUser;return !!u&&u.email===OWNER;}
+    function esc(x){return String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+    var DOCS=[
+     {id:'system',icon:'🏰',title:'وثيقة نظام حِصن الشبكة',desc:'تعريف المنصة وأهدافها وباقاتها وأدوارها وقواعد عملها.',sections:[
+       ['1. تعريف النظام','حِصن الشبكة (NetGuard Pro) منصة عربية باشتراكات لإدارة شبكة المنزل وحماية الأسرة: أجهزة وأبناء وضيوف وقياس سرعة ورادار أجهزة غريبة وخدمات ألياف وذكاء محلي، مع لوحة مالك لإدارة المشتركين والمالية والتواصل. شعارها: شبكتك… تحت سيطرتك.'],
+       ['2. الأهداف','أن يكون النظام عوناً للعميل غير التقني لا عبئاً: لغة لطيفة تشرح الخطوة التالية، قيم حقيقية فقط أو «--»، تحذير قبل كل إجراء مؤثر، وأمر معاكس واضح لكل أمر تشغيل مع تمييز العامل الآن.'],
+       ['3. الباقات','مجانية دائمة، وأساسية وفضية وذهبية بدورات أسبوعية وشهرية وسنوية. الباقة المجانية تُفعَّل تلقائياً عند التسجيل. حدود الأعضاء والأجهزة والمنازل والخدمات بحسب الباقة وتظهر في صفحة الباقات.'],
+       ['4. الأدوار','مالك المنصة: وصول كامل ولا يُحسب مشتركاً ولا ضمن الإيرادات. المشترك: يدير شبكته بحسب باقته. الموظفون: محاسب ومساعد إداري ودعم ومشرف بصلاحيات محدودة موثقة في وثيقة التشغيل والموظفين.'],
+       ['5. قواعد عمل ثابتة','لا حذف بل أرشفة واستعادة. الدفع تحويل بنكي أو محفظة برقم الجوال وإرفاق الوصل اختياري، والتفعيل باعتماد المالك بعد تأكد الاستلام. كود الخصم افتراضياً بلا خصم، والكود المخفي يعمل بالكتابة فقط ولا يظهر في القائمة. الإحالة بالكود أثناء التسجيل فقط للمشترك المدفوع الساري: الجديد يأخذ نفس الباقة 10 أيام ثم يرجع للمجانية، وصاحب الكود يُزاد 10 أيام، بحد 5 استخدامات.'],
+       ['6. حدود صادقة','المتصفح لا يقرأ شبكة المنزل ولا يتحكم بالمودم مباشرة؛ قراءة الأجهزة بمساعد ويندوز على جهاز العميل بموافقته، والتحكم بالمودم بمساعد المنزل وبحسب ما يسمح به المودم وشركة الاتصالات، ومودمات الألياف غالباً دعمها جزئي.']]},
+     {id:'guide',icon:'📖',title:'دليل استخدام المنصة',desc:'خطوات المالك والمشترك من التسجيل إلى الإدارة اليومية.',sections:[
+       ['1. بدء المشترك','ينشئ حسابه بالاسم والجوال والبريد وكلمة مرور يختارها، ويدخل كود إحالة إن وُجد، فتُفعَّل المجانية تلقائياً. يربط شبكته بزر «اربط شبكتي تلقائياً» ويشغّل المساعد بنقرتين على ويندوز فيفحص ويرسل النتيجة لحسابه دون كلمة مرور مودم أو محتوى تصفح.'],
+       ['2. الترقية والدفع','يختار باقة أعلى فيظهر سعرها النهائي وفاتورتها وحسابات الاستلام وواتساب المنصة ورقم اشتراكه. يحوّل ويرسل الطلب بصورة وصل اختيارية أو إثبات واتساب، ويُفعَّل بعد اعتماد المالك. الترقية لأعلى بفرق سعر نسبي عن الأيام المتبقية مع بقاء الانتهاء.'],
+       ['3. إدارة الأسرة','أبناء بحدود وجداول نوم، أوضاع امتحانات وتركيز ونوم بزر تشغيل وزر إيقاف وشارة «يعمل الآن»، ضيوف بباركود وبطاقة طباعة A4، ورادار أجهزة غريبة وتسمية أجهزة الأسرة.'],
+       ['4. عمل المالك اليومي','لوحة تشغيل بمؤشرات حقيقية، طلبات ترقية بانتظار الاعتماد، إدارة اشتراكات بالبحث والضغط للتفاصيل، مركز تواصل فردي وجماعي مع استبعاد غير الموافقين على الترويج، تذاكر دعم، تنبيهات وبريد داخلي، بنرات وأكواد خصم بمدة بالأيام أقلها 5.'],
+       ['5. النسخ والتصفير','تصدير نسخة احتياطية مشفرة بكلمة يختارها المالك قبل أي تصفير، والتصفير أرشفة دون حذف مع بقاء حساب المالك والإعدادات، والاستعادة بمعاينة وتأكيد.'],
+       ['6. عند المشكلة','كل خطأ يظهر بإطار منبثق يشرح السبب والخطوة التالية. إن بدت النسخة قديمة اضغط زر التحديث 🔄. رسالة استعادة كلمة المرور قد تصل للبريد غير المرغوب فيه أو العروض؛ اضغط «الإبلاغ عن رسالة مرغوب فيها» أولاً لتفعيل الرابط.']]},
+     {id:'arch',icon:'🏗️',title:'وثيقة المعمارية',desc:'مكونات النظام وتدفق البيانات والتكاملات وحدودها.',sections:[
+       ['1. المكونات','واجهة ويب عربية RTL واحدة على GitHub Pages، Firebase Authentication للدخول، Cloud Firestore للبيانات بقواعد أمان، مساعد ويندوز محلي لفحص الشبكة، وقياس سرعة Cloudflare باتصالات متوازية. التشغيل على خطط مجانية: GitHub Pages وFirebase Spark دون Blaze.'],
+       ['2. عزل البيانات','لكل مشترك مستند حالة معزول لا يقرأه إلا صاحبه أو المالك، وطلبات دفع واسترداد وتذاكر وتنبيهات ورسائل بقواعد حقول بيضاء وتحقق خادمي من الأسعار والمبالغ. القراءة دون دخول مرفوضة.'],
+       ['3. تدفق الربط','المنصة تصدر رمز ربط لمرة واحدة 30 دقيقة بموافقة العميل، المساعد يفحص محلياً (اسم الشبكة والإشارة والبوابة والأجهزة) ويرسل بيانات تقنية فقط، فتدمج المنصة النتيجة في حسابه وتوسم الرمز مستهلكاً. لا تُرسل كلمة مرور مودم ولا محتوى تصفح.'],
+       ['4. الدفع والمالية','فاتورة برقم ورقم اشتراك ثابت، طلب دفع معلق يراجعه المالك، اعتماد يفعّل الباقة ويسجل قيداً محاسبياً مزدوجاً، ورفض يجعل الفاتورة ملغية مرتجعة بعلامة واضحة وقيد مردودات دون إيراد.'],
+       ['5. التكاملات','واتساب بروابط جاهزة بنقرة دون إرسال تلقائي، بريد داخلي وتنبيهات داخل البوابة، وذكاء محلي بالقواعد على جهاز المستخدم دون مفتاح مدفوع أو إرسال بيانات لخدمة خارجية.'],
+       ['6. التوسع المؤجل','SMS وبريد خادم تلقائي ونسخ سحابي خارجي وحالة خدمة خارجية وبوابات دفع: مؤجلة حتى ضمان انطلاق المنصة وتجربتها واعتماد كلفتها.']]},
+     {id:'analysis',icon:'🧩',title:'وثيقة التحليل والتصميم',desc:'المتطلبات وحالات الاستخدام ونموذج البيانات والتصميم البصري.',sections:[
+       ['1. أصحاب المصلحة','مالك المنصة مزود خدمة، مشتركون أفراد وأسر وشركات صغيرة، موظفون محاسب ومساعد إداري ودعم ومشرف، ومعلنون ومشاهير أكواد خصم.'],
+       ['2. متطلبات وظيفية','اشتراكات وباقات وتجربة وإحالة وأكواد خصم، دفع بالتحويل واعتماد واسترداد وتعويض وإلغاء، أجهزة وأبناء وضيوف وسرعة ورادار، تذاكر وتنبيهات وبريد داخلي وتواصل، محاسبة يومية وأستاذ وميزان مراجعة، تقارير ولوحة تشغيل ومهام، نسخ مشفر وتصفير آمن.'],
+       ['3. متطلبات غير وظيفية','مجانية تشغيل كاملة، عربية RTL بخطوط كبيرة وعين كلمة مرور، لا قيم وهمية، رسائل لطيفة ومنبثقة، تحذير قبل المؤثر، أرشفة بدل حذف، خصوصية بيانات الشبكة والأبناء بأقل قدر وبموافقة.'],
+       ['4. نموذج البيانات','مشتركون وحالاتهم، مدفوعات، طلبات استرداد، ملاحظات، تنبيهات، رسائل، رموز ربط مساعد، أكواد إحالة واستخداماتها، أكواد خصم وبنرات وإعدادات دفع وضريبة على مستوى المنصة، تذاكر، أعضاء فريق، اعتمادات مالية، وسجل تدقيق.'],
+       ['5. التصميم البصري','هوية قبة حماية: عاجي وزمردي وكحلي وكهرماني وتركوازي، خط عربي هندسي كبير، ترويسة عائمة كبسولية، بطل مركزي وشبكة بينتو وخدمات مرقمة وقسم داكن وأسئلة أكورديون، وثيمات فاتحة وداكنة ومناسبات بتناسق تباين مدقق.'],
+       ['6. حالات حدية','طلب دفع مكرر لنفس الباقة والفترة يُرفض برسالة تسمي الطلب القائم، فاتورة صفر لا تصدر، كود خصم لباقة لا يخصها يُرفض ويُمسح، إحالة ذاتية أو مكررة أو من مجاني لا تمنح، واعتماد مالي لا يعتمده منشئه.']]},
+     {id:'finance',icon:'🧮',title:'وثيقة المالية والضريبة',desc:'الإيرادات والمحاسبة والاسترداد وخيار الضريبة الاختياري.',sections:[
+       ['1. نموذج الإيراد','اشتراكات مدفوعة وبنرات إعلانية وأكواد مشاهير بعمولة. الإيراد يُحتسب من المدفوعات المعتمدة فقط، والهدايا والترقيات المجانية خصم ترويجي محاسبي لا إيراد نقدي.'],
+       ['2. المحاسبة','قيد مزدوج متوازن: يومية وأستاذ وميزان مراجعة وبحث وتصدير CSV، ولا حذف قيود بل عكس موثق بتحذير. الفاتورة المرفوضة أو المستردة مرتجعة ملغية وقيدها مردودات دون إيراد أو نقدية.'],
+       ['3. الاسترداد والتعويض','طلب مشترك ومراجعة مالك بملاحظة، استرداد يدوي موثق يوقف الاشتراك ويسجل، تعويض بتمديد أيام، وإلغاء يبقي الوصول لنهاية المدة المدفوعة. العمليات الكبيرة باعتماد ثنائي لا يعتمده المنشئ.'],
+       ['4. الضريبة اختيارية','الافتراضي إيقاف والأسعار صافية. إن سُجلت المنشأة في ضريبة القيمة المضافة لدى هيئة الزكاة والضريبة والجمارك يفعّل المالك الخيار من الإدارة المالية ويدخل الرقم الضريبي (15 رقماً يبدأ وينتهي بـ 3) والنسبة (المعتادة 15%) واسم المنشأة، فتُضاف الضريبة إلى فواتير الاشتراك الجديدة فقط وتظهر فاتورة ضريبية مبسطة برقم ضريبي ورمز QR، ولا تتغير الفواتير السابقة.'],
+       ['5. مرحلتا الفوترة','المرحلة الأولى إصدار وحفظ فاتورة ضريبية مبسطة برمز QR. المرحلة الثانية ربط وتكامل مع الهيئة تتطلب مزوداً معتمداً وشهادات، وهي خارج التشغيل المجاني الحالي وتُفعَّل بقرار وكلفة منفصلين عند انطباقها.'],
+       ['6. تقارير المالك','تقارير شهرية: مشتركون جدد وإيرادات معتمدة وتجديدات وتسرب، ولوحة تشغيل ومهام وتنبيهات دفع وتذاكر وقرب انتهاء ونسخة احتياطية.']]},
+     {id:'security',icon:'🛡️',title:'وثيقة الأمان والخصوصية',desc:'الدخول والعزل والقواعد والنسخ وحدود الحماية.',sections:[
+       ['1. الدخول والصلاحيات','دخول حقيقي ببريد وكلمة مرور، مالك ببريده فقط، أدوار فريق محدودة، واعتماد ثنائي يمنع اعتماد المنشئ لطلبه. لا كلمات مرور داخل الموقع ولا تُطلب في المحادثات.'],
+       ['2. قواعد البيانات','عزل مشتركين وحقول بيضاء وتحقق خادمي من الأسعار والمبالغ والمدد، حذف ممنوع في القواعد، قراءة دون دخول مرفوضة، وتدقيق مربوط بهوية الدخول وأنواع إجراءات معروفة.'],
+       ['3. الواجهة','تنقية كل HTML معروض ضد الحقن، بصمات سلامة للمكتبات وسياسة أمان محتوى، نماذج تسجيل فارغة ومنع ملء تلقائي ظاهر، ومسح حالة حساسة عند الخروج.'],
+       ['4. الخصوصية','بيانات شبكة تقنية فقط وبموافقة صريحة، لا محتوى تصفح، بيانات دخول المودم لا تُحفظ في السحابة، وتواصل تسويقي يستبعد غير الموافقين.'],
+       ['5. النسخ والاستعادة','نسخة كاملة مشفرة AES-GCM بكلمة مالك وبصمة تحقق، تصفير بأرشفة دون حذف بعد نسخة جلسة وتأكيد كتابي، واستعادة بمعاينة وتأكيد دون حذف مستندات.'],
+       ['6. حدود معلنة','App Check لم يُفعَّل إنفاذه بعد حتى لا ينكسر الدخول، ولا بريد خادم أو SMS تلقائي في التشغيل المجاني، وتخصيص قالب بريد الاستعادة مقيد من مزود الخدمة.']]},
+     {id:'ops',icon:'👥',title:'وثيقة التشغيل والموظفون',desc:'إضافة الموظفين ومهام كل وظيفة وإجراءات التشغيل.',sections:[
+       ['1. إضافة موظف','يسجل الموظف حساباً عادياً ببريده وكلمة مرور يختارها بنفسه، ثم يضيف المالك بريده نفسه في قسم الموظفين ويختار وظيفته ويؤكد التحذير، فيدخل الموظف بحسابه وتعمل صلاحياته. الأرشفة تقطع الصلاحية فوراً دون حذف حسابه والاستعادة تعيدها.'],
+       ['2. المحاسب','يرى طلبات الدفع والمدفوعات، ينشئ طلبات اعتماد ثنائي ويعتمد طلبات غيره، ويراجع التقارير والمحاسبة. لا يعتمد دفعاً ولا يفعّل اشتراكاً ولا يغير أسعاراً أو إعدادات، ولا يعتمد طلباً أنشأه.'],
+       ['3. المساعد الإداري','يرد على تذاكر الدعم ويغير حالتها، ويراجع صندوق الملاحظات ويصنفها ويؤرشفها، ويتابع طلبات العملاء إدارياً. لا يرى المدفوعات ولا يعتمد عمليات مالية ولا يغير الأسعار.'],
+       ['4. الدعم والمشرف','الدعم يرد على التذاكر فقط. المشرف أوسع صلاحية بعد المالك: تذاكر ومدفوعات واعتماد ثنائي، ويُمنح لمن يُوثق به تماماً فقط.'],
+       ['5. إجراءات يومية','مراجعة طلبات الدفع المعلقة والتذاكر وقرب الانتهاءات من لوحة التشغيل، اعتماد أو رفض بملاحظة، رد تذاكر وبريد داخلي، ونسخة احتياطية مشفرة كل 7 أيام على الأقل.'],
+       ['6. قبل الإطلاق','اختبار حي بأدوار حقيقية: تسجيل وترقية واعتماد ورفض مكرر وكوبون وإحالة وتذكرة وتنبيه وهدية وقيد محاسبي وربط مساعد على شبكة حقيقية، وتأكيد النتائج على شاشة المالك قبل إعلان الجاهزية.']]}
+    ];
+    function docHtml(d){
+      var ver=window.APP_VERSION||'';
+      var date=new Date().toLocaleDateString('ar-SA',{timeZone:'Asia/Riyadh'});
+      var body=d.sections.map(function(sec){
+        return '<h2>'+esc(sec[0])+'</h2><p>'+esc(sec[1])+'</p>';}).join('');
+      return '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8">'
+        +'<title>'+esc(d.title)+' — حِصن الشبكة</title><style>'
+        +'@page{size:A4;margin:18mm 16mm}body{font-family:"IBM Plex Sans Arabic",Cairo,Tahoma,Arial,sans-serif;color:#14231E;line-height:2;font-size:13pt}'
+        +'header{border-bottom:3px solid #00A676;padding-bottom:10px;margin-bottom:18px}'
+        +'h1{color:#0B2230;font-size:24pt;margin:0}h2{color:#007A57;font-size:16pt;margin:22px 0 4px}'
+        +'p{margin:0;text-align:justify}.meta{color:#52635B;font-size:11pt}'
+        +'footer{margin-top:28px;border-top:1px solid #DCE5D8;padding-top:8px;color:#52635B;font-size:10pt}'
+        +'</style></head><body><header><h1>'+d.icon+' '+esc(d.title)+'</h1>'
+        +'<p class="meta">حِصن الشبكة (NetGuard Pro) — شبكتك… تحت سيطرتك • إصدار المنصة v'+esc(ver)+' • تاريخ الإصدار '+esc(date)+' • وثيقة داخلية لمالك المنصة</p></header>'
+        +body+'<footer>حِصن الشبكة — وثيقة داخلية، تُحدَّث مع كل إصدار مؤثر في المنصة.</footer>'
+        +'<script>window.onload=function(){setTimeout(function(){window.print();},350);};<\/script>'
+        +'</body></html>';
+    }
+    function preview(d){
+      var host=$('ngDocPreview');if(!host)return;
+      host.textContent='';
+      var h=document.createElement('h4');h.className='font-bold text-white text-base';
+      h.textContent=d.icon+' '+d.title;host.appendChild(h);
+      d.sections.forEach(function(sec){
+        var t=document.createElement('p');t.className='font-bold text-emerald-300 mt-3';t.textContent=sec[0];host.appendChild(t);
+        var b=document.createElement('p');b.textContent=sec[1];host.appendChild(b);});
+    }
+    function downloadPdf(d){
+      if(!isOwner()){if(window.showToast)showToast('الوثائق لمالك المنصة فقط 🌿','لحظة من فضلك');return;}
+      var blob=new Blob([docHtml(d)],{type:'text/html;charset=utf-8'});
+      var url=URL.createObjectURL(blob);
+      var w=window.open(url,'_blank');
+      if(!w){var a=document.createElement('a');a.href=url;a.download=d.id+'-hisn-document.html';
+        document.body.appendChild(a);a.click();a.remove();
+        if(window.showToast)showToast('حجب المتصفح النافذة فنزّلنا المستند؛ افتحه واطبعه واختر حفظ بصيغة PDF 🌿','الوثائق');}
+      else if(window.showToast)showToast('فتحنا «'+d.title+'» جاهزة للطباعة؛ اختر «حفظ بصيغة PDF» وجهةً 🌿','الوثائق');
+      setTimeout(function(){URL.revokeObjectURL(url);},60000);
+    }
+    function render(){
+      var grid=$('ngDocsGrid');if(!grid||grid.children.length)return;
+      DOCS.forEach(function(d){
+        var card=document.createElement('div');
+        card.className='glass-card rounded-2xl p-5 space-y-3';
+        var t=document.createElement('h3');t.className='font-bold text-white';t.textContent=d.icon+' '+d.title;card.appendChild(t);
+        var p=document.createElement('p');p.className='text-sm text-slate-400 leading-7';p.textContent=d.desc;card.appendChild(p);
+        var row=document.createElement('div');row.className='flex flex-wrap gap-2';
+        var pv=document.createElement('button');pv.type='button';pv.textContent='👁️ معاينة';
+        pv.className='px-4 py-2 rounded-xl bg-slate-800 text-slate-200 border border-slate-700 font-bold text-xs';
+        pv.onclick=function(){preview(d);};
+        var dl=document.createElement('button');dl.type='button';dl.textContent='⬇️ تنزيل PDF';
+        dl.className='px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs';
+        dl.setAttribute('data-doc-download',d.id);
+        dl.onclick=function(){downloadPdf(d);};
+        row.appendChild(pv);row.appendChild(dl);card.appendChild(row);
+        grid.appendChild(card);
+      });
+      preview(DOCS[0]);
+    }
+    window.ngOwnerDocs={docs:DOCS,render:render,downloadPdf:downloadPdf,docHtml:docHtml};
+    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',render);else render();
+  })();
+  </script>
 </body>
 </html>
