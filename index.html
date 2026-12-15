@@ -8733,7 +8733,7 @@ body:not(.theme-light) #sidebar .ng-admin-group .nav-item.active *{color:#231600
         showToast(`تم إرسال الحملة الدعائية «${title}» بنجاح إلى ${matched.length} مشترك عبر (${channel}).`, 'تم إرسال الحملة');
       });
 
-      window.APP_VERSION='2.0.3';
+      window.APP_VERSION='2.0.4';
       document.querySelectorAll('[data-app-version]').forEach(el=>{el.textContent='v'+window.APP_VERSION;});
       // حقل كود الخصم فارغ دائماً رغم ملء المتصفح التلقائي
       (function(){ var touched=new WeakSet();
@@ -10613,7 +10613,7 @@ body:not(.theme-light) #sidebar .ng-admin-group .nav-item.active *{color:#231600
   })();
   </script>
 
-  <!-- Formatted Excel export (v2.0.0): real .xlsx, Arabic RTL, no CSV.
+  <!-- Formatted Excel export (v2.0.4 strict OOXML): real .xlsx, Arabic RTL, no CSV.
        CSV collapsed to one column in Arabic Excel (list separator is ';'),
        so every tabular export now builds a styled workbook locally. -->
   <script>
@@ -10621,7 +10621,7 @@ body:not(.theme-light) #sidebar .ng-admin-group .nav-item.active *{color:#231600
     'use strict';
     function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;')
       .replace(/>/g,'&gt;').replace(/"/g,'&quot;')
-      .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'');}
+      .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g,'');}
     function colName(i){var s='';i++;while(i>0){var m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26);}return s;}
     function dateSerial(v){
       var m=String(v||'').match(/^(\d{4})-(\d{2})-(\d{2})/);if(!m)return null;
@@ -10667,21 +10667,21 @@ body:not(.theme-light) #sidebar .ng-admin-group .nav-item.active *{color:#231600
     '<numFmts count="3"><numFmt numFmtId="164" formatCode="#,##0.00"/>'+
     '<numFmt numFmtId="165" formatCode="yyyy-mm-dd"/><numFmt numFmtId="166" formatCode="#,##0"/></numFmts>'+
     '<fonts count="5">'+
-    '<font><sz val="11"/><name val="Calibri"/></font>'+
-    '<font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>'+
-    '<font><b/><sz val="16"/><color rgb="FF0B2230"/><name val="Calibri"/></font>'+
-    '<font><b/><sz val="11"/><color rgb="FF0B2230"/><name val="Calibri"/></font>'+
-    '<font><sz val="10"/><color rgb="FF5B6B62"/><name val="Calibri"/></font></fonts>'+
+    '<font><name val="Calibri"/><family val="2"/><color theme="1"/><sz val="11"/><scheme val="minor"/></font>'+
+    '<font><name val="Calibri"/><family val="2"/><b/><color rgb="FFFFFFFF"/><sz val="11"/><scheme val="minor"/></font>'+
+    '<font><name val="Calibri"/><family val="2"/><b/><color rgb="FF0B2230"/><sz val="16"/><scheme val="minor"/></font>'+
+    '<font><name val="Calibri"/><family val="2"/><b/><color rgb="FF0B2230"/><sz val="11"/><scheme val="minor"/></font>'+
+    '<font><name val="Calibri"/><family val="2"/><color rgb="FF5B6B62"/><sz val="10"/><scheme val="minor"/></font></fonts>'+
     '<fills count="6"><fill><patternFill patternType="none"/></fill>'+
     '<fill><patternFill patternType="gray125"/></fill>'+
-    '<fill><patternFill patternType="solid"><fgColor rgb="FF0B2230"/></patternFill></fill>'+
-    '<fill><patternFill patternType="solid"><fgColor rgb="FFE6F7EC"/></patternFill></fill>'+
-    '<fill><patternFill patternType="solid"><fgColor rgb="FFFFF3D6"/></patternFill></fill>'+
-    '<fill><patternFill patternType="solid"><fgColor rgb="FFF2F7F4"/></patternFill></fill></fills>'+
+    '<fill><patternFill patternType="solid"><fgColor rgb="FF0B2230"/><bgColor rgb="FF0B2230"/></patternFill></fill>'+
+    '<fill><patternFill patternType="solid"><fgColor rgb="FFE6F7EC"/><bgColor rgb="FFE6F7EC"/></patternFill></fill>'+
+    '<fill><patternFill patternType="solid"><fgColor rgb="FFFFF3D6"/><bgColor rgb="FFFFF3D6"/></patternFill></fill>'+
+    '<fill><patternFill patternType="solid"><fgColor rgb="FFF2F7F4"/><bgColor rgb="FFF2F7F4"/></patternFill></fill></fills>'+
     '<borders count="2"><border/><border>'+
     ['left','right','top','bottom'].map(function(s){
       return '<'+s+' style="thin"><color rgb="FFD9E2DC"/></'+s+'>';}).join('')+
-    '</border></borders>'+
+    '<diagonal/></border></borders>'+
     '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'+
     '<cellXfs count="19">'+
     '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'+                                     /*0*/
@@ -10703,7 +10703,8 @@ body:not(.theme-light) #sidebar .ng-admin-group .nav-item.active *{color:#231600
     '<xf numFmtId="164" fontId="0" fillId="5" borderId="1" xfId="0" applyNumberFormat="1" applyFill="1" applyBorder="1"><alignment vertical="center"/></xf>'+ /*16 money zebra*/
     '<xf numFmtId="165" fontId="0" fillId="5" borderId="1" xfId="0" applyNumberFormat="1" applyFill="1" applyBorder="1"><alignment horizontal="center" vertical="center"/></xf>'+ /*17 date zebra*/
     '<xf numFmtId="166" fontId="0" fillId="5" borderId="1" xfId="0" applyNumberFormat="1" applyFill="1" applyBorder="1"><alignment horizontal="center" vertical="center"/></xf>'+ /*18 int zebra*/
-    '</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+    '</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>'+
+    '<tableStyles count="0" defaultTableStyle="TableStyleMedium9" defaultPivotStyle="PivotStyleLight16"/></styleSheet>';
     function styleFor(type,zebra){
       if(type==='money')return zebra?16:6;
       if(type==='date')return zebra?17:7;
@@ -10723,6 +10724,7 @@ body:not(.theme-light) #sidebar .ng-admin-group .nav-item.active *{color:#231600
       var out='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
       '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'+
       '<sheetPr><tabColor rgb="FF00A676"/><pageSetUpPr fitToPage="1"/></sheetPr>'+
+      '<dimension ref="A1:'+last+(3+Math.max(rows.length,1)+(sh.totals&&rows.length?1:0)+((sh.notes||[]).length*2))+'"/>'+
       '<sheetViews><sheetView workbookViewId="0" rightToLeft="1" showGridLines="0">'+
       '<pane ySplit="3" topLeftCell="A4" activePane="bottomLeft" state="frozen"/>'+
       '<selection pane="bottomLeft" activeCell="A4" sqref="A4"/></sheetView></sheetViews>'+
@@ -10761,16 +10763,21 @@ body:not(.theme-light) #sidebar .ng-admin-group .nav-item.active *{color:#231600
       if(rows.length)out+='<autoFilter ref="A3:'+last+dataEnd+'"/>';
       out+='<mergeCells count="'+merges.length+'">'+merges.map(function(m){
         return '<mergeCell ref="'+m+'"/>';}).join('')+'</mergeCells>';
+      out+='<pageMargins left="0.35" right="0.35" top="0.5" bottom="0.5" header="0.3" footer="0.3"/>';
       out+='<pageSetup paperSize="9" orientation="'+(n>6?'landscape':'portrait')+
         '" fitToWidth="1" fitToHeight="0"/>';
-      out+='<pageMargins left="0.35" right="0.35" top="0.5" bottom="0.5" header="0.3" footer="0.3"/>';
-      out+='<headerFooter><oddFooter><C>&amp;P / &amp;N</C></oddFooter></headerFooter>';
+      out+='<headerFooter><oddFooter>&amp;C&amp;P / &amp;N</oddFooter></headerFooter>';
       return out+'</worksheet>';}
     function buildXlsx(sheets){
       sheets=(sheets||[]).slice(0,12);
+      if(!sheets.length)sheets=[{name:'ورقة 1',columns:[{label:'البيان'}],rows:[]}];
+      var namesSeen={};
       var names=sheets.map(function(sh,i){
         var nm=String(sh.name||('ورقة '+(i+1))).replace(/[\\\/\?\*\[\]:]/g,' ').slice(0,31).trim();
-        return nm||('ورقة '+(i+1));});
+        nm=nm||('ورقة '+(i+1));
+        var base=nm,k=2;
+        while(namesSeen[nm.toLowerCase()]){var suf=' ('+(k++)+')';nm=base.slice(0,31-suf.length)+suf;}
+        namesSeen[nm.toLowerCase()]=1;return nm;});
       var ct='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
       '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'+
       '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'+
