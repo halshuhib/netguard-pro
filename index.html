@@ -2346,7 +2346,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
           <!-- v1.5.1: Safe reset with mandatory encrypted backup (owner only, archive never delete) -->
           <div id="ngSafeResetCard" class="glass-card rounded-2xl p-5 space-y-4 border-2 border-rose-500/50">
             <h3 class="font-bold text-white text-lg">🗄️ النسخة الاحتياطية والتصفير الآمن — مالك المنصة فقط</h3>
-            <p class="text-sm text-slate-300 leading-relaxed">التصفير هنا <b class="text-amber-300">أرشفة دون حذف نهائي</b>: يُؤرشف المشتركون التجريبيون وطلبات الدفع والاسترداد والملاحظات والتذاكر والاعتمادات المالية والتنبيهات والرسائل والفواتير والقيود المحلية، ويبقى حساب المالك وإعدادات الاستلام والضريبة وأكواد الخصم والبنرات وسجل التدقيق كما هي، دون حذف أي مستند. لا يُفعَّل زر التصفير إلا بعد تصدير نسخة احتياطية كاملة مشفرة بكلمة تختارها في هذه الجلسة.</p>
+            <p class="text-sm text-slate-300 leading-relaxed">التصفير الشامل هنا <b class="text-amber-300">أرشفة دون حذف نهائي</b>: يُؤرشف كل المشتركين التجريبيين وأكواد الخصم والبنرات والموظفين والإحالات وروابط المساعد وطلبات الدفع والاسترداد والملاحظات والتذاكر والاعتمادات والتنبيهات والرسائل، وتُصفَّر أجهزة ومودمات وفواتير وقيود وبيانات هذا الجهاز المحلية وخزنة المودم، وتُطفأ الضريبة. <b>يبقى فقط حساب المالك وإعدادات استلام التحويل</b>، والمؤرشف لا يظهر في القوائم النشطة ولا يُحذف أي مستند (سجل التدقيق يبقى شاهداً على التصفير نفسه). لا يُفعَّل زر التصفير إلا بعد تصدير نسخة احتياطية كاملة مشفرة بكلمة تختارها في هذه الجلسة.</p>
 
             <div class="rounded-2xl bg-slate-950 border border-emerald-500/30 p-4 space-y-2 text-sm leading-7">
               <h4 class="font-bold text-emerald-300">✅ تجهيز تجربتك هذا الأسبوع إدارياً ومالياً</h4>
@@ -2375,7 +2375,9 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
                 </label>
                 <label class="block text-xs text-slate-300 font-bold mt-3 mb-1">اكتب «تصفير» للتأكيد</label>
                 <input id="ngResetType" type="text" autocomplete="off" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-rose-500/60 text-white" placeholder="تصفير">
-                <button id="ngSafeResetBtn" type="button" disabled class="mt-2 px-5 py-2.5 rounded-xl bg-rose-600 text-white font-bold text-sm disabled:opacity-40 disabled:cursor-not-allowed">⚠️ تصفير آمن (أرشفة دون حذف)</button>
+                <button id="ngResetPreviewBtn" type="button" class="mt-2 px-5 py-2.5 rounded-xl bg-slate-800 border border-amber-500/60 text-amber-200 font-bold text-sm">🔍 معاينة ما سيُؤرشف (عدّادات قبل)</button>
+                <button id="ngSafeResetBtn" type="button" disabled class="mt-2 px-5 py-2.5 rounded-xl bg-rose-600 text-white font-bold text-sm disabled:opacity-40 disabled:cursor-not-allowed">⚠️ تصفير شامل آمن (أرشفة دون حذف)</button>
+                <div id="ngResetPreview" class="hidden mt-3 p-3 rounded-xl bg-amber-500/10 border border-amber-500/40 text-sm text-amber-100 leading-7"></div>
               </div>
             </div>
             <hr class="border-slate-700">
@@ -8763,7 +8765,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         showToast(`تم إرسال الحملة الدعائية «${title}» بنجاح إلى ${matched.length} مشترك عبر (${channel}).`, 'تم إرسال الحملة');
       });
 
-      window.APP_VERSION='2.0.6';
+      window.APP_VERSION='2.0.7';
       document.querySelectorAll('[data-app-version]').forEach(el=>{el.textContent='v'+window.APP_VERSION;});
       // حقل كود الخصم فارغ دائماً رغم ملء المتصفح التلقائي
       (function(){ var touched=new WeakSet();
@@ -9850,11 +9852,21 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
           'تعذر الحفظ: '+ngErr(e)+'، أعد المحاولة.','لحظة من فضلك');
         return false;}
     }
+    var showArchivedCoupons=false;
     function renderAdmin(){
       var list=document.getElementById('couponsAdminList'); if(!list)return;
       list.innerHTML='';
-      if(!coupons.length){list.textContent=couponsError?'تعذر جلب الأكواد: '+couponsError+' — انشر القواعد الجديدة أولاً.':'لا أكواد بعد. أضف أول كود من النموذج أعلاه 🌿';return;}
+      var archN=coupons.filter(function(c){return c.archived;}).length;
+      if(!coupons.length||(!showArchivedCoupons&&archN===coupons.length)){
+        list.textContent=couponsError?'تعذر جلب الأكواد: '+couponsError+' — انشر القواعد الجديدة أولاً.':
+          (archN?'لا أكواد نشطة — '+archN+' كود مؤرشف محفوظ دون حذف ولا يظهر هنا.':'لا أكواد بعد. أضف أول كود من النموذج أعلاه 🌿');
+        if(archN){var tg=el('button','mt-2 px-3 py-1.5 rounded-lg bg-slate-800 text-amber-200 font-bold text-xs border border-amber-500/40',showArchivedCoupons?'إخفاء المؤرشفة':'إظهار المؤرشفة للاستعادة');
+          tg.type='button';tg.onclick=function(){showArchivedCoupons=!showArchivedCoupons;renderAdmin();};list.appendChild(document.createElement('br'));list.appendChild(tg);}
+        if(!showArchivedCoupons)return;}
+      if(archN&&showArchivedCoupons){var tg2=el('button','px-3 py-1.5 rounded-lg bg-slate-800 text-amber-200 font-bold text-xs border border-amber-500/40','إخفاء المؤرشفة');
+        tg2.type='button';tg2.onclick=function(){showArchivedCoupons=false;renderAdmin();};list.appendChild(tg2);}
       coupons.forEach(function(c,idx){
+        if(c.archived&&!showArchivedCoupons)return;
         var row=el('div','p-3 rounded-xl bg-slate-900 border border-slate-700 space-y-1'+(c.archived?' opacity-60':''));
         row.appendChild(el('b','text-slate-100 font-mono',c.code+' — خصم '+c.pct+'%'+(c.hidden?' — 🙈 مخفي (كتابة يدوية فقط)':' — 👁️ ظاهر بالقائمة المنسدلة')+(c.archived?' — مؤرشف':valid(c)?' — ساري':' — غير ساري الآن: '+invalidReason(c))));
         row.appendChild(el('p','text-xs text-slate-400 leading-6',
@@ -10107,6 +10119,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
       var st=document.getElementById('subsStatusFilter').value;
       return customers.filter(function(c){
         if(tier!=='all'&&c.tier!==tier)return false;
+        if(st==='all'&&c.archived)return false; // v2.0.7 المؤرشف لا يظهر إلا بتصفية «مؤرشف»
         if(st!=='all'&&c.status!==st)return false;
         if(q&&[c.name,c.email,c.mobile,c.subNo].concat(c.payments.map(function(p){return p.invoiceId||'';})).join(' ').toLowerCase().indexOf(q)<0)return false;
         return true;});
@@ -10117,7 +10130,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
       var act=customers.filter(function(c){return c.status==='active'||c.status==='cancelled';}).length;
       var pend=customers.reduce(function(n,c){return n+((c.pending&&c.pending.length)||0);},0);
       if(window.ngSetPendingBadge)window.ngSetPendingBadge(pend);
-      sum.textContent='العملاء: '+customers.length+' • اشتراك مدفوع نشط: '+act+' • ⏳ طلبات ترقية معلقة بانتظار اعتمادك: '+pend+
+      sum.textContent='العملاء النشطون: '+customers.filter(function(c){return !c.archived;}).length+' • مؤرشفون (لا يظهرون إلا بتصفية مؤرشف): '+customers.filter(function(c){return c.archived;}).length+' • اشتراك مدفوع نشط: '+act+' • ⏳ طلبات ترقية معلقة بانتظار اعتمادك: '+pend+
         ' • مالك المنصة لا يُحسب ضمن العملاء ولا الإيرادات 👑';
       var own=document.getElementById('subsOwnerCard');
       own.textContent=ownerDoc?'👑 مالك المنصة: وصول كامل بلا اشتراك عميل، واشتراكه الخاص موسوم منفصلاً ولا يدخل عدّ العملاء أو الإيرادات.'
@@ -11280,7 +11293,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         catch(e2){e2.ngStage=label;throw e2;}}}
     async function fetchAll(){
       var db=firebase.firestore(),out={};
-      var cols=['tenants','payments','refundRequests','feedback','financeAudit','supportTickets','financeApprovals','notifications','messages'];
+      var cols=['tenants','payments','refundRequests','feedback','financeAudit','supportTickets','financeApprovals','notifications','messages','assistantLinks','referralCodes','referrals','teamMembers'];
       for(var i=0;i<cols.length;i++){(function(col){})(cols[i]);
         var snap=await readWithFix('قراءة مجموعة «'+cols[i]+'»',
           (function(col){return function(){return db.collection(col).get();};})(cols[i]));
@@ -11298,12 +11311,70 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
       refundRequests:d.refundRequests.length,feedback:d.feedback.length,
       financeAudit:d.financeAudit.length,supportTickets:(d.supportTickets||[]).length,
       financeApprovals:(d.financeApprovals||[]).length,notifications:(d.notifications||[]).length,
-      messages:(d.messages||[]).length};}
+      messages:(d.messages||[]).length,assistantLinks:(d.assistantLinks||[]).length,
+      referralCodes:(d.referralCodes||[]).length,referrals:(d.referrals||[]).length,
+      teamMembers:(d.teamMembers||[]).length,
+      coupons:((d.platform&&d.platform.coupons&&d.platform.coupons.items)||[]).length,
+      banners:((d.platform&&d.platform.banners&&d.platform.banners.items)||[]).length};}
+    // v2.0.7 عدّادات نشطة فقط: المؤرشف باقٍ في القاعدة دون حذف لكنه لا
+    // يظهر في القوائم، فالمعاينة قبل/بعد تقيس النشط لا مجموع المستندات.
+    function activeCounts(d){
+      var st=(d&&d.ownerState)||{};
+      function n(col,pred){return (d[col]||[]).filter(function(x){return pred(x.data||{});}).length;}
+      var notArch=function(x){return x.status!=='archived'&&!x.archived;};
+      var plat=(d&&d.platform)||{};
+      var couponItems=((plat.coupons&&plat.coupons.items)||[]).filter(function(c){return c&&!c.archived;});
+      var platCodes={};couponItems.forEach(function(c){platCodes[String(c.code||'').toUpperCase()]=1;});
+      var legacy=(Array.isArray(st.promoCodes)?st.promoCodes:[]).filter(function(c){
+        return c&&!c.archived&&c.active!==false&&c.source!=='platform'&&!platCodes[String(c.code||'').toUpperCase()];});
+      return {
+        subscribers:n('tenants',function(t){return String(t.email||'').toLowerCase()!==OWNER&&!t.subscriptionArchived&&!t.accountArchived;}),
+        coupons:couponItems.length+legacy.length,
+        devices:Array.isArray(st.devices)?st.devices.length:0,
+        modems:Array.isArray(st.modems)?st.modems.length:0,
+        discovered:st.discoveredNetwork?1:0,
+        localSubscribers:Array.isArray(st.subscribers)?st.subscribers.filter(function(x){return x&&!x.archived;}).length:0,
+        invoices:Array.isArray(st.invoices)?st.invoices.length:0,
+        finance:Array.isArray(st.financeTransactions)?st.financeTransactions.length:0,
+        payments:n('payments',notArch),refundRequests:n('refundRequests',notArch),
+        feedback:n('feedback',notArch),supportTickets:n('supportTickets',notArch),
+        financeApprovals:n('financeApprovals',notArch),
+        notifications:n('notifications',function(x){return !x.archived&&x.status!=='archived';}),
+        messages:n('messages',function(x){return !(x.archivedByFrom&&x.archivedByTo);}),
+        assistantLinks:n('assistantLinks',function(x){return x.status!=='archived'&&x.status!=='consumed';}),
+        referralCodes:n('referralCodes',function(x){return !x.archived;}),
+        referrals:n('referrals',notArch),
+        teamMembers:n('teamMembers',function(x){return !x.archived;}),
+        banners:((plat.banners&&plat.banners.items)||[]).filter(function(b){return b&&b.active&&!b.archived;}).length,
+        tax:(plat.taxSettings&&plat.taxSettings.enabled)?1:0};}
+    function activeText(a){return 'مشتركون نشطون '+a.subscribers+'، أكواد خصم نشطة '+a.coupons+
+      '، أجهزة '+a.devices+'، مودمات '+a.modems+'، شبكة مرتبطة '+a.discovered+
+      '، مشتركون محليون '+a.localSubscribers+'، فواتير محلية '+a.invoices+'، قيود محلية '+a.finance+
+      '، طلبات دفع '+a.payments+'، استرداد '+a.refundRequests+'، ملاحظات '+a.feedback+
+      '، تذاكر '+a.supportTickets+'، اعتمادات '+a.financeApprovals+'، تنبيهات '+a.notifications+
+      '، رسائل '+a.messages+'، روابط مساعد '+a.assistantLinks+'، أكواد إحالة '+a.referralCodes+
+      '، إحالات '+a.referrals+'، موظفون '+a.teamMembers+'، بنرات نشطة '+a.banners+
+      '، ضريبة مفعلة '+a.tax;}
+    function showPreview(title,a){
+      var box=$('ngResetPreview');if(!box)return;
+      box.classList.remove('hidden');box.textContent='';
+      var h=document.createElement('p');h.className='font-black';h.textContent=title;box.appendChild(h);
+      var p=document.createElement('p');p.textContent=activeText(a)+
+        '. يبقى فقط حساب المالك وإعدادات استلام التحويل؛ المؤرشف محفوظ دون حذف ولا يظهر في القوائم النشطة.';
+      box.appendChild(p);}
+    async function previewReset(){
+      if(!isOwner()){popup('معاينة التصفير لمالك المنصة فقط 🌿','لحظة من فضلك');return null;}
+      try{var d=await fetchAll();var a=activeCounts(d);
+        showPreview('🔍 معاينة قبل التصفير — النشط الآن (سيُؤرشف ويختفي من القوائم):',a);
+        return a;
+      }catch(e){popup('تعذرت معاينة التصفير: '+backupErr(e,(e&&e.ngStage)||'قراءة البيانات'),'لحظة من فضلك');return null;}}
     function countsText(c){return 'مشتركون/حسابات '+c.tenants+'، طلبات دفع '+c.payments+
       '، طلبات استرداد '+c.refundRequests+'، ملاحظات '+c.feedback+
       '، تذاكر '+(c.supportTickets||0)+'، اعتمادات مالية '+(c.financeApprovals||0)+
       '، تنبيهات '+(c.notifications||0)+'، رسائل '+(c.messages||0)+
-      '، سجل تدقيق '+c.financeAudit;}
+      '، روابط مساعد '+(c.assistantLinks||0)+'، أكواد إحالة '+(c.referralCodes||0)+
+      '، إحالات '+(c.referrals||0)+'، موظفون '+(c.teamMembers||0)+'، أكواد خصم '+(c.coupons||0)+
+      '، بنرات '+(c.banners||0)+'، سجل تدقيق '+c.financeAudit;}
     function refreshResetBtn(){
       var btn=$('ngSafeResetBtn');if(!btn)return;
       var ok=isOwner()&&backupDone&&$('ngBackupSavedChk').checked&&
@@ -11353,89 +11424,153 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         ops.slice(i,i+400).forEach(function(op){op(batch);});
         await batch.commit();}}
     async function safeReset(){
-      if(!isOwner()){popup('التصفير الآمن لمالك المنصة فقط 🌿','لحظة من فضلك');return;}
+      if(!isOwner()){popup('التصفير الشامل لمالك المنصة فقط 🌿','لحظة من فضلك');return;}
       if(!backupDone){popup('صدّر نسخة احتياطية مشفرة أولاً؛ زر التصفير مقفل دونها 🌿','لحظة من فضلك');return;}
       var btn=$('ngSafeResetBtn');btn.disabled=true;
       try{
-        var current=await fetchAll(),cc=counts(current);
+        var current=await fetchAll(),cc=counts(current),before=activeCounts(current);
+        showPreview('🔍 معاينة قبل التصفير — النشط الآن (سيُؤرشف ويختفي من القوائم):',before);
         if(JSON.stringify(cc)!==JSON.stringify(backupDone.counts)){
           backupDone=null;$('ngBackupSavedChk').checked=false;
           $('ngBackupStatus').textContent='⚠️ تغيّرت البيانات بعد التصدير ('+countsText(cc)+
             ') — صدّر نسخة جديدة قبل التصفير.';
           popup('تغيّرت البيانات بعد تصدير النسخة، فأُلغي تفعيل التصفير. صدّر نسخة جديدة أولاً 🌿','لحظة من فضلك');
           refreshResetBtn();return;}
-        if(!await window.ngConfirmAction('⚠️ تصفير آمن — أرشفة دون حذف',
-          'ستُؤرشف الآن: '+countsText(cc)+'. يبقى حسابك وإعدادات الاستلام وأكواد الخصم والمحاسبة وسجل التدقيق، ولا يُحذف أي مستند نهائياً من الواجهة. الاستعادة ممكنة من النسخة المشفرة التي صدّرتها.',
-          'نعم، نفّذ التصفير الآمن')){refreshResetBtn();return;}
+        if(!await window.ngConfirmAction('⚠️ تصفير شامل — أرشفة دون حذف',
+          'سيُؤرشف النشط الآن: '+activeText(before)+'. يبقى فقط حسابك مالكاً وإعدادات استلام التحويل؛ الأكواد والبنرات والموظفون والإحالات والأجهزة والمودمات والبيانات المحلية لن تبقى ظاهرة. لا يُحذف أي مستند، والاستعادة من النسخة المشفرة التي صدّرتها.',
+          'نعم، نفّذ التصفير الشامل')){refreshResetBtn();return;}
         var db=firebase.firestore(),u=firebase.auth().currentUser;
         var resetId='RESET-'+Date.now().toString(36).toUpperCase();
-        var ops=[],archived={tenants:0,payments:0,refundRequests:0,feedback:0};
+        var ops=[],archived={tenants:0,payments:0,refundRequests:0,feedback:0,supportTickets:0,
+          financeApprovals:0,notifications:0,messages:0,assistantLinks:0,referralCodes:0,
+          referrals:0,teamMembers:0,coupons:0,banners:0};
+        var FV=firebase.firestore.FieldValue;
+        // حالة مالك جديدة كلياً: لا أجهزة ولا مودمات ولا أكواد ولا مشتركين
+        var fresh=null;
+        try{fresh=structuredClone(DEFAULT_STATE);}catch(e){fresh=null;}
+        if(!fresh||typeof fresh!=='object')fresh={};
+        var keepProfile=(typeof state!=='undefined'&&state.userProfile)?state.userProfile:{fullName:'',mobile:'',email:OWNER};
+        fresh.userProfile=keepProfile;fresh.currentAccount='provider';
+        fresh.devices=[];fresh.modems=[];fresh.discoveredDevices=[];delete fresh.discoveredNetwork;
+        fresh.subscribers=[];fresh.promoCodes=[];fresh.invoices=[];fresh.financeTransactions=[];
+        fresh.broadcasts=[];fresh.unsupportedRouters=[];fresh.blockedDomains=[];fresh.speedHistory=[];
+        fresh.appliedPromoCode='';fresh.appliedPromoByTier={};fresh.seenNotices=[];
+        fresh.referral={code:'',invitedCount:0,freeDaysEarned:0};
+        if(fresh.gateway){fresh.gateway.connected=false;fresh.gateway.commands=[];
+          fresh.gateway.modemBrand='';fresh.gateway.modemModel='غير مربوط بعد';fresh.gateway.modemIp='--';
+          fresh.gateway.consentGranted=false;fresh.gateway.consentDate='—';}
+        if(Array.isArray(fresh.ads))fresh.ads=fresh.ads.map(function(a){return Object.assign({},a,{archived:true,active:false,impressions:0,clicks:0});});
+        fresh.resetLog=[{id:resetId,at:new Date().toISOString(),by:u.email,before:before}];
+        fresh.resetArchive=[];
         current.tenants.forEach(function(t){
-          if(t.data&&t.data.email===OWNER)return;
+          var em=String((t.data&&t.data.email)||'').toLowerCase();
+          if(em===OWNER){
+            ops.push(function(b){b.set(db.collection('tenants').doc(t.id),{
+              email:OWNER,state:JSON.stringify(fresh),subscriptionArchived:false,accountArchived:false,
+              dataResetId:resetId,dataResetAt:FV.serverTimestamp(),dataResetBy:u.email,
+              giftSubscription:FV.delete(),giftNotice:FV.delete(),
+              referralEntitlement:FV.delete(),referralNotice:FV.delete(),
+              updatedAt:FV.serverTimestamp()},{merge:true});});
+            return;}
+          if(t.data&&(t.data.subscriptionArchived||t.data.accountArchived)&&t.data.state==='{}')return;
           archived.tenants++;
-          ops.push(function(b){b.set(db.collection('tenants').doc(t.id),{
-            subscriptionArchived:true,accountArchived:true,dataResetId:resetId,
-            dataResetAt:firebase.firestore.FieldValue.serverTimestamp(),
-            dataResetBy:u.email,
-            giftSubscription:firebase.firestore.FieldValue.delete(),
-            giftNotice:firebase.firestore.FieldValue.delete()},{merge:true});});});
+          var patch={subscriptionArchived:true,accountArchived:true,dataResetId:resetId,
+            dataResetAt:FV.serverTimestamp(),dataResetBy:u.email,marketingConsent:false,
+            giftSubscription:FV.delete(),giftNotice:FV.delete(),
+            referralEntitlement:FV.delete(),referralNotice:FV.delete(),state:'{}'};
+          if(t.data&&t.data.state&&t.data.state!=='{}')patch.archivedState=t.data.state;
+          ops.push(function(b){b.set(db.collection('tenants').doc(t.id),patch,{merge:true});});});
         ['payments','refundRequests'].forEach(function(col){
           current[col].forEach(function(d){
             if(d.data&&d.data.status==='archived')return;
             archived[col]++;
             ops.push(function(b){b.set(db.collection(col).doc(d.id),{
               status:'archived',previousStatus:(d.data&&d.data.status)||'',
-              dataResetId:resetId,
-              dataResetAt:firebase.firestore.FieldValue.serverTimestamp(),
-              dataResetBy:u.email},{merge:true});});});});
+              dataResetId:resetId,dataResetAt:FV.serverTimestamp(),dataResetBy:u.email},{merge:true});});});});
         current.feedback.forEach(function(d){
           if(d.data&&d.data.status==='archived')return;
           archived.feedback++;
           ops.push(function(b){b.update(db.collection('feedback').doc(d.id),{
-            status:'archived',updatedAt:firebase.firestore.FieldValue.serverTimestamp(),
-            reviewedBy:u.email});});});
+            status:'archived',updatedAt:FV.serverTimestamp(),reviewedBy:u.email});});});
         (current.supportTickets||[]).forEach(function(d){
-          if(d.data&&d.data.status==='archived')return; archived.supportTickets=(archived.supportTickets||0)+1;
-          ops.push(function(b){b.set(db.collection('supportTickets').doc(d.id),{
-            status:'archived',dataResetId:resetId,
-            updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});});});
+          if(d.data&&d.data.status==='archived')return;archived.supportTickets++;
+          ops.push(function(b){b.update(db.collection('supportTickets').doc(d.id),{
+            status:'archived',updatedAt:FV.serverTimestamp()});});});
         (current.financeApprovals||[]).forEach(function(d){
-          if(d.data&&d.data.status==='archived')return; archived.financeApprovals=(archived.financeApprovals||0)+1;
+          if(d.data&&d.data.status==='archived')return;archived.financeApprovals++;
           ops.push(function(b){b.set(db.collection('financeApprovals').doc(d.id),{
-            status:'archived',decidedBy:u.email,
-            decidedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});});});
+            status:'archived',decidedBy:u.email,decidedAt:FV.serverTimestamp()},{merge:true});});});
         (current.notifications||[]).forEach(function(d){
-          if(d.data&&d.data.archived)return; archived.notifications=(archived.notifications||0)+1;
+          if(d.data&&d.data.archived)return;archived.notifications++;
           ops.push(function(b){b.set(db.collection('notifications').doc(d.id),{
             archived:true,status:'archived',dataResetId:resetId},{merge:true});});});
         (current.messages||[]).forEach(function(d){
-          if(d.data&&d.data.archivedByFrom&&d.data.archivedByTo)return; archived.messages=(archived.messages||0)+1;
+          if(d.data&&d.data.archivedByFrom&&d.data.archivedByTo)return;archived.messages++;
           ops.push(function(b){b.set(db.collection('messages').doc(d.id),{
             archivedByFrom:true,archivedByTo:true,status:'read'},{merge:true});});});
+        (current.assistantLinks||[]).forEach(function(d){
+          if(d.data&&(d.data.status==='archived'||d.data.status==='consumed'))return;archived.assistantLinks++;
+          ops.push(function(b){b.set(db.collection('assistantLinks').doc(d.id),{
+            status:'archived',dataResetId:resetId},{merge:true});});});
+        (current.referralCodes||[]).forEach(function(d){
+          if(d.data&&d.data.archived)return;archived.referralCodes++;
+          ops.push(function(b){b.set(db.collection('referralCodes').doc(d.id),{
+            archived:true,tier:'free',paidExpiresAt:null,usedCount:0,dataResetId:resetId,
+            updatedAt:FV.serverTimestamp()},{merge:true});});});
+        (current.referrals||[]).forEach(function(d){
+          if(d.data&&d.data.status==='archived')return;archived.referrals++;
+          ops.push(function(b){b.set(db.collection('referrals').doc(d.id),{
+            status:'archived',previousStatus:(d.data&&d.data.status)||'',dataResetId:resetId},{merge:true});});});
+        (current.teamMembers||[]).forEach(function(d){
+          if(d.data&&d.data.archived)return;archived.teamMembers++;
+          ops.push(function(b){b.set(db.collection('teamMembers').doc(d.id),{
+            archived:true,updatedAt:FV.serverTimestamp()},{merge:true});});});
+        var plat=current.platform||{};
+        var couponItems=((plat.coupons&&plat.coupons.items)||[]).map(function(c){
+          if(c&&!c.archived)archived.coupons++;
+          return Object.assign({},c,{archived:true,active:false,dataResetId:resetId});});
+        if(couponItems.length)ops.push(function(b){b.set(db.collection('platform').doc('coupons'),
+          {items:couponItems,updatedAt:FV.serverTimestamp()});});
+        var bannerItems=((plat.banners&&plat.banners.items)||[]).map(function(x){
+          if(x&&x.active&&!x.archived)archived.banners++;
+          return Object.assign({},x,{archived:true,active:false,impressions:0,clicks:0,dataResetId:resetId});});
+        if(bannerItems.length)ops.push(function(b){b.set(db.collection('platform').doc('banners'),
+          {items:bannerItems,updatedAt:FV.serverTimestamp()});});
+        if(plat.taxSettings)ops.push(function(b){b.set(db.collection('platform').doc('taxSettings'),
+          {enabled:false,vatRate:15,sellerName:'',vatNumber:'',crNumber:'',address:'',
+           phase:'phase1',updatedAt:FV.serverTimestamp()});});
         await commitChunks(ops);
+        // بيانات هذا الجهاز المحلية كلها، عدا ما يلزم بقاء الجلسة
+        try{['ngConnType','ngAssistantLink','ngFeedbackLast','ngModemVault202','ngBentoAlerts',
+          'ngDeviceNames','ngKnownDevices','ngLaunchChecks202','ngModes','ngOutages','ngOwnerTasks',
+          'ngProactiveSeen','ngRooms','ngSecurityChecks'].forEach(function(k){localStorage.removeItem(k);});
+          sessionStorage.removeItem('ngPendingPlanTier');sessionStorage.removeItem('ngPendingScan');
+          localStorage.setItem('ngLastBackupAt',String(Date.now()));}catch(e){}
+        if(window.ngModemVault202&&window.ngModemVault202.wipe)window.ngModemVault202.wipe();
         if(typeof state!=='undefined'){
-          if(!Array.isArray(state.resetArchive))state.resetArchive=[];
-          state.resetArchive.unshift({id:resetId,at:new Date().toISOString(),
-            subscribers:JSON.parse(JSON.stringify(state.subscribers||[])),
-            invoices:JSON.parse(JSON.stringify(state.invoices||[])),
-            financeTransactions:JSON.parse(JSON.stringify(state.financeTransactions||[]))});
-          if(Array.isArray(state.subscribers))state.subscribers.forEach(function(x){x.archived=true;x.status='مؤرشف';});
-          state.invoices=[]; state.financeTransactions=[];
-          if(!Array.isArray(state.resetLog))state.resetLog=[];
-          state.resetLog.unshift({id:resetId,at:new Date().toISOString(),by:u.email,
-            archived:archived,backupCounts:backupDone.counts});
+          Object.keys(state).forEach(function(k){delete state[k];});
+          Object.assign(state,fresh);
           if(typeof saveState==='function')saveState();}
         if(window.ngAudit)await ngAudit('data_reset',resetId,0);
+        var after=null;
+        try{var afterData=await fetchAll();
+          afterData.ownerState=fresh;after=activeCounts(afterData);}catch(e){after=null;}
         backupDone=null;$('ngBackupSavedChk').checked=false;$('ngResetType').value='';
-        $('ngBackupStatus').textContent='✅ تم التصفير الآمن '+resetId+' — أُرشف دون حذف: '+
-          'مشتركون '+archived.tenants+'، طلبات دفع '+archived.payments+
-          '، استرداد '+archived.refundRequests+'، ملاحظات '+archived.feedback+'.';
-        popup('تم التصفير الآمن ✓\nأُرشف دون حذف: مشتركون '+archived.tenants+
-          '، طلبات دفع '+archived.payments+'، طلبات استرداد '+archived.refundRequests+
-          '، ملاحظات '+archived.feedback+'.\nبقي حسابك وإعدادات الاستلام والأكواد والمحاسبة وسجل التدقيق، وسُجّل التصفير '+resetId+'.','تم التصفير الآمن');
+        $('ngBackupStatus').textContent='✅ تم التصفير الشامل '+resetId+' — قبل: '+activeText(before)+
+          (after?(' | بعد: '+activeText(after)):'');
+        if(after)showPreview('✅ معاينة بعد التصفير — النشط الآن (المفترض صفر في كل شيء):',after);
+        popup('تم التصفير الشامل ✓\nقبل: '+activeText(before)+
+          (after?('\nبعد: '+activeText(after)):'')+
+          '\nبقي فقط حسابك مالكاً وإعدادات استلام التحويل، والمؤرشف محفوظ دون حذف ولا يظهر في القوائم النشطة. سُجّل التصفير '+resetId+'. حدّث الصفحة بزر 🔄 لرؤية النظام الجديد.',
+          'تم التصفير الشامل');
+        if(window.ngReloadSubscriptions)window.ngReloadSubscriptions();
         if(window.ngReloadRequests)window.ngReloadRequests();
         if(window.ngReloadAccounting)window.ngReloadAccounting();
-      }catch(e){popup('تعذر التصفير الآمن ولم يُحذف شيء: '+backupErr(e,(e&&e.ngStage)||'التصفير الآمن'),'لحظة من فضلك');}
+        if(window.ngReloadNotifications)window.ngReloadNotifications();
+        if(window.ngReloadMail)window.ngReloadMail();
+        if(typeof renderAdminAds==='function')renderAdminAds();
+        if(typeof renderAdCarousel==='function')renderAdCarousel();
+      }catch(e){popup('تعذر التصفير الشامل ولم يُحذف شيء: '+backupErr(e,(e&&e.ngStage)||'التصفير الشامل'),'لحظة من فضلك');}
       refreshResetBtn();}
     async function previewRestore(){
       if(!isOwner()){popup('الاستعادة لمالك المنصة فقط 🌿','لحظة من فضلك');return;}
@@ -11484,7 +11619,15 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         var db=firebase.firestore(),u=firebase.auth().currentUser,d=restoreData.data,ops=[];
         (d.tenants||[]).forEach(function(t){
           if(t.data&&t.data.email===OWNER)return;
-          ops.push(function(b){b.set(db.collection('tenants').doc(t.id),deser(t.data),{merge:true});});});
+          var td=deser(t.data)||{};
+          td.subscriptionArchived=!!(t.data&&t.data.subscriptionArchived);
+          td.accountArchived=!!(t.data&&t.data.accountArchived);
+          td.archivedState=firebase.firestore.FieldValue.delete();
+          td.dataResetId=firebase.firestore.FieldValue.delete();
+          ops.push(function(b){b.set(db.collection('tenants').doc(t.id),td,{merge:true});});});
+        ['assistantLinks','referralCodes','referrals','teamMembers','supportTickets','financeApprovals','notifications','messages'].forEach(function(col){
+          (d[col]||[]).forEach(function(x){
+            ops.push(function(b){b.set(db.collection(col).doc(x.id),deser(x.data),{merge:true});});});});
         ['payments','refundRequests'].forEach(function(col){
           (d[col]||[]).forEach(function(x){
             ops.push(function(b){b.set(db.collection(col).doc(x.id),deser(x.data),{merge:true});});});});
@@ -11528,6 +11671,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
           if(i)i.type=i.type==='password'?'text':'password';};});
       $('ngExportBackupBtn').onclick=exportBackup;
       $('ngSafeResetBtn').onclick=safeReset;
+      var pvb=$('ngResetPreviewBtn');if(pvb)pvb.onclick=previewReset;
       $('ngRestorePreviewBtn').onclick=previewRestore;
       $('ngBackupSavedChk').addEventListener('change',refreshResetBtn);
       $('ngResetType').addEventListener('input',refreshResetBtn);
@@ -11535,7 +11679,8 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         firebase.auth().onAuthStateChanged(function(){
           var card=$('ngSafeResetCard');if(card)card.classList.toggle('hidden',!isOwner());
           refreshResetBtn();});
-      window.ngSafeReset={exportBackup:exportBackup,safeReset:safeReset,
+      window.ngSafeReset={exportBackup:exportBackup,safeReset:safeReset,previewReset:previewReset,
+        activeCounts:activeCounts,activeText:activeText,
         previewRestore:previewRestore,counts:counts,ser:ser,deser:deser};}
     if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',watch);
     else watch();
@@ -13493,7 +13638,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
       ['3. حالة المشترك','tenants.state نص JSON حتى 800 ألف حرف يحمل حالة الواجهة، مع حقول تعريف وباقة مجانية واستحقاق إحالة. لا هدية ذاتية: giftSubscription وحقول الصلاحية يكتبها المالك فقط. مزامنة مؤجلة وحارس حجم قبل الكتابة.'],
       ['4. نشر القواعد','Firebase Console ثم Firestore ثم Rules: الصق محتوى firestore.rules كاملاً، Publish، تحقق تاريخ النسخة الحالية وعدد الأسطر، ثم اختبر قراءة tenants دون دخول (403) وreferralCodes لكود غير موجود (404 يعني القواعد تسمح بالقراءة والمستند غير موجود). خطأ شائع سابق: نشر ملف قواعد مشروع آخر؛ تحقق من وجود referralAfter وplatform/coupons قبل النشر.'],
       ['5. حدود Spark','قراءة 50 ألفاً وكتابة 20 ألفاً يومياً و1GiB تخزين؛ التجاوز يوقف الخدمة لبقية اليوم دون خصم مالي. لا Storage ولا Functions ولا Hosting على Spark. صور البنرات والوصول مضغوطة داخل المستندات بحدود حجم في القواعد.'],
-      ['6. نسخ وتصفير','نسخة مالك مشفرة AES-GCM بمفتاح PBKDF2 210 ألف دورة وبصمة SHA-256 تشمل المجموعات والإعدادات. التصفير أرشفة دون حذف بعد نسخة جلسة وكتابة «تصفير»، ويبقي المالك والإعدادات والأكواد والبنرات والتدقيق. الاستعادة بمعاينة وكتابة «استعادة» وكتابة فوق دون حذف.']]});
+      ['6. نسخ وتصفير','نسخة مالك مشفرة AES-GCM بمفتاح PBKDF2 210 ألف دورة وبصمة SHA-256 تشمل المجموعات والإعدادات. التصفير الشامل v2.0.7 أرشفة دون حذف بعد نسخة جلسة ومعاينة عدّادات قبل/بعد وكتابة «تصفير»: يؤرشف المشتركين والأكواد والبنرات والموظفين والإحالات وروابط المساعد وكل الطلبات، ويصفّر أجهزة ومودمات وبيانات محلية وخزنة مودم، ويبقي فقط المالك وإعدادات استلام التحويل (والتدقيق شاهداً). المؤرشف لا يظهر في القوائم النشطة. الاستعادة بمعاينة وكتابة «استعادة» وكتابة فوق دون حذف.']]});
     addDoc({id:'deploy',icon:'🚀',title:'دليل النشر والاختبار والتشغيل',desc:'إصدار جديد واختبارات ضغط ورجوع ومراقبة أعطال.',sections:[
       ['1. قبل النشر','نسخة احتياطية من index.html، رفع APP_VERSION، فحص صياغة كل السكربتات المضمنة، واختبار ضغط فعلي بأزرار المسار المعدل في بيئة DOM بمحاكاة Firebase وChart وDOMPurify عند الحاجة، مع لقطات سطح مكتب وجوال للفاتح والداكن عند تغيير تصميم.'],
       ['2. اختبارات موجودة','tests/enterprise-click-test.js مؤسسي، banners، speed، coupon-duration، fiber، ai، identity، layout، v198. كل اختبار يفتح index.html ويضغط أزراراً حقيقية ويؤكد نتائج؛ أضف اختباراً لكل إصلاح ولا تعلن نجاحاً بقراءة الكود وحده.'],
