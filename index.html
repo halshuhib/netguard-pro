@@ -8183,7 +8183,7 @@ body.theme-light #adBannerContainer .text-white,
         showToast(`تم إرسال الحملة الدعائية «${title}» بنجاح إلى ${matched.length} مشترك عبر (${channel}).`, 'تم إرسال الحملة');
       });
 
-      window.APP_VERSION='1.9.4';
+      window.APP_VERSION='1.9.5';
       document.querySelectorAll('[data-app-version]').forEach(el=>{el.textContent='v'+window.APP_VERSION;});
       // حقل كود الخصم فارغ دائماً رغم ملء المتصفح التلقائي
       (function(){ var touched=new WeakSet();
@@ -12208,6 +12208,191 @@ body.theme-light #adBannerContainer .text-white,
       if(footer&&!$('ngFiberBtn')){var b=btn('📡 خدمات الألياف',null,openFiber);b.id='ngFiberBtn';footer.appendChild(b);}
     }
     window.ngOpenFiber=openFiber;
+    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+  })();
+  </script>
+
+  <!-- v1.9.5 free on-device intelligence + proactive alerts: rule-based
+       local analysis only, no paid API key, no invented values. -->
+  <script>
+  (function(){
+    'use strict';
+    function $(id){return document.getElementById(id);}
+    function h(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
+    function btn(l,c,f){var b=h('button',c||'px-4 py-2 rounded-xl bg-slate-800 border border-slate-700 text-slate-200 font-bold text-sm',l);b.type='button';b.addEventListener('click',f);return b;}
+    function inp(p,t){var i=h('input','w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-slate-100 text-sm');i.placeholder=p;i.type=t||'text';i.autocomplete='off';return i;}
+    function popup(m,t){if(window.showToast)showToast(m,t||'حِصن الشبكة 🌿');else alert(m);}
+    function state(){try{return JSON.parse(localStorage.getItem('netguard_pro_state_v1')||'{}');}catch(e){return{};}}
+    function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v));}catch(e){return null;}}
+    function devices(){var s=state();var d=(s.discoveredNetwork&&s.discoveredNetwork.devices)||s.devices||[];return Array.isArray(d)?d:[];}
+    function isOwner(){try{var u=firebase.auth().currentUser;return !!u&&u.email===window.NG_OWNER_EMAIL;}catch(e){return false;}}
+    function copyText(t){if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){popup('نُسخت الرسالة ✓ الصقها أين تريد','رسالة جاهزة');});else popup(t,'انسخ الرسالة');}
+    function analysis(){
+      var s=state(),devs=devices(),known=store('ngKnownDevices')||[];
+      var strangers=devs.filter(function(d){return known.indexOf(String(d.mac||d.ip||d.name||''))<0;});
+      var speeds=Array.isArray(s.speedHistory)?s.speedHistory.filter(function(x){return Number(x.down)>0;}):[];
+      var avg=speeds.length?speeds.reduce(function(a,x){return a+Number(x.down);},0)/speeds.length:0;
+      var last=speeds.length?Number(speeds[speeds.length-1].down):0;
+      var outages=store('ngOutages')||[];
+      var weekOutages=outages.filter(function(o){return Date.now()-new Date(o.at).getTime()<7*86400000;}).length;
+      var checks=store('ngSecurityChecks')||{};
+      var lastBackup=Number(localStorage.getItem('ngLastBackupAt')||0);
+      return {s:s,devs:devs,strangers:strangers,speeds:speeds,avg:avg,last:last,outages:outages,weekOutages:weekOutages,checks:checks,lastBackup:lastBackup};
+    }
+    function alerts(){
+      var a=analysis(),out=[];
+      if(a.strangers.length)out.push({key:'stranger',icon:'🛡️',text:a.strangers.length+' جهاز غريب من آخر فحص — راجعه وسمِّه إن كان لأسرتك.',action:function(){if(window.ngOpenFiber)ngOpenFiber();},label:'مراجعة الأجهزة'});
+      if(a.speeds.length&&a.avg&&a.last<a.avg*0.5)out.push({key:'speed',icon:'📉',text:'آخر سرعة '+a.last+' Mbps أقل من نصف متوسطك '+a.avg.toFixed(1)+' — أعد القياس، وإن تكرر سجّله للشكوى.',action:function(){if(window.ngOpenFiber)ngOpenFiber();},label:'سجل السرعة'});
+      if(a.weekOutages>=3)out.push({key:'outage',icon:'⚠️',text:a.weekOutages+' انقطاعات مسجلة هذا الأسبوع — صدّر تقرير شكوى لشركتك.',action:function(){if(window.ngOpenFiber)ngOpenFiber();},label:'تقرير الشكوى'});
+      if(!a.lastBackup||Date.now()-a.lastBackup>7*86400000)out.push({key:'backup',icon:'🗄️',text:'النسخة الاحتياطية مستحقة — صدّر نسخة مشفرة اليوم.',action:null,label:''});
+      if(!a.checks.changedDefault)out.push({key:'wifi',icon:'🔐',text:'لم تؤكد تغيير كلمة الواي فاي الافتراضية — غيّرها من صفحة مودمك لحماية أسرتك.',action:function(){if(window.ngOpenFiber)ngOpenFiber();},label:'فحص الأمان'});
+      var coupons=(a.s.coupons||a.s.promoCodes||[]);
+      if(Array.isArray(coupons))coupons.forEach(function(c){
+        var exp=c.expiresAt?new Date(c.expiresAt).getTime():0;
+        if(exp&&exp>Date.now()&&exp-Date.now()<5*86400000&&!c.archived)out.push({key:'coupon'+c.code,icon:'🎟️',text:'كود الخصم '+c.code+' ينتهي خلال أقل من 5 أيام.',action:null,label:''});
+      });
+      var tasks=store('ngOwnerTasks')||[];
+      var openTasks=tasks.filter(function(t){return !t.done;}).length;
+      if(isOwner()&&openTasks)out.push({key:'tasks',icon:'✅',text:openTasks+' مهمة تشغيلية مفتوحة في لوحتك.',action:null,label:''});
+      return out;
+    }
+    function classify(text){
+      var t=(text||'').toLowerCase();
+      var cat='general',pri='normal',reply='أهلاً بك 🌿 شكراً لتواصلك مع حِصن الشبكة. وصلتنا رسالتك وسنراجعها ونرد عليك هنا قريباً.';
+      if(/دفع|فاتورة|اشتراك|تجديد|استرداد|تحويل|سعر|باقة/.test(t)){cat='billing';reply='أهلاً بك 🌿 بخصوص الدفع والاشتراك: أرسل رقم اشتراكك ورقم الفاتورة إن وجد، وسنتحقق من الاستلام ونفعّل باقتك فور التأكد.';}
+      else if(/سرعة|انقطاع|مودم|واي|جهاز|ربط|مساعد|شبكة|حظر|أبناء/.test(t)){cat='technical';reply='أهلاً بك 🌿 جرّب أولاً: أعد تشغيل المودم، وقس السرعة من المنصة، واربط شبكتك بالمساعد من تبويب الأجهزة. إن استمرت المشكلة أخبرنا بما ظهر لك وسنرشدك خطوة بخطوة.';}
+      else if(/كلمة|دخول|حساب|بريد|استعادة/.test(t)){cat='account';reply='أهلاً بك 🌿 لاستعادة كلمة المرور اضغط «نسيت كلمة المرور؟» في صفحة الدخول، وابحث عن الرسالة في البريد غير المرغوب به أيضاً، واضغط «الإبلاغ عن رسالة مرغوب فيها» لتفعيل الرابط.';}
+      if(/عاجل|متوقف|لا يعمل|انقطع|مهم جداً|ضروري/.test(t))pri='high';
+      else if(/استفسار|سؤال|اقتراح/.test(t))pri='low';
+      return {cat:cat,pri:pri,reply:reply};
+    }
+    var modal=null;
+    function makeModal(){
+      modal=h('div','hidden fixed inset-0 z-50 items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4');modal.id='ngAiModal';
+      var box=h('div','w-full max-w-3xl max-h-[92vh] overflow-y-auto rounded-2xl bg-slate-900 border border-slate-700 p-5 space-y-4 text-right');box.dir='rtl';
+      var head=h('div','flex items-center justify-between gap-3');
+      head.appendChild(h('h3','font-bold text-white text-lg','🤖 ذكاء حِصن المجاني والتنبيهات الاستباقية'));
+      head.appendChild(btn('×','px-3 py-1 rounded-lg bg-slate-800 text-slate-200 font-bold',function(){toggle(false);}));
+      var body=h('div','space-y-4');body.id='ngAiBody';box.appendChild(head);box.appendChild(body);modal.appendChild(box);
+      modal.addEventListener('click',function(e){if(e.target===modal)toggle(false);});
+      document.body.appendChild(modal);
+    }
+    function toggle(o){modal.classList.toggle('hidden',!o);modal.classList.toggle('flex',o);}
+    function section(b,title){var s=h('div','rounded-2xl bg-slate-950 border border-slate-800 p-4 space-y-2');s.appendChild(h('h4','font-bold text-cyan-300',title));b.appendChild(s);return s;}
+    function openAI(){
+      if(!modal)makeModal();
+      var b=$('ngAiBody');b.textContent='';
+      var a=analysis();
+      b.appendChild(h('p','text-sm text-slate-300 leading-7','تحليل فوري على جهازك من بياناتك الحقيقية، بلا مفتاح مدفوع وبلا إرسال بياناتك لأي خدمة ذكاء خارجية. ما لا نعرفه يظهر «--».'));
+      /* proactive alerts */
+      var s0=section(b,'🔔 تنبيهات استباقية لك الآن');
+      var list=alerts();
+      if(!list.length)s0.appendChild(h('p','text-sm text-emerald-300','✓ لا تنبيهات الآن — شبكتك هادئة 🌿'));
+      list.forEach(function(al){
+        var r=h('div','flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-900 border border-slate-800 px-3 py-2');
+        r.appendChild(h('span','text-sm text-amber-200',al.icon+' '+al.text));
+        if(al.action)r.appendChild(btn(al.label,null,function(){toggle(false);al.action();}));
+        s0.appendChild(r);
+      });
+      /* setup + plan assistant */
+      var s1=section(b,'🧭 مساعد الإعداد واختيار الباقة');
+      var ans=h('div','text-sm text-slate-200 leading-7','أجب بضغطة وسنقترح الباقة المناسبة بصدق.');
+      [['👨‍👩‍👧 عندي أبناء وضيوف','نقترح الفضية أو الذهبية: حدود أبناء ونوم وامتحانات وحارس أجهزة غريبة وتقرير أسرة أسبوعي.'],
+       ['📱 أجهزة قليلة وحدي','المجانية أو الأساسية تكفيك: قياس سرعة وQR ضيوف ورؤية أجهزة، ورقِّ متى احتجت الرقابة.'],
+       ['🏠 بيت كبير وغرف كثيرة','الذهبية أنسب: أجهزة ومودمات أكثر وخريطة تغطية غرف وسجل انقطاع وسرعة للشكوى.'],
+       ['🤔 لا أعرف من أين أبدأ','ابدأ بالمجانية، اربط شبكتك بالمساعد، وقس سرعتك. إن ظهرت أجهزة غريبة أو احتجت حدود أبناء رقِّ للفضية.']
+      ].forEach(function(o){s1.appendChild(btn(o[0],null,function(){ans.textContent=o[1];}));});
+      s1.appendChild(ans);
+      /* analysis + anomaly */
+      var s2=section(b,'📊 تحليل السرعة والانقطاع والأجهزة وكشف الشذوذ');
+      var lines=[];
+      lines.push('متوسط تنزيلك من قياساتك: '+(a.avg?a.avg.toFixed(1)+' Mbps':'--')+' • آخر قياس: '+(a.last||'--')+' Mbps');
+      lines.push('انقطاعات هذا الأسبوع: '+a.weekOutages+' • أجهزة غريبة: '+(a.devs.length?a.strangers.length:'--'));
+      if(a.speeds.length>=3&&a.last<a.avg*0.5)lines.push('⚠️ شذوذ سرعة: آخر قياس أقل من نصف متوسطك — أعد القياس على الشبكة نفسها، وإن تكرر وثّقه بسجل الانقطاع.');
+      else if(a.speeds.length)lines.push('✓ لا شذوذ سرعة واضح في قياساتك.');
+      if(a.weekOutages>=3)lines.push('⚠️ شذوذ انقطاع: '+a.weekOutages+' انقطاعات أسبوعياً تستحق شكوى موثقة لشركتك.');
+      if(a.strangers.length)lines.push('🛡️ توصية: راجع الأجهزة الغريبة وسمِّ أجهزة أسرتك، وغيّر كلمة الواي فاي إن لم تعرفها.');
+      if(!a.speeds.length)lines.push('قس سرعتك من تبويب قياس السرعة ليبدأ التحليل من بيانات حقيقية.');
+      lines.forEach(function(l){s2.appendChild(h('p','text-sm text-slate-200 leading-7',l));});
+      /* kind family report */
+      var s3=section(b,'💌 تقرير أسرة لطيف جاهز للإرسال');
+      var report='أهلاً أسرتي 🌿\nشبكتنا '+(a.s.discoveredNetwork&&a.s.discoveredNetwork.ssid||'--')+' تحت المتابعة بحِصن الشبكة.\n'+
+        'أجهزة آخر فحص: '+(a.devs.length||'--')+(a.devs.length?('، منها غريبة تحتاج مراجعة: '+a.strangers.length):'')+'.\n'+
+        'آخر سرعة مقاسة: '+(a.last||'--')+' Mbps، ومتوسطنا '+(a.avg?a.avg.toFixed(1):'--')+' Mbps.\n'+
+        (a.weekOutages?('سجلنا '+a.weekOutages+' انقطاعات هذا الأسبوع وسنتابعها مع الشركة.\n'):'لا انقطاعات مسجلة هذا الأسبوع ✓\n')+
+        'دمتم بأمان 🌿';
+      s3.appendChild(h('pre','whitespace-pre-wrap text-sm text-slate-200 bg-slate-900 rounded-xl p-3',report));
+      var r3=h('div','flex flex-wrap gap-2');
+      r3.appendChild(btn('💬 واتساب','px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 font-bold text-sm',function(){window.open('https://wa.me/?text='+encodeURIComponent(report),'_blank');}));
+      r3.appendChild(btn('📋 نسخ',null,function(){copyText(report);}));
+      s3.appendChild(r3);
+      /* support classifier */
+      var s4=section(b,'🎫 تصنيف تذاكر الدعم وردود جاهزة');
+      var txt=h('textarea','w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-slate-100 text-sm');txt.rows=3;txt.placeholder='الصق نص رسالة العميل أو مشكلتك هنا…';
+      var out=h('div','text-sm text-slate-200 leading-7');
+      s4.appendChild(txt);s4.appendChild(out);
+      s4.appendChild(btn('🤖 صنّف واقترح رداً','px-4 py-2 rounded-xl bg-cyan-500 text-slate-950 font-bold text-sm',function(){
+        if(txt.value.trim().length<3){popup('اكتب نصاً أولاً 🌿','لحظة من فضلك');return;}
+        var c=classify(txt.value);
+        var catAr={general:'عام',billing:'الدفع والاشتراك',technical:'مشكلة تقنية',account:'الحساب'}[c.cat];
+        var priAr={low:'منخفضة',normal:'عادية',high:'عالية'}[c.pri];
+        out.textContent='التصنيف: '+catAr+' • الأولوية: '+priAr+'\nالرد المقترح: '+c.reply;
+        out.style.whiteSpace='pre-wrap';
+        var catEl=$('ngTicketCategory'),priEl=$('ngTicketPriority');
+        if(catEl)catEl.value=c.cat;if(priEl)priEl.value=c.pri;
+      }));
+      s4.appendChild(btn('📋 نسخ الرد المقترح',null,function(){
+        if(txt.value.trim().length<3){popup('اكتب نصاً وصنّفه أولاً 🌿','لحظة من فضلك');return;}
+        copyText(classify(txt.value).reply);
+      }));
+      /* owner suggestions */
+      if(isOwner()){
+        var s5=section(b,'👑 اقتراحات مالك المنصة — كوبون وتجديد وترقية');
+        var sugg=[
+          ['🎟️ اقتراح كوبون','أنشئ كوداً ظاهراً 15% لمدة 30 يوماً (الحد الأدنى 5 أيام) لمناسبة قريبة، وكوداً مخفياً لمن تمنحه شخصياً. الافتراضي للعميل دائماً بلا خصم.'],
+          ['🔄 رسالة تجديد جاهزة','أهلاً {name} 🌿 اشتراكك في حِصن الشبكة يقترب من الانتهاء. جدّد اليوم لتحافظ على حماية أسرتك وتقاريرك، وسنفعّل باقتك فور تأكدنا من التحويل.'],
+          ['⬆️ رسالة ترقية جاهزة','أهلاً {name} 🌿 باقة الفضية والذهبية تفتح لك حارس الأجهزة الغريبة وأوضاع النوم والامتحانات وتقرير الأسرة الأسبوعي. رقِّ متى ناسبك من قسم الباقات.']
+        ];
+        sugg.forEach(function(o){
+          var r=h('div','rounded-xl bg-slate-900 border border-slate-800 px-3 py-2 space-y-1');
+          r.appendChild(h('p','font-bold text-slate-100 text-sm',o[0]));
+          r.appendChild(h('p','text-sm text-slate-300 leading-6',o[1]));
+          r.appendChild(btn('📋 نسخ',null,function(){copyText(o[1]);}));
+          s5.appendChild(r);
+        });
+      }
+      /* ready messages */
+      var s6=section(b,'✉️ رسائل جاهزة بنقرة');
+      [['👋 ترحيب مشترك','أهلاً بك في حِصن الشبكة 🌿 شبكتك… تحت سيطرتك. اربط شبكتك بالمساعد من تبويب الأجهزة، وقس سرعتك، وفعّل QR الضيوف.'],
+       ['🛡️ تنبيه جهاز غريب','تنبيه من حِصن الشبكة 🛡️ ظهر جهاز غريب على شبكتك من آخر فحص. راجعه من حارس الأجهزة وسمِّه إن كان لأسرتك.'],
+       ['📉 ضعف سرعة','لاحظنا ضعف سرعة شبكتك عن متوسطك المعتاد. أعد القياس، وإن تكرر وثّقه بسجل الانقطاع والسرعة لتقديمه لشركتك.']
+      ].forEach(function(o){
+        var r=h('div','flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-900 border border-slate-800 px-3 py-2');
+        r.appendChild(h('span','text-sm text-slate-200',o[0]));
+        var rr=h('div','flex gap-2');
+        rr.appendChild(btn('📋 نسخ',null,function(){copyText(o[1]);}));
+        rr.appendChild(btn('💬 واتساب',null,function(){window.open('https://wa.me/?text='+encodeURIComponent(o[1]),'_blank');}));
+        r.appendChild(rr);s6.appendChild(r);
+      });
+      toggle(true);
+    }
+    function proactive(){
+      try{
+        var list=alerts();if(!list.length)return;
+        var today=new Date().toISOString().slice(0,10);
+        var seen=store('ngProactiveSeen')||{};
+        var fresh=list.filter(function(al){return seen[al.key]!==today;});
+        if(!fresh.length)return;
+        fresh.forEach(function(al){seen[al.key]=today;});store('ngProactiveSeen',seen);
+        popup(fresh[0].icon+' '+fresh[0].text+(fresh.length>1?(' (+'+(fresh.length-1)+' تنبيهات أخرى في 🤖 ذكاء حِصن)'):'') ,'تنبيه استباقي 🌿');
+      }catch(e){}
+    }
+    function init(){
+      var footer=document.querySelector('footer div');
+      if(footer&&!$('ngAiBtn')){var b=btn('🤖 ذكاء حِصن',null,openAI);b.id='ngAiBtn';footer.appendChild(b);}
+      setTimeout(proactive,4000);
+    }
+    window.ngOpenAI=openAI;window.ngClassifyTicket=classify;window.ngProactiveAlerts=alerts;
     if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
   })();
   </script>
