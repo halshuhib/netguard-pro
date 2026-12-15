@@ -16,6 +16,25 @@ service cloud.firestore {
     function tierRank(tier) {
       return tier == 'gold' ? 3 : tier == 'silver' ? 2 : tier == 'basic' ? 1 : 0;
     }
+    // v1.7.3 إحالة بالكود عند التسجيل: منحتان ذريتان موثقتان بمستند الإحالة
+    function referralAfter(inviteeUid) {
+      return getAfter(/databases/$(database)/documents/referrals/$(inviteeUid)).data;
+    }
+    function referralNoticeOk(n, kind) {
+      return n is map && n.keys().hasOnly(['text','at','kind'])
+        && n.kind == kind && n.text is string && n.text.size() <= 200
+        && n.at == request.time;
+    }
+    function referralEntitlementOk(ent, kind, tier, expiresAt) {
+      return ent is map
+        && ent.keys().hasOnly(['id','kind','tier','tierName','days','reason','reasonLabel','expiresAt','referrerCode','inviteeUid'])
+        && ent.kind == kind && ent.tier == tier && ent.days == 10
+        && ent.reason == 'referral' && ent.expiresAt == expiresAt
+        && ent.id is string && ent.id.size() <= 80
+        && ent.tierName is string && ent.tierName.size() <= 40
+        && ent.reasonLabel is string && ent.reasonLabel.size() <= 120
+        && ent.referrerCode is string && ent.referrerCode.size() <= 30;
+    }
     // مبلغ مقبول: بلا كوبون يساوي سعر القائمة (أو فرق الترقية النسبية) تماماً،
     // وبكوبون لا يقل عن 10% منه ولا يتجاوزه (نسبة الكوبون نفسها يتحقق منها
     // المالك عند الاعتماد، لأن القواعد لا تستطيع البحث داخل قائمة الأكواد).
@@ -25,21 +44,53 @@ service cloud.firestore {
     }
     match /tenants/{uid} {
       allow read: if signedIn() && (request.auth.uid == uid || isOwner());
-      // إنشاء المشترك: حقول بيضاء فقط، ولا هدية ولا صلاحية ولا أرشفة ذاتية
-      allow create: if signedIn() && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['email','state','updatedAt','subscriptionNo','mobile','fullName','marketingConsent','freeTier','freeTierActivated','freeActivatedAt','createdAt'])
-        && request.resource.data.email == request.auth.token.email
-        && (!('freeTier' in request.resource.data) || request.resource.data.freeTier == 'free')
-        && (!('state' in request.resource.data) || (request.resource.data.state is string && request.resource.data.state.size() <= 800000));
-      // تحديث المشترك: حقوله المسموحة فقط، وحقول الهدية/الأرشفة/الصلاحيات
-      // لا تتغير إلا بيد المالك (إغلاق الهدية الذاتية v1.5.0)
+      // إنشاء المشترك: حقول بيضاء فقط، ولا هدية ذاتية. استثناء الإحالة
+      // v1.7.3: استحقاق تجربة الجديد أو تمديد صاحب الكود داخل معاملة
+      // تسجيل واحدة موثقة بمستند referrals وبنفس الباقة والانتهاء.
+      allow create: if isOwner()
+        || (signedIn() && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(['email','state','updatedAt','subscriptionNo','mobile','fullName','marketingConsent','freeTier','freeTierActivated','freeActivatedAt','createdAt','referralEntitlement','referralNotice'])
+          && request.resource.data.email == request.auth.token.email
+          && (!('freeTier' in request.resource.data) || request.resource.data.freeTier == 'free')
+          && (!('state' in request.resource.data) || (request.resource.data.state is string && request.resource.data.state.size() <= 800000))
+          && (!('referralEntitlement' in request.resource.data)
+              || (referralAfter(uid).inviteeUid == uid
+                  && referralAfter(uid).status == 'rewarded'
+                  && referralEntitlementOk(request.resource.data.referralEntitlement,
+                       'referral_trial', referralAfter(uid).tier,
+                       referralAfter(uid).inviteeExpiresAt)
+                  && referralNoticeOk(request.resource.data.referralNotice, 'referral_trial'))))
+        || (signedIn() && request.auth.uid != uid
+          && request.resource.data.keys().hasOnly(['referralEntitlement','referralNotice'])
+          && referralAfter(request.auth.uid).referrerUid == uid
+          && referralAfter(request.auth.uid).status == 'rewarded'
+          && referralEntitlementOk(request.resource.data.referralEntitlement,
+               'referral_extension', referralAfter(request.auth.uid).tier,
+               referralAfter(request.auth.uid).referrerExpiresAt)
+          && referralNoticeOk(request.resource.data.referralNotice, 'referral_extension'));
       allow update: if isOwner()
         || (signedIn() && request.auth.uid == uid
           && request.resource.data.diff(resource.data).affectedKeys()
-               .hasOnly(['email','state','updatedAt','subscriptionNo','mobile','fullName','marketingConsent','freeTier','freeTierActivated','freeActivatedAt','createdAt'])
+               .hasOnly(['email','state','updatedAt','subscriptionNo','mobile','fullName','marketingConsent','freeTier','freeTierActivated','freeActivatedAt','createdAt','referralEntitlement','referralNotice'])
           && request.resource.data.email == request.auth.token.email
           && (!('freeTier' in request.resource.data) || request.resource.data.freeTier == 'free')
-          && (!('state' in request.resource.data) || (request.resource.data.state is string && request.resource.data.state.size() <= 800000)));
+          && (!('state' in request.resource.data) || (request.resource.data.state is string && request.resource.data.state.size() <= 800000))
+          && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['referralEntitlement','referralNotice'])
+              || (referralAfter(uid).inviteeUid == uid
+                  && referralAfter(uid).status == 'rewarded'
+                  && referralEntitlementOk(request.resource.data.referralEntitlement,
+                       'referral_trial', referralAfter(uid).tier,
+                       referralAfter(uid).inviteeExpiresAt)
+                  && referralNoticeOk(request.resource.data.referralNotice, 'referral_trial'))))
+        || (signedIn() && request.auth.uid != uid
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['referralEntitlement','referralNotice'])
+          && referralAfter(request.auth.uid).referrerUid == uid
+          && referralAfter(request.auth.uid).status == 'rewarded'
+          && referralEntitlementOk(request.resource.data.referralEntitlement,
+               'referral_extension', referralAfter(request.auth.uid).tier,
+               referralAfter(request.auth.uid).referrerExpiresAt)
+          && referralNoticeOk(request.resource.data.referralNotice, 'referral_extension'));
       allow delete: if false;
     }
     match /payments/{id} {
@@ -255,23 +306,46 @@ service cloud.firestore {
       allow delete: if false;
     }
     match /referralCodes/{code} {
-      // رمز إحالة فريد لكل مشترك (v1.7.2): قراءة عامة لحل الرمز عند تسجيل
-      // المدعو (معرّف فقط بلا بريد)، وإنشاء صاحب الرمز لنفسه فقط، لا تعديل
+      // كود فقط بلا رابط (v1.7.3): باقة صاحب الكود وانتهاؤها وعدّاد
+      // استخدامه. القراءة عامة للتحقق عند التسجيل (لا بريد هنا)،
+      // والمشترك ينشئ كوده مجانياً فقط، والمالك يزامن الباقة المدفوعة،
+      // والعميل الجديد يزيد العدّاد والانتهاء 10 أيام داخل معاملة التسجيل فقط.
       allow read: if true;
-      allow create: if signedIn()
-        && request.resource.data.keys().hasOnly(['uid','code','createdAt'])
-        && request.resource.data.uid == request.auth.uid
-        && request.resource.data.code == code
-        && code.matches('REF-[A-Z0-9]{5}-[A-Z0-9]{5}(-[A-Z0-9]{3})?')
-        && request.resource.data.createdAt == request.time;
-      allow update, delete: if false;
+      allow create: if isOwner()
+        || (signedIn()
+          && request.resource.data.keys().hasOnly(['uid','code','tier','paidExpiresAt','usedCount','createdAt','updatedAt'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.code == code
+          && code.matches('REF-[A-Z0-9]{5}-[A-Z0-9]{5}(-[A-Z0-9]{3})?')
+          && request.resource.data.tier == 'free'
+          && request.resource.data.paidExpiresAt == null
+          && request.resource.data.usedCount == 0
+          && request.resource.data.createdAt == request.time);
+      allow update: if isOwner()
+        || (signedIn()
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['usedCount','paidExpiresAt','updatedAt'])
+          && resource.data.uid != request.auth.uid
+          && resource.data.tier in ['basic','silver','gold']
+          && resource.data.paidExpiresAt is timestamp
+          && resource.data.paidExpiresAt > request.time
+          && (!('usedCount' in resource.data) || resource.data.usedCount < 5)
+          && request.resource.data.usedCount == (('usedCount' in resource.data) ? resource.data.usedCount + 1 : 1)
+          && request.resource.data.usedCount <= 5
+          && request.resource.data.paidExpiresAt == resource.data.paidExpiresAt + duration.value(10, 'd')
+          && request.resource.data.updatedAt == request.time
+          && referralAfter(request.auth.uid).referrerUid == resource.data.uid
+          && referralAfter(request.auth.uid).referrerCode == code
+          && referralAfter(request.auth.uid).status == 'rewarded'
+          && referralAfter(request.auth.uid).tier == resource.data.tier
+          && referralAfter(request.auth.uid).referrerExpiresAt == request.resource.data.paidExpiresAt);
+      allow delete: if false;
     }
     match /referrals/{inviteeUid} {
-      // إحالة واحدة لكل مدعو (v1.7.2): ينشئها المدعو لنفسه عند التسجيل من
-      // رابط محيله، ممنوعة ذاتياً، ورمز المحيل يجب أن يطابق سجله فعلاً.
-      // المكافأة 10+10 أيام يوسمها المالك فقط بعد اعتماد اشتراك المدعو المدفوع، وحد الكود 5 مكافآت.
+      // استخدام واحد لكل عميل جديد أثناء التسجيل فقط، ممنوع ذاتياً ومكرراً،
+      // وصاحب الكود غير مجاني سارٍ، والمنحتان والعدّاد في معاملة واحدة.
       allow create: if signedIn() && request.auth.uid == inviteeUid
-        && request.resource.data.keys().hasOnly(['referrerUid','referrerCode','inviteeUid','inviteeEmail','status','createdAt'])
+        && request.resource.data.keys().hasOnly(['referrerUid','referrerCode','inviteeUid','inviteeEmail','status','tier','rewardDays','inviteeExpiresAt','referrerExpiresAt','createdAt','rewardedAt'])
         && request.resource.data.inviteeUid == request.auth.uid
         && request.resource.data.inviteeEmail == request.auth.token.email
         && request.resource.data.referrerUid is string
@@ -281,11 +355,38 @@ service cloud.firestore {
         && request.resource.data.referrerCode is string
         && get(/databases/$(database)/documents/referralCodes/$(request.resource.data.referrerCode)).data.uid
              == request.resource.data.referrerUid
-        && request.resource.data.status == 'registered'
-        && request.resource.data.createdAt == request.time;
+        && get(/databases/$(database)/documents/referralCodes/$(request.resource.data.referrerCode)).data.tier
+             == request.resource.data.tier
+        && request.resource.data.tier in ['basic','silver','gold']
+        && get(/databases/$(database)/documents/referralCodes/$(request.resource.data.referrerCode)).data.paidExpiresAt is timestamp
+        && get(/databases/$(database)/documents/referralCodes/$(request.resource.data.referrerCode)).data.paidExpiresAt > request.time
+        && (!('usedCount' in get(/databases/$(database)/documents/referralCodes/$(request.resource.data.referrerCode)).data)
+            || get(/databases/$(database)/documents/referralCodes/$(request.resource.data.referrerCode)).data.usedCount < 5)
+        && request.resource.data.status == 'rewarded'
+        && request.resource.data.rewardDays == 10
+        && request.resource.data.inviteeExpiresAt is timestamp
+        && request.resource.data.inviteeExpiresAt >= request.time + duration.value(9, 'd')
+        && request.resource.data.inviteeExpiresAt <= request.time + duration.value(11, 'd')
+        && request.resource.data.referrerExpiresAt
+             == get(/databases/$(database)/documents/referralCodes/$(request.resource.data.referrerCode)).data.paidExpiresAt
+                + duration.value(10, 'd')
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.rewardedAt == request.time
+        && getAfter(/databases/$(database)/documents/referralCodes/$(request.resource.data.referrerCode)).data.usedCount
+             == (('usedCount' in get(/databases/$(database)/documents/referralCodes/$(request.resource.data.referrerCode)).data)
+                 ? get(/databases/$(database)/documents/referralCodes/$(request.resource.data.referrerCode)).data.usedCount + 1 : 1)
+        && getAfter(/databases/$(database)/documents/referralCodes/$(request.resource.data.referrerCode)).data.paidExpiresAt
+             == request.resource.data.referrerExpiresAt
+        && referralEntitlementOk(
+             getAfter(/databases/$(database)/documents/tenants/$(inviteeUid)).data.referralEntitlement,
+             'referral_trial', request.resource.data.tier, request.resource.data.inviteeExpiresAt)
+        && referralEntitlementOk(
+             getAfter(/databases/$(database)/documents/tenants/$(request.resource.data.referrerUid)).data.referralEntitlement,
+             'referral_extension', request.resource.data.tier, request.resource.data.referrerExpiresAt);
       allow read: if signedIn() && (isOwner()
         || resource.data.referrerUid == request.auth.uid
         || resource.data.inviteeUid == request.auth.uid);
+      // إحالات قديمة مسجلة قبل v1.7.3 يكملها المالك عند اعتماد الدفع فقط
       allow update: if isOwner() && resource.data.status == 'registered'
         && request.resource.data.diff(resource.data).affectedKeys()
              .hasOnly(['status','rewardedAt','paymentId','invoiceId','rewardDays'])

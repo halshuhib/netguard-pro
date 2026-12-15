@@ -1778,18 +1778,18 @@
             <div class="flex items-center justify-between">
               <h3 class="font-bold text-white flex items-center gap-2">
                 <i data-lucide="gift" class="w-5 h-5 text-emerald-400"></i>
-                <span>برنامج الإحالة ومكافآت الدعوة</span>
+                <span>برنامج الإحالة بالكود</span>
               </h3>
-              <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300">10 أيام لك + 10 لصديقك</span>
+              <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300">للمشتركين غير المجانيين فقط</span>
             </div>
-            <p class="text-xs text-slate-300 leading-relaxed">لك كود خصم شخصي يستخدم <strong>5 مرات</strong> فقط. كيف تستفيد؟ ١) شارك رابطك أو كودك الشخصي. ٢) يسجّل صديقك من رابطك أو يدخل كودك عند الدفع فيرتبط بك. ٣) بعد أن يشترك صديقك بباقة مدفوعة ويعتمد مالك المنصة دفعه، تُضاف <strong>10 أيام لاشتراكك و10 أيام لاشتراك صديقك</strong> تلقائياً. التسجيل المجاني وحده لا يمنح مكافأة، ولا تُحتسب إحالة نفسك أو تكرار الصديق نفسه، وبعد 5 مكافآت ينتهي الكود.</p>
+            <p class="text-xs text-slate-300 leading-relaxed">كودك الشخصي يستخدم <strong>5 مرات</strong> فقط، ولا يوجد رابط دعوة. شارك <strong>الكود فقط</strong>؛ يدخله العميل الجديد أثناء إنشاء حسابه، فيُمنح فوراً <strong>نفس باقتك المدفوعة 10 أيام</strong> ثم يرجع تلقائياً للباقة المجانية، وتُزاد لك <strong>10 أيام</strong>. الميزة تعمل فقط إن كانت باقتك الحالية غير مجانية وسارية؛ كود صاحب الباقة المجانية لا يمنح شيئاً.</p>
             <div class="flex items-center gap-2">
-              <input id="referralLinkInput" type="text" readonly value="" placeholder="يظهر بعد تسجيل الدخول" class="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-cyan-300 text-xs font-mono" />
-              <button type="button" id="copyReferralBtn" class="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs shrink-0">نسخ الرابط</button>
+              <input id="referralCodeInput" type="text" readonly value="" placeholder="يظهر بعد تسجيل الدخول" class="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-cyan-300 text-xs font-mono" />
+              <button type="button" id="copyReferralBtn" class="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs shrink-0">نسخ الكود</button>
             </div>
             <div class="grid grid-cols-3 gap-3 text-center">
               <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800">
-                <span class="block text-xs text-slate-400">الأصدقاء المدعوون</span>
+                <span class="block text-xs text-slate-400">مرات استخدام كودك</span>
                 <strong id="referralInvitedCount" class="text-xl font-bold text-white">0</strong>
               </div>
               <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800">
@@ -1801,7 +1801,7 @@
                 <strong id="referralRemaining" class="text-xl font-bold text-amber-300">5</strong>
               </div>
             </div>
-            <p class="text-xs text-slate-400">كودك الشخصي: <strong id="referralCodeLabel" class="font-mono text-cyan-300" dir="ltr">يظهر بعد تسجيل الدخول</strong> — يستطيع صديقك إدخاله في خانة كود الخصم بفاتورة الدفع أيضاً.</p>
+            <p id="referralEligibility" class="text-xs text-slate-400">يُدخل الكود أثناء التسجيل فقط، لا في فاتورة الدفع.</p>
           </div>
 
           <!-- Invoices & Local Payments History -->
@@ -2632,6 +2632,11 @@
             <button type="button" data-toggle-pass="regPassword" class="pass-eye-btn absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"><i data-lucide="eye" class="w-4 h-4"></i></button>
           </div>
         </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">كود الإحالة (اختياري)</label>
+          <input id="regReferralCode" type="text" placeholder="REF-XXXXX-XXXXX" autocomplete="off" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm font-mono" dir="ltr">
+          <p class="text-[11px] text-slate-500 mt-1">إن كان صاحب الكود مشتركاً بباقة مدفوعة سارية، تأخذ نفس باقته 10 أيام ثم ترجع للمجانية، وتُزاد له 10 أيام.</p>
+        </div>
         <label class="flex items-start gap-2 text-xs text-slate-300 leading-6 cursor-pointer">
           <input id="regMarketingConsent" type="checkbox" class="mt-1 accent-cyan-400">
           <span>أوافق على استلام العروض والخدمات الجديدة من حِصن الشبكة بالبريد أو واتساب (اختياري، ويمكنك إلغاؤه لاحقاً من إعدادات حسابك).</span>
@@ -3289,13 +3294,15 @@
         ngShowNoticesOnce(notices);
         if(u.email!==window.NG_OWNER_EMAIL&&typeof ngSubState==='function'){ const sub=ngSubState(docs);
           try{ const td=await firebase.firestore().collection('tenants').doc(u.uid).get();
-            const g=td.exists?td.data().giftSubscription:null;
-            const gExp=g&&g.expiresAt?new Date(g.expiresAt).getTime():0;
-            if(g&&g.tier&&gExp>Date.now()&&(tierRank(g.tier)>tierRank(sub.active?sub.tier:'free')||(tierRank(g.tier)===tierRank(sub.active?sub.tier:'free')&&gExp>(sub.expiresAt||0)))){
+            const tdata=td.exists?td.data():{};
+            const cands=[tdata.giftSubscription,tdata.referralEntitlement].filter(Boolean).map(g=>({g,exp:g.expiresAt&&g.expiresAt.toDate?g.expiresAt.toDate().getTime():new Date(g.expiresAt).getTime()})).filter(x=>x.g.tier&&x.exp>Date.now()).sort((a,b)=>(tierRank(b.g.tier)-tierRank(a.g.tier))||(b.exp-a.exp));
+            const best=cands[0];
+            if(best&&(tierRank(best.g.tier)>tierRank(sub.active?sub.tier:'free')||(tierRank(best.g.tier)===tierRank(sub.active?sub.tier:'free')&&best.exp>(sub.expiresAt||0)))){
+              const g=best.g,gExp=best.exp;
               sub.tier=g.tier;sub.active=true;sub.expiresAt=gExp;sub.legacy=false;
               sub.daysLeft=Math.ceil((gExp-Date.now())/86400000);sub.gift=g;
               window.__ngGift=g;
-              ngShowNoticesOnce([{key:'gift:'+(g.id||(g.tier+':'+g.expiresAt)),msg:'🎁 مُنحت ترقية هدية إلى '+(state.pricing[g.tier]?.name||g.tier)+' حتى '+new Date(gExp).toLocaleDateString('ar-SA')+' — '+(g.reasonLabel||'هدية من مالك المنصة')+' 🌿',title:'ترقية هدية'}]);
+              ngShowNoticesOnce([{key:'gift:'+(g.id||(g.tier+':'+gExp)),msg:(g.kind==='referral_trial'?'🎁 أخذت نفس باقة صاحب كود الإحالة ('+(state.pricing[g.tier]?.name||g.tier)+') 10 أيام حتى '+new Date(gExp).toLocaleDateString('ar-SA')+'، ثم ترجع تلقائياً للباقة المجانية 🌿':g.kind==='referral_extension'?'🎁 استُخدم كود إحالتك، فزادت باقتك 10 أيام حتى '+new Date(gExp).toLocaleDateString('ar-SA')+' 🌿':'🎁 مُنحت ترقية هدية إلى '+(state.pricing[g.tier]?.name||g.tier)+' حتى '+new Date(gExp).toLocaleDateString('ar-SA')+' — '+(g.reasonLabel||'هدية من مالك المنصة')+' 🌿'),title:'برنامج الإحالة'}]);
             } else window.__ngGift=null;
           }catch(e){ window.__ngGift=null; }
           window.__ngSub=sub;
@@ -3310,7 +3317,7 @@
         try{ await ngRenderPendingPayments(); }catch(e){ console.warn('pending payments',e&&e.code); }
         try{ await ngRenderRefundRequests(); }catch(e){ console.warn('refund requests',e&&e.code); }
         try{ await ngSyncRevenueLedger(); }catch(e){ console.warn('revenue',e&&e.code); }
-        try{ await ngRenderReferralLog(); }catch(e){ console.warn('referrals',e&&e.code); } }
+        try{ await ngRenderReferralLog(); }catch(e){ console.warn('referrals',e&&e.code); } try{ await ngSyncAllReferralCodes(); }catch(e){ console.warn('referral sync',e&&e.code); } }
       else if(!window.__ngApprovedTier) state.currentAccount='free';
       if(typeof applyAccountUI==='function') applyAccountUI();
       if(typeof renderPublicLanding==='function') renderPublicLanding();
@@ -3527,11 +3534,10 @@
     // اعتماد اشتراكه المدفوع فقط. لا عدّادات وهمية ولا إحالة ذاتية أو مكررة.
     function ngReferralCode(uid){ const n=ngSubscriptionNo(uid); return n?n.replace(/^HS-/,'REF-'):''; }
     window.ngReferralCode=ngReferralCode;
-    function ngCaptureReferral(){ try{
-      const ref=new URLSearchParams(location.search).get('ref')||'';
-      if(/^REF-[A-Z0-9]{5}-[A-Z0-9]{5}$/.test(ref)) localStorage.setItem('ng_ref_code',ref);
-    }catch(e){} }
-    window.ngCaptureReferral=ngCaptureReferral; ngCaptureReferral();
+    // v1.7.3: كود فقط بلا رابط، يُدخل أثناء التسجيل. صاحب الكود غير
+    // المجاني الساري يمنح الجديد نفس باقته 10 أيام ثم يرجع للمجانية،
+    // وتُزاد لصاحب الكود 10 أيام، حتى 5 استخدامات. عدّادات حقيقية فقط.
+    function ngRefTs(v){ return v&&v.toDate?v.toDate().getTime():(v?new Date(v).getTime():0); }
     async function ngEnsureReferralCode(u){
       if(!u) return '';
       let code=ngReferralCode(u.uid);
@@ -3540,39 +3546,145 @@
         if(doc.exists&&doc.data().uid!==u.uid){ code=code+'-'+String(u.uid).slice(0,3).toUpperCase();
           doc=await db.collection('referralCodes').doc(code).get(); }
         if(!doc.exists) await db.collection('referralCodes').doc(code)
-          .set({uid:u.uid,code:code,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+          .set({uid:u.uid,code:code,tier:'free',paidExpiresAt:null,usedCount:0,
+            createdAt:firebase.firestore.FieldValue.serverTimestamp()});
       }catch(e){ console.warn('referral code',e&&e.code); }
       window.__ngRefCode=code; return code;
     }
     window.ngEnsureReferralCode=ngEnsureReferralCode;
-    async function ngLinkReferral(u,explicitCode){
-      if(!u||u.email===window.NG_OWNER_EMAIL) return false;
-      let code=explicitCode||''; if(!code){ try{ code=localStorage.getItem('ng_ref_code')||''; }catch(e){} }
-      if(!code||code===ngReferralCode(u.uid)){ try{localStorage.removeItem('ng_ref_code');}catch(e){} return false; }
-      try{ const db=firebase.firestore();
-        const codeDoc=await db.collection('referralCodes').doc(code).get();
-        if(!codeDoc.exists||codeDoc.data().uid===u.uid){ try{localStorage.removeItem('ng_ref_code');}catch(e){} return false; }
-        const mine=await db.collection('referrals').doc(u.uid).get();
-        if(!mine.exists) await db.collection('referrals').doc(u.uid).set({
-          referrerUid:codeDoc.data().uid,referrerCode:code,
-          inviteeUid:u.uid,inviteeEmail:u.email,status:'registered',
-          createdAt:firebase.firestore.FieldValue.serverTimestamp()});
-        try{localStorage.removeItem('ng_ref_code');}catch(e){}
-        return true;
-      }catch(e){ console.warn('referral link',e&&e.code); return false; }
+    async function ngCheckReferralCode(raw){
+      const code=String(raw||'').trim().toUpperCase();
+      if(!code) return {ok:true,code:''};
+      if(!/^REF-[A-Z0-9]{5}-[A-Z0-9]{5}(-[A-Z0-9]{3})?$/.test(code))
+        return {ok:false,code,msg:'صيغة كود الإحالة غير صحيحة؛ تأكد منه أو اتركه فارغاً لإكمال التسجيل بالمجانية 🌿'};
+      try{ const doc=await firebase.firestore().collection('referralCodes').doc(code).get();
+        if(!doc.exists) return {ok:false,code,msg:'كود الإحالة غير موجود؛ تأكد منه أو اتركه فارغاً لإكمال التسجيل بالمجانية 🌿'};
+        const d=doc.data();
+        if(!['basic','silver','gold'].includes(d.tier)||ngRefTs(d.paidExpiresAt)<=Date.now())
+          return {ok:false,code,msg:'صاحب هذا الكود ليس مشتركاً بباقة مدفوعة سارية حالياً، فلا يمنح الكود شيئاً. اتركه فارغاً لإكمال التسجيل بالمجانية 🌿'};
+        if((Number(d.usedCount)||0)>=5)
+          return {ok:false,code,msg:'استُخدم هذا الكود 5 مرات وانتهى؛ اتركه فارغاً لإكمال التسجيل بالمجانية 🌿'};
+        return {ok:true,code,tier:d.tier,referrerUid:d.uid};
+      }catch(e){ return {ok:false,code,msg:'تعذر التحقق من كود الإحالة الآن ('+ngErr(e)+')؛ حاول مجدداً أو اتركه فارغاً 🌿'}; }
     }
+    window.ngCheckReferralCode=ngCheckReferralCode;
+    // استبدال ذري عند إنشاء الحساب: إحالة + عدّاد + تجربة الجديد + تمديد صاحب الكود
+    async function ngRedeemReferralAtSignup(u,rawCode,profile){
+      const code=String(rawCode||'').trim().toUpperCase();
+      const db=firebase.firestore();
+      const tenantRef=db.collection('tenants').doc(u.uid);
+      if(!code){ await tenantRef.set(profile,{merge:true}); return null; }
+      const codeRef=db.collection('referralCodes').doc(code);
+      const refRef=db.collection('referrals').doc(u.uid);
+      return db.runTransaction(async tx=>{
+        const codeDoc=await tx.get(codeRef);
+        if(!codeDoc.exists) throw {code:'referral/not-found'};
+        const c=codeDoc.data();
+        if(c.uid===u.uid) throw {code:'referral/self'};
+        if(!['basic','silver','gold'].includes(c.tier)||ngRefTs(c.paidExpiresAt)<=Date.now())
+          throw {code:'referral/not-paid'};
+        const used=Number(c.usedCount)||0;
+        if(used>=5) throw {code:'referral/limit'};
+        const existing=await tx.get(refRef);
+        if(existing.exists) throw {code:'referral/duplicate'};
+        const now=Date.now();
+        const inviteeExp=new Date(now+10*86400000);
+        const referrerExp=new Date(Math.max(ngRefTs(c.paidExpiresAt),now)+10*86400000);
+        const tierName=(state.pricing[c.tier]&&state.pricing[c.tier].name)||c.tier;
+        tx.set(refRef,{referrerUid:c.uid,referrerCode:code,inviteeUid:u.uid,inviteeEmail:u.email,
+          status:'rewarded',tier:c.tier,rewardDays:10,
+          inviteeExpiresAt:firebase.firestore.Timestamp.fromDate(inviteeExp),
+          referrerExpiresAt:firebase.firestore.Timestamp.fromDate(referrerExp),
+          createdAt:firebase.firestore.FieldValue.serverTimestamp(),
+          rewardedAt:firebase.firestore.FieldValue.serverTimestamp()});
+        tx.update(codeRef,{usedCount:used+1,
+          paidExpiresAt:firebase.firestore.Timestamp.fromDate(referrerExp),
+          updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+        tx.set(tenantRef,Object.assign({},profile,{
+          referralEntitlement:{id:'REF-TRIAL-'+u.uid,kind:'referral_trial',tier:c.tier,tierName,
+            days:10,reason:'referral',reasonLabel:'نفس باقة صاحب كود الإحالة 10 أيام',
+            expiresAt:firebase.firestore.Timestamp.fromDate(inviteeExp),referrerCode:code},
+          referralNotice:{text:'🎁 أخذت نفس باقة صاحب كود الإحالة 10 أيام ثم ترجع للمجانية',
+            at:firebase.firestore.FieldValue.serverTimestamp(),kind:'referral_trial'}}),{merge:true});
+        tx.set(db.collection('tenants').doc(c.uid),{
+          referralEntitlement:{id:'REF-EXT-'+u.uid,kind:'referral_extension',tier:c.tier,tierName,
+            days:10,reason:'referral',reasonLabel:'زادت باقتك 10 أيام لاستخدام كود إحالتك',
+            expiresAt:firebase.firestore.Timestamp.fromDate(referrerExp),referrerCode:code,inviteeUid:u.uid},
+          referralNotice:{text:'🎁 استُخدم كود إحالتك فزادت باقتك 10 أيام',
+            at:firebase.firestore.FieldValue.serverTimestamp(),kind:'referral_extension'}},{merge:true});
+        return {tier:c.tier,tierName,inviteeExp,referrerExp,usedCount:used+1};
+      });
+    }
+    window.ngRedeemReferralAtSignup=ngRedeemReferralAtSignup;
+    async function ngLinkReferral(){ return false; } // v1.7.3: لا ربط بعد التسجيل
     window.ngLinkReferral=ngLinkReferral;
     async function ngReferralStats(u){
-      const out={invited:0,rewarded:0,days:0,remaining:5}; if(!u) return out;
+      const out={invited:0,used:0,rewarded:0,days:0,remaining:5,eligible:false,tier:'free'}; if(!u) return out;
       try{ const snap=await firebase.firestore().collection('referrals')
           .where('referrerUid','==',u.uid).get();
-        snap.forEach(d=>{ out.invited++; if(d.data().status==='rewarded'){out.rewarded++;out.days+=Number(d.data().rewardDays)||10;} });
-        out.remaining=Math.max(0,5-out.rewarded);
+        snap.forEach(d=>{ out.invited++; if(d.data().status==='rewarded'){out.used++;out.rewarded++;out.days+=10;} });
+        out.remaining=Math.max(0,5-out.used);
+        const code=window.__ngRefCode||ngReferralCode(u.uid);
+        const cd=await firebase.firestore().collection('referralCodes').doc(code).get();
+        if(cd.exists){ const d=cd.data(); out.tier=d.tier||'free';
+          out.eligible=['basic','silver','gold'].includes(d.tier)&&ngRefTs(d.paidExpiresAt)>Date.now();
+          out.used=Math.max(out.used,Number(d.usedCount)||0); out.rewarded=out.used; out.days=out.used*10;
+          out.remaining=Math.max(0,5-out.used); }
       }catch(e){ console.warn('referral stats',e&&e.code); }
       return out;
     }
     window.ngReferralStats=ngReferralStats;
-    // تُستدعى بعد اعتماد دفع المدعو فقط: 10 أيام للمحيل و10 للمدعو، حد الكود 5
+    // مالك المنصة يزامن باقة صاحب الكود وانتهاءها من الدفعات المعتمدة والهدايا
+    async function ngSyncReferralCodeForUid(uid,tier,expiresMs){
+      try{ const me=firebase.auth().currentUser;
+        if(!me||me.email!==window.NG_OWNER_EMAIL||!uid) return;
+        const db=firebase.firestore(); let code=ngReferralCode(uid);
+        let doc=await db.collection('referralCodes').doc(code).get();
+        if(doc.exists&&doc.data().uid!==uid){ code=code+'-'+String(uid).slice(0,3).toUpperCase();
+          doc=await db.collection('referralCodes').doc(code).get(); }
+        const old=doc.exists?doc.data():{};
+        const oldExp=ngRefTs(old.paidExpiresAt);
+        const newExp=Math.max(oldExp,Number(expiresMs)||0);
+        const newTier=(expiresMs&&Number(expiresMs)>=oldExp)?tier:(old.tier||tier||'free');
+        const data={uid,code,tier:newExp>Date.now()?newTier:'free',
+          paidExpiresAt:newExp?firebase.firestore.Timestamp.fromMillis(newExp):null,
+          usedCount:Number(old.usedCount)||0,
+          updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+        if(!doc.exists) data.createdAt=firebase.firestore.FieldValue.serverTimestamp();
+        await db.collection('referralCodes').doc(code).set(data,{merge:true});
+      }catch(e){ console.warn('referral code sync',e&&e.code); }
+    }
+    window.ngSyncReferralCodeForUid=ngSyncReferralCodeForUid;
+    async function ngSyncAllReferralCodes(){
+      const me=firebase.auth().currentUser;
+      if(!me||me.email!==window.NG_OWNER_EMAIL) return;
+      const db=firebase.firestore();
+      const [tSnap,pSnap,rSnap]=await Promise.all([
+        db.collection('tenants').limit(500).get(),db.collection('payments').get(),
+        db.collection('referrals').get()]);
+      const best={},used={};
+      pSnap.forEach(doc=>{ const d=doc.data();
+        if(d.status!=='approved'&&d.status!=='cancelled')return;
+        const exp=(d.expiresAt?new Date(d.expiresAt).getTime():0)+(Number(d.extensionDays)||0)*86400000;
+        if(exp>Date.now()&&(!best[d.uid]||exp>best[d.uid].exp)) best[d.uid]={tier:d.tier,exp}; });
+      tSnap.forEach(doc=>{ const d=doc.data();
+        [d.giftSubscription,d.referralEntitlement].forEach(g=>{ if(!g||!g.tier)return;
+          const exp=ngRefTs(g.expiresAt);
+          if(exp>Date.now()&&(!best[doc.id]||exp>best[doc.id].exp)) best[doc.id]={tier:g.tier,exp}; }); });
+      rSnap.forEach(doc=>{ const d=doc.data();
+        if(d.status==='rewarded') used[d.referrerUid]=(used[d.referrerUid]||0)+1; });
+      const uids=new Set([...Object.keys(best),...Object.keys(used)]);
+      for(const uid of uids){ await ngSyncReferralCodeForUid(uid,best[uid]?.tier||'free',best[uid]?.exp||0);
+        // عدّاد الاستخدام الحقيقي من الإحالات المكافأة
+        try{ const code=ngReferralCode(uid);
+          const doc=await db.collection('referralCodes').doc(code).get();
+          const ref=(doc.exists&&doc.data().uid===uid)?doc.ref:
+            db.collection('referralCodes').doc(code+'-'+String(uid).slice(0,3).toUpperCase());
+          await ref.set({usedCount:Math.min(5,Math.max(used[uid]||0,doc.exists?Number(doc.data().usedCount)||0:0))},{merge:true});
+        }catch(e){} }
+    }
+    window.ngSyncAllReferralCodes=ngSyncAllReferralCodes;
+    // إحالات قديمة مسجلة قبل v1.7.3 فقط: مكافأتها عند اعتماد الدفع
     async function ngRewardReferral(paymentId,p){
       try{
         const me=firebase.auth().currentUser;
@@ -3643,7 +3755,7 @@
         const rows=[]; snap.forEach(d=>rows.push(d.data()));
         rows.sort((a,b)=>String(b.createdAt&&b.createdAt.toDate?b.createdAt.toDate().toISOString():'')
           .localeCompare(String(a.createdAt&&a.createdAt.toDate?a.createdAt.toDate().toISOString():'')));
-        if(!rows.length){ list.textContent='لا إحالات بعد 🌿 ستظهر هنا فور تسجيل مدعو من رابط محيله.'; return; }
+        if(!rows.length){ list.textContent='لا إحالات بعد 🌿 ستظهر هنا فور استخدام كود أثناء التسجيل.'; return; }
         list.innerHTML=rows.map(r=>{
           const esc=x=>String(x==null?'':x).replace(/[<>&"]/g,'');
           const when=r.createdAt&&r.createdAt.toDate?r.createdAt.toDate().toLocaleDateString('ar-SA'):'—';
@@ -5134,27 +5246,27 @@
       });
 
       // v1.7.2: إحالة حقيقية — رابط حصن الشبكة وعدّادات من البيانات أو صفر
-      const refInput = document.getElementById('referralLinkInput');
+      const refInput = document.getElementById('referralCodeInput');
       const invCnt = document.getElementById('referralInvitedCount');
       const freeDays = document.getElementById('referralFreeDays');
       const refRemain = document.getElementById('referralRemaining');
-      const refCodeLabel = document.getElementById('referralCodeLabel');
+      const refCodeLabel = document.getElementById('referralEligibility');
       const refUser = firebase.auth().currentUser;
-      if (refCodeLabel) refCodeLabel.textContent = refUser ? (window.__ngRefCode||ngReferralCode(refUser.uid)) : 'يظهر بعد تسجيل الدخول';
-      if (refInput) refInput.value = refUser
-        ? 'https://halshuhib.github.io/netguard-pro/?ref='+(window.__ngRefCode||ngReferralCode(refUser.uid)) : '';
+      if (refInput) refInput.value = refUser ? (window.__ngRefCode||ngReferralCode(refUser.uid)) : '';
       if (invCnt) invCnt.textContent = '0';
       if (freeDays) freeDays.textContent = '0 يوم';
       if (refUser && (!window.__ngRefStatsAt || Date.now()-window.__ngRefStatsAt>15000)) {
         window.__ngRefStatsAt = Date.now();
-        ngEnsureReferralCode(refUser).then(code=>{ if(refInput&&code)
-          refInput.value='https://halshuhib.github.io/netguard-pro/?ref='+code; });
+        ngEnsureReferralCode(refUser).then(code=>{ if(refInput&&code) refInput.value=code; });
         ngReferralStats(refUser).then(st=>{
-          if (invCnt) invCnt.textContent = st.invited;
+          if (invCnt) invCnt.textContent = st.used;
           if (freeDays) freeDays.textContent = st.days+' يوم';
           if (refRemain) refRemain.textContent = st.remaining;
           state.referral={code:window.__ngRefCode||ngReferralCode(refUser.uid),
-            invitedCount:st.invited,freeDaysEarned:st.days};
+            invitedCount:st.used,freeDaysEarned:st.days};
+          if(refCodeLabel) refCodeLabel.textContent = st.eligible
+            ? 'كودك فاعل لأن باقتك مدفوعة سارية؛ يُدخل أثناء التسجيل فقط.'
+            : 'كودك لا يمنح حالياً لأن باقتك مجانية أو منتهية؛ يفعّل عند اشتراكك بباقة مدفوعة.';
         });
       }
 
@@ -6856,16 +6968,8 @@
       // Promo Code Apply (shared for Dashboard & Public Landing Page + ?promo= URL auto-detect)
       const applyPromoCodeValue = (rawCode, silentIfInvalid = false) => {
         const code = String(rawCode || '').trim().toUpperCase();
-        // v1.7.2: الكود الشخصي REF- في خانة الخصم يربطك بصاحبه؛ مكافأته
-        // 10 أيام لك و10 له بعد اعتماد اشتراكك المدفوع، لا خصم سعري فوري
         if (/^REF-[A-Z0-9]{5}-[A-Z0-9]{5}(-[A-Z0-9]{3})?$/.test(code)) {
-          const u = firebase.auth().currentUser;
-          if (!u) { showToast('سجّل الدخول أولاً ليُرتبط كود الدعوة بحسابك 🌿','كود الدعوة'); return; }
-          if (code === ngReferralCode(u.uid)) { showToast('هذا كودك الشخصي، ولا تُحتسب إحالة نفسك 🌿','كود الدعوة'); return; }
-          ngLinkReferral(u, code).then(ok => showToast(ok
-            ? 'رُبط كود الدعوة بحسابك ✓ بعد اعتماد اشتراكك المدفوع تُضاف 10 أيام لك و10 أيام لصاحب الكود 🌿'
-            : 'تعذر ربط هذا الكود؛ تأكد منه أو أنك لم ترتبط بمحيل سابقاً 🌿','كود الدعوة'));
-          return;
+          showToast('كود الإحالة يُدخل أثناء إنشاء الحساب فقط، لا في فاتورة الدفع 🌿','كود الإحالة'); return;
         }
         const found = (state.promoCodes || []).find(c => promoCurrentlyValid(c) && c.code.toUpperCase() === code);
         if (!found) {
@@ -6894,9 +6998,9 @@
 
       document.getElementById('referralLogReload')?.addEventListener('click', () => { ngRenderReferralLog(); });
       document.getElementById('copyReferralBtn')?.addEventListener('click', () => {
-        const val = document.getElementById('referralLinkInput').value;
+        const val = document.getElementById('referralCodeInput').value;
         navigator.clipboard?.writeText(val).catch(() => {});
-        showToast(val?'تم نسخ رابط دعوتك — شاركه، وبعد اعتماد اشتراك صديقك المدفوع تُضاف 10 أيام لك و10 له (الكود يستخدم 5 مرات) 🌿':'سجّل الدخول أولاً ليظهر رابط دعوتك الخاص 🌿', 'رابط الإحالة');
+        showToast(val?'تم نسخ كود إحالتك — شارك الكود فقط، ويدخله العميل الجديد أثناء التسجيل 🌿':'سجّل الدخول أولاً ليظهر كود إحالتك 🌿', 'كود الإحالة');
       });
 
       document.getElementById('addPromoForm')?.addEventListener('submit', e => {
@@ -6984,16 +7088,22 @@
         const mobile=document.getElementById('regMobile').value.trim();
         const email=document.getElementById('regEmail').value.trim().toLowerCase();
         const pass=document.getElementById('regPassword').value;
+        const refCode=(document.getElementById('regReferralCode')?.value||'').trim().toUpperCase();
+        const refCheck=await ngCheckReferralCode(refCode);
+        if(!refCheck.ok){ showToast(refCheck.msg,'كود الإحالة'); return; }
         try{
           const cred=await firebase.auth().createUserWithEmailAndPassword(email,pass);
           await cred.user.updateProfile({displayName:fullName});
           const marketingConsent=!!(document.getElementById('regMarketingConsent')||{}).checked;
-          await firebase.firestore().collection('tenants').doc(cred.user.uid).set(
-            {email,mobile,fullName,marketingConsent,freeTier:'free',freeTierActivated:true,freeActivatedAt:firebase.firestore.FieldValue.serverTimestamp(),createdAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
-          await ngLinkReferral(cred.user); await ngEnsureReferralCode(cred.user);
-          state.currentAccount = email===window.NG_OWNER_EMAIL ? 'provider' : 'free';
+          const profile={email,mobile,fullName,marketingConsent,freeTier:'free',freeTierActivated:true,freeActivatedAt:firebase.firestore.FieldValue.serverTimestamp(),createdAt:firebase.firestore.FieldValue.serverTimestamp()};
+          let refResult=null;
+          try{ refResult=await ngRedeemReferralAtSignup(cred.user,refCode,profile); }
+          catch(re){ await firebase.firestore().collection('tenants').doc(cred.user.uid).set(profile,{merge:true});
+            showToast('أُنشئ حسابك بالمجانية، لكن تعذر استخدام كود الإحالة: '+(re&&re.code==='referral/limit'?'استُخدم 5 مرات وانتهى':re&&re.code==='referral/not-paid'?'صاحبه ليس بباقة مدفوعة سارية':'تأكد من الكود')+' 🌿','كود الإحالة'); }
+          await ngEnsureReferralCode(cred.user);
+          state.currentAccount = email===window.NG_OWNER_EMAIL ? 'provider' : (refResult?refResult.tier:'free');
           saveState(); applyAccountUI(); closeModalEl('registerModal'); showPublicView(false);
-          showToast('مرحباً بك يا '+fullName+' — تم إنشاء حسابك وباقتك المجانية مفعلة تلقائياً ✓','تم إنشاء الحساب');
+          showToast(refResult?'مرحباً بك يا '+fullName+' — أخذت نفس باقة صاحب الكود ('+refResult.tierName+') 10 أيام حتى '+refResult.inviteeExp.toLocaleDateString('ar-SA')+'، ثم ترجع تلقائياً للمجانية، وزادت باقة صاحب الكود 10 أيام ✓':'مرحباً بك يا '+fullName+' — تم إنشاء حسابك وباقتك المجانية مفعلة تلقائياً ✓','تم إنشاء الحساب');
         }catch(err){ showToast(err.code==='auth/email-already-in-use'?'هذا البريد مسجل من قبل، سجّل الدخول به.':'تعذر إنشاء الحساب: تأكد من البيانات وكلمة مرور 6 أحرف فأكثر.','لحظة من فضلك'); }
       });
 
@@ -7555,7 +7665,7 @@
         showToast(`تم إرسال الحملة الدعائية «${title}» بنجاح إلى ${matched.length} مشترك عبر (${channel}).`, 'تم إرسال الحملة');
       });
 
-      window.APP_VERSION='1.7.2';
+      window.APP_VERSION='1.7.3';
       document.querySelectorAll('[data-app-version]').forEach(el=>{el.textContent='v'+window.APP_VERSION;});
       // حقل كود الخصم فارغ دائماً رغم ملء المتصفح التلقائي
       (function(){ var touched=new WeakSet();
@@ -7573,7 +7683,7 @@
         window.addEventListener('pageshow',sweep);
       })();
 
-      ['regFullName','regMobile','regEmail','regPassword'].forEach(id=>{
+      ['regFullName','regMobile','regEmail','regPassword','regReferralCode'].forEach(id=>{
         const el=document.getElementById(id); if(el) el.value=''; });
       // Receipt modal close: bound directly here (DOM ready) + backdrop + Escape
       window.ngCloseReceiptModal=()=>{const m=document.getElementById('zatcaInvoiceModal');if(m){m.classList.add('hidden');m.classList.remove('flex');}};
@@ -7819,7 +7929,7 @@
                 showToast('هذا الطلب مكرر لنفس الباقة والفترة للطلب المعتمد '+(dupA.data.invoiceId||'')+'، فرُفض تلقائياً دون اعتماد مزدوج 🌿','طلب مكرر'); row.remove(); ngRenderPendingPayments(); if(window.ngReloadSubscriptions)window.ngReloadSubscriptions(); return; }
               await doc.ref.update({status:'approved',expiresAt,durationDays:dur,reviewedAt:firebase.firestore.FieldValue.serverTimestamp(),reviewedBy:firebase.auth().currentUser.email});
               const dupN=await window.ngRejectDuplicatePendings(doc.id,d);
-              ngAudit(isProration?'upgrade_proration_approved':'payment_approved',d.invoiceId,d.amount); ngSyncRevenueLedger(); await ngRewardReferral(doc.id,Object.assign({},d,{expiresAt}));
+              ngAudit(isProration?'upgrade_proration_approved':'payment_approved',d.invoiceId,d.amount); ngSyncRevenueLedger(); await ngSyncReferralCodeForUid(d.uid,d.tier,new Date(expiresAt).getTime()); await ngRewardReferral(doc.id,Object.assign({},d,{expiresAt}));
               if(dupN) showToast('رُفض تلقائياً '+dupN+' طلب معلق مكرر لنفس الباقة والفترة بملاحظة «مكرر للطلب المعتمد» 🌿','طلبات مكررة');
               showToast('فُعّل اشتراك '+d.email+' في '+d.tierName+' حتى '+new Date(expiresAt).toLocaleDateString('ar-SA')+' 🌿','تم التفعيل'); row.remove(); ngRenderPendingPayments(); if(window.ngReloadSubscriptions)window.ngReloadSubscriptions(); }catch(e){okBtn.disabled=noBtn.disabled=false;showToast('تعذر الاعتماد: '+ngErr(e),'لحظة من فضلك');} };
             noBtn.onclick=async()=>{ const note=prompt('سبب الرفض ليصححه المشترك:'); if(note===null) return;
@@ -8789,7 +8899,7 @@
           if(!current||(expiry(p)||Infinity)>(expiry(current)||Infinity)||((expiry(p)||Infinity)===(expiry(current)||Infinity)&&({free:0,basic:1,silver:2,gold:3}[p.tier]||0)>({free:0,basic:1,silver:2,gold:3}[current.tier]||0)))current=p;});
         var exp=current?expiry(current):null;
         var active=!!current&&(!exp||exp>Date.now());
-        var gift=t.giftSubscription||null;
+        var gift=[t.giftSubscription,t.referralEntitlement].filter(Boolean).sort(function(a,b){return (ts(b.expiresAt)||0)-(ts(a.expiresAt)||0);})[0]||null;
         var giftExp=gift&&gift.expiresAt?ts(gift.expiresAt):null;
         var giftActive=!!(gift&&gift.tier&&giftExp&&giftExp>Date.now());
         var effTier=active?current.tier:'free';
@@ -8941,7 +9051,7 @@
                 reviewedBy:firebase.auth().currentUser.email});
               var dupN=window.ngRejectDuplicatePendings?await window.ngRejectDuplicatePendings(p.id,p):0;
               if(window.ngAudit)ngAudit(isProration?'upgrade_proration_approved':'payment_approved',p.invoiceId,p.amount);
-              await ngRewardReferral(p.id,Object.assign({},p,{expiresAt:expiresAt}));
+              await ngSyncReferralCodeForUid(p.uid,p.tier,new Date(expiresAt).getTime()); await ngRewardReferral(p.id,Object.assign({},p,{expiresAt:expiresAt}));
               if(dupN)popup('رُفض تلقائياً '+dupN+' طلب معلق مكرر لنفس الباقة والفترة بملاحظة «مكرر للطلب المعتمد» 🌿','طلبات مكررة');
               popup('فُعّلت ترقية '+(c.name||c.email)+' إلى '+(p.tierName||TIERS[p.tier]||'')+' حتى '+fmt(ts(expiresAt))+' 🌿','تم التفعيل');
               closeDetail();load();
@@ -9066,7 +9176,7 @@
             giftUpgrades:firebase.firestore.FieldValue.arrayUnion(gift),
             giftNotice:{text:'🎁 مُنحت ترقية هدية إلى '+gift.tierName+' لمدة '+days+' يوم ('+reasonLabel+') حتى '+expD.toLocaleDateString('ar-SA'),
               at:now.toISOString(),giftId:giftId}},{merge:true});
-          if(window.ngAudit)ngAudit('gift_upgrade',giftId,value);
+          if(window.ngSyncReferralCodeForUid)await ngSyncReferralCodeForUid(c.uid,gift.tier,expD.getTime()); if(window.ngAudit)ngAudit('gift_upgrade',giftId,value);
           popup('🎁 فُعّلت هدية '+(TIERS[gTier.value]||gTier.value)+' لـ '+(c.name||c.email)+' لمدة '+days+' يوم دون دفع، وسُجلت محاسبياً خصماً ترويجياً لا إيراداً نقدياً ✓','تم منح الهدية');
           closeDetail();load();
           if(window.ngReloadAccounting)window.ngReloadAccounting();
@@ -9167,7 +9277,7 @@
       customers.forEach(function(c){
         var pays=rows.filter(function(r){return r.p.uid===c.uid;}).map(function(r){return r.p;});
         var tdoc=tenants.filter(function(t){return t.id===c.uid;})[0]||{};
-        c.gift=tdoc.giftSubscription||null;
+        c.gift=[tdoc.giftSubscription,tdoc.referralEntitlement].filter(Boolean).sort(function(a,b){return (ts(b.expiresAt)||0)-(ts(a.expiresAt)||0);})[0]||null;
         var current=null;
         pays.forEach(function(p){if(p.status!=='approved'&&p.status!=='cancelled')return;
           if(!current||(expiry(p)||Infinity)>(expiry(current)||Infinity)||((expiry(p)||Infinity)===(expiry(current)||Infinity)&&({free:0,basic:1,silver:2,gold:3}[p.tier]||0)>({free:0,basic:1,silver:2,gold:3}[current.tier]||0)))current=p;});
@@ -9317,7 +9427,7 @@
               reviewedBy:firebase.auth().currentUser.email});
             var dupN=window.ngRejectDuplicatePendings?await window.ngRejectDuplicatePendings(p.id,p):0;
             if(window.ngAudit)ngAudit(isProration?'upgrade_proration_approved':'payment_approved',p.invoiceId,p.amount);
-              await ngRewardReferral(p.id,Object.assign({},p,{expiresAt:expiresAt}));
+              await ngSyncReferralCodeForUid(p.uid,p.tier,new Date(expiresAt).getTime()); await ngRewardReferral(p.id,Object.assign({},p,{expiresAt:expiresAt}));
             if(dupN)popup('رُفض تلقائياً '+dupN+' طلب معلق مكرر لنفس الباقة والفترة بملاحظة «مكرر للطلب المعتمد» 🌿','طلبات مكررة');
             popup('فُعّلت ترقية '+(r.name||r.email)+' إلى '+(p.tierName||TIERS[p.tier]||'')+' حتى '+fmt(ts(expiresAt))+' 🌿','تم التفعيل');
             closeDetail();load();
@@ -10075,7 +10185,7 @@
           try{if(d.state)prof=(JSON.parse(d.state).userProfile)||{};}catch(e){}
           var email=String(d.email||prof.email||'').toLowerCase();
           if(email===OWNER||d.subscriptionArchived)return;
-          var gift=d.giftSubscription,giftExp=gift&&gift.expiresAt?ts(gift.expiresAt):null;
+          var gift=[d.giftSubscription,d.referralEntitlement].filter(Boolean).sort(function(a,b){return (ts(b.expiresAt)||0)-(ts(a.expiresAt)||0);})[0]||null,giftExp=gift&&gift.expiresAt?ts(gift.expiresAt):null;
           customers.push({uid:doc.id,name:d.fullName||prof.fullName||'',email:email,
             subNo:d.subscriptionNo||(window.ngSubscriptionNo?ngSubscriptionNo(doc.id):''),
             active:!!((pays[doc.id]&&pays[doc.id]>Date.now())||(giftExp&&giftExp>Date.now()))});});
