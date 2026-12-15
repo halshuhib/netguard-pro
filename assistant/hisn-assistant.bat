@@ -1,4 +1,5 @@
 @echo off
+if /I "%~1"=="forget" ( del /Q "%LOCALAPPDATA%\HisnAlShabaka\modem-cred.txt" 2>nul & echo Modem credential deleted from this PC. & pause & exit /b )
 chcp 65001 >nul
 title Hisn Al-Shabaka Assistant
 set "HISN_SELF=%~f0"
@@ -30,7 +31,7 @@ function Open-Page($target,$label){
   return $false
 }
 Write-Host ""
-Write-Host "  Welcome to Hisn Al-Shabaka Assistant (v1.6.1)" -ForegroundColor Cyan
+Write-Host "  Welcome to Hisn Al-Shabaka Assistant (v2.0.2)" -ForegroundColor Cyan
 Write-Host "  We read your real network from this PC: network name and connected devices."
 Write-Host "  No install. No browsing content. Nothing is sent without your OK."
 Write-Host ""
@@ -142,8 +143,41 @@ $(if($modemModel -or $modemBrand){"<br>مودمك كما تعرفنا عليه: 
 "@
 $report=Join-Path $env:TEMP "hisn-report.html"
 $html | Out-File -FilePath $report -Encoding UTF8
+# --- v2.0.2 optional modem credential: DPAPI-encrypted on THIS PC only,
+# explicit consent, never sent anywhere. Delete: hisn-assistant.bat forget
+$credDir=Join-Path $env:LOCALAPPDATA "HisnAlShabaka"
+$credFile=Join-Path $credDir "modem-cred.txt"
+if (Test-Path $credFile) {
+  Write-Host "  [i] A modem credential is saved encrypted on this PC (Windows DPAPI)."
+  Write-Host "      To delete it instantly run: hisn-assistant.bat forget"
+} else {
+  $ans=Read-Host "  Save your modem login encrypted on THIS PC only? It is never sent. Type YES to consent"
+  if ($ans -eq "YES") {
+    $mu=Read-Host "  Modem username"
+    $mp=Read-Host "  Modem password" -AsSecureString
+    if ($mu -and $mp.Length -gt 0) {
+      New-Item -ItemType Directory -Force -Path $credDir | Out-Null
+      $enc=ConvertFrom-SecureString $mp
+      Set-Content -LiteralPath $credFile -Value @($mu,$enc) -Encoding UTF8
+      Write-Host "  [OK] Saved encrypted for your Windows account on this PC only."
+    }
+  } else { Write-Host "  [i] Not saved. Nothing was stored." }
+}
+# --- v2.0.2 safe diagnostics: gateway ping + modem page reachability.
+# No modem login, no password read or sent, no control claimed.
+$gatewayPingMs=$null; $modemHttpStatus=$null
+if ($gateway) {
+  try { $ping=Test-Connection -ComputerName $gateway -Count 2 -ErrorAction Stop
+        $gatewayPingMs=[int](($ping | Measure-Object ResponseTime -Average).Average) } catch {}
+  try { $resp=Invoke-WebRequest -Uri "http://$gateway/" -TimeoutSec 4 -UseBasicParsing -ErrorAction Stop
+        $modemHttpStatus=[int]$resp.StatusCode } catch {
+        try { $modemHttpStatus=[int]$_.Exception.Response.StatusCode } catch {} }
+}
+Write-Host "  Gateway ping   : $(if($null -ne $gatewayPingMs){"$gatewayPingMs ms"}else{'no reply'})"
+Write-Host "  Modem page     : $(if($modemHttpStatus){"reachable (HTTP $modemHttpStatus), no login attempted"}else{'not reachable from this PC'})"
 $payload=@{
-  format="hisn-assistant"; version=1; scannedAt=$nowIso
+  format="hisn-assistant"; version=2; scannedAt=$nowIso
+  diagnostics=@{ gatewayPingMs=$gatewayPingMs; modemHttpStatus=$modemHttpStatus; dnsServers=$dns; controlClaim="read-only" }
   ssid=$ssid; signal=$signal; radio=$radio; gatewayIp=$gateway; myIp=$myIp
   modemBrand=$modemBrand; modemModel=$modemModel
   devices=@($devices | ForEach-Object { @{ ip=$_.ip; mac=$_.mac; name=$_.name; role=$_.role } })
@@ -189,7 +223,7 @@ Write-Host ""
 Write-Host "  [Step 4 of 4] Opening your report and the Hisn platform..."
 $openedReport=Open-Page $report "your Arabic report"
 Start-Sleep -Milliseconds 800
-$platformUrl="https://halshuhib.github.io/netguard-pro/?v=162"
+$platformUrl="https://halshuhib.github.io/netguard-pro/?v=202"
 try {
   $scanBytes=[Text.Encoding]::UTF8.GetBytes(($payload | ConvertTo-Json -Depth 6 -Compress))
   $ms=New-Object IO.MemoryStream

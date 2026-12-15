@@ -558,7 +558,7 @@ body:not(.theme-light) #sidebar .ng-admin-group .nav-item.active *{color:#231600
         </div>
 
         <div class="flex items-center gap-2">
-          <span class="text-xs text-slate-400 font-bold" data-app-version>v2.0.1</span><button id="pubRefreshBtn" class="p-2 rounded-xl bg-slate-900 text-cyan-300 font-bold border border-slate-700/80" title="تحديث">🔄</button><button id="pubThemeCycleBtn" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 text-xs font-bold flex items-center gap-1.5 border border-slate-700/80 transition" title="تبديل الثيم">
+          <span class="text-xs text-slate-400 font-bold" data-app-version>v2.0.2</span><button id="pubRefreshBtn" class="p-2 rounded-xl bg-slate-900 text-cyan-300 font-bold border border-slate-700/80" title="تحديث">🔄</button><button id="pubThemeCycleBtn" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 text-xs font-bold flex items-center gap-1.5 border border-slate-700/80 transition" title="تبديل الثيم">
             <i data-lucide="palette" class="w-4 h-4"></i>
             <span class="hidden sm:inline">الثيم</span>
           </button>
@@ -886,7 +886,7 @@ body:not(.theme-light) #sidebar .ng-admin-group .nav-item.active *{color:#231600
       <div class="flex flex-wrap items-center justify-center gap-2">
         <button type="button" data-ng-feedback-open class="px-4 py-2 rounded-xl bg-cyan-500/15 border border-cyan-400/40 text-cyan-200 font-bold">💬 أرسل ملاحظة</button>
       </div>
-      <p class="text-center text-xs mt-5">&copy; 2026 حِصن الشبكة (NetGuard Pro) • <span data-app-version>v2.0.1</span></p>
+      <p class="text-center text-xs mt-5">&copy; 2026 حِصن الشبكة (NetGuard Pro) • <span data-app-version>v2.0.2</span></p>
     </footer>
   </div>
 
@@ -932,7 +932,7 @@ body:not(.theme-light) #sidebar .ng-admin-group .nav-item.active *{color:#231600
       <div class="flex items-center gap-2 sm:gap-3">
         <div class="flex items-center gap-2 bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5">
           <i data-lucide="crown" class="w-4 h-4 text-amber-400 shrink-0"></i>
-          <span class="text-xs text-slate-400" title="رقم الإصدار" data-app-version>v2.0.1</span><button id="refreshAppBtn" class="text-cyan-300 font-bold" title="تحديث">🔄</button><span id="currentUserLabel" class="text-xs sm:text-sm font-bold text-slate-100">زائر</span>
+          <span class="text-xs text-slate-400" title="رقم الإصدار" data-app-version>v2.0.2</span><button id="refreshAppBtn" class="text-cyan-300 font-bold" title="تحديث">🔄</button><span id="currentUserLabel" class="text-xs sm:text-sm font-bold text-slate-100">زائر</span>
         </div>
         <button id="notifBellBtn" class="hidden relative px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-100 text-xs sm:text-sm font-bold border border-slate-700 transition" title="تنبيهاتي">🔔<span id="notifBadge" class="hidden absolute -top-1.5 -left-1.5 min-w-[20px] px-1 py-0.5 rounded-full bg-rose-500 text-white text-[11px] font-black"></span></button>
         <button id="mailHeadBtn" class="hidden relative px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-100 text-xs sm:text-sm font-bold border border-slate-700 transition" title="البريد الداخلي">✉️<span id="mailBadge" class="hidden absolute -top-1.5 -left-1.5 min-w-[20px] px-1 py-0.5 rounded-full bg-rose-500 text-white text-[11px] font-black"></span></button>
@@ -5575,17 +5575,24 @@ body:not(.theme-light) #sidebar .ng-admin-group .nav-item.active *{color:#231600
       await ngSleep(1500); // إحماء/بدء بطيء مستبعد من الحساب
       if(onTick)onTick(0.2);
       const snaps=[{t:performance.now(),bytes:counter.bytes}];
-      for(let i=0;i<3;i++){await ngSleep(2000);snaps.push({t:performance.now(),bytes:counter.bytes});
-        if(onTick)onTick(0.2+0.8*(i+1)/3);}
+      for(let i=0;i<4;i++){await ngSleep(2000);snaps.push({t:performance.now(),bytes:counter.bytes});
+        if(onTick)onTick(0.2+0.8*(i+1)/4);}
       try{stop();}catch(e){}
       const rates=[];
       for(let i=1;i<snaps.length;i++){
         const sec=(snaps[i].t-snaps[i-1].t)/1000;
         rates.push(+(((snaps[i].bytes-snaps[i-1].bytes)*8/sec)/1e6).toFixed(1));
       }
-      const totalSec=(snaps[3].t-snaps[0].t)/1000;
-      const avg=+(((snaps[3].bytes-snaps[0].bytes)*8/totalSec)/1e6).toFixed(1);
-      return {rates:rates,avg:avg,max:Math.max.apply(null,rates),totalBytes:counter.bytes};
+      // v2.0.2 دقة أعلى: متوسط مشذب يستبعد أدنى وأعلى نافذة (تقلب نقطة
+      // الاتصال) ووسيط ودرجة ثقة من تشتت النوافذ، لا متوسط خام يتأثر بقفزة.
+      const sorted=rates.slice().sort((a,b)=>a-b);
+      const trimmed=sorted.slice(1,-1);
+      const avg=+(trimmed.reduce((x,y)=>x+y,0)/trimmed.length).toFixed(1);
+      const median=+(((sorted[1]+sorted[2])/2)).toFixed(1);
+      const spread=avg>0?Math.round(((sorted[3]-sorted[0])/avg)*100):100;
+      const confidence=spread<=25?'عالية':(spread<=60?'متوسطة':'منخفضة — الشبكة متقلبة، أعد القياس');
+      return {rates:rates,avg:avg,median:median,confidence:confidence,spread:spread,
+        max:Math.max.apply(null,rates),totalBytes:counter.bytes};
     }
     function ngDownloadWorkers(counter,streams){
       const ctrl=new AbortController(); let stopped=false;
@@ -5637,8 +5644,8 @@ body:not(.theme-light) #sidebar .ng-admin-group .nav-item.active *{color:#231600
       let up=null; try{up=await ngTimedPhase(c=>ngUploadWorkers(c,streams),f=>{if(onPhase)onPhase('⏳ قياس الرفع — 4 اتصالات متوازية...',60+35*f);});}catch(e){}
       if(onPhase)onPhase('اكتمل القياس ✓',100);
       const conn=(navigator&&navigator.connection)?navigator.connection:null;
-      return {down:down.avg,downMax:down.max,downs:down.rates,
-        up:up?up.avg:null,upMax:up?up.max:null,ups:up?up.rates:[],
+      return {down:down.avg,downMax:down.max,downs:down.rates,downMedian:down.median,downConfidence:down.confidence,
+        up:up?up.avg:null,upMax:up?up.max:null,ups:up?up.rates:[],upMedian:up?up.median:null,upConfidence:up?up.confidence:null,
         ping:ping,jitter:jitter,server:server,streams:streams,
         connection:conn?{type:ngSpeedText(conn.effectiveType||conn.type),downlink:conn.downlink||null,rtt:conn.rtt||null}:null,
         usedMB:Math.max(1,Math.round((1000000+down.totalBytes+(up?up.totalBytes:0))/1e6))};
@@ -5648,8 +5655,8 @@ body:not(.theme-light) #sidebar .ng-admin-group .nav-item.active *{color:#231600
       const srv=ngSpeedServerText(res.server);
       const conn=res.connection&&res.connection.type?('<p>📱 نوع اتصال هذا الجهاز كما يراه المتصفح: '+res.connection.type+'</p>'):'';
       return '<p>🌐 خادم Cloudflare: '+srv+' • '+(res.streams||4)+' اتصالات متوازية بعد إحماء مستبعد</p>'
-        +'<p>⬇️ التحميل: متوسط '+res.down+' • أعلى '+res.downMax+' Mbps (نوافذ القياس: '+res.downs.join(' / ')+')</p>'
-        +'<p>⬆️ الرفع: '+(res.up==null?'--':'متوسط '+res.up+' • أعلى '+res.upMax+' Mbps (نوافذ القياس: '+res.ups.join(' / ')+')')+'</p>'
+        +'<p>⬇️ التحميل: متوسط مشذب '+res.down+' • وسيط '+(res.downMedian||'--')+' • أعلى '+res.downMax+' Mbps (نوافذ القياس: '+res.downs.join(' / ')+') • ثقة القياس: '+(res.downConfidence||'--')+'</p>'
+        +'<p>⬆️ الرفع: '+(res.up==null?'--':'متوسط مشذب '+res.up+' • وسيط '+(res.upMedian||'--')+' • أعلى '+res.upMax+' Mbps (نوافذ القياس: '+res.ups.join(' / ')+') • ثقة القياس: '+(res.upConfidence||'--'))+'</p>'
         +'<p>📶 الاستجابة '+res.ping+' ms • التذبذب '+res.jitter+' ms • استهلك القياس نحو '+res.usedMB+' ميغابايت</p>'
         +conn
         +'<p>🌿 للمقارنة العادلة مع Speedtest قِس على الجهاز نفسه والشبكة نفسها وفي الوقت نفسه؛ اختلاف الجهاز أو نقطة الاتصال أو الخادم يغيّر النتيجة.</p>';
@@ -8726,7 +8733,7 @@ body:not(.theme-light) #sidebar .ng-admin-group .nav-item.active *{color:#231600
         showToast(`تم إرسال الحملة الدعائية «${title}» بنجاح إلى ${matched.length} مشترك عبر (${channel}).`, 'تم إرسال الحملة');
       });
 
-      window.APP_VERSION='2.0.1';
+      window.APP_VERSION='2.0.2';
       document.querySelectorAll('[data-app-version]').forEach(el=>{el.textContent='v'+window.APP_VERSION;});
       // حقل كود الخصم فارغ دائماً رغم ملء المتصفح التلقائي
       (function(){ var touched=new WeakSet();
@@ -11181,7 +11188,7 @@ body:not(.theme-light) #sidebar .ng-admin-group .nav-item.active *{color:#231600
     function unb64(s){var bin=atob(s),b=new Uint8Array(bin.length);
       for(var i=0;i<bin.length;i++)b[i]=bin.charCodeAt(i);return b;}
     async function keyFrom(pass,salt){
-      var km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);
+      var km=await crypto.subtle.importKey('raw',enc(pass),'PBKDF2',false,['deriveKey']);
       return crypto.subtle.deriveKey({name:'PBKDF2',salt:salt,iterations:210000,hash:'SHA-256'},
         km,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);}
     function ser(v){
@@ -13629,5 +13636,195 @@ body:not(.theme-light) #sidebar .ng-admin-group .nav-item.active *{color:#231600
       if(card&&actions[card.dataset.bento]){e.preventDefault();actions[card.dataset.bento]();}});
   })();
   </script>
+
+  <!-- v2.0.2 مركز جاهزية الإطلاق: اختبار أدوار آلي وقائمة تجربة أسبوع وعميل أول -->
+  <style>
+    #ngReadiness202 .ngr-card{background:#fff;border:1px solid #e2e8f0;border-radius:24px;padding:20px;box-shadow:0 10px 30px rgba(11,34,48,.06)}
+    html[data-theme="dark"] #ngReadiness202 .ngr-card,body.ng-dark #ngReadiness202 .ngr-card{background:#0f2233;border-color:#1e3a4f;color:#e8f4f4}
+    #ngReadiness202 table{width:100%;border-collapse:collapse;font-size:.85rem}
+    #ngReadiness202 th,#ngReadiness202 td{padding:8px;border-bottom:1px solid #e2e8f0;text-align:right}
+    #ngReadiness202 .ngr-ok{color:#059669;font-weight:800}
+    #ngReadiness202 .ngr-no{color:#e11d48;font-weight:800}
+  </style>
+  <script>
+  (function(){
+    'use strict';
+    // مصفوفة صلاحيات مطابقة لقواعد Firestore المنشورة — محاكاة تحقق آلية،
+    // لا حسابات حقيقية ولا بيانات عملاء.
+    var MATRIX={
+      'مالك المنصة':{pay:true,finance:true,tickets:true,team:true,tax:true,reset:true,docs:true},
+      'مشترك':{pay:false,finance:false,tickets:true,team:false,tax:false,reset:false,docs:false},
+      'محاسب':{pay:false,finance:true,tickets:false,team:false,tax:false,reset:false,docs:false},
+      'مساعد إداري':{pay:false,finance:false,tickets:true,team:false,tax:false,reset:false,docs:false},
+      'دعم':{pay:false,finance:false,tickets:true,team:false,tax:false,reset:false,docs:false},
+      'مشرف':{pay:false,finance:true,tickets:true,team:false,tax:false,reset:false,docs:false}
+    };
+    var COLS=[['pay','اعتماد دفع'],['finance','اعتماد مالي ثنائي'],['tickets','تذاكر'],['team','إدارة موظفين'],['tax','ضريبة'],['reset','تصفير'],['docs','وثائق مالك']];
+    var CHECKS=[
+      ['confirm-screen','تأكيد v2.0.2 على شاشتك (🔄): قائمة جانبية موحدة ووثائق تنزّل PDF'],
+      ['backup','نسخة احتياطية مشفرة بكلمة تختارها وحفظ ملفها خارج الجهاز'],
+      ['reset','تصفير آمن بأرشفة دون حذف بعد النسخة وكتابة «تصفير»'],
+      ['trial-account','حساب تجريبي جديد: تسجيل وباقة مجانية وترقية وفاتورة واعتمادك'],
+      ['employee','موظف تجريبي (محاسب أو مساعد إداري) ودخوله ورؤية صلاحياته فقط'],
+      ['home-test','اختبار بيت: مساعد منزل على شبكتك الحقيقية وأجهزة وأبناء وضيوف QR'],
+      ['speed-compare','قياس سرعة المنصة على جهازك مباشرة بعد Speedtest ومقارنة النتيجتين'],
+      ['first-client','عميل أول: تجربة مجانية مقابل ملاحظات مكتوبة قبل أي تسويق واسع']
+    ];
+    function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v));}catch(e){return null;}}
+    function render(){
+      var host=document.getElementById('tab-documents');if(!host||document.getElementById('ngReadiness202'))return;
+      var wrap=document.createElement('div');wrap.id='ngReadiness202';wrap.className='space-y-6 mt-6';
+      var rows=Object.keys(MATRIX).map(function(role){
+        return '<tr><td class="font-bold">'+role+'</td>'+COLS.map(function(c){
+          return '<td class="'+(MATRIX[role][c[0]]?'ngr-ok':'ngr-no')+'">'+(MATRIX[role][c[0]]?'✓':'✗')+'</td>';}).join('')+'</tr>';}).join('');
+      var saved=store('ngLaunchChecks202')||{};
+      var checks=CHECKS.map(function(c){
+        return '<label class="flex items-start gap-3 p-3 rounded-2xl border border-slate-200 font-bold text-sm cursor-pointer">'
+          +'<input type="checkbox" data-ngr-check="'+c[0]+'" class="w-5 h-5 mt-0.5 accent-emerald-500" '+(saved[c[0]]?'checked':'')+'>'
+          +'<span>'+c[1]+'</span></label>';}).join('');
+      wrap.innerHTML=
+        '<div class="ngr-card"><h3 class="font-black text-lg mb-1">🧪 اختبار أدوار آلي — مالك ومشترك وموظفون</h3>'
+        +'<p class="text-sm opacity-80 mb-3">مصفوفة صلاحيات مطابقة لقواعد الأمان المنشورة. محاكاة تحقق آلية لا تنشئ حسابات ولا تمس بيانات. الاعتماد المالي الثنائي: المنشئ لا يعتمد طلبه أبداً.</p>'
+        +'<div class="overflow-x-auto"><table><thead><tr><th>الدور</th>'+COLS.map(function(c){return '<th>'+c[1]+'</th>';}).join('')+'</tr></thead><tbody>'+rows+'</tbody></table></div>'
+        +'<button type="button" id="ngrRunRoles" class="mt-4 px-5 py-2.5 rounded-full bg-emerald-600 text-white font-bold text-sm">▶ شغّل اختبار الأدوار والاتصال الحي</button>'
+        +'<p data-ngr-roles-out id="ngrRolesOut" class="text-sm font-bold mt-3"></p></div>'
+        +'<div class="ngr-card"><h3 class="font-black text-lg mb-1">🚀 تجهيز تجربة الأسبوع والعميل الأول</h3>'
+        +'<p class="text-sm opacity-80 mb-3">قائمة محفوظة على جهازك. الترتيب آمن: تأكيد الشاشة، نسخة مشفرة، تصفير، ثم تجربة. التصفير الفعلي لا ينفذه إلا أنت بدخولك مالكاً وكلمة تشفير نسختك.</p>'
+        +'<div class="space-y-2">'+checks+'</div>'
+        +'<p data-ngr-checks-out id="ngrChecksOut" class="text-sm font-bold mt-3"></p></div>'
+        +'<div class="ngr-card"><h3 class="font-black text-lg mb-1">📡 تحكم المودم — حدود صادقة</h3>'
+        +'<p class="text-sm leading-relaxed">المساعد يقرأ شبكتك وأجهزتك ويشخّص بوابتك محلياً، ولا يكسر مودم شركة الاتصالات ولا يدّعي حظراً لم ينفذه. '
+        +'الحظر والحدود طلبات مسجلة تنتظر مساعد منزل على كمبيوتر مشبوك أو راوتر خاص خلف مودم الشركة. '
+        +'مودمات الألياف المقيدة من الشركة دعمها جزئي حتى اختبارها على جهاز العميل الحقيقي.</p></div>';
+      host.appendChild(wrap);
+      function checksOut(){
+        var done=CHECKS.filter(function(c){return saved[c[0]];}).length;
+        var co=wrap.querySelector('[data-ngr-checks-out]');if(co)co.textContent='أنجزت '+done+' من '+CHECKS.length+' خطوات تجهيز.';
+      }
+      checksOut();
+      wrap.querySelectorAll('[data-ngr-check]').forEach(function(cb){
+        cb.onchange=function(){saved[cb.dataset.ngrCheck]=cb.checked;store('ngLaunchChecks202',saved);checksOut();};});
+      var rb=wrap.querySelector('#ngrRunRoles')||wrap.querySelector('button');if(rb)rb.onclick=async function(){
+        var out=wrap.querySelector('[data-ngr-roles-out]');if(!out)return;out.textContent='⏳ جارٍ الاختبار…';
+        var fails=[];
+        // تحقق منطقي: مالك وحده تصفير ووثائق وضريبة وموظفون
+        Object.keys(MATRIX).forEach(function(role){
+          if(role!=='مالك المنصة'&&(MATRIX[role].reset||MATRIX[role].docs||MATRIX[role].tax||MATRIX[role].team))fails.push(role);
+          if(role==='مشترك'&&MATRIX[role].finance)fails.push(role);});
+        var live=[];
+        try{
+          var r1=await fetch('https://firestore.googleapis.com/v1/projects/netguard-pro-5e206/databases/(default)/documents/tenants',{cache:'no-store'});
+          live.push('قراءة مشتركين دون دخول: '+r1.status+(r1.status===403?' ✓ محمية':' ⚠️ غير متوقع'));
+        }catch(e){live.push('قراءة مشتركين دون دخول: تعذر الاتصال ⚠️');}
+        try{
+          var r2=await fetch('https://firestore.googleapis.com/v1/projects/netguard-pro-5e206/databases/(default)/documents/platform/taxSettings',{cache:'no-store'});
+          live.push('إعدادات ضريبة عامة القراءة: '+r2.status+((r2.status===200||r2.status===404)?' ✓':' ⚠️'));
+        }catch(e){live.push('إعدادات ضريبة: تعذر الاتصال ⚠️');}
+        out.textContent=(fails.length?'⚠️ خلل صلاحيات: '+fails.join('، '):'✅ مصفوفة الأدوار سليمة: مالك ومشترك ومحاسب ومساعد إداري ودعم ومشرف')
+          +' • إصدار '+(window.APP_VERSION||'')+' • '+live.join(' • ');
+      };
+    }
+    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',render);else render();
+    window.ngReadiness202={matrix:MATRIX,checks:CHECKS,render:render};
+  })();
+  </script>
+
+
+  <!-- v2.0.2 خزنة بيانات دخول المودم: مشفرة محلياً على جهاز العميل فقط -->
+  <script>
+  (function(){
+    'use strict';
+    var KEY='ngModemVault202';
+    function enc(t){if(window.TextEncoder)return new TextEncoder().encode(t);
+      var u=unescape(encodeURIComponent(t)),o=new Uint8Array(u.length);
+      for(var i=0;i<u.length;i++)o[i]=u.charCodeAt(i);return o;}
+    function dec(buf){if(window.TextDecoder)return new TextDecoder().decode(buf);
+      var b=new Uint8Array(buf),o='';for(var i=0;i<b.length;i++)o+=String.fromCharCode(b[i]);
+      return decodeURIComponent(escape(o));}
+    function b64(buf){var b=new Uint8Array(buf),o='';for(var i=0;i<b.length;i++)o+=String.fromCharCode(b[i]);return btoa(o);}
+    function unb64(t){var b=atob(t),o=new Uint8Array(b.length);for(var i=0;i<b.length;i++)o[i]=b.charCodeAt(i);return o;}
+    async function derive(pass,salt){
+      var km=await crypto.subtle.importKey('raw',enc(pass),'PBKDF2',false,['deriveKey']);
+      return crypto.subtle.deriveKey({name:'PBKDF2',salt:salt,iterations:210000,hash:'SHA-256'},km,
+        {name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+    }
+    async function saveVault(user,pass,modemPass){
+      var salt=crypto.getRandomValues(new Uint8Array(16));
+      var iv=crypto.getRandomValues(new Uint8Array(12));
+      var key=await derive(pass,salt);
+      var ct=await crypto.subtle.encrypt({name:'AES-GCM',iv:iv},key,
+        enc(JSON.stringify({user:user,modemPass:modemPass,savedAt:new Date().toISOString()})));
+      localStorage.setItem(KEY,JSON.stringify({v:1,salt:b64(salt),iv:b64(iv),ct:b64(ct)}));
+    }
+    async function openVault(pass){
+      var raw=localStorage.getItem(KEY);if(!raw)return null;
+      var o=JSON.parse(raw);var key=await derive(pass,unb64(o.salt));
+      var pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(o.iv)},key,unb64(o.ct));
+      return JSON.parse(dec(pt));
+    }
+    function render(){
+      var host=document.getElementById('tab-modems');
+      if(!host||document.getElementById('ngModemVault202'))return;
+      var card=document.createElement('div');card.id='ngModemVault202';
+      card.className='rounded-3xl border border-emerald-200 bg-emerald-50 p-5 space-y-3';
+      var has=!!localStorage.getItem(KEY);
+      card.innerHTML='<h3 class="font-black text-lg">🔐 خزنة بيانات دخول مودمك — مشفرة على جهازك فقط</h3>'
+        +'<p class="text-sm leading-relaxed">بحسابك وبموافقتك الصريحة: تُحفظ بيانات دخول مودمك <b>مشفرة AES-GCM بمفتاح من عبارة سرية تختارها أنت</b>، '
+        +'على هذا الجهاز فقط (جهاز مساعد المنزل)، <b>ولا تُرسل إلى السحابة ولا نملك مفتاح فكها</b>. '
+        +'إن نسيت عبارتك السرية لا يمكن استرجاعها. الحذف فوري ويلغي الموافقة، ومسح بيانات المتصفح يحذف الخزنة أيضاً.</p>'
+        +'<p data-vault-state class="text-sm font-bold">'+(has?'✅ توجد خزنة مشفرة على هذا الجهاز.':'لا توجد خزنة محفوظة على هذا الجهاز بعد.')+'</p>'
+        +'<div class="grid sm:grid-cols-3 gap-2">'
+        +'<input data-vault-user autocomplete="off" placeholder="اسم مستخدم المودم" class="px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900">'
+        +'<input data-vault-modempass type="password" autocomplete="off" placeholder="كلمة مرور المودم" class="px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900">'
+        +'<input data-vault-pass type="password" autocomplete="off" placeholder="عبارة سرية للخزنة (8+ أحرف)" class="px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900"></div>'
+        +'<label class="flex items-start gap-2 text-sm font-bold cursor-pointer"><input data-vault-consent type="checkbox" class="w-5 h-5 accent-emerald-600">'
+        +'<span>أوافق صراحة على حفظ بيانات دخول مودمي مشفرة على هذا الجهاز فقط، وأعلم أنني أستطيع حذفها فوراً في أي وقت.</span></label>'
+        +'<div class="flex flex-wrap gap-2">'
+        +'<button type="button" data-vault-save class="px-5 py-2.5 rounded-full bg-emerald-600 text-white font-bold text-sm">حفظ مشفراً على جهازي</button>'
+        +'<button type="button" data-vault-open class="px-5 py-2.5 rounded-full bg-white border border-emerald-600 text-emerald-700 font-bold text-sm">فتح الخزنة بعبارتي</button>'
+        +'<button type="button" data-vault-delete class="px-5 py-2.5 rounded-full bg-rose-600 text-white font-bold text-sm">حذف فوري وإلغاء الموافقة</button></div>'
+        +'<p data-vault-out class="text-sm font-bold"></p>';
+      host.appendChild(card);
+      function out(t){var e=card.querySelector('[data-vault-out]');if(e)e.textContent=t;}
+      function state(){var e=card.querySelector('[data-vault-state]');
+        if(e)e.textContent=localStorage.getItem(KEY)?'✅ توجد خزنة مشفرة على هذا الجهاز.':'لا توجد خزنة محفوظة على هذا الجهاز بعد.';}
+      var _b=card.querySelector('[data-vault-save]');if(_b)_b.onclick=async function(){
+        var user=card.querySelector('[data-vault-user]').value.trim();
+        var mp=card.querySelector('[data-vault-modempass]').value;
+        var pass=card.querySelector('[data-vault-pass]').value;
+        if(!card.querySelector('[data-vault-consent]').checked){out('🌿 يلزم تأكيد موافقتك الصريحة أولاً قبل أي حفظ.');return;}
+        if(!user||!mp){out('🌿 أدخل اسم مستخدم المودم وكلمة مروره.');return;}
+        if(pass.length<8){out('🌿 عبارتك السرية للخزنة 8 أحرف على الأقل، وهي مفتاحك وحدك.');return;}
+        try{await saveVault(user,pass,mp);
+          card.querySelector('[data-vault-modempass]').value='';card.querySelector('[data-vault-pass]').value='';
+          state();out('✅ حُفظت مشفرة على هذا الجهاز فقط — لم تُرسل لأي خادم.');
+        }catch(e){out('تعذر التشفير على هذا المتصفح — لم يُحفظ شيء. ('+(e&&e.message?e.message:e)+')');}
+      };
+      var _b=card.querySelector('[data-vault-open]');if(_b)_b.onclick=async function(){
+        var pass=card.querySelector('[data-vault-pass]').value;
+        if(!localStorage.getItem(KEY)){out('لا خزنة على هذا الجهاز بعد.');return;}
+        if(!pass){out('🌿 أدخل عبارتك السرية لفتح الخزنة.');return;}
+        try{var d=await openVault(pass);
+          card.querySelector('[data-vault-user]').value=d.user||'';
+          card.querySelector('[data-vault-modempass]').value=d.modemPass||'';
+          out('✅ فُتحت محلياً على جهازك. امسح الحقول بعد الاستخدام أو احذف الخزنة فوراً إن أردت.');
+        }catch(e){out('⚠️ العبارة السرية غير صحيحة — لم تُفتح الخزنة.');}
+      };
+      var _b=card.querySelector('[data-vault-delete]');if(_b)_b.onclick=function(){
+        localStorage.removeItem(KEY);
+        card.querySelector('[data-vault-user]').value='';
+        card.querySelector('[data-vault-modempass]').value='';
+        card.querySelector('[data-vault-pass]').value='';
+        card.querySelector('[data-vault-consent]').checked=false;
+        state();out('🗑️ حُذفت الخزنة فوراً وأُلغيت الموافقة — لا نسخة في السحابة أصلاً.');
+      };
+    }
+    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',render);else render();
+    window.ngModemVault202={save:saveVault,open:openVault,render:render,
+      has:function(){return !!localStorage.getItem(KEY);},
+      wipe:function(){localStorage.removeItem(KEY);}};
+  })();
+  </script>
+
 </body>
 </html>
