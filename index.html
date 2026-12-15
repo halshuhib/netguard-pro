@@ -2398,7 +2398,7 @@
               </div>
               <div class="flex items-center gap-2 pt-5">
                 <input id="newPromoHidden" type="checkbox" class="w-4 h-4 accent-amber-500" />
-                <label for="newPromoHidden" class="text-xs text-slate-200 font-bold">🙈 كود مخفي: لا يظهر بقائمة الحقل، يعمل بالكتابة اليدوية فقط</label>
+                <label for="newPromoHidden" class="text-xs text-slate-200 font-bold">🙈 كود مخفي: لا يظهر بالقائمة المنسدلة، يعمل بالكتابة اليدوية فقط</label>
               </div>
               <div class="flex items-end">
                 <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs">إضافة كود المشهور</button>
@@ -2887,11 +2887,11 @@
       <div class="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 space-y-2 text-sm">
         <p class="font-bold text-amber-300">🎟️ عندك كود خصم؟ طبّقه هنا قبل التحويل</p>
         <div class="flex flex-wrap gap-2">
-          <input id="checkoutCouponInput" data-ng-coupon="1" list="checkoutCouponList" type="text" value="" autocomplete="off" readonly autocapitalize="characters" spellcheck="false" placeholder="بلا خصم — اختر كوداً أو اكتبه" class="flex-1 min-w-[140px] px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs font-mono uppercase" />
-          <datalist id="checkoutCouponList"></datalist>
+          <select id="checkoutCouponSelect" onchange="var i=document.getElementById('checkoutCouponInput');if(i)i.value=this.value;" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-amber-500/40 text-white text-xs font-bold"><option value="">بلا خصم</option></select>
+          <input id="checkoutCouponInput" data-ng-coupon="1" type="text" value="" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="كود الخصم" class="flex-1 min-w-[140px] px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs font-mono uppercase" />
           <button type="button" id="checkoutCouponApplyBtn" class="px-4 py-2 rounded-xl bg-amber-500 text-slate-950 font-bold text-xs">تطبيق</button>
         </div>
-        <p id="checkoutCouponNote" class="text-xs text-slate-400">الافتراضي بلا خصم. اضغط الحقل لاختيار كود نشط أو اكتب كودك الخاص، وسيُعاد حساب إجمالي الفاتورة فوراً قبل أن تحوّل.</p>
+        <p id="checkoutCouponNote" class="text-xs text-slate-400">الافتراضي بلا خصم. اختر كوداً من القائمة فينزل في منطقة كود الخصم، أو اكتب كودك الخاص، ثم اضغط «تطبيق» فيُعاد حساب إجمالي الفاتورة قبل أن تحوّل.</p>
       </div>
       <div class="p-4 rounded-xl bg-cyan-500/10 border border-cyan-500/30 space-y-2 text-sm">
         <p class="font-bold text-cyan-300">حوّل المبلغ إلى حساب مزود الخدمة:</p>
@@ -4961,21 +4961,31 @@
       return true;
     }
     window.ngResumePendingPlan=ngResumePendingPlan;
-    // v1.7.6: حقل كود واحد قابل للكتابة والاختيار من قائمة الأكواد الظاهرة النشطة
-    // الافتراضي فارغ/بلا خصم، اختيار من القائمة يعبئ الكود ويطبقه، وكتابة يدوية تقبل المخفي
+    // v1.7.7 بتصميم حسين: قائمة منسدلة أكواد ظاهرة نشطة افتراضيها «بلا خصم»،
+    // اختيارها ينزّل الكود في منطقة كود الخصم دون تطبيق، أو يُكتب الكود كتابة
+    // (ويقبل المخفي)، ثم زر «تطبيق» واحد يطبق ويعيد حساب السعر.
     function ngCouponSelectHtml(k,ctx){
       if(k==='free') return '';
       const codes=(state.promoCodes||[]).filter(c=>!c.hidden&&promoCurrentlyValid(c)&&promoAppliesToTier(c,k));
       const esc=v=>String(v).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-      const listId='couponList-'+(ctx||'card')+'-'+k;
-      const opts=codes.map(c=>`<option value="${esc(c.code)}" label="خصم ${Number(c.discountPct)||0}%"></option>`).join('');
-      const applied=(state.appliedPromoCode&&codes.concat(state.promoCodes||[]).some(c=>c.code===state.appliedPromoCode))?state.appliedPromoCode:'';
-      return `<div class="mt-3 space-y-2"><label class="block text-xs font-bold text-amber-300">🎟️ كود الخصم
-        <input data-card-coupon-input="${k}" list="${listId}" type="text" value="${esc(applied)}" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="بلا خصم — اختر كوداً أو اكتبه" onchange="ngCardCouponChanged('${k}',this)" onkeydown="if(event.key==='Enter'){event.preventDefault();ngCardCouponChanged('${k}',this);}" class="mt-1 w-full px-3 py-2 rounded-xl bg-slate-900 border border-amber-500/40 text-white text-xs font-mono uppercase" />
-        <datalist id="${listId}">${opts}</datalist>
+      const applied=state.appliedPromoCode||'';
+      const opts='<option value="">بلا خصم</option>'+codes.map(c=>`<option value="${esc(c.code)}" ${c.code===applied?'selected':''}>${esc(c.code)} — خصم ${Number(c.discountPct)||0}%</option>`).join('');
+      return `<div class="mt-3 space-y-2">
+      <label class="block text-xs font-bold text-amber-300">🎟️ كود الخصم
+        <select data-card-coupon-select="${k}" onchange="ngCouponPick('${k}','${ctx||'card'}',this)" class="mt-1 w-full px-3 py-2 rounded-xl bg-slate-900 border border-amber-500/40 text-white text-xs font-bold">${opts}</select>
       </label>
-      <p class="text-[11px] text-slate-500">${codes.length?'اضغط الحقل لاختيار كود نشط، أو اكتب كودك الخاص إن وصلك 🌿':'لا أكواد ظاهرة لهذه الباقة حالياً، وإن وصلك كود خاص اكتبه هنا 🌿'} الافتراضي بلا خصم.</p></div>`;
+      <div class="flex gap-2">
+        <input id="couponInput-${ctx||'card'}-${k}" data-card-coupon-input="${k}" type="text" value="${esc(applied)}" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="كود الخصم" onkeydown="if(event.key==='Enter'){event.preventDefault();ngCardCouponChanged('${k}',this);}" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-slate-900 border border-amber-500/40 text-white text-xs font-mono uppercase" />
+        <button type="button" onclick="ngCardCouponChanged('${k}',document.getElementById('couponInput-${ctx||'card'}-${k}'))" class="px-4 py-2 rounded-xl bg-amber-500 text-slate-950 font-bold text-xs">تطبيق</button>
+      </div>
+      <p class="text-[11px] text-slate-500">${codes.length?'اختر كوداً من القائمة فينزل في منطقة كود الخصم ثم اضغط «تطبيق»، أو اكتب كودك الخاص إن وصلك ثم اضغط «تطبيق» 🌿':'لا أكواد ظاهرة لهذه الباقة حالياً، وإن وصلك كود خاص اكتبه في منطقة كود الخصم ثم اضغط «تطبيق» 🌿'} الافتراضي بلا خصم.</p></div>`;
     }
+    // اختيار من القائمة يعبئ منطقة كود الخصم فقط — لا تطبيق حتى يضغط «تطبيق»
+    function ngCouponPick(k,ctx,sel){
+      const inp=document.getElementById('couponInput-'+ctx+'-'+k);
+      if(inp){ inp.value=sel?sel.value:''; }
+    }
+    window.ngCouponPick=ngCouponPick;
     async function ngCardCouponChanged(k,inp){
       const code=String(inp?inp.value:'').trim().toUpperCase().replace(/\s+/g,'');
       if(!code){
@@ -4983,6 +4993,7 @@
           saveState(); renderPricingCards(); renderPublicLanding();
           if(typeof renderPromoAndInvoices==='function')renderPromoAndInvoices();
           showToast('أُلغي كود الخصم، ورجع السعر بلا خصم 🌿','كود الخصم'); }
+        else showToast('بلا خصم 🌿 اختر كوداً من القائمة أو اكتبه ثم اضغط «تطبيق».','كود الخصم');
         return;
       }
       if(inp)inp.value=code;
@@ -7759,7 +7770,7 @@
         showToast(`تم إرسال الحملة الدعائية «${title}» بنجاح إلى ${matched.length} مشترك عبر (${channel}).`, 'تم إرسال الحملة');
       });
 
-      window.APP_VERSION='1.7.6';
+      window.APP_VERSION='1.7.7';
       document.querySelectorAll('[data-app-version]').forEach(el=>{el.textContent='v'+window.APP_VERSION;});
       // حقل كود الخصم فارغ دائماً رغم ملء المتصفح التلقائي
       (function(){ var touched=new WeakSet();
@@ -8752,10 +8763,13 @@
         var i=document.getElementById(id); if(i){i.value='';i.setAttribute('autocomplete','off');}});
     }
     function fillCheckoutCouponList(){
-      var dl=document.getElementById('checkoutCouponList'); if(!dl)return;
-      dl.innerHTML='';
+      var sel=document.getElementById('checkoutCouponSelect'); if(!sel)return;
+      var applied=(typeof state!=='undefined'&&state.appliedPromoCode)||'';
+      sel.innerHTML='';
+      var none=document.createElement('option');none.value='';none.textContent='بلا خصم';sel.appendChild(none);
       unionCoupons().filter(function(c){return valid(c)&&!c.hidden;}).forEach(function(c){
-        var o=document.createElement('option');o.value=c.code;o.label='خصم '+c.pct+'%';dl.appendChild(o);});
+        var o=document.createElement('option');o.value=c.code;o.textContent=c.code+' — خصم '+c.pct+'%';sel.appendChild(o);});
+      sel.value=[].some.call(sel.options,function(o){return o.value===applied;})?applied:'';
     }
     function openBrowse(){
       var m=document.getElementById('couponsModal');
@@ -8834,7 +8848,7 @@
       if(!coupons.length){list.textContent=couponsError?'تعذر جلب الأكواد: '+couponsError+' — انشر القواعد الجديدة أولاً.':'لا أكواد بعد. أضف أول كود من النموذج أعلاه 🌿';return;}
       coupons.forEach(function(c,idx){
         var row=el('div','p-3 rounded-xl bg-slate-900 border border-slate-700 space-y-1'+(c.archived?' opacity-60':''));
-        row.appendChild(el('b','text-slate-100 font-mono',c.code+' — خصم '+c.pct+'%'+(c.hidden?' — 🙈 مخفي (كتابة يدوية فقط)':' — 👁️ ظاهر بقائمة الحقل')+(c.archived?' — مؤرشف':valid(c)?' — ساري':' — غير ساري الآن: '+invalidReason(c))));
+        row.appendChild(el('b','text-slate-100 font-mono',c.code+' — خصم '+c.pct+'%'+(c.hidden?' — 🙈 مخفي (كتابة يدوية فقط)':' — 👁️ ظاهر بالقائمة المنسدلة')+(c.archived?' — مؤرشف':valid(c)?' — ساري':' — غير ساري الآن: '+invalidReason(c))));
         row.appendChild(el('p','text-xs text-slate-400 leading-6',
           (c.conditions||'دون شروط')+' • '+(TIER_AR[c.targetTier]||TIER_AR.all)+
           ' • '+(c.startsAt||'الآن')+' ← '+(c.expiresAt||'دون انتهاء')+
@@ -8853,25 +8867,25 @@
         var arch=el('button','px-3 py-1.5 rounded-lg font-bold text-xs '+(c.archived?'bg-emerald-500/20 text-emerald-300':'bg-amber-500/20 text-amber-300'),c.archived?'استعادة':'أرشفة');
         arch.type='button';arch.onclick=async function(){
           if(!await window.ngConfirmAction(c.archived?'⚠️ استعادة كود خصم':'⚠️ أرشفة كود خصم',
-            (c.archived?'ستُستعاد':'ستُؤرشف')+' كود الخصم «'+c.code+'» (خصم '+c.pct+'٪). '+(c.archived?'سيعود ظاهراً للزوار في قائمة الحقل وقابلاً للتطبيق إن كان سارياً.':'لن يظهر للزوار ولن يعمل عند التطبيق، وبياناته محفوظة وقابلة للاستعادة دون حذف.'),
+            (c.archived?'ستُستعاد':'ستُؤرشف')+' كود الخصم «'+c.code+'» (خصم '+c.pct+'٪). '+(c.archived?'سيعود ظاهراً للزوار في القائمة المنسدلة وقابلاً للتطبيق إن كان سارياً.':'لن يظهر للزوار ولن يعمل عند التطبيق، وبياناته محفوظة وقابلة للاستعادة دون حذف.'),
             c.archived?'نعم، استعد الكود':'نعم، أرشف الكود'))return;
           var next=coupons.map(function(x,i){return i===idx?Object.assign({},x,{archived:!x.archived}):x;});
           await saveCoupons(next,c.archived?'استُعيد الكود '+c.code+' 🌿':'أُرشف الكود '+c.code+' دون حذف 🌿');};
-        var vis=el('button','px-3 py-1.5 rounded-lg font-bold text-xs bg-slate-800 text-amber-200 border border-amber-500/40',c.hidden?'👁️ إظهاره بقائمة الحقل':'🙈 إخفاؤه عن قائمة الحقل');
+        var vis=el('button','px-3 py-1.5 rounded-lg font-bold text-xs bg-slate-800 text-amber-200 border border-amber-500/40',c.hidden?'👁️ إظهاره بالقائمة المنسدلة':'🙈 إخفاؤه عن القائمة المنسدلة');
         vis.type='button';vis.onclick=async function(){
           if(!await window.ngConfirmAction(c.hidden?'⚠️ إظهار كود خصم':'⚠️ إخفاء كود خصم',
-            (c.hidden?'سيظهر':'سيختفي')+' كود الخصم «'+c.code+'» '+(c.hidden?'في قائمة حقل كود الخصم للجميع.':'عن قائمة حقل كود الخصم، ويبقى يعمل عند كتابته يدوياً لمن تمنحه إياه أو تنشره في بنر إعلان.'),
+            (c.hidden?'سيظهر':'سيختفي')+' كود الخصم «'+c.code+'» '+(c.hidden?'في القائمة المنسدلة لأكواد الخصم للجميع.':'عن القائمة المنسدلة لأكواد الخصم، ويبقى يعمل عند كتابته يدوياً لمن تمنحه إياه أو تنشره في بنر إعلان.'),
             c.hidden?'نعم، أظهره':'نعم، أخفه'))return;
           var next=coupons.map(function(x,i){return i===idx?Object.assign({},x,{hidden:!x.hidden}):x;});
-          await saveCoupons(next,c.hidden?'صار الكود '+c.code+' ظاهراً بقائمة الحقل 👁️':'صار الكود '+c.code+' مخفياً، يعمل بالكتابة اليدوية فقط 🙈');};
+          await saveCoupons(next,c.hidden?'صار الكود '+c.code+' ظاهراً بالقائمة المنسدلة 👁️':'صار الكود '+c.code+' مخفياً، يعمل بالكتابة اليدوية فقط 🙈');};
         actions.appendChild(edit);actions.appendChild(vis);actions.appendChild(arch);row.appendChild(actions);list.appendChild(row);});
     }
     function ensureAdmin(){
       var host=document.getElementById('tab-promos')||document.getElementById('adminWorkspace');
       if(!host||document.getElementById('couponsAdminBox'))return;
       var box=el('div','glass-card rounded-2xl p-5 space-y-3 border border-amber-500/25');box.id='couponsAdminBox';
-      box.appendChild(el('h3','font-bold text-white','🎟️ أكواد خصم المنصة (ظاهرة بقائمة الحقل أو مخفية للكتابة اليدوية)'));
-      box.appendChild(el('p','text-xs text-slate-400 leading-6','أضف أو عدّل أو أرشف دون حذف. الكود الظاهر يظهر في قائمة حقل كود الخصم، والمخفي لا يظهر لأحد ويعمل فقط عند كتابته يدوياً لمن تمنحه إياه أو تنشره في بنر إعلان. الافتراضي للعميل دائماً بلا خصم حتى يختار أو يكتب كوداً.'));
+      box.appendChild(el('h3','font-bold text-white','🎟️ أكواد خصم المنصة (ظاهرة بالقائمة المنسدلة أو مخفية للكتابة اليدوية)'));
+      box.appendChild(el('p','text-xs text-slate-400 leading-6','أضف أو عدّل أو أرشف دون حذف. الكود الظاهر يظهر في القائمة المنسدلة لأكواد الخصم، والمخفي لا يظهر لأحد ويعمل فقط عند كتابته يدوياً لمن تمنحه إياه أو تنشره في بنر إعلان. الافتراضي للعميل دائماً بلا خصم حتى يختار أو يكتب كوداً.'));
       var grid=el('div','grid sm:grid-cols-2 lg:grid-cols-3 gap-3');
       grid.appendChild(field('الكود (إنجليزي)',inp('cpCode','text','مثال: WELCOME15')));
       var pct=inp('cpPct','number','15');pct.min='1';pct.max='90';
@@ -8886,7 +8900,7 @@
       grid.appendChild(field('ينتهي في',inp('cpExpires','date')));
       var hidWrap=el('label','flex items-center gap-2 text-xs text-slate-200 font-bold pt-6');
       var hid=inp('cpHidden','checkbox');hid.className='w-4 h-4 accent-amber-500';
-      hidWrap.appendChild(hid);hidWrap.appendChild(el('span',null,'🙈 كود مخفي: لا يظهر بقائمة الحقل، يعمل بالكتابة اليدوية فقط'));
+      hidWrap.appendChild(hid);hidWrap.appendChild(el('span',null,'🙈 كود مخفي: لا يظهر بالقائمة المنسدلة، يعمل بالكتابة اليدوية فقط'));
       grid.appendChild(hidWrap);
       box.appendChild(grid);
       var save=el('button','px-5 py-2.5 rounded-xl bg-amber-500 text-slate-950 font-bold text-sm','حفظ الكود');
@@ -8934,12 +8948,21 @@
     function wireCheckoutCoupon(){
       fillCheckoutCouponList();
       var cin=document.getElementById('checkoutCouponInput');
-      if(cin&&!cin.dataset.wired){cin.dataset.wired='1';cin.addEventListener('change',function(){var a=document.getElementById('checkoutCouponApplyBtn');if(a&&cin.value.trim())a.click();});}
+      if(cin&&!cin.dataset.wired){cin.dataset.wired='1';cin.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();var a=document.getElementById('checkoutCouponApplyBtn');if(a)a.click();}});}
       var apply=document.getElementById('checkoutCouponApplyBtn');
       if(apply&&!apply.dataset.wired){apply.dataset.wired='1';apply.onclick=async function(){
         var input=document.getElementById('checkoutCouponInput');
         var code=String(input?input.value:'').trim().toUpperCase();
-        if(!code){popup('اختر كوداً من قائمة الحقل أو اكتبه 🌿 الافتراضي بلا خصم.','كود الخصم');return;}
+        if(!code){
+          if(typeof state!=='undefined'&&state.appliedPromoCode){state.appliedPromoCode='';
+            if(window.saveState)saveState();
+            if(window.renderPricingCards)renderPricingCards();
+            if(window.renderPublicLanding)renderPublicLanding();
+            if(window.ngRefreshCheckoutInvoice)window.ngRefreshCheckoutInvoice();
+            fillCheckoutCouponList();
+            popup('أُلغي كود الخصم، ورجع إجمالي الفاتورة بلا خصم 🌿','كود الخصم');}
+          else popup('بلا خصم 🌿 اختر كوداً من القائمة أو اكتبه ثم اضغط «تطبيق».','كود الخصم');
+          return;}
         await loadCoupons(); syncToState();
         var hit=unionCoupons().find(function(x){return String(x.code).toUpperCase()===code;});
         if(!hit){popup('لم نجد كود «'+code+'» 🌿 تأكد من كتابته كما وصلك تماماً وحاول مجدداً.','كود الخصم');updateCheckoutCouponNote(code);return;}
