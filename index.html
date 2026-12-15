@@ -3220,6 +3220,7 @@
       },
       promoCodes: [],
       appliedPromoCode: '',
+      appliedPromoByTier: {}, // v1.7.9: كود كل باقة مستقل — لا يُسجل كود باقة في غيرها
       selectedPaymentMethod: 'mada',
       referral: {
         code: '',
@@ -3487,7 +3488,8 @@
           if(merged.taxConfig.vatNumber==='300000000000003')merged.taxConfig.vatNumber='';
           if(merged.taxConfig.crNumber==='2050123456')merged.taxConfig.crNumber='';
           merged.appearance = Object.assign(structuredClone(DEFAULT_STATE.appearance), parsed.appearance || {});
-          merged.appliedPromoCode=''; // v1.7.0: الافتراضي بلا خصم دائماً — لا اختيار تلقائي لأي كود
+          merged.appliedPromoCode=''; merged.appliedPromoByTier={}; // v1.7.9 بلا خصم افتراضياً ولكل باقة كودها
+          // v1.7.0: الافتراضي بلا خصم دائماً — لا اختيار تلقائي لأي كود
           const lp=merged.userProfile||{};
           if(String(lp.email||'').toLowerCase()===window.NG_OWNER_EMAIL && lp.mobile==='0500000000')
             merged.userProfile={fullName:'',mobile:'',email:''};
@@ -3508,11 +3510,11 @@
       // v1.5.0: لا حالة حساسة على الجهاز دون جلسة مسجلة
       if(!u){ try{ localStorage.removeItem('netguard_pro_state_v1'); }catch(e){} return; }
       ngSanitizeGateway(state); ngSanitizeDevices(state);
-      const ngSnapshot=Object.assign({},state,{appliedPromoCode:''}); // v1.7.0: الكوبون اختيار جلسة فقط ولا يُحفظ
+      const ngSnapshot=Object.assign({},state,{appliedPromoCode:'',appliedPromoByTier:{}}); // v1.7.0: الكوبون اختيار جلسة فقط ولا يُحفظ
       try { localStorage.setItem('netguard_pro_state_v1', JSON.stringify(ngSnapshot)); } catch (e) {}
       clearTimeout(ngSyncTimer);
       ngSyncTimer=setTimeout(()=>{ try{
-        const payload=JSON.stringify(Object.assign({},state,{appliedPromoCode:''})); if(payload.length>800000){if(!window.__ngSyncWarned){window.__ngSyncWarned=1;showToast('حجم بياناتك تجاوز حد المزامنة — خفّف الصور أو البيانات ثم احفظ مجدداً.','لحظة من فضلك');}return;}
+        const payload=JSON.stringify(Object.assign({},state,{appliedPromoCode:'',appliedPromoByTier:{}})); if(payload.length>800000){if(!window.__ngSyncWarned){window.__ngSyncWarned=1;showToast('حجم بياناتك تجاوز حد المزامنة — خفّف الصور أو البيانات ثم احفظ مجدداً.','لحظة من فضلك');}return;}
         firebase.firestore().collection('tenants').doc(u.uid).set(
           {email:u.email,state:payload,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true})
           .catch(err=>{console.warn('sync',err.code);if(!window.__ngSyncWarned){window.__ngSyncWarned=1;showToast('تعذرت مزامنة بياناتك سحابياً  — بياناتك محفوظة على هذا الجهاز، تحقق من اتصالك.','لحظة من فضلك');}});
@@ -3521,7 +3523,7 @@
     async function ngLoadCloudState(u){
       try{ const doc=await firebase.firestore().collection('tenants').doc(u.uid).get();
         if(doc.exists&&doc.data().state){ const cloud=JSON.parse(doc.data().state);
-          Object.assign(state,cloud); state.appliedPromoCode=''; // v1.7.0: بلا خصم افتراضياً عند كل دخول state.promoCodes=(state.promoCodes||[]).map(c=>['TECH20','SARA15','KHALID25','RAMADAN20','SAUDI96'].includes(c.code)?Object.assign({},c,{uses:0,revenue:0}):c); ngSanitizeGateway(state); ngSanitizeDevices(state); state.userProfile=ngSanitizeProfile(cloud.userProfile,u);
+          Object.assign(state,cloud); state.appliedPromoCode=''; state.appliedPromoByTier={}; // v1.7.0: بلا خصم افتراضياً عند كل دخول state.promoCodes=(state.promoCodes||[]).map(c=>['TECH20','SARA15','KHALID25','RAMADAN20','SAUDI96'].includes(c.code)?Object.assign({},c,{uses:0,revenue:0}):c); ngSanitizeGateway(state); ngSanitizeDevices(state); state.userProfile=ngSanitizeProfile(cloud.userProfile,u);
           state.subscribers=(state.subscribers||[]).filter(x=>String(x.email||'').toLowerCase()!==window.NG_OWNER_EMAIL&&!x.locked);
           state.financeTransactions=(state.financeTransactions||[]).filter(t=>!(t.source==='payment'&&String(t.desc||'').includes(window.NG_OWNER_EMAIL)));
           if(u.email===window.NG_OWNER_EMAIL&&window.ngSyncLegacyCoupons)window.ngSyncLegacyCoupons(false); }
@@ -4964,11 +4966,26 @@
     // v1.7.7 بتصميم حسين: قائمة منسدلة أكواد ظاهرة نشطة افتراضيها «بلا خصم»،
     // اختيارها ينزّل الكود في منطقة كود الخصم دون تطبيق، أو يُكتب الكود كتابة
     // (ويقبل المخفي)، ثم زر «تطبيق» واحد يطبق ويعيد حساب السعر.
+    // v1.7.9 عزل كود كل باقة: خريطة مستقلة لكل باقة، وكود لا يخص باقة
+    // لا يظهر في قائمتها ولا يُسجل في منطقتها ولا يُطبق عليها.
+    function ngAppliedPromoCode(tier){
+      const map=(state&&state.appliedPromoByTier)||{};
+      const code=String(map[tier]||'').trim().toUpperCase();
+      if(!code) return '';
+      const promo=(state.promoCodes||[]).find(c=>promoCurrentlyValid(c)&&String(c.code).toUpperCase()===code);
+      return (promo&&promoAppliesToTier(promo,tier))?promo.code:'';
+    }
+    function ngSetAppliedPromo(tier,code){
+      if(!state.appliedPromoByTier) state.appliedPromoByTier={};
+      if(code) state.appliedPromoByTier[tier]=code; else delete state.appliedPromoByTier[tier];
+      state.appliedPromoCode='';
+    }
+    window.ngAppliedPromoCode=ngAppliedPromoCode; window.ngSetAppliedPromo=ngSetAppliedPromo;
     function ngCouponSelectHtml(k,ctx){
       if(k==='free') return '';
       const codes=(state.promoCodes||[]).filter(c=>!c.hidden&&promoCurrentlyValid(c)&&promoAppliesToTier(c,k));
       const esc=v=>String(v).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-      const applied=state.appliedPromoCode||'';
+      const applied=ngAppliedPromoCode(k);
       const opts='<option value="">بلا خصم</option>'+codes.map(c=>`<option value="${esc(c.code)}" ${c.code===applied?'selected':''}>${esc(c.code)} — خصم ${Number(c.discountPct)||0}%</option>`).join('');
       return `<div class="mt-3 space-y-2">
       <label class="block text-xs font-bold text-amber-300">🎟️ كود الخصم
@@ -4986,11 +5003,12 @@
       if(inp){ inp.value=sel?sel.value:''; }
     }
     window.ngCouponPick=ngCouponPick;
-    async function ngCardCouponChanged(k,inp){
+    async function ngCardCouponChanged(k,inp,ctx){
+      ctx=ctx||'card';
       let code=String(inp?inp.value:'').trim().toUpperCase().replace(/\s+/g,'');
-      if(!code){ const sel=document.querySelector('[data-card-coupon-select="'+k+'"]'); if(sel&&sel.value){code=String(sel.value).trim().toUpperCase(); if(inp)inp.value=code;} }
+      if(!code){ const sel=document.querySelector('[data-card-coupon-select="'+k+'"][data-coupon-ctx="'+ctx+'"]'); if(sel&&sel.value){code=String(sel.value).trim().toUpperCase(); if(inp)inp.value=code;} }
       if(!code){
-        if(state.appliedPromoCode){ state.appliedPromoCode=''; const ci=document.getElementById('checkoutCouponInput'); if(ci)ci.value='';
+        if(ngAppliedPromoCode(k)){ ngSetAppliedPromo(k,''); if(pendingCheckoutTier===k){ const ci=document.getElementById('checkoutCouponInput'); if(ci)ci.value=''; }
           saveState(); renderPricingCards(); renderPublicLanding();
           if(typeof renderPromoAndInvoices==='function')renderPromoAndInvoices();
           showToast('أُلغي كود الخصم، ورجع السعر بلا خصم 🌿','كود الخصم'); }
@@ -5007,12 +5025,12 @@
       if(reason){ showToast('كود «'+code+'» موجود لكنه غير ساري الآن: '+reason+' 🌿','كود الخصم'); return; }
       const found=stateHit&&promoCurrentlyValid(stateHit)?stateHit:null;
       if(!found){ showToast('كود «'+code+'» غير ساري الآن 🌿','كود الخصم'); return; }
-      if(!promoAppliesToTier(found,k)){ showToast('كود «'+code+'» لا يشمل هذه الباقة 🌿 جرّبه على باقة مشمولة به.','كود الخصم'); return; }
-      state.appliedPromoCode=found.code;
-      const ci=document.getElementById('checkoutCouponInput'); if(ci)ci.value=found.code;
+      if(!promoAppliesToTier(found,k)){ if(inp)inp.value=''; const sel2=document.querySelector('[data-card-coupon-select="'+k+'"][data-coupon-ctx="'+ctx+'"]'); if(sel2)sel2.value=''; showToast('كود «'+code+'» لا يشمل هذه الباقة، فلم يُسجل فيها 🌿 جرّبه على باقة مشمولة به.','كود الخصم'); return; }
+      ngSetAppliedPromo(k,found.code);
+      if(pendingCheckoutTier===k){ const ci=document.getElementById('checkoutCouponInput'); if(ci)ci.value=found.code; }
       saveState(); renderPricingCards(); renderPublicLanding();
       if(typeof renderPromoAndInvoices==='function')renderPromoAndInvoices();
-      showToast('طُبّق كود «'+found.code+'» بخصم '+found.discountPct+'% على هذه الباقة ✓','تم تطبيق الخصم');
+      showToast('طُبّق كود «'+found.code+'» بخصم '+found.discountPct+'% على هذه الباقة فقط ✓','تم تطبيق الخصم');
     }
     window.ngCardCouponChanged=ngCardCouponChanged;
     // v1.7.8: ربط مفوّض — DOMPurify يحذف onclick/onchange المضمنة من HTML
@@ -5027,14 +5045,14 @@
         var btn=e.target.closest?e.target.closest('[data-card-coupon-apply]'):null;
         if(!btn)return;
         var k=btn.getAttribute('data-card-coupon-apply'),ctx=btn.getAttribute('data-coupon-ctx')||'card';
-        ngCardCouponChanged(k,document.getElementById('couponInput-'+ctx+'-'+k));
+        ngCardCouponChanged(k,document.getElementById('couponInput-'+ctx+'-'+k),ctx);
       });
       document.addEventListener('keydown',function(e){
         if(e.key!=='Enter')return;
         var inp=e.target.closest?e.target.closest('[data-card-coupon-input]'):null;
         if(!inp)return;
         e.preventDefault();
-        ngCardCouponChanged(inp.getAttribute('data-card-coupon-input'),inp);
+        ngCardCouponChanged(inp.getAttribute('data-card-coupon-input'),inp,inp.getAttribute('data-coupon-ctx')||'card');
       });
     }
     function renderPricingCards() {
@@ -5068,7 +5086,7 @@
       document.getElementById('pricingCardsGrid').innerHTML = keys.map(k => {
         const info = state.pricing[k];
         const p = calcTierPrice(k, cycle);
-        const promo = getActivePromo();
+        const promo = getActivePromo(k);
         const promoDiscount = (promoAppliesToTier(promo, k) && p.price > 0) ? Math.round(p.price * promo.discountPct / 100) : 0;
         const displayPrice = Math.max(0, p.price - promoDiscount);
         const strikePrice = promoDiscount > 0 ? p.price : p.oldPrice;
@@ -5114,9 +5132,12 @@
       if(c.startsAt&&t<c.startsAt)return false; if(c.expiresAt&&t>c.expiresAt)return false;
       if(Number(c.maxUses)>0&&Number(c.usedCount??c.uses??0)>=Number(c.maxUses))return false;
       return Number(c.discountPct)>0;}
-    function getActivePromo() {
-      if (!state.appliedPromoCode) return null;
-      return (state.promoCodes || []).find(c => promoCurrentlyValid(c) && c.code.toUpperCase() === state.appliedPromoCode.toUpperCase()) || null;
+    function getActivePromo(tier) {
+      const t = tier || pendingCheckoutTier;
+      if (!t) return null;
+      const code = ngAppliedPromoCode(t);
+      if (!code) return null;
+      return (state.promoCodes || []).find(c => promoCurrentlyValid(c) && c.code.toUpperCase() === code.toUpperCase()) || null;
     }
 
     function promoAppliesToTier(promo, tierKey) {
@@ -5157,11 +5178,12 @@
       const p = quote ? { price: quote.amount } : calcTierPrice(tierKey, state.billingCycle);
       if (tierKey === 'free' || !(p.price > 0)) {
         showToast('الباقة المجانية مفعّلة دون فاتورة أو تحويل 🌿','باقتك الحالية ✓'); return false; }
-      pendingCheckoutTier = tierKey;
-      const _ci=document.getElementById('checkoutCouponInput'); if(_ci)_ci.value=state.appliedPromoCode||'';
+      pendingCheckoutTier = tierKey; window.__ngPendingCheckoutTier=tierKey;
+      const _ci=document.getElementById('checkoutCouponInput'); if(_ci)_ci.value=ngAppliedPromoCode(tierKey);
+      if(window.ngFillCheckoutCouponList) window.ngFillCheckoutCouponList();
       window.__ngPendingInvoiceId=(opts.keepInvoice&&window.__ngPendingInvoiceId)?window.__ngPendingInvoiceId:('INV-'+new Date().getFullYear()+'-'+Date.now().toString(36).toUpperCase());
       window.__ngPendingSubNo=ngSubscriptionNo(u.uid);
-      const promo = getActivePromo();
+      const promo = getActivePromo(tierKey);
       const discountAmt = (promoAppliesToTier(promo, tierKey) && p.price > 0) ? Math.round(p.price * promo.discountPct / 100) : 0;
       const subTotal = Math.max(0, p.price - discountAmt);
       const taxEnabled = !!(state.taxConfig && state.taxConfig.enabled);
@@ -5357,7 +5379,7 @@
 
     function renderPromoAndInvoices() {
       // Applied promo badge (synced between Dashboard & Public Landing Page)
-      const promo = getActivePromo();
+      const promo = getActivePromo(pendingCheckoutTier);
       [
         { badgeId: 'appliedPromoBadge', inputId: 'promoCodeInput', clearId: 'clearPromoBtn' },
         { badgeId: 'pubAppliedPromoBadge', inputId: 'pubPromoInput', clearId: 'pubClearPromoBtn' }
@@ -5368,7 +5390,7 @@
           badge.classList.remove('hidden');
           badge.innerHTML = `<span>${promo.code} (-${promo.discountPct}%)</span><button type="button" id="${clearId}" class="text-rose-300 hover:text-white">&times;</button>`;
           document.getElementById(clearId)?.addEventListener('click', () => {
-            state.appliedPromoCode = '';
+            state.appliedPromoCode = ''; state.appliedPromoByTier = {};
             const i1 = document.getElementById('promoCodeInput'); if (i1) i1.value = '';
             const i2 = document.getElementById('pubPromoInput'); if (i2) i2.value = '';
             saveState();
@@ -6058,8 +6080,8 @@
 
       const grid = document.getElementById('pubPricingGrid');
       if (grid) {
-        const activePromo = getActivePromo();
         grid.innerHTML = keys.map(k => {
+          const activePromo = getActivePromo(k);
           const info = state.pricing[k];
           const p = calcTierPrice(k, cycle);
           const promoDiscount = (promoAppliesToTier(activePromo, k) && p.price > 0) ? Math.round(p.price * activePromo.discountPct / 100) : 0;
@@ -6990,7 +7012,7 @@
         if(d.length<11){ showToast('رقم واتساب المنصة غير مهيأ بعد؛ أرفق صورة الوصل هنا أو تواصل مع مزود الخدمة 🌿','لحظة من فضلك'); return; }
         const q=pendingCheckoutTier?ngUpgradeQuote(pendingCheckoutTier):null;
         const p=pendingCheckoutTier?(q?{price:q.amount}:calcTierPrice(pendingCheckoutTier,state.billingCycle)):{price:0};
-        const promo=getActivePromo();
+        const promo=getActivePromo(pendingCheckoutTier);
         const amt=Math.max(1,p.price-((promo&&promoAppliesToTier(promo,pendingCheckoutTier))?Math.round(p.price*promo.discountPct/100):0));
         const msg='مرحباً حِصن الشبكة 🌿 حوّلت مبلغ اشتراكي وأرسل إثبات التحويل.\n'+
           'رقم الاشتراك: '+(u?ngSubscriptionNo(u.uid):'')+'\n'+
@@ -7008,7 +7030,7 @@
         if(!pendingCheckoutTier) return;
         { const q0=ngUpgradeQuote(pendingCheckoutTier);
           const p0=q0?{price:q0.amount}:calcTierPrice(pendingCheckoutTier,state.billingCycle);
-          const promo0=getActivePromo();
+          const promo0=getActivePromo(pendingCheckoutTier);
           const amt0=Math.max(0,p0.price-((promo0&&promoAppliesToTier(promo0,pendingCheckoutTier))?Math.round(p0.price*promo0.discountPct/100):0));
           if(pendingCheckoutTier==='free'||!(amt0>0)){ pendingCheckoutTier=null;
             const cm0=document.getElementById('checkoutModal'); cm0.classList.add('hidden'); cm0.classList.remove('flex');
@@ -7026,7 +7048,7 @@
         const quote=ngUpgradeQuote(pendingCheckoutTier);
         const p=quote?{price:quote.amount}:calcTierPrice(pendingCheckoutTier,state.billingCycle);
         const effCycle=quote?quote.cycle:state.billingCycle;
-        const promoNow=getActivePromo();
+        const promoNow=getActivePromo(pendingCheckoutTier);
         const discountNow=(promoNow&&promoAppliesToTier(promoNow,pendingCheckoutTier))?Math.round(p.price*promoNow.discountPct/100):0;
         const finalAmount=Math.max(1,p.price-discountNow);
         if(!(finalAmount>0)){ showToast('لا تصدر فاتورة بمبلغ صفر أو سالب 🌿','لحظة من فضلك'); return; }
@@ -7093,7 +7115,8 @@
       document.getElementById('printWeeklyDigestBtn')?.addEventListener('click', () => window.print());
 
       // Promo Code Apply (shared for Dashboard & Public Landing Page + ?promo= URL auto-detect)
-      const applyPromoCodeValue = (rawCode, silentIfInvalid = false) => {
+      const applyPromoCodeValue = (rawCode, silentIfInvalid = false, tierKey = null) => {
+        const tier = tierKey || pendingCheckoutTier;
         const code = String(rawCode || '').trim().toUpperCase();
         if (/^REF-[A-Z0-9]{5}-[A-Z0-9]{5}(-[A-Z0-9]{3})?$/.test(code)) {
           showToast('كود الإحالة يُدخل أثناء إنشاء الحساب فقط، لا في فاتورة الدفع 🌿','كود الإحالة'); return;
@@ -7103,14 +7126,15 @@
           if (!silentIfInvalid) showToast('كود الخصم غير صالح أو غير نشط حالياً. تحقق من الكود وحاول مجدداً.', 'كود خصم غير صالح');
           return;
         }
-        state.appliedPromoCode = found.code;
-        const i1 = document.getElementById('promoCodeInput'); if (i1) i1.value = found.code;
-        const i2 = document.getElementById('pubPromoInput'); if (i2) i2.value = found.code;
+        if (!tier) { if (!silentIfInvalid) showToast('اختر الباقة أولاً ثم طبّق الكود داخل بطاقتها أو فاتورتها 🌿','كود الخصم'); return; }
+        if (!promoAppliesToTier(found, tier)) { if (!silentIfInvalid) showToast('كود «'+found.code+'» لا يشمل هذه الباقة، فلم يُسجل فيها 🌿','كود الخصم'); return; }
+        ngSetAppliedPromo(tier, found.code);
+        const ci = document.getElementById('checkoutCouponInput'); if (ci && pendingCheckoutTier===tier) ci.value = found.code;
         saveState();
         renderPromoAndInvoices();
         renderPricingCards();
         renderPublicLanding();
-        showToast(`تم تطبيق كود الخصم «${found.code}» بنسبة ${found.discountPct}% على جميع الباقات المدفوعة!`, 'تم تطبيق الخصم');
+        showToast(`تم تطبيق كود الخصم «${found.code}» بنسبة ${found.discountPct}% على هذه الباقة فقط ✓`, 'تم تطبيق الخصم');
       };
       window.ngApplyPromoCodeValue = applyPromoCodeValue;
 
@@ -7793,7 +7817,7 @@
         showToast(`تم إرسال الحملة الدعائية «${title}» بنجاح إلى ${matched.length} مشترك عبر (${channel}).`, 'تم إرسال الحملة');
       });
 
-      window.APP_VERSION='1.7.8';
+      window.APP_VERSION='1.7.9';
       document.querySelectorAll('[data-app-version]').forEach(el=>{el.textContent='v'+window.APP_VERSION;});
       // حقل كود الخصم فارغ دائماً رغم ملء المتصفح التلقائي
       (function(){ var touched=new WeakSet();
@@ -7805,7 +7829,7 @@
           el.addEventListener('input',function(){ if(el.value) touched.add(el); else touched.delete(el); });
           el.addEventListener('blur',function(){ if(!el.value){ touched.delete(el); el.readOnly=true; } });
         }
-        function sweep(){ document.querySelectorAll('[data-ng-coupon]').forEach(function(el){ arm(el); var applied=(typeof state!=='undefined'&&state.appliedPromoCode)||''; if(!touched.has(el)&&document.activeElement!==el&&el.value!==applied) el.value=''; }); }
+        function sweep(){ document.querySelectorAll('[data-ng-coupon]').forEach(function(el){ arm(el); var applied=(window.ngAppliedPromoCode&&window.__ngPendingCheckoutTier)?window.ngAppliedPromoCode(window.__ngPendingCheckoutTier):''; if(!touched.has(el)&&document.activeElement!==el&&el.value!==applied) el.value=''; }); }
         sweep(); [300,1000,2500,5000].forEach(function(ms){ setTimeout(sweep,ms); });
         document.addEventListener('visibilitychange',function(){ if(!document.hidden) sweep(); });
         window.addEventListener('pageshow',sweep);
@@ -8724,8 +8748,13 @@
             uses:SEEDED.indexOf(String(c.code).toUpperCase())>=0?0:(Number(c.usedCount)||0),revenue:0,
             label:c.label||c.conditions||'كود خصم',expiresAt:c.expiresAt||'',hidden:!!c.hidden,source:'platform'};});
         state.promoCodes=platform.concat(legacy);
-        if(state.appliedPromoCode&&!state.promoCodes.some(function(c){return c.code===state.appliedPromoCode;}))
-          state.appliedPromoCode='';
+        state.appliedPromoCode='';
+        if(state.appliedPromoByTier){Object.keys(state.appliedPromoByTier).forEach(function(t){
+          var code=state.appliedPromoByTier[t];
+          var c=state.promoCodes.find(function(x){return x.code===code;});
+          var tt=c?(c.targetTier||'all'):'';
+          if(!c||!(tt==='all'||tt===t||(tt==='silver_gold'&&(t==='silver'||t==='gold')))) delete state.appliedPromoByTier[t];
+        });}
       }catch(e){}
     }
     function legacyItems(){
@@ -8785,12 +8814,14 @@
       ['promoCodeInput','pubPromoInput','checkoutCouponInput'].forEach(function(id){
         var i=document.getElementById(id); if(i){i.value='';i.setAttribute('autocomplete','off');}});
     }
+    function couponAppliesTier(c,tier){var t=c.targetTier||'all';return !!tier&&tier!=='free'&&(t==='all'||t===tier||(t==='silver_gold'&&(tier==='silver'||tier==='gold')));}
     function fillCheckoutCouponList(){
       var sel=document.getElementById('checkoutCouponSelect'); if(!sel)return;
-      var applied=(typeof state!=='undefined'&&state.appliedPromoCode)||'';
+      var tier=window.__ngPendingCheckoutTier||null;
+      var applied=(window.ngAppliedPromoCode&&tier)?window.ngAppliedPromoCode(tier):'';
       sel.innerHTML='';
       var none=document.createElement('option');none.value='';none.textContent='بلا خصم';sel.appendChild(none);
-      unionCoupons().filter(function(c){return valid(c)&&!c.hidden;}).forEach(function(c){
+      unionCoupons().filter(function(c){return valid(c)&&!c.hidden&&couponAppliesTier(c,tier);}).forEach(function(c){
         var o=document.createElement('option');o.value=c.code;o.textContent=c.code+' — خصم '+c.pct+'%';sel.appendChild(o);});
       sel.value=[].some.call(sel.options,function(o){return o.value===applied;})?applied:'';
     }
@@ -8810,11 +8841,12 @@
       legacyItems().forEach(function(c){var k=String(c.code||'').toUpperCase();if(k&&!seen[k]){seen[k]=1;out.push(c);}});
       return out;
     }
+    window.ngFillCheckoutCouponList=fillCheckoutCouponList;
     window.ngUnionCoupons=unionCoupons;window.ngLoadCoupons=loadCoupons;window.ngCouponInvalidReason=invalidReason;
     function renderBrowse(){
       var list=document.getElementById('couponsList'); if(!list)return;
       list.innerHTML='';
-      var rows=unionCoupons().filter(function(c){return valid(c)&&!c.hidden;});
+      var rows=unionCoupons().filter(function(c){return valid(c)&&!c.hidden&&(!window.__ngPendingCheckoutTier||couponAppliesTier(c,window.__ngPendingCheckoutTier));});
       if(!rows.length){
         list.appendChild(el('p','text-slate-400 leading-7',
           couponsError?'تعذر جلب الأكواد الآن ('+couponsError+') — جرّب لاحقاً أو أدخل كودك يدوياً.':
@@ -8836,9 +8868,9 @@
         use.type='button';
         use.onclick=function(){
           syncToState();
-          ['promoCodeInput','pubPromoInput','checkoutCouponInput'].forEach(function(id){var i=document.getElementById(id);if(i)i.value=c.code;});
+          var ci=document.getElementById('checkoutCouponInput');if(ci)ci.value=c.code;
           closeBrowse();
-          if(window.ngApplyPromoCodeValue)window.ngApplyPromoCodeValue(c.code);
+          if(window.ngApplyPromoCodeValue)window.ngApplyPromoCodeValue(c.code,false,window.__ngPendingCheckoutTier||null);
           if(window.ngRefreshCheckoutInvoice)window.ngRefreshCheckoutInvoice();
           updateCheckoutCouponNote(c.code);
         };
@@ -8958,7 +8990,7 @@
     document.addEventListener('keydown',function(e){if(e.key==='Escape')closeBrowse();});
     function updateCheckoutCouponNote(code){
       var note=document.getElementById('checkoutCouponNote'); if(!note)return;
-      var applied=(typeof state!=='undefined'&&state.appliedPromoCode)||'';
+      var applied=(window.ngAppliedPromoCode&&window.__ngPendingCheckoutTier)?window.ngAppliedPromoCode(window.__ngPendingCheckoutTier):'';
       if(code&&applied===code){
         var c=unionCoupons().find(function(x){return String(x.code).toUpperCase()===code;});
         note.textContent='✓ طُبّق كود '+code+(c?' بخصم '+c.pct+'%':'')+' وأُعيد حساب إجمالي الفاتورة أعلاه — حوّل المبلغ الجديد فقط 🌿';
@@ -8978,7 +9010,8 @@
         var code=String(input?input.value:'').trim().toUpperCase();
         if(!code){var csel=document.getElementById('checkoutCouponSelect');if(csel&&csel.value){code=String(csel.value).trim().toUpperCase();if(input)input.value=code;}}
         if(!code){
-          if(typeof state!=='undefined'&&state.appliedPromoCode){state.appliedPromoCode='';
+          var tier0=window.__ngPendingCheckoutTier||null;
+          if(tier0&&window.ngAppliedPromoCode&&window.ngAppliedPromoCode(tier0)){window.ngSetAppliedPromo(tier0,'');
             if(window.saveState)saveState();
             if(window.renderPricingCards)renderPricingCards();
             if(window.renderPublicLanding)renderPublicLanding();
@@ -8992,7 +9025,9 @@
         if(!hit){popup('لم نجد كود «'+code+'» 🌿 تأكد من كتابته كما وصلك تماماً وحاول مجدداً.','كود الخصم');updateCheckoutCouponNote(code);return;}
         var rsn=invalidReason(hit);
         if(rsn){popup('كود «'+code+'» موجود لكنه غير ساري الآن: '+rsn+' 🌿','كود الخصم');updateCheckoutCouponNote(code);return;}
-        if(window.ngApplyPromoCodeValue)window.ngApplyPromoCodeValue(code);
+        var tier=window.__ngPendingCheckoutTier||null;
+        if(tier&&!couponAppliesTier(hit,tier)){if(input)input.value='';var csel2=document.getElementById('checkoutCouponSelect');if(csel2)csel2.value='';popup('كود «'+code+'» لا يشمل باقة هذه الفاتورة، فلم يُسجل فيها 🌿','كود الخصم');updateCheckoutCouponNote(code);return;}
+        if(window.ngApplyPromoCodeValue)window.ngApplyPromoCodeValue(code,false,tier);
         if(window.ngRefreshCheckoutInvoice)window.ngRefreshCheckoutInvoice();
         updateCheckoutCouponNote(code);
       };}
@@ -9000,7 +9035,7 @@
     function init(){
       clearPromoInputs();wireCheckoutCoupon();
       // Browser autofill can refill after load; clear again shortly after, unless user typed a real applied code
-      setTimeout(function(){try{if(typeof state!=='undefined'&&!state.appliedPromoCode)clearPromoInputs();}catch(e){clearPromoInputs();}},800);
+      setTimeout(function(){try{if(!(typeof state!=='undefined'&&state.appliedPromoByTier&&Object.keys(state.appliedPromoByTier).length))clearPromoInputs();}catch(e){clearPromoInputs();}},800);
       if(window.firebase&&firebase.firestore)loadCoupons();
       if(window.firebase&&firebase.auth)firebase.auth().onAuthStateChanged(function(u){
         if(u&&u.email===OWNER){ensureAdmin();[0,1500,4000,9000].forEach(function(d){setTimeout(function(){migrateLegacy(false);},d);});}
