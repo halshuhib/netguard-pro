@@ -2752,7 +2752,7 @@
   </div>
 
 
-  <!-- MODAL: Password Recovery (standalone, no tabs) v1.8.0 -->
+  <!-- MODAL: Password Recovery (standalone, no tabs) v1.8.1 -->
   <div id="recoverModal" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden items-center justify-center p-4">
     <div class="glass-card rounded-2xl max-w-lg w-full p-6 space-y-4 border border-slate-700 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
@@ -2762,9 +2762,11 @@
       <form id="recoverPasswordForm" autocomplete="off" class="space-y-3">
         <p class="text-xs text-slate-300 leading-relaxed">أدخل بريدك الإلكتروني المسجّل لإرسال رابط استعادة كلمة المرور إلى بريدك.</p>
         <div><label class="block text-xs text-slate-300 font-bold mb-1">البريد الإلكتروني المسجّل</label><input id="recoverTargetInput" name="ng-recover-target" type="email" value="" autocomplete="off" required placeholder="name@example.com" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm" /></div>
-        <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm">
+        <div id="recoverStatus" class="hidden text-xs leading-relaxed rounded-xl border px-3 py-2"></div>
+        <button id="recoverSubmitBtn" type="submit" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm">
           إرسال رابط استعادة كلمة المرور
         </button>
+        <p class="text-[11px] text-slate-400 leading-relaxed">تنبيه لطيف 🌿 استخدم البريد نفسه الذي سجلت به حسابك هنا بالضبط. إن كان مسجلاً فستصلك رسالة من <span dir="ltr">noreply@netguard-pro-5e206.firebaseapp.com</span> خلال دقائق؛ ابحث أيضاً في «الرسائل غير المرغوبة» و«العروض الترويجية»، ولا تكرر الإرسال بسرعة حتى لا يتوقف مؤقتاً.</p>
       </form>
       <div class="pt-3 border-t border-slate-800 text-center text-xs text-slate-400">
         تذكرت كلمة المرور؟
@@ -7738,15 +7740,42 @@
       });
       document.getElementById('recoverPasswordForm').addEventListener('submit', async e => {
         e.preventDefault();
-        const target = document.getElementById('recoverTargetInput').value.trim().toLowerCase();
+        const input=document.getElementById('recoverTargetInput');
+        const btn=document.getElementById('recoverSubmitBtn');
+        const status=document.getElementById('recoverStatus');
+        const target = input.value.trim().toLowerCase();
+        const setStatus=(msg,ok)=>{ if(!status) return; status.textContent=msg;
+          status.className='text-xs leading-relaxed rounded-xl border px-3 py-2 '+(ok?'border-emerald-500/50 bg-emerald-500/10 text-emerald-200':'border-red-500/50 bg-red-500/10 text-red-200'); };
+        if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(target)){
+          setStatus('رجاءً اكتب بريداً إلكترونياً صحيحاً، مثل name@example.com، ثم اضغط إرسال 🌿',false);
+          showToast('رجاءً اكتب بريداً إلكترونياً صحيحاً ثم اضغط إرسال 🌿','لحظة من فضلك'); input.focus(); return;
+        }
+        if(btn){ btn.disabled=true; btn.textContent='جارٍ إرسال رابط الاستعادة…'; }
         try{
+          try{ firebase.auth().languageCode='ar'; }catch(_){}
           await firebase.auth().sendPasswordResetEmail(target);
-          ngClearPasswordTabs();
-          document.getElementById('recoverModal').classList.add('hidden');
-          document.getElementById('recoverModal').classList.remove('flex');
-          showToast('إن كان هذا البريد مسجلاً فسيصلك رابط استعادة كلمة المرور 🌿','استعادة كلمة المرور');
-        }catch(err){ ngClearPasswordTabs();
-          showToast('تعذر إرسال رابط الاستعادة — تأكد من صيغة البريد وحاول مجدداً.','لحظة من فضلك'); }
+          // حماية تعداد البريد في Firebase: النجاح هنا لا يؤكد وحده وجود الحساب،
+          // لذا لا نقول «أُرسل» جزماً بل نشرح أين يبحث ومتى يعيد المحاولة.
+          const msg='طلبك وصلنا 🌿 إن كان '+target+' هو بريد حسابك المسجل هنا بالضبط، فسيصلك رابط إعادة ضبط كلمة المرور خلال دقائق من noreply@netguard-pro-5e206.firebaseapp.com. ابحث في الوارد و«الرسائل غير المرغوبة» و«العروض الترويجية». إن لم يصلك بعد 10 دقائق فتأكد أنك لم تستخدم بريداً آخر عند التسجيل، ثم أعد المحاولة مرة واحدة فقط.';
+          setStatus(msg,true);
+          showToast(msg,'استعادة كلمة المرور');
+        }catch(err){
+          const code=(err&&err.code)||'';
+          const msgs={
+            'auth/invalid-email':'صيغة البريد غير صحيحة. صححها ثم اضغط إرسال 🌿',
+            'auth/user-not-found':'لم نجد حساباً بهذا البريد في حصن الشبكة. تأكد أنك كتبت بريد التسجيل نفسه، أو أنشئ حساباً جديداً 🌿',
+            'auth/too-many-requests':'تكررت محاولات الاستعادة كثيراً، فتوقف الإرسال مؤقتاً لحماية حسابك. انتظر نحو ساعة ثم حاول مرة واحدة، وابحث أولاً في غير المرغوبة عن رسالة سابقة 🌿',
+            'auth/network-request-failed':'تعذر الاتصال بالخادم. تحقق من الإنترنت ثم أعد المحاولة 🌿',
+            'auth/operation-not-allowed':'استعادة كلمة المرور بالبريد غير مفعلة في إعدادات المنصة حالياً. أخبر إدارة المنصة بهذه الرسالة 🌿',
+            'auth/unauthorized-domain':'نطاق الموقع غير معتمد لإرسال الاستعادة في إعدادات المنصة. أخبر إدارة المنصة بهذه الرسالة 🌿',
+            'auth/unauthorized-continue-uri':'رابط العودة غير معتمد في إعدادات المنصة. أخبر إدارة المنصة بهذه الرسالة 🌿'
+          };
+          const msg=msgs[code]||('تعذر إرسال رابط الاستعادة الآن ('+(code||'خطأ غير معروف')+'). تحقق من البريد والإنترنت ثم أعد المحاولة، وإن تكرر فأخبر إدارة المنصة برمز الخطأ 🌿');
+          setStatus(msg,false);
+          showToast(msg,'لحظة من فضلك');
+        }finally{
+          if(btn){ btn.disabled=false; btn.textContent='إرسال رابط استعادة كلمة المرور'; }
+        }
       });
 
       // Modal Auto-Detect Modem on Same Network + Unsupported Router Submission
@@ -7836,7 +7865,7 @@
         showToast(`تم إرسال الحملة الدعائية «${title}» بنجاح إلى ${matched.length} مشترك عبر (${channel}).`, 'تم إرسال الحملة');
       });
 
-      window.APP_VERSION='1.8.0';
+      window.APP_VERSION='1.8.1';
       document.querySelectorAll('[data-app-version]').forEach(el=>{el.textContent='v'+window.APP_VERSION;});
       // حقل كود الخصم فارغ دائماً رغم ملء المتصفح التلقائي
       (function(){ var touched=new WeakSet();
