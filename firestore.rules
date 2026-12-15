@@ -58,6 +58,23 @@ service cloud.firestore {
       return promoCode == '' ? (amount == expected || amount == taxed(expected))
         : (amount >= math.ceil(expected * 0.1) && amount <= taxed(expected));
     }
+    // v2.1.0 تجربة ترحيبية: تُكتب مرة واحدة فقط لصاحب الحساب، ذهبية
+    // كاملة الخصائص 7 أيام كحد أقصى من لحظة الكتابة، ولا تُمدد ولا تُبدل.
+    function welcomeTrialOk(ent) {
+      return ent is map
+        && ent.keys().hasOnly(['id','kind','tier','tierName','days','reason','reasonLabel','startedAt','expiresAt','couponCode','couponPct'])
+        && ent.kind == 'welcome_trial' && ent.tier == 'gold' && ent.days == 7
+        && ent.reason == 'welcome' && ent.couponPct == 20
+        && ent.id is string && ent.id.size() <= 80
+        && ent.tierName is string && ent.tierName.size() <= 40
+        && ent.reasonLabel is string && ent.reasonLabel.size() <= 120
+        && ent.couponCode is string && ent.couponCode.size() <= 30
+        && ent.startedAt is timestamp && ent.expiresAt is timestamp
+        && ent.startedAt <= request.time
+        && ent.startedAt > request.time - duration.value(1, 'd')
+        && ent.expiresAt > request.time
+        && ent.expiresAt <= ent.startedAt + duration.value(7, 'd');
+    }
     match /tenants/{uid} {
       allow read: if signedIn() && (request.auth.uid == uid || isOwner());
       // إنشاء المشترك: حقول بيضاء فقط، ولا هدية ذاتية. استثناء الإحالة
@@ -65,10 +82,11 @@ service cloud.firestore {
       // تسجيل واحدة موثقة بمستند referrals وبنفس الباقة والانتهاء.
       allow create: if isOwner()
         || (signedIn() && request.auth.uid == uid
-          && request.resource.data.keys().hasOnly(['email','state','updatedAt','subscriptionNo','mobile','fullName','marketingConsent','freeTier','freeTierActivated','freeActivatedAt','createdAt','referralEntitlement','referralNotice'])
+          && request.resource.data.keys().hasOnly(['email','state','updatedAt','subscriptionNo','mobile','fullName','marketingConsent','freeTier','freeTierActivated','freeActivatedAt','createdAt','referralEntitlement','referralNotice','trialEntitlement'])
           && request.resource.data.email == request.auth.token.email
           && (!('freeTier' in request.resource.data) || request.resource.data.freeTier == 'free')
           && (!('state' in request.resource.data) || (request.resource.data.state is string && request.resource.data.state.size() <= 800000))
+          && (!('trialEntitlement' in request.resource.data) || welcomeTrialOk(request.resource.data.trialEntitlement))
           && (!('referralEntitlement' in request.resource.data)
               || (referralAfter(uid).inviteeUid == uid
                   && referralAfter(uid).status == 'rewarded'
@@ -87,10 +105,13 @@ service cloud.firestore {
       allow update: if isOwner()
         || (signedIn() && request.auth.uid == uid
           && request.resource.data.diff(resource.data).affectedKeys()
-               .hasOnly(['email','state','updatedAt','subscriptionNo','mobile','fullName','marketingConsent','freeTier','freeTierActivated','freeActivatedAt','createdAt','referralEntitlement','referralNotice'])
+               .hasOnly(['email','state','updatedAt','subscriptionNo','mobile','fullName','marketingConsent','freeTier','freeTierActivated','freeActivatedAt','createdAt','referralEntitlement','referralNotice','trialEntitlement'])
           && request.resource.data.email == request.auth.token.email
           && (!('freeTier' in request.resource.data) || request.resource.data.freeTier == 'free')
           && (!('state' in request.resource.data) || (request.resource.data.state is string && request.resource.data.state.size() <= 800000))
+          && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['trialEntitlement'])
+              || (!('trialEntitlement' in resource.data)
+                  && welcomeTrialOk(request.resource.data.trialEntitlement)))
           && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['referralEntitlement','referralNotice'])
               || (referralAfter(uid).inviteeUid == uid
                   && referralAfter(uid).status == 'rewarded'
