@@ -2776,6 +2776,104 @@
     </div>
   </div>
 
+
+  <!-- MODAL: Custom email action handler v1.8.3 — opening the link never
+       verifies/consumes oobCode (mail scanners may prefetch it, and the
+       API key is referrer-restricted to this site, so Firebase's hosted
+       action page on firebaseapp.com was rejected as "expired").
+       Verification + confirmation happen only on explicit submit. -->
+  <div id="authActionModal" class="fixed inset-0 z-[70] bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="glass-card rounded-2xl max-w-lg w-full p-6 space-y-4 border border-slate-700 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-white">تعيين كلمة مرور جديدة</h3>
+        <button id="closeAuthActionModal" type="button" class="text-slate-400 hover:text-white" aria-label="إغلاق">✕</button>
+      </div>
+      <p class="text-xs text-slate-300 leading-relaxed">أهلاً بك في حِصن الشبكة 🌿 وصلت من رابط استعادة كلمة المرور. لم يُستخدم الرابط بعد، ولن يتغير شيء حتى تكتب كلمة مرور جديدة وتضغط الزر بنفسك.</p>
+      <form id="authActionResetForm" autocomplete="off" class="space-y-3">
+        <div>
+          <label class="block text-xs text-slate-300 font-bold mb-1">كلمة المرور الجديدة</label>
+          <div class="relative">
+            <input id="authActionNewPass" name="ng-auth-action-new" autocomplete="new-password" type="password" minlength="6" required class="w-full pl-10 pr-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm" />
+            <button type="button" data-auth-action-eye="authActionNewPass" class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white" aria-label="إظهار كلمة المرور">👁️</button>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs text-slate-300 font-bold mb-1">تأكيد كلمة المرور الجديدة</label>
+          <div class="relative">
+            <input id="authActionConfirmPass" name="ng-auth-action-confirm" autocomplete="new-password" type="password" minlength="6" required class="w-full pl-10 pr-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm" />
+            <button type="button" data-auth-action-eye="authActionConfirmPass" class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white" aria-label="إظهار كلمة المرور">👁️</button>
+          </div>
+        </div>
+        <div id="authActionStatus" class="hidden text-xs leading-relaxed rounded-xl border px-3 py-2"></div>
+        <button id="authActionSubmitBtn" type="submit" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm">تأكيد كلمة المرور الجديدة</button>
+        <p class="text-[11px] text-slate-400 leading-relaxed">إن لم تطلب الاستعادة بنفسك فأغلق هذه النافذة فقط، ولن يتغير حسابك 🌿</p>
+      </form>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var q=new URLSearchParams(location.search);
+    var mode=q.get('mode'), code=q.get('oobCode');
+    if(!mode||!code) return;
+    // Strip the secret code from the address bar/history immediately;
+    // it lives only in this closure until the user submits.
+    try{ history.replaceState(null,'',location.pathname); }catch(e){}
+    var modal=document.getElementById('authActionModal');
+    var form=document.getElementById('authActionResetForm');
+    var status=document.getElementById('authActionStatus');
+    var btn=document.getElementById('authActionSubmitBtn');
+    function setStatus(msg,ok){ status.textContent=msg;
+      status.className='text-xs leading-relaxed rounded-xl border px-3 py-2 '+(ok?'border-emerald-500/50 bg-emerald-500/10 text-emerald-200':'border-red-500/50 bg-red-500/10 text-red-200'); }
+    function open(){ modal.classList.remove('hidden'); modal.classList.add('flex'); }
+    function close(){ modal.classList.add('hidden'); modal.classList.remove('flex');
+      document.getElementById('authActionNewPass').value='';
+      document.getElementById('authActionConfirmPass').value=''; }
+    document.getElementById('closeAuthActionModal').addEventListener('click',close);
+    document.querySelectorAll('[data-auth-action-eye]').forEach(function(b){
+      b.addEventListener('click',function(){ var i=document.getElementById(b.dataset.authActionEye);
+        if(i) i.type=i.type==='password'?'text':'password'; }); });
+    if(mode!=='resetPassword'){
+      open(); form.querySelectorAll('input,button[type=submit]').forEach(function(el){el.disabled=true;});
+      setStatus('هذا الرابط لإجراء آخر في حسابك ولا يُستخدم هنا. إن كنت تستعيد كلمة المرور فاطلب رابطاً جديداً من «نسيت كلمة المرور؟» 🌿',false);
+      return;
+    }
+    open();
+    // NOTE: no verifyPasswordResetCode here — merely opening/prefetching
+    // this page must not consume or invalidate the code.
+    form.addEventListener('submit',async function(e){
+      e.preventDefault();
+      var np=document.getElementById('authActionNewPass').value;
+      var cp=document.getElementById('authActionConfirmPass').value;
+      if(np.length<6){ setStatus('كلمة المرور الجديدة قصيرة؛ اجعلها 6 أحرف على الأقل 🌿',false); return; }
+      if(np!==cp){ setStatus('كلمة المرور الجديدة وتأكيدها غير متطابقتين؛ راجعهما ثم اضغط التأكيد 🌿',false); return; }
+      btn.disabled=true; btn.textContent='جارٍ تأكيد كلمة المرور…';
+      try{
+        try{ firebase.auth().languageCode='ar'; }catch(_){}
+        await firebase.auth().verifyPasswordResetCode(code);
+        await firebase.auth().confirmPasswordReset(code,np);
+        code=null;
+        document.getElementById('authActionNewPass').value='';
+        document.getElementById('authActionConfirmPass').value='';
+        setStatus('تم تعيين كلمة مرورك الجديدة بنجاح ✓ أغلق هذه النافذة وسجّل الدخول بكلمة المرور الجديدة 🌿',true);
+        btn.textContent='تم ✓';
+      }catch(err){
+        var c=(err&&err.code)||'';
+        var msgs={
+          'auth/expired-action-code':'انتهت صلاحية هذا الرابط. اطلب رابط استعادة جديداً من «نسيت كلمة المرور؟» واستخدم أحدث رسالة تصلك فقط 🌿',
+          'auth/invalid-action-code':'هذا الرابط غير صالح أو سبق استخدامه. اطلب رابط استعادة جديداً من «نسيت كلمة المرور؟» واستخدم أحدث رسالة تصلك فقط 🌿',
+          'auth/user-disabled':'هذا الحساب موقوف حالياً. تواصل مع إدارة المنصة 🌿',
+          'auth/user-not-found':'لم نجد الحساب المرتبط بهذا الرابط. تأكد أنك تفتح أحدث رسالة استعادة 🌿',
+          'auth/weak-password':'كلمة المرور ضعيفة؛ اختر كلمة أطول وأقوى ثم اضغط التأكيد 🌿',
+          'auth/network-request-failed':'تعذر الاتصال بالخادم. تحقق من الإنترنت ثم اضغط التأكيد مجدداً؛ رابطك لم يُستهلك 🌿',
+          'auth/too-many-requests':'تكررت المحاولات كثيراً فتوقف مؤقتاً لحماية حسابك. انتظر قليلاً ثم حاول 🌿'
+        };
+        setStatus(msgs[c]||('تعذر تأكيد كلمة المرور الآن ('+(c||'خطأ غير معروف')+'). حاول مجدداً، وإن تكرر اطلب رابطاً جديداً 🌿'),false);
+        btn.disabled=false; btn.textContent='تأكيد كلمة المرور الجديدة';
+      }
+    });
+  })();
+  </script>
+
   <!-- MODAL: Add Device -->
   <div id="addDeviceModal" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden items-center justify-center p-4">
     <div class="glass-card rounded-2xl max-w-md w-full p-6 space-y-4 border border-slate-700">
@@ -7744,6 +7842,7 @@
         const input=document.getElementById('recoverTargetInput');
         const btn=document.getElementById('recoverSubmitBtn');
         const status=document.getElementById('recoverStatus');
+        if(window.__ngRecoverSent) return;
         const target = input.value.trim().toLowerCase();
         const setStatus=(msg,ok)=>{ if(!status) return; status.textContent=msg;
           status.className='text-xs leading-relaxed rounded-xl border px-3 py-2 '+(ok?'border-emerald-500/50 bg-emerald-500/10 text-emerald-200':'border-red-500/50 bg-red-500/10 text-red-200'); };
@@ -7754,12 +7853,23 @@
         if(btn){ btn.disabled=true; btn.textContent='جارٍ إرسال رابط الاستعادة…'; }
         try{
           try{ firebase.auth().languageCode='ar'; }catch(_){}
-          await firebase.auth().sendPasswordResetEmail(target);
+          await firebase.auth().sendPasswordResetEmail(target,{url:'https://halshuhib.github.io/netguard-pro/',handleCodeInApp:false});
           // حماية تعداد البريد في Firebase: النجاح هنا لا يؤكد وحده وجود الحساب،
           // لذا لا نقول «أُرسل» جزماً بل نشرح أين يبحث ومتى يعيد المحاولة.
           const msg='طلبك وصلنا 🌿 إن كان '+target+' هو بريد حسابك المسجل هنا بالضبط، فسيصلك رابط إعادة ضبط كلمة المرور خلال دقائق من noreply@netguard-pro-5e206.firebaseapp.com. قد تصل الرسالة إلى «البريد غير المرغوب فيه» أو «العروض الترويجية» لا إلى الوارد، فابحث فيها كلها. وإن وجدتها في غير المرغوبة فاضغط أولاً «الإبلاغ عن رسالة مرغوب فيها» لتفعيل الرابط، ثم اضغط رابط إعادة ضبط كلمة المرور داخلها. إن لم يصلك بعد 10 دقائق فتأكد أنك لم تستخدم بريداً آخر عند التسجيل، ثم أعد المحاولة مرة واحدة فقط.';
-          setStatus(msg,true);
+          // بطلب حسين: رسالة نجاح قصيرة ثم خروج من النافذة تلقائياً،
+          // ويبقى الزر معطّلاً حتى الإغلاق فلا يتكرر الإرسال.
+          window.__ngRecoverSent=true;
+          setStatus('تم استلام طلبك ✓ سنغلق هذه النافذة الآن، وابحث عن الرسالة في الوارد وغير المرغوبة والعروض 🌿',true);
           showToast(msg,'استعادة كلمة المرور');
+          if(input) input.disabled=true;
+          if(btn){ btn.disabled=true; btn.textContent='تم إرسال الطلب ✓'; }
+          setTimeout(()=>{ closeModalEl('recoverModal');
+            window.__ngRecoverSent=false;
+            if(input){ input.value=''; input.disabled=false; }
+            if(status){ status.textContent=''; status.className='hidden'; }
+            if(btn){ btn.disabled=false; btn.textContent='إرسال رابط استعادة كلمة المرور'; }
+          },2500);
         }catch(err){
           const code=(err&&err.code)||'';
           const msgs={
@@ -7775,7 +7885,7 @@
           setStatus(msg,false);
           showToast(msg,'لحظة من فضلك');
         }finally{
-          if(btn){ btn.disabled=false; btn.textContent='إرسال رابط استعادة كلمة المرور'; }
+          if(btn&&!window.__ngRecoverSent){ btn.disabled=false; btn.textContent='إرسال رابط استعادة كلمة المرور'; }
         }
       });
 
@@ -7866,7 +7976,7 @@
         showToast(`تم إرسال الحملة الدعائية «${title}» بنجاح إلى ${matched.length} مشترك عبر (${channel}).`, 'تم إرسال الحملة');
       });
 
-      window.APP_VERSION='1.8.2';
+      window.APP_VERSION='1.8.3';
       document.querySelectorAll('[data-app-version]').forEach(el=>{el.textContent='v'+window.APP_VERSION;});
       // حقل كود الخصم فارغ دائماً رغم ملء المتصفح التلقائي
       (function(){ var touched=new WeakSet();
