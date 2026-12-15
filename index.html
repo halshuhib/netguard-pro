@@ -3934,19 +3934,37 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         if(u.email!==window.NG_OWNER_EMAIL&&typeof ngSubState==='function'){ const sub=ngSubState(docs);
           try{ const td=await firebase.firestore().collection('tenants').doc(u.uid).get();
             const tdata=td.exists?td.data():{};
-            const cands=[tdata.giftSubscription,tdata.referralEntitlement].filter(Boolean).map(g=>({g,exp:g.expiresAt&&g.expiresAt.toDate?g.expiresAt.toDate().getTime():new Date(g.expiresAt).getTime()})).filter(x=>x.g.tier&&x.exp>Date.now()).sort((a,b)=>(tierRank(b.g.tier)-tierRank(a.g.tier))||(b.exp-a.exp));
+            const cands=[tdata.giftSubscription,tdata.referralEntitlement,tdata.trialEntitlement].filter(Boolean).map(g=>({g,exp:g.expiresAt&&g.expiresAt.toDate?g.expiresAt.toDate().getTime():new Date(g.expiresAt).getTime()})).filter(x=>x.g.tier&&x.exp>Date.now()).sort((a,b)=>(tierRank(b.g.tier)-tierRank(a.g.tier))||(b.exp-a.exp));
             const best=cands[0];
             if(best&&(tierRank(best.g.tier)>tierRank(sub.active?sub.tier:'free')||(tierRank(best.g.tier)===tierRank(sub.active?sub.tier:'free')&&best.exp>(sub.expiresAt||0)))){
               const g=best.g,gExp=best.exp;
               sub.tier=g.tier;sub.active=true;sub.expiresAt=gExp;sub.legacy=false;
               sub.daysLeft=Math.ceil((gExp-Date.now())/86400000);sub.gift=g;
               window.__ngGift=g;
-              ngShowNoticesOnce([{key:'gift:'+(g.id||(g.tier+':'+gExp)),msg:(g.kind==='referral_trial'?'🎁 أخذت نفس باقة صاحب كود الإحالة ('+(state.pricing[g.tier]?.name||g.tier)+') 10 أيام حتى '+new Date(gExp).toLocaleDateString('ar-SA')+'، ثم ترجع تلقائياً للباقة المجانية 🌿':g.kind==='referral_extension'?'🎁 استُخدم كود إحالتك، فزادت باقتك 10 أيام حتى '+new Date(gExp).toLocaleDateString('ar-SA')+' 🌿':'🎁 مُنحت ترقية هدية إلى '+(state.pricing[g.tier]?.name||g.tier)+' حتى '+new Date(gExp).toLocaleDateString('ar-SA')+' — '+(g.reasonLabel||'هدية من مالك المنصة')+' 🌿'),title:'برنامج الإحالة'}]);
+              ngShowNoticesOnce([{key:'gift:'+(g.id||(g.tier+':'+gExp)),msg:(g.kind==='welcome_trial'?'🎉 تجربتك كاملة الخصائص (الباقة الذهبية) مفعلة مجاناً 7 أيام حتى '+new Date(gExp).toLocaleDateString('ar-SA')+'، ثم ترجع للمجانية دون فقد بياناتك 🌿':g.kind==='referral_trial'?'🎁 أخذت نفس باقة صاحب كود الإحالة ('+(state.pricing[g.tier]?.name||g.tier)+') 10 أيام حتى '+new Date(gExp).toLocaleDateString('ar-SA')+'، ثم ترجع تلقائياً للباقة المجانية 🌿':g.kind==='referral_extension'?'🎁 استُخدم كود إحالتك، فزادت باقتك 10 أيام حتى '+new Date(gExp).toLocaleDateString('ar-SA')+' 🌿':'🎁 مُنحت ترقية هدية إلى '+(state.pricing[g.tier]?.name||g.tier)+' حتى '+new Date(gExp).toLocaleDateString('ar-SA')+' — '+(g.reasonLabel||'هدية من مالك المنصة')+' 🌿'),title:'برنامج الإحالة'}]);
             } else window.__ngGift=null;
-          }catch(e){ window.__ngGift=null; }
+            // v2.1.0: حالة التجربة الترحيبية وكود أول اشتراك وتنبيهاتها مرة واحدة
+            const tr=tdata.trialEntitlement||null;
+            const trExp=tr?ngRefTs(tr.expiresAt):0;
+            const hasApproved=docs.some(doc=>['approved','cancelled'].includes(doc.data().status));
+            window.__ngTrial=tr?Object.assign({},tr,{expiresMs:trExp,active:trExp>Date.now(),
+              daysLeft:Math.ceil((trExp-Date.now())/86400000),hasApprovedPayment:hasApproved}):null;
+            sub.trial=window.__ngTrial;
+            ngSyncWelcomeCoupon(tr,hasApproved);
+            if(tr&&!hasApproved){
+              const code=tr.couponCode||ngWelcomeCouponCode(u.uid);
+              if(trExp>Date.now()){
+                const dl=Math.ceil((trExp-Date.now())/86400000);
+                ngShowNoticesOnce([{key:'welcome-trial:'+tr.id,msg:'🎉 تجربتك كاملة الخصائص (الباقة الذهبية) مفعلة مجاناً حتى '+new Date(trExp).toLocaleDateString('ar-SA')+'، ثم ترجع للمجانية دون فقد بياناتك، ومعك كود خصم 20% لأول اشتراك: '+code+' 🌿',title:'تجربة 7 أيام مجاناً'}]);
+                if(dl<=2) ngShowNoticesOnce([{key:'welcome-trial-ending:'+tr.id+':'+dl,msg:'⏳ تجربتك كاملة الخصائص تنتهي خلال '+dl+' يوم ('+new Date(trExp).toLocaleDateString('ar-SA')+'). اشترك قبل انتهائها بكود خصم 20% لأول اشتراك: '+code+' — اكتبه في بطاقة الباقة أو فاتورة الدفع ثم اضغط «تطبيق»، وسيبدأ اشتراكك المدفوع بعد نهاية التجربة دون أن تخسر يوماً 🌿',title:'تجربتك تقترب من الانتهاء'}]);
+              } else {
+                ngShowNoticesOnce([{key:'welcome-trial-ended:'+tr.id,msg:'انتهت تجربتك كاملة الخصائص ورجعت للباقة المجانية، وبياناتك كلها محفوظة 🌿 لاستكمال كل المزايا اشترك الآن بكود خصم 20% لأول اشتراك مدفوع: '+code+' — اكتبه في بطاقة الباقة أو فاتورة الدفع ثم اضغط «تطبيق».',title:'انتهت التجربة — خصمك جاهز'}]);
+              }
+            }
+          }catch(e){ window.__ngGift=null; window.__ngTrial=null; }
           window.__ngSub=sub;
           window.__ngApprovedTier=sub.active?sub.tier:null; state.currentAccount=sub.active?sub.tier:'free';
-          if(sub.active&&sub.daysLeft!==null&&sub.daysLeft<=7) showToast('اشتراكك ينتهي خلال '+sub.daysLeft+' يوم، جدّد من لوحتك ليمتد دون انقطاع 🌿','قرب الانتهاء');
+          if(sub.active&&!(sub.gift&&sub.gift.kind==='welcome_trial')&&sub.daysLeft!==null&&sub.daysLeft<=7) showToast('اشتراكك ينتهي خلال '+sub.daysLeft+' يوم، جدّد من لوحتك ليمتد دون انقطاع 🌿','قرب الانتهاء');
           if(!sub.active&&sub.paymentId) ngShowNoticesOnce([{key:'expired:'+sub.paymentId,msg:'انتهى اشتراكك المدفوع؛ بياناتك محفوظة ويمكنك التجديد 🌿',title:'انتهى الاشتراك'}]);
           if(typeof ngRenderSubBox==='function') ngRenderSubBox(sub); }
       }catch(e){ showToast('تعذر جلب حالة اشتراكك: '+ngErr(e),'لحظة من فضلك'); }
@@ -4268,6 +4286,35 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
     // اعتماد اشتراكه المدفوع فقط. لا عدّادات وهمية ولا إحالة ذاتية أو مكررة.
     function ngReferralCode(uid){ const n=ngSubscriptionNo(uid); return n?n.replace(/^HS-/,'REF-'):''; }
     window.ngReferralCode=ngReferralCode;
+    // v2.1.0 تجربة ترحيبية: أول تسجيل 7 أيام كاملة الخصائص (ذهبية) مجاناً،
+    // تنبيه قبل الانتهاء، ثم مطالبة اشتراك بكود خصم شخصي 20% لأول اشتراك
+    // مدفوع، وبعدها رجوع للمجانية دون فقد أي بيانات. الاستحقاق يُكتب مرة
+    // واحدة في tenants.trialEntitlement وتتحقق القواعد من مدته وباقته.
+    function ngWelcomeCouponCode(uid){ const n=ngSubscriptionNo(uid); return n?('AHLAN20-'+n.slice(3)):''; }
+    window.ngWelcomeCouponCode=ngWelcomeCouponCode;
+    function ngWelcomeTrial(u){
+      const now=Date.now();
+      return {id:'WELCOME-'+u.uid,kind:'welcome_trial',tier:'gold',tierName:'الباقة الذهبية',
+        days:7,reason:'welcome',reasonLabel:'تجربة كاملة الخصائص 7 أيام مجاناً',
+        startedAt:firebase.firestore.Timestamp.fromMillis(now),
+        expiresAt:firebase.firestore.Timestamp.fromMillis(now+7*86400000),
+        couponCode:ngWelcomeCouponCode(u.uid),couponPct:20};
+    }
+    window.ngWelcomeTrial=ngWelcomeTrial;
+    // حقن كود الخصم الشخصي مخفياً ما دام لم يوجد اشتراك مدفوع معتمد؛
+    // يُكتب يدوياً في بطاقة الباقة أو الفاتورة ثم «تطبيق» كأي كود خاص.
+    function ngSyncWelcomeCoupon(trial,hasApprovedPayment){
+      if(!Array.isArray(state.promoCodes)) state.promoCodes=[];
+      state.promoCodes=state.promoCodes.filter(c=>c.source!=='welcome');
+      if(trial&&trial.couponCode&&!hasApprovedPayment){
+        state.promoCodes.push({code:trial.couponCode,discountPct:Number(trial.couponPct)||20,
+          targetTier:'all',active:true,hidden:true,source:'welcome',
+          label:'خصم أول اشتراك بعد التجربة الترحيبية',influencer:'حِصن الشبكة',
+          platform:'شخصي',commissionPct:0,uses:0,revenue:0,startsAt:'',expiresAt:''});
+      }
+      return state.promoCodes;
+    }
+    window.ngSyncWelcomeCoupon=ngSyncWelcomeCoupon;
     // v1.7.3: كود فقط بلا رابط، يُدخل أثناء التسجيل. صاحب الكود غير
     // المجاني الساري يمنح الجديد نفس باقته 10 أيام ثم يرجع للمجانية،
     // وتُزاد لصاحب الكود 10 أيام، حتى 5 استخدامات. عدّادات حقيقية فقط.
@@ -4403,7 +4450,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         const exp=(d.expiresAt?new Date(d.expiresAt).getTime():0)+(Number(d.extensionDays)||0)*86400000;
         if(exp>Date.now()&&(!best[d.uid]||exp>best[d.uid].exp)) best[d.uid]={tier:d.tier,exp}; });
       tSnap.forEach(doc=>{ const d=doc.data(); if(archUids[doc.id])return;
-        [d.giftSubscription,d.referralEntitlement].forEach(g=>{ if(!g||!g.tier)return;
+        [d.giftSubscription,d.referralEntitlement,d.trialEntitlement].forEach(g=>{ if(!g||!g.tier)return;
           const exp=ngRefTs(g.expiresAt);
           if(exp>Date.now()&&(!best[doc.id]||exp>best[doc.id].exp)) best[doc.id]={tier:g.tier,exp}; }); });
       rSnap.forEach(doc=>{ const d=doc.data();
@@ -5781,7 +5828,8 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
       const sub = window.__ngSub || null;
       const activeTier = getEffectiveTier();
       const expiredTier = (sub && !sub.active && sub.paymentId && sub.expiredTier && sub.expiredTier !== 'free') ? sub.expiredTier : null;
-      if (k === activeTier) return { disabled: true, label: 'باقتك الحالية ✓', kind: 'current' };
+      if (k === activeTier) return { disabled: true,
+        label: (window.__ngTrial&&window.__ngTrial.active&&k==='gold')?'تجربتك كاملة الخصائص ✓':'باقتك الحالية ✓', kind: 'current' };
       if (expiredTier && k === expiredTier) return { disabled: false, label: 'تجديد ' + state.pricing[k].name, kind: 'renew' };
       if (tierRank(k) < tierRank(activeTier)) return { disabled: true, label: 'باقة أدنى من باقتك', kind: 'lower' };
       if (k === 'free') return { disabled: true, label: 'باقتك الحالية ✓', kind: 'current' };
@@ -5801,7 +5849,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         if(!u){
           if(tierKey==='free'){ window.__ngPendingPlanTier=null; try{sessionStorage.removeItem('ngPendingPlanTier');}catch(e){}
             openModalEl('registerModal');
-            showToast('أنشئ حسابك وستُفعَّل لك الباقة المجانية تلقائياً فور إنشاء الحساب 🌿','ابدأ مجاناً'); return true; }
+            showToast('أنشئ حسابك وستبدأ فوراً تجربتك كاملة الخصائص 7 أيام مجاناً، ثم الباقة المجانية دون فقد بياناتك 🌿','ابدأ مجاناً'); return true; }
           window.__ngPendingPlanTier=tierKey; try{sessionStorage.setItem('ngPendingPlanTier',tierKey);}catch(e){}
           openModalEl('registerModal');
           showToast('اخترت '+info.name+' 🌿 أنشئ حسابك أولاً، وبعد إنشاء الحساب مباشرة ستظهر لك فاتورة '+info.name+' لإتمام التحويل والتفعيل.','خطوة واحدة أولاً'); return true; }
@@ -5815,6 +5863,10 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
       let tier=window.__ngPendingPlanTier||null;
       if(!tier){ try{tier=sessionStorage.getItem('ngPendingPlanTier');}catch(e){} }
       if(!tier||tier==='free'||!state.pricing[tier]) return false;
+      // v2.1.0: التجربة كاملة الخصائص تغطي الباقة المختارة؛ لا فاتورة فور التسجيل
+      if(window.__ngTrial&&window.__ngTrial.active){ window.__ngPendingPlanTier=null;
+        try{sessionStorage.removeItem('ngPendingPlanTier');}catch(e){}
+        showToast('تجربتك كاملة الخصائص مفعلة الآن 7 أيام مجاناً 🎉 استمتع بكل المزايا، وقبل انتهائها سنذكّرك بالاشتراك مع كود خصم 20% لأول اشتراك 🌿','تجربتك بدأت'); return true; }
       window.__ngPendingPlanTier=null; try{sessionStorage.removeItem('ngPendingPlanTier');}catch(e){}
       setTimeout(()=>{ try{ showPublicView(false); switchTab('pricing');
         if(openCheckoutModal(tier,{})) showToast('هذه فاتورة '+state.pricing[tier].name+' التي اخترتها قبل إنشاء الحساب 🌿 أكمل التحويل ثم أرسل الطلب للمراجعة.','فاتورتك جاهزة');
@@ -8183,14 +8235,17 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
           await cred.user.updateProfile({displayName:fullName});
           const marketingConsent=!!(document.getElementById('regMarketingConsent')||{}).checked;
           const profile={email,mobile,fullName,marketingConsent,freeTier:'free',freeTierActivated:true,freeActivatedAt:firebase.firestore.FieldValue.serverTimestamp(),createdAt:firebase.firestore.FieldValue.serverTimestamp()};
+          if(email!==window.NG_OWNER_EMAIL) profile.trialEntitlement=ngWelcomeTrial(cred.user);
           let refResult=null;
           try{ refResult=await ngRedeemReferralAtSignup(cred.user,refCode,profile); }
-          catch(re){ await firebase.firestore().collection('tenants').doc(cred.user.uid).set(profile,{merge:true});
+          catch(re){ try{ await firebase.firestore().collection('tenants').doc(cred.user.uid).set(profile,{merge:true}); }
+            catch(re2){ const p2=Object.assign({},profile); delete p2.trialEntitlement;
+              await firebase.firestore().collection('tenants').doc(cred.user.uid).set(p2,{merge:true}); }
             showToast('أُنشئ حسابك بالمجانية، لكن تعذر استخدام كود الإحالة: '+(re&&re.code==='referral/limit'?'استُخدم 5 مرات وانتهى':re&&re.code==='referral/not-paid'?'صاحبه ليس بباقة مدفوعة سارية':'تأكد من الكود')+' 🌿','كود الإحالة'); }
           await ngEnsureReferralCode(cred.user);
-          state.currentAccount = email===window.NG_OWNER_EMAIL ? 'provider' : (refResult?refResult.tier:'free');
+          state.currentAccount = email===window.NG_OWNER_EMAIL ? 'provider' : 'gold'; // v2.1.0 تجربة كاملة الخصائص فور التسجيل
           saveState(); applyAccountUI(); closeModalEl('registerModal'); showPublicView(false);
-          showToast(refResult?'مرحباً بك يا '+fullName+' — أخذت نفس باقة صاحب الكود ('+refResult.tierName+') 10 أيام حتى '+refResult.inviteeExp.toLocaleDateString('ar-SA')+'، ثم ترجع تلقائياً للمجانية، وزادت باقة صاحب الكود 10 أيام ✓':'مرحباً بك يا '+fullName+' — تم إنشاء حسابك وباقتك المجانية مفعلة تلقائياً ✓','تم إنشاء الحساب');
+          showToast(refResult?'مرحباً بك يا '+fullName+' — أخذت نفس باقة صاحب الكود ('+refResult.tierName+') 10 أيام حتى '+refResult.inviteeExp.toLocaleDateString('ar-SA')+'، ومعها تجربتك كاملة الخصائص 7 أيام، ثم ترجع تلقائياً للمجانية دون فقد بياناتك، وزادت باقة صاحب الكود 10 أيام ✓':'مرحباً بك يا '+fullName+' — تم إنشاء حسابك وبدأت تجربتك كاملة الخصائص (الباقة الذهبية) 7 أيام مجاناً 🎉 بعدها ترجع للمجانية دون فقد بياناتك، ومعك كود خصم 20% لأول اشتراك ✓','تم إنشاء الحساب');
           if(window.ngResumePendingPlan) window.ngResumePendingPlan();
         }catch(err){ showToast(err.code==='auth/email-already-in-use'?'هذا البريد مسجل من قبل، سجّل الدخول به.':'تعذر إنشاء الحساب: تأكد من البيانات وكلمة مرور 6 أحرف فأكثر.','لحظة من فضلك'); }
       });
@@ -8800,7 +8855,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         showToast(`تم إرسال الحملة الدعائية «${title}» بنجاح إلى ${matched.length} مشترك عبر (${channel}).`, 'تم إرسال الحملة');
       });
 
-      window.APP_VERSION='2.0.9';
+      window.APP_VERSION='2.1.0';
       document.querySelectorAll('[data-app-version]').forEach(el=>{el.textContent='v'+window.APP_VERSION;});
       // حقل كود الخصم فارغ دائماً رغم ملء المتصفح التلقائي
       (function(){ var touched=new WeakSet();
@@ -8896,10 +8951,15 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         const expTxt=sub.legacy?'اشتراك معتمد سابقاً دون تاريخ انتهاء مسجل — جدّد لتثبيت مدة واضحة':
           sub.expiresAt?('ينتهي في '+new Date(sub.expiresAt).toLocaleDateString('ar-SA')+' (متبقي '+sub.daysLeft+' يوم)'):'';
         const subNo=(()=>{const cu=firebase.auth().currentUser;return cu?ngSubscriptionNo(cu.uid):'';})();
+        const tr=window.__ngTrial||sub.trial||null;
+        const tierAr={free:'الباقة المجانية',basic:'الباقة الأساسية',silver:'الباقة الفضية',gold:'الباقة الذهبية'}[sub.tier]||sub.tier;
+        const trialHtml=!tr?'':(tr.active?
+          '<p class="text-sm text-emerald-300 font-bold">🎉 تجربة كاملة الخصائص (الباقة الذهبية) مفعلة مجاناً — متبقي '+tr.daysLeft+' يوم، تنتهي في '+new Date(tr.expiresMs).toLocaleDateString('ar-SA')+' ثم ترجع للمجانية دون فقد بياناتك. كود خصم 20% لأول اشتراك مدفوع: <b class="font-mono" dir="ltr">'+(tr.couponCode||'')+'</b> اكتبه في بطاقة الباقة أو فاتورة الدفع ثم اضغط «تطبيق»، وسيبدأ اشتراكك المدفوع بعد نهاية التجربة دون خسارة يوم.</p>':
+          (!tr.hasApprovedPayment?'<p class="text-sm text-amber-300 font-bold">انتهت تجربتك كاملة الخصائص ورجعت للباقة المجانية، وبياناتك محفوظة 🌿 لاستكمال كل المزايا اشترك الآن بكود خصم 20% لأول اشتراك مدفوع: <b class="font-mono" dir="ltr">'+(tr.couponCode||'')+'</b> اكتبه في بطاقة الباقة أو فاتورة الدفع ثم اضغط «تطبيق».</p>':''));
         box.innerHTML='<h3 class="font-bold text-white">🧾 اشتراكي والمالية</h3>'+
           (subNo?'<p class="text-sm text-slate-300">رقم اشتراكك لإثبات ملكيتك: <b class="text-cyan-300 font-mono" dir="ltr">'+subNo+'</b> <button id="ngCopySubNoBtn" class="px-2 py-1 rounded-lg bg-cyan-500/20 text-cyan-300 text-xs font-bold">نسخ</button></p>':'')+
-          '<p class="text-sm text-slate-300">'+(sub.active?('باقتك الفعالة: <b>'+sub.tier+'</b> — '+expTxt+(sub.cancelled?' — ملغي التجديد، الوصول حتى نهاية المدة':'')):'باقتك المجانية مفعلة تلقائياً ✓ — لا اشتراك مدفوع فعال حالياً، وبياناتك محفوظة ويمكنك الترقية متى شئت.')+'</p>'+
-          (sub.gift?'<p class="text-sm text-amber-300 font-bold">🎁 ترقية هدية من مالك المنصة ('+(sub.gift.reasonLabel||'هدية')+') مفعلة دون دفع حتى '+new Date(sub.expiresAt).toLocaleDateString('ar-SA')+'.</p>':'')+
+          '<p class="text-sm text-slate-300">'+(sub.active?('باقتك الفعالة: <b>'+tierAr+'</b> — '+expTxt+(sub.cancelled?' — ملغي التجديد، الوصول حتى نهاية المدة':'')):'باقتك المجانية مفعلة تلقائياً ✓ — لا اشتراك مدفوع فعال حالياً، وبياناتك محفوظة ويمكنك الترقية متى شئت.')+'</p>'+trialHtml+
+          (sub.gift&&sub.gift.kind!=='welcome_trial'?'<p class="text-sm text-amber-300 font-bold">🎁 ترقية هدية من مالك المنصة ('+(sub.gift.reasonLabel||'هدية')+') مفعلة دون دفع حتى '+new Date(sub.expiresAt).toLocaleDateString('ar-SA')+'.</p>':'')+
           (sub.active&&sub.daysLeft!==null&&sub.daysLeft<=7?'<p class="text-sm text-amber-300 font-bold">⚠️ اشتراكك يقترب من الانتهاء، جدّد الآن ليمتد من تاريخ انتهائه دون انقطاع.</p>':'')+
           '<div class="flex flex-wrap gap-2">'+
           '<button id="ngRenewBtn" class="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 font-bold">🔄 تجديد / ترقية</button>'+
@@ -8914,6 +8974,8 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         const cb=document.getElementById('ngCompBtn'); if(cb) cb.onclick=()=>ngRequestFinance('compensation',sub);
         const xb=document.getElementById('ngCancelBtn'); if(xb) xb.onclick=()=>ngRequestFinance('cancel',sub);
       }
+      window.ngRenderSubBox=ngRenderSubBox; // v2.1.0 تصدير ليعرض صندوق الاشتراك والتجربة عند الدخول
+      if(window.__ngSub) ngRenderSubBox(window.__ngSub);
       async function ngSyncRevenueLedger(){
         try{ const snap=await firebase.firestore().collection('payments').where('status','==','approved').get();
           if(!Array.isArray(state.financeTransactions)) state.financeTransactions=[];
@@ -9057,7 +9119,10 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
               const dur=Number(d.durationDays)||{weekly:7,monthly:30,yearly:365}[d.cycle]||30;
               let base=Date.now();
               try{ const prev=await firebase.firestore().collection('payments').where('uid','==',d.uid).get();
-                prev.forEach(pd=>{ const x=pd.data(); if((x.status==='approved'||x.status==='cancelled')&&x.expiresAt){ const e=new Date(x.expiresAt).getTime()+(Number(x.extensionDays)||0)*86400000; if(e>base)base=e; } }); }catch(e){}
+                prev.forEach(pd=>{ const x=pd.data(); if((x.status==='approved'||x.status==='cancelled')&&x.expiresAt){ const e=new Date(x.expiresAt).getTime()+(Number(x.extensionDays)||0)*86400000; if(e>base)base=e; } });
+                const td0=await firebase.firestore().collection('tenants').doc(d.uid).get();
+                const tr0=td0.exists?td0.data().trialEntitlement:null;
+                const trE=tr0?ngRefTs(tr0.expiresAt):0; if(trE>base)base=trE; }catch(e){} // v2.1.0 المدفوع يبدأ بعد التجربة
               const isProration=d.kind==='upgrade_proration'&&d.upgradeExpiresAt;
               const expiresAt=isProration?new Date(d.upgradeExpiresAt).toISOString():new Date(base+dur*86400000).toISOString();
               const dupA=isProration?null:await window.ngApprovedDuplicateOf(doc.id,d);
@@ -9107,7 +9172,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
       document.getElementById('heroStartBtn').addEventListener('click', () => {
         if(firebase.auth().currentUser){ showPublicView(false); return; }
         openModalEl('registerModal');
-        showToast('أنشئ حسابك وستُفعَّل لك الباقة المجانية تلقائياً، والترقية لاحقاً بشروط الدفع 🌿','ابدأ مجاناً'); });
+        showToast('أنشئ حسابك وستبدأ فوراً تجربتك كاملة الخصائص 7 أيام مجاناً، ثم الباقة المجانية دون فقد بياناتك 🌿','ابدأ مجاناً'); });
       document.getElementById('goPublicLandingBtn').addEventListener('click', () => showPublicView(true));
       document.getElementById('logoutBtn').addEventListener('click', () => openModalEl('logoutConfirmModal'));
 
@@ -10107,7 +10172,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
           if(!current||(expiry(p)||Infinity)>(expiry(current)||Infinity)||((expiry(p)||Infinity)===(expiry(current)||Infinity)&&({free:0,basic:1,silver:2,gold:3}[p.tier]||0)>({free:0,basic:1,silver:2,gold:3}[current.tier]||0)))current=p;});
         var exp=current?expiry(current):null;
         var active=!!current&&(!exp||exp>Date.now());
-        var gift=[t.giftSubscription,t.referralEntitlement].filter(Boolean).sort(function(a,b){return (ts(b.expiresAt)||0)-(ts(a.expiresAt)||0);})[0]||null;
+        var gift=[t.giftSubscription,t.referralEntitlement,t.trialEntitlement].filter(Boolean).sort(function(a,b){return (ts(b.expiresAt)||0)-(ts(a.expiresAt)||0);})[0]||null;
         var giftExp=gift&&gift.expiresAt?ts(gift.expiresAt):null;
         var giftActive=!!(gift&&gift.tier&&giftExp&&giftExp>Date.now());
         var effTier=active?current.tier:'free';
@@ -10120,7 +10185,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
           name:t.fullName||prof.fullName||'',email:email,
           mobile:t.mobile||prof.mobile||'',consent:t.marketingConsent===true,
           archived:!!t.subscriptionArchived,createdAt:ts(t.createdAt),
-          tier:effTier,status:status,current:current,expiry:exp,gift:giftActive?gift:null,gifts:t.giftUpgrades||[],
+          tier:effTier,status:status,current:current,expiry:exp,gift:giftActive?gift:null,trial:t.trialEntitlement||null,gifts:t.giftUpgrades||[],
           start:current?(ts(current.reviewedAt)||ts(current.createdAt)):null,
           amount:current?Number(current.amount||0):(pending[0]?Number(pending[0].amount||0):0),
           pending:pending,freeActivated:t.freeTierActivated!==false,
@@ -10243,6 +10308,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
               var dur=Number(p.durationDays)||{weekly:7,monthly:30,yearly:365}[p.cycle]||30;
               var base=Date.now();
               c.payments.forEach(function(x){if((x.status==='approved'||x.status==='cancelled')&&expiry(x)&&expiry(x)>base)base=expiry(x);});
+              var trE=c.trial&&c.trial.expiresAt?ts(c.trial.expiresAt):0; if(trE&&trE>base)base=trE; // v2.1.0 المدفوع يبدأ بعد التجربة
               var isProration=p.kind==='upgrade_proration'&&p.upgradeExpiresAt;
               var expiresAt=isProration?new Date(p.upgradeExpiresAt).toISOString():new Date(base+dur*86400000).toISOString();
               var dupA=isProration?null:(window.ngApprovedDuplicateOf?await window.ngApprovedDuplicateOf(p.id,p):null);
@@ -10487,7 +10553,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
       customers.forEach(function(c){
         var pays=rows.filter(function(r){return r.p.uid===c.uid;}).map(function(r){return r.p;});
         var tdoc=tenants.filter(function(t){return t.id===c.uid;})[0]||{};
-        c.gift=[tdoc.giftSubscription,tdoc.referralEntitlement].filter(Boolean).sort(function(a,b){return (ts(b.expiresAt)||0)-(ts(a.expiresAt)||0);})[0]||null;
+        c.gift=[tdoc.giftSubscription,tdoc.referralEntitlement,tdoc.trialEntitlement].filter(Boolean).sort(function(a,b){return (ts(b.expiresAt)||0)-(ts(a.expiresAt)||0);})[0]||null;
         var current=null;
         pays.forEach(function(p){if(p.status!=='approved'&&p.status!=='cancelled')return;
           if(!current||(expiry(p)||Infinity)>(expiry(current)||Infinity)||((expiry(p)||Infinity)===(expiry(current)||Infinity)&&({free:0,basic:1,silver:2,gold:3}[p.tier]||0)>({free:0,basic:1,silver:2,gold:3}[current.tier]||0)))current=p;});
@@ -11520,7 +11586,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
               email:OWNER,state:JSON.stringify(fresh),subscriptionArchived:false,accountArchived:false,
               dataResetId:resetId,dataResetAt:FV.serverTimestamp(),dataResetBy:u.email,
               giftSubscription:FV.delete(),giftNotice:FV.delete(),
-              referralEntitlement:FV.delete(),referralNotice:FV.delete(),
+              referralEntitlement:FV.delete(),referralNotice:FV.delete(),trialEntitlement:FV.delete(),
               updatedAt:FV.serverTimestamp()},{merge:true});});
             return;}
           if(t.data&&(t.data.subscriptionArchived||t.data.accountArchived)&&t.data.state==='{}')return;
@@ -11528,7 +11594,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
           var patch={subscriptionArchived:true,accountArchived:true,dataResetId:resetId,
             dataResetAt:FV.serverTimestamp(),dataResetBy:u.email,marketingConsent:false,
             giftSubscription:FV.delete(),giftNotice:FV.delete(),
-            referralEntitlement:FV.delete(),referralNotice:FV.delete(),state:'{}'};
+            referralEntitlement:FV.delete(),referralNotice:FV.delete(),trialEntitlement:FV.delete(),state:'{}'};
           if(t.data&&t.data.state&&t.data.state!=='{}')patch.archivedState=t.data.state;
           ops.push(function(b){b.set(db.collection('tenants').doc(t.id),patch,{merge:true});});});
         if(!ownerDocSeen)ops.push(function(b){b.set(db.collection('tenants').doc(u.uid),{
@@ -11883,7 +11949,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
           try{if(d.state)prof=(JSON.parse(d.state).userProfile)||{};}catch(e){}
           var email=String(d.email||prof.email||'').toLowerCase();
           if(email===OWNER||d.subscriptionArchived)return;
-          var gift=[d.giftSubscription,d.referralEntitlement].filter(Boolean).sort(function(a,b){return (ts(b.expiresAt)||0)-(ts(a.expiresAt)||0);})[0]||null,giftExp=gift&&gift.expiresAt?ts(gift.expiresAt):null;
+          var gift=[d.giftSubscription,d.referralEntitlement,d.trialEntitlement].filter(Boolean).sort(function(a,b){return (ts(b.expiresAt)||0)-(ts(a.expiresAt)||0);})[0]||null,giftExp=gift&&gift.expiresAt?ts(gift.expiresAt):null;
           customers.push({uid:doc.id,name:d.fullName||prof.fullName||'',email:email,
             subNo:d.subscriptionNo||(window.ngSubscriptionNo?ngSubscriptionNo(doc.id):''),
             active:!!((pays[doc.id]&&pays[doc.id]>Date.now())||(giftExp&&giftExp>Date.now()))});});
