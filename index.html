@@ -274,6 +274,111 @@ body.theme-light #pubAdBannerSlot .text-slate-200,body.theme-light #adBannerCont
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
 </style>
+
+<style id="ng-layout-197">
+/* v1.9.7 إعادة تصميم تخطيط فعلية: بطل مركزي وبينتو وخدمات وخطوات ومقارنة وأسئلة */
+#publicLandingView>div.max-w-7xl{max-width:1440px;padding-top:2.2rem}
+#publicLandingView section{scroll-margin-top:120px}
+.ng-sec-head{text-align:center;max-width:820px;margin:0 auto 2.2rem}
+.ng-sec-badge{display:inline-flex;align-items:center;gap:.5rem;font-weight:900;font-size:.85rem;color:var(--hisn-emerald-deep,#007A57);background:var(--hisn-mint,#E4F5EC);border:1px solid #BFE3CF;padding:.4rem 1rem;border-radius:999px}
+.ng-sec-badge::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--hisn-emerald,#00A676);box-shadow:0 0 0 5px rgba(0,166,118,.18)}
+.ng-sec-head h2{font-size:clamp(2rem,4.2vw,3.4rem);line-height:1.2;margin:.9rem 0 .6rem}
+.ng-sec-head p{color:var(--hisn-muted,#52635B);font-size:1.05rem;line-height:1.9;margin:0}
+body:not(.theme-light) .ng-sec-head p{color:#A9BDB3}
+/* بطل مركزي */
+#pub-hero{text-align:center;padding:clamp(1.5rem,4vw,3.5rem) 0 0}
+.ng-hero-logo{width:92px;height:92px;margin:0 auto 1rem}
+#pub-hero h1{font-size:clamp(3rem,7.5vw,6.4rem);line-height:1.14;margin:.6rem auto;max-width:980px}
+.ng-hero-mark{background:linear-gradient(180deg,transparent 58%,var(--hisn-mint2,#BDEFD2) 58%,var(--hisn-mint2,#BDEFD2) 92%,transparent 92%);padding:0 .15em;border-radius:.15em}
+.ng-hero-sub{max-width:720px;margin:0 auto;font-size:1.15rem;line-height:2;color:var(--hisn-muted,#52635B)}
+body:not(.theme-light) .ng-hero-sub{color:#A9BDB3}
+.ng-hero-cta{display:flex;flex-wrap:wrap;gap:.9rem;justify-content:center;margin:1.8rem 0 1.2rem}
+.ng-hero-cta button,.ng-hero-cta a{min-height:56px;padding:.9rem 2.4rem;border-radius:999px;font-size:1.05rem;font-weight:900;display:inline-flex;align-items:center;gap:.5rem}
+.ng-cta-ghost{background:#fff;border:1.5px solid var(--hisn-line,#DCE5D8);color:var(--hisn-navy,#0B2230);box-shadow:var(--hisn-shadow)}
+body:not(.theme-light) .ng-cta-ghost{background:#12262F;color:#E8F2EC;border-color:#27424B}
+.ng-trust{display:flex;flex-wrap:wrap;gap:.6rem 2.2rem;justify-content:center;font-size:.9rem;font-weight:800;color:var(--hisn-muted,#52635B)}
+.ng-trust b{color:var(--hisn-navy,#0B2230)}
+body:not(.theme-light) .ng-trust b{color:#fff}
+/* بينتو لوحة الحراسة */
+.ng-bento{display:grid;grid-template-columns:1fr 1.55fr 1fr;gap:1.1rem;margin-top:2.6rem;text-align:right;align-items:stretch}
+.ng-bento-col{display:grid;gap:1.1rem}
+.ng-bento-card{background:rgba(255,255,255,.95);border:1px solid var(--hisn-line,#DCE5D8);border-radius:30px;padding:1.4rem;box-shadow:var(--hisn-shadow)}
+body:not(.theme-light) .ng-bento-card{background:#12262F;border-color:#27424B;color:#E8F2EC}
+.ng-bento-card h3{font-size:1.15rem;margin:.5rem 0}
+.ng-bento-card p{font-size:.9rem;line-height:1.85;color:var(--hisn-muted,#52635B);margin:0}
+body:not(.theme-light) .ng-bento-card p{color:#A9BDB3}
+.ng-bento-ico{width:52px;height:52px;border-radius:17px;display:flex;align-items:center;justify-content:center;font-size:1.45rem;background:var(--hisn-mint,#E4F5EC)}
+.ng-check{list-style:none;margin:.8rem 0 0;padding:0;display:grid;gap:.55rem;font-weight:800;font-size:.92rem}
+.ng-check li{display:flex;gap:.55rem;align-items:center}
+.ng-check li::before{content:"✓";width:24px;height:24px;flex:0 0 24px;border-radius:50%;background:var(--hisn-emerald,#00A676);color:#fff;display:flex;align-items:center;justify-content:center;font-size:.8rem}
+.ng-guard{background:linear-gradient(160deg,#0A1628,#0B2230 55%,#073B32);border-radius:38px;padding:clamp(1.4rem,3vw,2.2rem);color:#fff;box-shadow:0 35px 80px rgba(11,34,48,.32);position:relative;overflow:hidden}
+.ng-guard::after{content:"";position:absolute;inset:auto -70px -110px auto;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(20,216,216,.35),transparent 65%)}
+.ng-guard-head{display:flex;align-items:center;justify-content:space-between;gap:1rem;position:relative;z-index:1}
+.ng-guard-metrics{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1.3rem 0;position:relative;z-index:1}
+.ng-guard-metric{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);border-radius:24px;padding:1.1rem}
+.ng-guard-metric strong{font-size:2.3rem;display:block;line-height:1.15}
+.ng-guard-rows{display:grid;gap:.7rem;position:relative;z-index:1}
+.ng-guard-row{display:flex;align-items:center;justify-content:space-between;gap:1rem;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.13);border-radius:999px;padding:.65rem 1.1rem;font-weight:800;font-size:.92rem}
+.ng-pill{border-radius:999px;padding:.22rem .8rem;font-size:.78rem;font-weight:900;background:rgba(0,166,118,.25);color:#6EE7B7;white-space:nowrap}
+.ng-pill.amber{background:rgba(245,166,35,.22);color:#FCD34D}
+.ng-guard-cta{display:block;text-align:center;margin-top:1.2rem;background:#fff;color:#0B2230;font-weight:900;border-radius:999px;padding:.85rem;position:relative;z-index:1}
+/* خدمات ثلاثية مرقمة */
+.ng-services{display:grid;grid-template-columns:repeat(3,1fr);gap:1.1rem}
+.ng-service{background:rgba(255,255,255,.95);border:1px solid var(--hisn-line,#DCE5D8);border-radius:32px;padding:1.7rem;box-shadow:var(--hisn-shadow);position:relative}
+body:not(.theme-light) .ng-service{background:#12262F;border-color:#27424B;color:#E8F2EC}
+.ng-service .ng-num{position:absolute;top:1.3rem;left:1.5rem;font-weight:900;color:#B9C9BC;font-size:.95rem}
+.ng-service h3{font-size:1.3rem;margin:.8rem 0 .45rem}
+.ng-service p{font-size:.95rem;line-height:1.9;color:var(--hisn-muted,#52635B);margin:0}
+body:not(.theme-light) .ng-service p{color:#A9BDB3}
+#pub-bento{background:none!important;box-shadow:none!important;padding:0!important}
+body.theme-light #pub-bento h2,body.theme-light #pub-bento h3{color:var(--hisn-navy)!important}
+body.theme-light #pub-bento p{color:var(--hisn-muted)!important}
+body.theme-light #pub-bento .ng-service{background:rgba(255,255,255,.95)!important;border:1px solid var(--hisn-line)!important;box-shadow:var(--hisn-shadow)}
+/* قسم داكن خطوات */
+.ng-steps{background:linear-gradient(150deg,#0A1628,#0B2230 60%,#073B32);border-radius:44px;padding:clamp(1.8rem,4.5vw,3.8rem);color:#fff;box-shadow:0 35px 80px rgba(11,34,48,.28)}
+.ng-steps .ng-sec-head h2{color:#fff}
+.ng-steps .ng-sec-head p{color:#C9D8D2}
+.ng-steps-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:2.2rem;align-items:center}
+.ng-step{display:flex;gap:1.1rem;padding:1.15rem 0;border-bottom:1px solid rgba(255,255,255,.13)}
+.ng-step:last-child{border-bottom:0}
+.ng-step-n{width:52px;height:52px;flex:0 0 52px;border-radius:50%;border:2px solid rgba(110,231,183,.55);color:#6EE7B7;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:1.15rem}
+.ng-step h3{margin:.15rem 0 .3rem;font-size:1.25rem;color:#fff}
+.ng-step p{margin:0;color:#C9D8D2;line-height:1.9;font-size:.95rem}
+.ng-steps-panel{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:32px;padding:1.7rem}
+.ng-steps-panel h3{color:#fff;margin-top:0}
+/* مقارنة */
+.ng-compare-tabs{display:inline-flex;gap:.4rem;background:#fff;border:1px solid var(--hisn-line,#DCE5D8);border-radius:999px;padding:.4rem;box-shadow:var(--hisn-shadow)}
+body:not(.theme-light) .ng-compare-tabs{background:#12262F;border-color:#27424B}
+.ng-compare-tabs button{padding:.65rem 1.8rem;font-weight:900;background:transparent;color:var(--hisn-muted,#52635B)}
+.ng-compare-tabs button.active{background:var(--hisn-navy,#0B2230);color:#fff}
+.ng-compare-panel{max-width:880px;margin:1.6rem auto 0;background:rgba(255,255,255,.95);border:1px solid var(--hisn-line,#DCE5D8);border-radius:34px;padding:clamp(1.5rem,3.5vw,2.5rem);box-shadow:var(--hisn-shadow);text-align:right}
+body:not(.theme-light) .ng-compare-panel{background:#12262F;border-color:#27424B;color:#E8F2EC}
+.ng-compare-panel ul{list-style:none;margin:0;padding:0;display:grid;gap:.9rem;font-weight:800;line-height:1.8}
+/* أسئلة أكورديون */
+.ng-faq{max-width:840px;margin:0 auto;display:grid;gap:.8rem}
+.ng-faq details{background:rgba(255,255,255,.95);border:1px solid var(--hisn-line,#DCE5D8);border-radius:999px;padding:.35rem .6rem;box-shadow:var(--hisn-shadow)}
+body:not(.theme-light) .ng-faq details{background:#12262F;border-color:#27424B;color:#E8F2EC}
+.ng-faq details[open]{border-radius:30px}
+.ng-faq summary{cursor:pointer;font-weight:900;padding:.85rem 1.2rem;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:1rem;min-height:44px}
+.ng-faq summary::-webkit-details-marker{display:none}
+.ng-faq summary::after{content:"+";width:34px;height:34px;flex:0 0 34px;border-radius:50%;background:var(--hisn-mint,#E4F5EC);color:var(--hisn-emerald-deep,#007A57);display:flex;align-items:center;justify-content:center;font-size:1.2rem}
+.ng-faq details[open] summary::after{content:"−"}
+.ng-faq details p{margin:0;padding:0 1.2rem 1.2rem;line-height:1.95;color:var(--hisn-muted,#52635B)}
+body:not(.theme-light) .ng-faq details p{color:#A9BDB3}
+/* دعوة ختامية وتذييل */
+.ng-final-cta{width:min(1440px,calc(100% - 2rem));margin:0 auto 2.5rem;background:linear-gradient(140deg,var(--hisn-emerald-deep,#007A57),var(--hisn-emerald,#00A676) 60%,#0E9BB5);border-radius:44px;padding:clamp(2rem,5vw,3.8rem);text-align:center;color:#fff;box-shadow:0 30px 70px rgba(0,122,87,.3)}
+.ng-final-cta h2{color:#fff;font-size:clamp(2rem,4.5vw,3.4rem);margin:.4rem 0}
+.ng-final-cta p{color:#E4F5EC;line-height:1.95;max-width:640px;margin:0 auto 1.6rem}
+.ng-footer-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:1.6rem;text-align:right;max-width:1280px;margin:0 auto 1.4rem}
+.ng-footer-grid h4{margin:.2rem 0 .7rem;font-size:1rem}
+.ng-footer-grid a{display:block;padding:.32rem 0;font-weight:700}
+.ng-nav-label{font-size:.72rem;font-weight:900;letter-spacing:.02em;color:#8AA393;padding:1rem .9rem .35rem}
+body:not(.theme-light) .ng-nav-label{color:#7E968A}
+#sidebar{scrollbar-width:thin}
+@media(min-width:1024px){#sidebar{position:sticky;top:104px;align-self:flex-start;max-height:calc(100vh - 124px);overflow-y:auto}}
+@media(max-width:1020px){.ng-bento{grid-template-columns:1fr 1fr}.ng-guard{grid-column:1/-1;order:-1}.ng-services{grid-template-columns:1fr 1fr}.ng-steps-grid{grid-template-columns:1fr}.ng-footer-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:640px){.ng-bento,.ng-services,.ng-footer-grid{grid-template-columns:1fr}.ng-guard-metrics{grid-template-columns:1fr 1fr}.ng-hero-cta button,.ng-hero-cta a{width:100%;justify-content:center}.ng-steps,.ng-final-cta{border-radius:32px}}
+</style>
 </head>
 <body class="min-h-screen flex flex-col theme-light theme-hisn">
 
@@ -298,12 +403,14 @@ body.theme-light #pubAdBannerSlot .text-slate-200,body.theme-light #adBannerCont
 
         <div class="hidden md:flex items-center gap-6 text-sm font-bold text-slate-300">
           <a href="#pub-workbench" class="hover:text-cyan-400 transition">الأدوات المجانية</a>
-          <a href="#pub-bento" class="hover:text-cyan-400 transition">لماذا حِصن الشبكة؟</a>
+          <a href="#pub-bento" class="hover:text-cyan-400 transition">الخدمات</a>
+          <a href="#pub-steps" class="hover:text-cyan-400 transition">كيف يعمل؟</a>
+          <a href="#pub-faq" class="hover:text-cyan-400 transition">الأسئلة</a>
           <a href="#pub-pricing" class="hover:text-amber-300 transition">الباقات</a>
         </div>
 
         <div class="flex items-center gap-2">
-          <span class="text-xs text-slate-400 font-bold" data-app-version>v1.9.6</span><button id="pubRefreshBtn" class="p-2 rounded-xl bg-slate-900 text-cyan-300 font-bold border border-slate-700/80" title="تحديث">🔄</button><button id="pubThemeCycleBtn" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 text-xs font-bold flex items-center gap-1.5 border border-slate-700/80 transition" title="تبديل الثيم">
+          <span class="text-xs text-slate-400 font-bold" data-app-version>v1.9.7</span><button id="pubRefreshBtn" class="p-2 rounded-xl bg-slate-900 text-cyan-300 font-bold border border-slate-700/80" title="تحديث">🔄</button><button id="pubThemeCycleBtn" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 text-xs font-bold flex items-center gap-1.5 border border-slate-700/80 transition" title="تبديل الثيم">
             <i data-lucide="palette" class="w-4 h-4"></i>
             <span class="hidden sm:inline">الثيم</span>
           </button>
@@ -319,85 +426,61 @@ body.theme-light #pubAdBannerSlot .text-slate-200,body.theme-light #adBannerCont
 
     <div class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-12 flex-1">
 
-      <!-- EXECUTIVE ASYMMETRIC HERO (2 Columns: Value Prop + Live Interactive Widget) -->
-      <section id="pub-hero" class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-        <!-- Right Column (RTL Primary Copy) -->
-        <div class="lg:col-span-7 space-y-5 text-right">
-          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 text-xs font-bold">
-            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-            <span>منصة سحابية هجينة لإدارة الشبكات المنزلية — بدون ضريبة</span>
-          </div>
-          <div class="ng-logo w-20 h-20 sm:w-24 sm:h-24" role="img" aria-label="شعار حِصن الشبكة — قبة حماية"></div>
-          <p class="text-xl sm:text-2xl font-bold text-white">حِصن الشبكة <span class="text-cyan-400 text-sm font-normal">NetGuard Pro</span></p>
-          <h1 class="text-3xl sm:text-5xl font-bold text-white leading-tight">
-            شبكتك… <span class="text-transparent bg-clip-text bg-gradient-to-l from-cyan-300 to-teal-400">تحت سيطرتك</span>
-          </h1>
-          <p class="text-sm sm:text-base text-slate-300 leading-relaxed max-w-xl">
-            اربط راوتراتك المنزلية بأمان، خصّص أوقات الأبناء حسب كل يوم، اعزل شبكة الضيوف ببطاقة QR، واحجب المواقع المشتتة بضغطة زر — بخصوصية كاملة وتشفير محلي.
-          </p>
-          <div class="flex flex-wrap items-center gap-3 pt-1">
-            <button id="heroStartBtn" class="px-6 py-3 rounded-xl bg-gradient-to-l from-cyan-500 to-blue-600 hover:opacity-95 text-white font-bold text-sm shadow-xl shadow-cyan-500/20 transition">
-              ابدأ الآن مجاناً
-            </button>
-            <a href="#pub-workbench" class="px-5 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-emerald-300 border border-emerald-500/30 font-bold text-sm transition flex items-center gap-2">
-              <i data-lucide="zap" class="w-4 h-4"></i>
-              <span>مختبر الزوار المجاني</span>
-            </a>
-            <button id="heroLoginBtn" style="display:none" class="px-5 py-3 rounded-xl bg-transparent hover:bg-slate-900 text-slate-300 border border-slate-700 font-bold text-sm transition">
-              تسجيل الدخول
-            </button>
-          </div>
-
-          <!-- Executive Trust Strip -->
-          <div class="grid grid-cols-3 gap-3 pt-3 border-t border-slate-800/80 max-w-lg text-xs">
-            <div><strong class="text-white block text-sm">24/7</strong><span class="text-slate-400">حماية DNS مستمرة</span></div>
-            <div><strong class="text-emerald-400 block text-sm">تشفير قوي</strong><span class="text-slate-400">بيانات مودمك تبقى في منزلك</span></div>
-            <div><strong class="text-amber-300 block text-sm">0% ضريبة</strong><span class="text-slate-400">أسعار باقات صافية</span></div>
-          </div>
+      <!-- v1.9.7 بطل مركزي + شبكة بينتو لوحة حراسة -->
+      <section id="pub-hero">
+        <div class="ng-sec-badge">🛡️ حِصن الشبكة — قبة حماية لبيتك</div>
+        <div class="ng-logo ng-hero-logo" role="img" aria-label="شعار حِصن الشبكة — قبة حماية"></div>
+        <h1>شبكتك المنزلية…<br /><span class="ng-hero-mark">تحت سيطرتك</span> بالكامل</h1>
+        <p class="ng-hero-sub">اعرف أجهزة بيتك، نظّم أوقات أبنائك، استقبل ضيوفك بمسحة واحدة، واكتشف أي جهاز غريب — بلغة بسيطة وبلا خبرة تقنية، وبيانات مودمك تبقى في منزلك.</p>
+        <div class="ng-hero-cta">
+          <button id="heroStartBtn" class="bg-gradient-to-l from-cyan-500 to-blue-600 hover:opacity-95 text-white shadow-xl transition">ابدأ الآن مجاناً</button>
+          <a href="#pub-workbench" class="ng-cta-ghost">⚡ جرّب الأدوات المجانية</a>
+          <button id="heroLoginBtn" style="display:none" class="ng-cta-ghost">تسجيل الدخول</button>
         </div>
+        <div class="ng-trust"><span><b>باقة مجانية</b> دائمة</span><span><b>0% ضريبة</b> أسعار صافية</span><span><b>خصوصية</b> بيانات المودم في منزلك</span></div>
 
-        <!-- Left Column (Live Interactive Network Telemetry Preview Card) -->
-        <div class="lg:col-span-5">
-          <div class="glass-card rounded-3xl p-5 border border-cyan-500/30 shadow-2xl space-y-4 relative overflow-hidden">
-            <div class="flex items-center justify-between">
-              <div class="flex items-center gap-2">
-                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                <span class="text-xs font-bold text-emerald-300">معاينة توضيحية — قِس سرعتك من الأسفل</span>
-              </div>
-              <span class="text-[11px] font-mono text-slate-400">حِصن الشبكة</span>
+        <div class="ng-bento">
+          <div class="ng-bento-col">
+            <div class="ng-bento-card">
+              <div class="ng-bento-ico">👨‍👩‍👧‍👦</div>
+              <h3>حماية أسرتك أولاً</h3>
+              <ul class="ng-check"><li>حدود أبناء لكل يوم</li><li>أوضاع نوم وامتحانات وتركيز</li><li>تقرير أسرة أسبوعي</li></ul>
             </div>
-
-            <div class="grid grid-cols-2 gap-3">
-              <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-slate-800">
-                <span class="text-[11px] text-slate-400 block">سرعة التحميل</span>
-                <div class="flex items-baseline gap-1 mt-1">
-                  <strong id="heroLiveDown" class="text-2xl font-bold text-white">--</strong>
-                  <span class="text-[11px] text-cyan-400">Mbps</span>
-                </div>
-              </div>
-              <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-slate-800">
-                <span class="text-[11px] text-slate-400 block">زمن الاستجابة</span>
-                <div class="flex items-baseline gap-1 mt-1">
-                  <strong id="heroLivePing" class="text-2xl font-bold text-emerald-400">--</strong>
-                  <span class="text-[11px] text-slate-400">ms</span>
-                </div>
-              </div>
+            <div class="ng-bento-card">
+              <div class="ng-bento-ico">📶</div>
+              <h3>ضيوفك بمسحة واحدة</h3>
+              <p>بطاقة QR لشبكة الضيوف، قابلة للطباعة A4، دون مشاركة كلمة شبكتك الأساسية.</p>
             </div>
+          </div>
 
-            <div class="space-y-2 text-xs">
-              <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-900/70 border border-slate-800/80">
-                <span class="text-slate-300">درع الحماية العائلية (DNS)</span>
-                <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold">نشط</span>
-              </div>
-              <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-900/70 border border-slate-800/80">
-                <span class="text-slate-300">جدول الأبناء (أيام الدراسة)</span>
-                <span class="px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 font-bold">مخصّص باليوم</span>
-              </div>
+          <div class="ng-guard">
+            <div class="ng-guard-head">
+              <div><strong class="text-lg">مركز حراسة شبكتك</strong><span class="block text-xs" style="color:#A9D8C6">معاينة حية — قِس سرعتك من الأسفل وتظهر هنا</span></div>
+              <span class="ng-pill">● جاهز للفحص</span>
             </div>
+            <div class="ng-guard-metrics">
+              <div class="ng-guard-metric"><span class="text-xs" style="color:#A9D8C6">سرعة التحميل</span><strong><span id="heroLiveDown">--</span> <small class="text-sm">Mbps</small></strong></div>
+              <div class="ng-guard-metric"><span class="text-xs" style="color:#A9D8C6">زمن الاستجابة</span><strong><span id="heroLivePing">--</span> <small class="text-sm">ms</small></strong></div>
+            </div>
+            <div class="ng-guard-rows">
+              <div class="ng-guard-row"><span>🛡️ درع الحماية العائلية</span><span class="ng-pill">نشط</span></div>
+              <div class="ng-guard-row"><span>🕐 جدول الأبناء اليومي</span><span class="ng-pill">مخصّص باليوم</span></div>
+              <div class="ng-guard-row"><span>👀 حارس الأجهزة الغريبة</span><span class="ng-pill amber">ينبّهك عند الجديد</span></div>
+            </div>
+            <a href="#pub-workbench" class="ng-guard-cta">اختبر سرعة اتصالك مجاناً الآن ←</a>
+          </div>
 
-            <a href="#pub-workbench" class="block w-full text-center py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 font-bold text-xs border border-slate-700 transition">
-              اختبر سرعة اتصالك وأجهزتك مجاناً الآن &larr;
-            </a>
+          <div class="ng-bento-col">
+            <div class="ng-bento-card">
+              <div class="ng-bento-ico">🔍</div>
+              <h3>اعرف من على شبكتك</h3>
+              <p>فحص أجهزة حقيقي بمساعد الربط، مع أول ظهور وآخر فحص وحالة كل جهاز.</p>
+            </div>
+            <div class="ng-bento-card">
+              <div class="ng-bento-ico">🤖</div>
+              <h3>تنبيهات استباقية</h3>
+              <ul class="ng-check"><li>جهاز غريب جديد</li><li>ضعف سرعة متكرر</li><li>قرب انتهاء اشتراكك</li></ul>
+            </div>
           </div>
         </div>
       </section>
@@ -429,11 +512,12 @@ body.theme-light #pubAdBannerSlot .text-slate-200,body.theme-light #adBannerCont
 
       <!-- UNIFIED INTERACTIVE VISITOR WORKBENCH (4 Free Tools in Clean Tabs — Zero Clutter!) -->
       <section id="pub-workbench" class="space-y-4">
-        <div class="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <span class="text-xs font-bold text-emerald-400">مختبر الزوار المجاني — بدون تسجيل دخول</span>
-            <h2 class="text-xl sm:text-2xl font-bold text-white mt-0.5">جرّب أدوات فحص الشبكة فوراً</h2>
+        <div class="ng-sec-head" style="margin-bottom:1.4rem">
+            <span class="ng-sec-badge">مختبر الزوار المجاني — بدون تسجيل</span>
+            <h2>جرّب أدوات فحص الشبكة فوراً</h2>
+            <p>قياس سرعة حقيقي، جودة اتصال، وبطاقة QR للضيوف — كلها من متصفحك الآن.</p>
           </div>
+        <div class="flex flex-wrap items-center justify-center gap-3">
           <!-- Workbench Tabs -->
           <div class="inline-flex flex-wrap gap-1.5 p-1 rounded-2xl bg-slate-900 border border-slate-800 text-xs font-bold">
             <button data-wb-tab="speed" class="wb-tab-btn px-3.5 py-2 rounded-xl bg-cyan-500 text-slate-950 transition">قياس السرعة</button>
@@ -524,37 +608,93 @@ body.theme-light #pubAdBannerSlot .text-slate-200,body.theme-light #adBannerCont
         </div>
       </section>
 
-      <!-- MODERN BENTO-GRID VALUE HIGHLIGHTS -->
-      <section id="pub-bento" class="space-y-4">
-        <div class="text-center">
-          <h2 class="text-xl sm:text-2xl font-bold text-white">مصمّمة بمعايير هندسية لحماية أسرتك وشبكتك</h2>
+      <!-- v1.9.7 شبكة خدمات ثلاثية مرقمة -->
+      <section id="pub-bento">
+        <div class="ng-sec-head">
+          <span class="ng-sec-badge">بوابات الحماية</span>
+          <h2>خدمات تحرس بيتك كل يوم</h2>
+          <p>من مودمات الألياف إلى نقطة اتصال الجوال، أدوات عملية بلغة بسيطة وقيم حقيقية فقط.</p>
         </div>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div class="glass-card rounded-2xl p-5 space-y-2 border border-slate-800">
-            <div class="w-10 h-10 rounded-xl bg-cyan-500/15 text-cyan-400 flex items-center justify-center"><i data-lucide="router" class="w-5 h-5"></i></div>
-            <h3 class="font-bold text-white">إدارة عدة مودمات وتصنيف الأجهزة</h3>
-            <p class="text-xs text-slate-400 leading-relaxed">اربط مودم المنزل والاستراحة في حساب واحد، واكتشف الأجهزة وصنّفها باسم كل شخص (ابن، ابنة، ضيف) مع تحكم فوري بالسرعة والحظر.</p>
+        <div class="ng-services">
+          <div class="ng-service"><span class="ng-num">01</span><div class="ng-bento-ico">📡</div><h3>خدمات مودمات الألياف</h3><p>مساعد إعداد لزين وSTC وموبايلي، فحص أمان، وسجل انقطاع وسرعة يوثّق شكواك لشركتك.</p></div>
+          <div class="ng-service"><span class="ng-num">02</span><div class="ng-bento-ico">👨‍👩‍👧‍👦</div><h3>أبناء بلا صراع</h3><p>حدود وجداول لكل يوم، وأوضاع نوم وامتحانات وتركيز بشارة «يعمل الآن» وزر إيقاف واضح.</p></div>
+          <div class="ng-service"><span class="ng-num">03</span><div class="ng-bento-ico">👀</div><h3>حارس الأجهزة الغريبة</h3><p>سمِّ أجهزة أسرتك، ونبّهك المنصة عند ظهور جهاز جديد مع أول ظهور وآخر فحص.</p></div>
+          <div class="ng-service"><span class="ng-num">04</span><div class="ng-bento-ico">📶</div><h3>ضيوف بمسحة واحدة</h3><p>QR شبكة ضيوف وطباعة بطاقة A4، وكلمة منفصلة تحمي شبكتك الأساسية.</p></div>
+          <div class="ng-service"><span class="ng-num">05</span><div class="ng-bento-ico">⚡</div><h3>سرعة حقيقية موثقة</h3><p>قياس متوازٍ بمتوسط وأعلى نتيجة وخادم معروف، وسجل يقارن أداء شبكتك عبر الأيام.</p></div>
+          <div class="ng-service"><span class="ng-num">06</span><div class="ng-bento-ico">🤖</div><h3>ذكاء حِصن المجاني</h3><p>تحليل سرعة وانقطاع وأجهزة غريبة وتوصيات وتقرير أسرة، على جهازك دون كلفة.</p></div>
+        </div>
+      </section>
+
+      <!-- v1.9.7 قسم داكن: منهجية الحراسة -->
+      <section id="pub-steps" class="ng-steps">
+        <div class="ng-sec-head">
+          <span class="ng-sec-badge">منهجية الحراسة</span>
+          <h2>من الربط إلى الاطمئنان في أربع خطوات</h2>
+          <p>لا خبرة تقنية مطلوبة؛ النظام يرشدك خطوة بخطوة بلغة لطيفة.</p>
+        </div>
+        <div class="ng-steps-grid">
+          <div>
+            <div class="ng-step"><div class="ng-step-n">1</div><div><h3>أنشئ حسابك مجاناً</h3><p>باقة مجانية دائمة تبدأ بها فوراً، وترقّي متى احتجت مزايا الأسرة.</p></div></div>
+            <div class="ng-step"><div class="ng-step-n">2</div><div><h3>اربط شبكتك تلقائياً</h3><p>مساعد ربط على كمبيوترك يقرأ شبكتك وأجهزتك بموافقتك، دون كلمة مرور مودم في السحابة.</p></div></div>
+            <div class="ng-step"><div class="ng-step-n">3</div><div><h3>سمِّ أجهزتك واضبط أسرتك</h3><p>أبناء وضيوف وجداول نوم ودراسة، وكل أمر تشغيل له زر إيقاف واضح.</p></div></div>
+            <div class="ng-step"><div class="ng-step-n">4</div><div><h3>اطمئن بتنبيهات استباقية</h3><p>جهاز غريب أو ضعف سرعة أو قرب انتهاء — يصلك تنبيه داخل المنصة مع خطوة الإصلاح.</p></div></div>
           </div>
-          <div class="glass-card rounded-2xl p-5 space-y-2 border border-slate-800">
-            <div class="w-10 h-10 rounded-xl bg-indigo-500/15 text-indigo-400 flex items-center justify-center"><i data-lucide="calendar-clock" class="w-5 h-5"></i></div>
-            <h3 class="font-bold text-white">جدولة ذكية للأبناء حسب كل يوم</h3>
-            <p class="text-xs text-slate-400 leading-relaxed">وتيرة مختلفة لأيام الدراسة عن عطلة نهاية الأسبوع وأيام الاختبارات، مع تفعيل تلقائي للبحث الآمن والوضع المقيّد.</p>
+          <div class="ng-steps-panel">
+            <h3>وعدنا الصادق 🌿</h3>
+            <ul class="ng-check" style="color:#E8F2EC">
+              <li>لا قيم وهمية: قيمة حقيقية أو «--»</li>
+              <li>لا ضريبة ولا بوابات دفع معقدة</li>
+              <li>تحويل بنكي وتفعيل بعد الاستلام</li>
+              <li>أرشفة واستعادة، لا حذف لبياناتك</li>
+            </ul>
           </div>
-          <div class="glass-card rounded-2xl p-5 space-y-2 border border-slate-800">
-            <div class="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center"><i data-lucide="lock" class="w-5 h-5"></i></div>
-            <h3 class="font-bold text-white">خصوصية كاملة بتشفير محلي</h3>
-            <p class="text-xs text-slate-400 leading-relaxed">بيانات دخول مودمك لا تغادر منزلك أبداً وتُحفظ مشفرة، مع حجب المواقع والتطبيقات الضارة على مدار الساعة.</p>
+        </div>
+      </section>
+
+      <!-- v1.9.7 مقارنة قبل/بعد -->
+      <section id="pub-compare">
+        <div class="ng-sec-head">
+          <span class="ng-sec-badge">قبل حِصن وبعده</span>
+          <h2>فرق تراه في بيتك</h2>
+          <p>بدّل بين الحالين لترى ما يتغير فعلاً.</p>
+        </div>
+        <div class="text-center">
+          <div class="ng-compare-tabs" role="tablist" aria-label="مقارنة قبل وبعد">
+            <button type="button" data-compare="before" class="active">قبل الحِصن</button>
+            <button type="button" data-compare="after">مع الحِصن 🛡️</button>
           </div>
+        </div>
+        <div class="ng-compare-panel" data-compare-panel="before">
+          <ul><li>😟 أجهزة مجهولة على شبكتك لا تعرف أصحابها</li><li>😟 كلمة الواي فاي نفسها للضيوف والأبناء والجيران</li><li>😟 سهر أبناء على الأجهزة وصراع يومي على الإيقاف</li><li>😟 بطء مفاجئ بلا سجل يثبت حقك عند الشركة</li></ul>
+        </div>
+        <div class="ng-compare-panel hidden" data-compare-panel="after">
+          <ul><li>✅ كل جهاز مسمّى، وتنبيه فوري عند جهاز غريب</li><li>✅ شبكة ضيوف منفصلة ببطاقة QR مطبوعة</li><li>✅ جداول نوم وامتحانات تعمل بهدوء وزر إيقاف واضح</li><li>✅ سجل سرعة وانقطاع موثق وتقرير جاهز للشكوى</li></ul>
+        </div>
+      </section>
+
+      <!-- v1.9.7 أسئلة شائعة أكورديون -->
+      <section id="pub-faq">
+        <div class="ng-sec-head">
+          <span class="ng-sec-badge">أسئلة شائعة</span>
+          <h2>كل ما تريد معرفته</h2>
+        </div>
+        <div class="ng-faq">
+          <details><summary>هل توجد باقة مجانية فعلاً؟</summary><p>نعم، باقة مجانية دائمة لقياس السرعة وبطاقة QR الضيوف وفحص شبكتك، وترقّي متى أردت مزايا الأسرة والألياف.</p></details>
+          <details><summary>هل يدعم مودم الألياف من زين أو STC أو موبايلي؟</summary><p>نعم بخدمات ألياف مخصصة: قراءة أجهزة وحارس غريبة وتقارير وQR وإرشاد إعداد، مع صدق كامل حول ما تسمح به شركة الاتصالات من تحكم.</p></details>
+          <details><summary>كيف أدفع؟</summary><p>تحويل بنكي أو محفظة برقم الجوال، وإرفاق الوصل اختياري أو عبر واتساب المنصة، ويُفعَّل اشتراكك بعد تأكدنا من الاستلام. لا ضريبة مضافة.</p></details>
+          <details><summary>هل تصل بيانات مودمي إلى السحابة؟</summary><p>لا. بيانات دخول المودم لا تُحفظ في السحابة؛ المساعد يقرأ بيانات تقنية بموافقتك فقط، دون محتوى تصفح.</p></details>
+          <details><summary>عندي كود إحالة، كيف أستفيد؟</summary><p>أدخله أثناء إنشاء حسابك؛ إن كان لصاحبه اشتراك مدفوع سارٍ تأخذ نفس باقته 10 أيام ثم ترجع للمجانية، ويُزاد صاحب الكود 10 أيام.</p></details>
         </div>
       </section>
 
       <!-- CLEAN PRICING SHOWCASE + COMPARISON MATRIX -->
       <section id="pub-pricing" class="space-y-6">
-        <div class="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h2 class="text-xl sm:text-2xl font-bold text-white">باقات شفافة بدون ضريبة</h2>
-            <p class="text-xs sm:text-sm text-slate-400">اختر أسبوعياً أو شهرياً أو وفّر مع الاشتراك السنوي</p>
+        <div class="ng-sec-head" style="margin-bottom:.6rem">
+            <span class="ng-sec-badge">الباقات والاشتراكات</span>
+            <h2>باقات شفافة بدون ضريبة</h2>
+            <p>اختر أسبوعياً أو شهرياً أو وفّر مع الاشتراك السنوي. الافتراضي دائماً بلا خصم حتى تختار كودك بنفسك.</p>
           </div>
+        <div class="flex flex-wrap items-center justify-center gap-4">
           <div class="inline-flex items-center p-1 rounded-2xl bg-slate-900 border border-slate-700">
             <button data-pub-cycle="weekly" class="pub-cycle-btn px-4 py-1.5 rounded-xl text-xs font-bold text-slate-300">أسبوعي</button>
             <button data-pub-cycle="monthly" class="pub-cycle-btn px-4 py-1.5 rounded-xl text-xs font-bold bg-cyan-500 text-slate-950">شهري</button>
@@ -581,13 +721,24 @@ body.theme-light #pubAdBannerSlot .text-slate-200,body.theme-light #adBannerCont
       </section>
     </div>
 
-    <!-- Minimalist Footer -->
-    <footer class="border-t border-slate-800/80 py-5 px-4 text-center text-xs text-slate-400">
-      &copy; 2026 <strong class="text-white">حِصن الشبكة (NetGuard Pro)</strong> • تصميم وتطوير: <strong class="text-cyan-400">حسين يوسف الشهيب</strong>
-      <div class="mt-3 flex flex-wrap items-center justify-center gap-2">
+      <section class="ng-final-cta">
+        <div class="ng-logo" style="width:76px;height:76px;margin:0 auto"></div>
+        <h2>بيتك يستحق حِصناً 🛡️</h2>
+        <p>ابدأ بالباقة المجانية اليوم، واربط شبكتك في دقائق، ودع التنبيهات الاستباقية تحرس بيتك بهدوء.</p>
+        <button type="button" data-ng-final-start class="px-8 py-3.5 bg-white font-black shadow-xl" style="color:#007A57;font-size:1.05rem">ابدأ الآن مجاناً</button>
+      </section>
+    <!-- تذييل متعدد الأعمدة v1.9.7 -->
+    <footer class="border-t border-slate-800/80 py-10 px-4 text-sm text-slate-400">
+      <section class="ng-footer-grid">
+        <div><strong class="text-white text-lg">حِصن الشبكة</strong><span class="block mt-1" style="line-height:1.9">شبكتك… تحت سيطرتك. منصة عربية لإدارة شبكة المنزل وحماية الأسرة.</span></div>
+        <div><h4 class="text-white">الخدمات</h4><a href="#pub-workbench">الأدوات المجانية</a><a href="#pub-bento">بوابات الحماية</a><a href="#pub-steps">كيف يعمل؟</a></div>
+        <div><h4 class="text-white">المنصة</h4><a href="#pub-pricing">الباقات</a><a href="#pub-compare">قبل وبعد</a><a href="#pub-faq">الأسئلة الشائعة</a></div>
+        <div><h4 class="text-white">تواصل</h4><a href="mailto:halshuhiyb@gmail.com">✉️ راسلنا بالبريد</a><span class="block mt-1">تصميم وتطوير: حسين يوسف الشهيب</span></div>
+      </section>
+      <div class="flex flex-wrap items-center justify-center gap-2">
         <button type="button" data-ng-feedback-open class="px-4 py-2 rounded-xl bg-cyan-500/15 border border-cyan-400/40 text-cyan-200 font-bold">💬 أرسل ملاحظة</button>
-        <a href="mailto:halshuhiyb@gmail.com?subject=%D9%85%D9%84%D8%A7%D8%AD%D8%B8%D8%A9%20%D8%B9%D9%84%D9%89%20%D8%AD%D9%90%D8%B5%D9%86%20%D8%A7%D9%84%D8%B4%D8%A8%D9%83%D8%A9" class="px-4 py-2 rounded-xl bg-slate-800 border border-slate-700 text-slate-200 font-bold">✉️ راسلنا بالبريد</a>
       </div>
+      <p class="text-center text-xs mt-5">&copy; 2026 حِصن الشبكة (NetGuard Pro) • <span data-app-version>v1.9.7</span></p>
     </footer>
   </div>
 
@@ -633,7 +784,7 @@ body.theme-light #pubAdBannerSlot .text-slate-200,body.theme-light #adBannerCont
       <div class="flex items-center gap-2 sm:gap-3">
         <div class="flex items-center gap-2 bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5">
           <i data-lucide="crown" class="w-4 h-4 text-amber-400 shrink-0"></i>
-          <span class="text-xs text-slate-400" title="رقم الإصدار" data-app-version>v1.9.6</span><button id="refreshAppBtn" class="text-cyan-300 font-bold" title="تحديث">🔄</button><span id="currentUserLabel" class="text-xs sm:text-sm font-bold text-slate-100">زائر</span>
+          <span class="text-xs text-slate-400" title="رقم الإصدار" data-app-version>v1.9.7</span><button id="refreshAppBtn" class="text-cyan-300 font-bold" title="تحديث">🔄</button><span id="currentUserLabel" class="text-xs sm:text-sm font-bold text-slate-100">زائر</span>
         </div>
         <button id="notifBellBtn" class="hidden relative px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-100 text-xs sm:text-sm font-bold border border-slate-700 transition" title="تنبيهاتي">🔔<span id="notifBadge" class="hidden absolute -top-1.5 -left-1.5 min-w-[20px] px-1 py-0.5 rounded-full bg-rose-500 text-white text-[11px] font-black"></span></button>
         <button id="mailHeadBtn" class="hidden relative px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-100 text-xs sm:text-sm font-bold border border-slate-700 transition" title="البريد الداخلي">✉️<span id="mailBadge" class="hidden absolute -top-1.5 -left-1.5 min-w-[20px] px-1 py-0.5 rounded-full bg-rose-500 text-white text-[11px] font-black"></span></button>
@@ -674,6 +825,7 @@ body.theme-light #pubAdBannerSlot .text-slate-200,body.theme-light #adBannerCont
           <p class="text-xs text-slate-300 mt-1" id="planUserDisplay">زائر</p>
         </div>
 
+        <div class="ng-nav-label">الرئيسية</div>
         <button data-tab="dashboard" class="nav-item active w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-300 hover:bg-slate-800/70 transition">
           <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
           <span>لوحة التحكم</span>
@@ -696,6 +848,7 @@ body.theme-light #pubAdBannerSlot .text-slate-200,body.theme-light #adBannerCont
           <span>مساعد المنزل</span>
           <span id="navGatewayBadge" class="mr-auto text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 font-bold">غير مربوط</span>
         </button>
+        <div class="ng-nav-label">الشبكة والأسرة</div>
         <button data-tab="devices" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-300 hover:bg-slate-800/70 transition">
           <i data-lucide="laptop" class="w-4 h-4"></i>
           <span>إدارة الأجهزة</span>
@@ -725,6 +878,7 @@ body.theme-light #pubAdBannerSlot .text-slate-200,body.theme-light #adBannerCont
           <i data-lucide="sparkles" class="w-4 h-4 text-amber-400"></i>
           <span>خدمات الخبير والربط</span>
         </button>
+        <div class="ng-nav-label">الحساب والمظهر</div>
         <button data-tab="appearance" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-300 hover:bg-slate-800/70 transition">
           <i data-lucide="palette" class="w-4 h-4 text-pink-400"></i>
           <span>المظهر والثيمات</span>
@@ -743,6 +897,7 @@ body.theme-light #pubAdBannerSlot .text-slate-200,body.theme-light #adBannerCont
           <span id="mailNavBadge" class="hidden mr-auto px-2 py-0.5 rounded-full bg-rose-500 text-white text-xs font-black"></span>
         </button>
         <div class="pt-2 mt-2 border-t border-slate-800 space-y-1">
+          <div class="ng-nav-label">إدارة المنصة 👑</div>
           <button data-tab="manage-plans" id="managePlansNavBtn" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold text-emerald-300 hover:bg-emerald-500/10 transition">
             <i data-lucide="layers" class="w-4 h-4"></i>
             <span>إدارة الباقات وخصائصها</span>
@@ -8286,7 +8441,7 @@ body.theme-light #pubAdBannerSlot .text-slate-200,body.theme-light #adBannerCont
         showToast(`تم إرسال الحملة الدعائية «${title}» بنجاح إلى ${matched.length} مشترك عبر (${channel}).`, 'تم إرسال الحملة');
       });
 
-      window.APP_VERSION='1.9.6';
+      window.APP_VERSION='1.9.7';
       document.querySelectorAll('[data-app-version]').forEach(el=>{el.textContent='v'+window.APP_VERSION;});
       // حقل كود الخصم فارغ دائماً رغم ملء المتصفح التلقائي
       (function(){ var touched=new WeakSet();
@@ -12499,5 +12654,18 @@ body.theme-light #pubAdBannerSlot .text-slate-200,body.theme-light #adBannerCont
     if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
   })();
   </script>
+<script>
+/* v1.9.7 مقارنة قبل/بعد ودعوة ختامية */
+(function(){
+  document.addEventListener('click',function(e){
+    var b=e.target.closest?e.target.closest('[data-compare]'):null;
+    if(b){var v=b.getAttribute('data-compare');
+      document.querySelectorAll('[data-compare]').forEach(function(x){x.classList.toggle('active',x===b);});
+      document.querySelectorAll('[data-compare-panel]').forEach(function(p){p.classList.toggle('hidden',p.getAttribute('data-compare-panel')!==v);});
+      return;}
+    if(e.target.closest&&e.target.closest('[data-ng-final-start]')){var h=document.getElementById('heroStartBtn');if(h)h.click();}
+  });
+})();
+</script>
 </body>
 </html>
