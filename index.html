@@ -536,21 +536,21 @@ body:not(.theme-light) #heroStartBtn,body:not(.theme-light) .bg-gradient-to-l.fr
 
         <div class="ng-bento">
           <div class="ng-bento-col">
-            <div class="ng-bento-card">
+            <div class="ng-bento-card" data-bento="family" role="button" tabindex="0" aria-label="فتح أوضاع الأسرة هنا">
               <div class="ng-bento-ico">👨‍👩‍👧‍👦</div>
               <h3>حماية أسرتك أولاً</h3>
-              <ul class="ng-check"><li>حدود أبناء لكل يوم</li><li>أوضاع نوم وامتحانات وتركيز</li><li>تقرير أسرة أسبوعي</li></ul>
+              <ul class="ng-check"><li>حدود أبناء لكل يوم</li><li>أوضاع نوم وامتحانات وتركيز</li><li>تقرير أسرة أسبوعي</li></ul><span class="ng-bento-open">شغّل الأوضاع هنا ←</span>
             </div>
-            <div class="ng-bento-card">
+            <div class="ng-bento-card" data-bento="qr" role="button" tabindex="0" aria-label="فتح بطاقة QR الضيوف هنا">
               <div class="ng-bento-ico">📶</div>
               <h3>ضيوفك بمسحة واحدة</h3>
-              <p>بطاقة QR لشبكة الضيوف، قابلة للطباعة A4، دون مشاركة كلمة شبكتك الأساسية.</p>
+              <p>بطاقة QR لشبكة الضيوف، قابلة للطباعة A4، دون مشاركة كلمة شبكتك الأساسية.</p><span class="ng-bento-open">ولّد QR هنا ←</span>
             </div>
           </div>
 
           <div class="ng-guard">
             <div class="ng-guard-head">
-              <div><strong class="text-lg">مركز حراسة شبكتك</strong><span class="block text-xs" style="color:#A9D8C6">معاينة حية — قِس سرعتك من الأسفل وتظهر هنا</span></div>
+              <div><strong class="text-lg">مركز حراسة شبكتك</strong><span class="block text-xs" style="color:#A9D8C6">مركز تشغيل حي — قِس سرعتك من هنا دون نزول</span></div>
               <span class="ng-pill">● جاهز للفحص</span>
             </div>
             <div class="ng-guard-metrics">
@@ -558,23 +558,23 @@ body:not(.theme-light) #heroStartBtn,body:not(.theme-light) .bg-gradient-to-l.fr
               <div class="ng-guard-metric"><span class="text-xs" style="color:#A9D8C6">زمن الاستجابة</span><strong><span id="heroLivePing">--</span> <small class="text-sm">ms</small></strong></div>
             </div>
             <div class="ng-guard-rows">
-              <div class="ng-guard-row"><span>🛡️ درع الحماية العائلية</span><span class="ng-pill">نشط</span></div>
-              <div class="ng-guard-row"><span>🕐 جدول الأبناء اليومي</span><span class="ng-pill">مخصّص باليوم</span></div>
-              <div class="ng-guard-row"><span>👀 حارس الأجهزة الغريبة</span><span class="ng-pill amber">ينبّهك عند الجديد</span></div>
+              <div class="ng-guard-row" data-bento="family" role="button" tabindex="0"><span>🛡️ درع الحماية العائلية</span><span class="ng-pill">نشط</span></div>
+              <div class="ng-guard-row" data-bento="family" role="button" tabindex="0"><span>🕐 جدول الأبناء اليومي</span><span class="ng-pill">مخصّص باليوم</span></div>
+              <div class="ng-guard-row" data-bento="devices" role="button" tabindex="0"><span>👀 حارس الأجهزة الغريبة</span><span class="ng-pill amber">ينبّهك عند الجديد</span></div>
             </div>
-            <a href="#pub-workbench" class="ng-guard-cta">اختبر سرعة اتصالك مجاناً الآن ←</a>
+            <button type="button" data-bento="speed" class="ng-guard-cta">⚡ اختبر سرعة اتصالك هنا الآن ←</button>
           </div>
 
           <div class="ng-bento-col">
-            <div class="ng-bento-card">
+            <div class="ng-bento-card" data-bento="devices" role="button" tabindex="0" aria-label="فحص من على شبكتك هنا">
               <div class="ng-bento-ico">🔍</div>
               <h3>اعرف من على شبكتك</h3>
-              <p>فحص أجهزة حقيقي بمساعد الربط، مع أول ظهور وآخر فحص وحالة كل جهاز.</p>
+              <p>فحص أجهزة حقيقي بمساعد الربط، مع أول ظهور وآخر فحص وحالة كل جهاز.</p><span class="ng-bento-open">افحص هنا ←</span>
             </div>
-            <div class="ng-bento-card">
+            <div class="ng-bento-card" data-bento="alerts" role="button" tabindex="0" aria-label="فتح التنبيهات الاستباقية هنا">
               <div class="ng-bento-ico">🤖</div>
               <h3>تنبيهات استباقية</h3>
-              <ul class="ng-check"><li>جهاز غريب جديد</li><li>ضعف سرعة متكرر</li><li>قرب انتهاء اشتراكك</li></ul>
+              <ul class="ng-check"><li>جهاز غريب جديد</li><li>ضعف سرعة متكرر</li><li>قرب انتهاء اشتراكك</li></ul><span class="ng-bento-open">اختر تنبيهاتك هنا ←</span>
             </div>
           </div>
         </div>
@@ -5431,7 +5431,7 @@ body:not(.theme-light) #heroStartBtn,body:not(.theme-light) .bg-gradient-to-l.fr
       window.addEventListener('afterprint',cleanup);
       setTimeout(()=>window.print(),60);
     }
-    window.ngPrintGuestQr=ngPrintGuestQr;
+    window.ngPrintGuestQr=ngPrintGuestQr; window.drawRealQrToCanvas=drawRealQrToCanvas; window.buildWifiQrPayload=buildWifiQrPayload;
     function drawGuestQr() {
       const ssid = document.getElementById('guestSsidInput').value || 'Guest_WiFi';
       const pass = document.getElementById('guestPassInput').value || '';
@@ -5515,12 +5515,15 @@ body:not(.theme-light) #heroStartBtn,body:not(.theme-light) .bg-gradient-to-l.fr
       return [colo,place].filter(Boolean).join(' — ')||'Cloudflare';
     }
     const ngSleep=ms=>new Promise(r=>setTimeout(r,ms));
-    async function ngTimedPhase(startWorkers){
+    async function ngTimedPhase(startWorkers,onTick){
       const counter={bytes:0};
       const stop=startWorkers(counter);
+      if(onTick)onTick(0);
       await ngSleep(1500); // إحماء/بدء بطيء مستبعد من الحساب
+      if(onTick)onTick(0.2);
       const snaps=[{t:performance.now(),bytes:counter.bytes}];
-      for(let i=0;i<3;i++){await ngSleep(2000);snaps.push({t:performance.now(),bytes:counter.bytes});}
+      for(let i=0;i<3;i++){await ngSleep(2000);snaps.push({t:performance.now(),bytes:counter.bytes});
+        if(onTick)onTick(0.2+0.8*(i+1)/3);}
       try{stop();}catch(e){}
       const rates=[];
       for(let i=1;i<snaps.length;i++){
@@ -5562,11 +5565,12 @@ body:not(.theme-light) #heroStartBtn,body:not(.theme-light) .bg-gradient-to-l.fr
       for(let i=0;i<streams;i++)worker();
       return ()=>{stopped=true;xhrs.forEach(x=>{try{x.abort();}catch(e){}});};
     }
+    window.ngSpeedServerText=ngSpeedServerText;
     async function ngRealSpeed(onPhase){
       const streams=4; let server=null;
       try{const m=await (await fetch('https://speed.cloudflare.com/meta',{cache:'no-store'})).json();
         if(m)server={colo:ngSpeedText(m.colo),city:ngSpeedText(m.city),country:ngSpeedText(m.country)};}catch(e){}
-      if(onPhase)onPhase('إحماء الاتصال قبل القياس...');
+      if(onPhase)onPhase('⏳ إحماء الاتصال قبل القياس...',5);
       try{await (await fetch('https://speed.cloudflare.com/__down?bytes=1000000',{cache:'no-store'})).arrayBuffer();}catch(e){}
       const pings=[];
       for(let i=0;i<5;i++){const t0=performance.now();
@@ -5574,10 +5578,11 @@ body:not(.theme-light) #heroStartBtn,body:not(.theme-light) .bg-gradient-to-l.fr
         pings.push(Math.max(1,Math.round(performance.now()-t0)));}
       pings.sort((a,b)=>a-b);
       const ping=pings[2], jitter=Math.max(0,Math.round((pings[3]-pings[1])/2));
-      if(onPhase)onPhase('قياس التحميل — 4 اتصالات متوازية...');
-      const down=await ngTimedPhase(c=>ngDownloadWorkers(c,streams));
-      if(onPhase)onPhase('قياس الرفع — 4 اتصالات متوازية...');
-      let up=null; try{up=await ngTimedPhase(c=>ngUploadWorkers(c,streams));}catch(e){}
+      if(onPhase)onPhase('⏳ قياس التحميل — 4 اتصالات متوازية...',20);
+      const down=await ngTimedPhase(c=>ngDownloadWorkers(c,streams),f=>{if(onPhase)onPhase('⏳ قياس التحميل — 4 اتصالات متوازية...',20+35*f);});
+      if(onPhase)onPhase('⏳ قياس الرفع — 4 اتصالات متوازية...',60);
+      let up=null; try{up=await ngTimedPhase(c=>ngUploadWorkers(c,streams),f=>{if(onPhase)onPhase('⏳ قياس الرفع — 4 اتصالات متوازية...',60+35*f);});}catch(e){}
+      if(onPhase)onPhase('اكتمل القياس ✓',100);
       const conn=(navigator&&navigator.connection)?navigator.connection:null;
       return {down:down.avg,downMax:down.max,downs:down.rates,
         up:up?up.avg:null,upMax:up?up.max:null,ups:up?up.rates:[],
@@ -5585,6 +5590,7 @@ body:not(.theme-light) #heroStartBtn,body:not(.theme-light) .bg-gradient-to-l.fr
         connection:conn?{type:ngSpeedText(conn.effectiveType||conn.type),downlink:conn.downlink||null,rtt:conn.rtt||null}:null,
         usedMB:Math.max(1,Math.round((1000000+down.totalBytes+(up?up.totalBytes:0))/1e6))};
     }
+    window.ngRealSpeed=ngRealSpeed;
     function ngSpeedDetailsHtml(res){
       const srv=ngSpeedServerText(res.server);
       const conn=res.connection&&res.connection.type?('<p>📱 نوع اتصال هذا الجهاز كما يراه المتصفح: '+res.connection.type+'</p>'):'';
@@ -5615,7 +5621,8 @@ body:not(.theme-light) #heroStartBtn,body:not(.theme-light) .bg-gradient-to-l.fr
       const valEl = document.getElementById('speedGaugeVal');
       const phaseEl = document.getElementById('speedGaugePhase');
       try {
-        const res = await ngRealSpeed(ph => phaseEl.textContent = ph);
+        if(window.ngBusyStart)ngBusyStart('⏳ قياس سرعة شبكتك…');
+        const res = await ngRealSpeed((ph,p)=>{phaseEl.textContent=ph; if(window.ngBusyProgress)ngBusyProgress(p,'⏳ '+ph);});
         phaseEl.textContent = 'اكتمل الفحص بنجاح';
         valEl.textContent = res.down.toFixed(1);
         circle.style.strokeDashoffset = Math.max(20, 314 - (res.down / 350) * 314);
@@ -5642,7 +5649,7 @@ body:not(.theme-light) #heroStartBtn,body:not(.theme-light) .bg-gradient-to-l.fr
         phaseEl.textContent = 'تعذر القياس';
         showToast('تعذر قياس السرعة: تحقق من اتصالك وحاول مجدداً.','لحظة من فضلك');
       } finally {
-        speedTestRunning = false; btn.disabled = false; btn.textContent = 'إعادة قياس السرعة';
+        speedTestRunning = false; btn.disabled = false; btn.textContent = 'إعادة قياس السرعة'; if(window.ngBusyDone)setTimeout(ngBusyDone,600);
       }
     }
 
@@ -9056,9 +9063,10 @@ body:not(.theme-light) #heroStartBtn,body:not(.theme-light) .bg-gradient-to-l.fr
 
       // Free Visitor Tool 1: Speed Test
       document.getElementById('pubRunSpeedBtn').addEventListener('click', async e => {
-        const btn = e.target; btn.disabled = true; btn.textContent = 'جاري قياس السرعة...';
+        const btn = e.target; btn.disabled = true; btn.innerHTML = '<span class="ng-hourglass">⏳</span> جاري قياس السرعة...';
+        if(window.ngBusyStart)ngBusyStart('⏳ قياس سرعة شبكتك…');
         try {
-          const res = await ngRealSpeed();
+          const res = await ngRealSpeed((ph,p)=>{btn.innerHTML='<span class="ng-hourglass">⏳</span> '+ph; if(window.ngBusyProgress)ngBusyProgress(p,'⏳ '+ph);});
           document.getElementById('pubSpeedDown').textContent = res.down;
           document.getElementById('pubSpeedUp').textContent = res.up==null?'--':res.up;
           document.getElementById('pubSpeedPing').textContent = res.ping;
@@ -9068,7 +9076,7 @@ body:not(.theme-light) #heroStartBtn,body:not(.theme-light) .bg-gradient-to-l.fr
           if (hPing) hPing.textContent = res.ping;
           showToast('متوسط التحميل ' + res.down + ' Mbps (أعلى ' + res.downMax + ') • الرفع ' + (res.up==null?'--':res.up) + ' Mbps • الاستجابة ' + res.ping + ' ms' + (' • خادم '+ngSpeedServerText(res.server)) + ' — استهلك نحو '+res.usedMB+' ميغابايت، وقارن على الجهاز والشبكة نفسيهما 🌿', 'نتيجة قياس السرعة');
         } catch(err) { showToast('تعذر قياس السرعة: تحقق من اتصالك وحاول مجدداً.','لحظة من فضلك'); }
-        btn.disabled = false; btn.textContent = 'إعادة قياس السرعة';
+        btn.disabled = false; btn.textContent = 'إعادة قياس السرعة'; if(window.ngBusyDone)setTimeout(ngBusyDone,600);
       });
 
       // Free Visitor Tool 2: Connection Quality Test
@@ -13388,6 +13396,184 @@ body:not(.theme-light) #heroStartBtn,body:not(.theme-light) .bg-gradient-to-l.fr
       if(dl)downloadPdf(d);else preview(d);
     });
     if($('ngDocsGrid'))render();else if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',render);else render();
+  })();
+  </script>
+  <!-- v2.0.0 بينتو تفاعلي + مؤشر عمل AJAX: النظام يعمل من البينتو دون نزول -->
+  <style>
+    .ng-bento-card[data-bento],.ng-guard-row[data-bento]{cursor:pointer;transition:transform .18s ease,box-shadow .18s ease}
+    .ng-bento-card[data-bento]:hover,.ng-bento-card[data-bento]:focus-visible{transform:translateY(-4px);box-shadow:0 18px 40px rgba(11,34,48,.16);outline:2px solid #00A676;outline-offset:2px}
+    .ng-bento-open{display:inline-flex;margin-top:.7rem;padding:.32rem .8rem;border-radius:999px;background:#E6F7EC;color:#067647;font-size:.75rem;font-weight:800}
+    body:not(.theme-light) .ng-bento-open{background:rgba(0,166,118,.18);color:#6EE7B7}
+    #ngBentoPanel{margin-top:1.1rem;text-align:right;background:rgba(255,255,255,.97);border:1px solid var(--hisn-line,#DCE5D8);border-radius:30px;padding:1.4rem;box-shadow:var(--hisn-shadow)}
+    body:not(.theme-light) #ngBentoPanel{background:#12262F;border-color:#27424B;color:#E8F2EC}
+    #ngBusyBar{position:fixed;top:0;right:0;left:0;height:4px;z-index:9998;background:transparent;pointer-events:none;opacity:0;transition:opacity .2s}
+    #ngBusyBar.on{opacity:1}
+    #ngBusyFill{height:100%;width:0;background:linear-gradient(90deg,#00A676,#14D8D8,#F5A623);border-radius:0 0 4px 4px;transition:width .35s ease}
+    #ngBusyBar.indeterminate #ngBusyFill{width:38%!important;animation:ngBusySlide 1.1s ease-in-out infinite alternate}
+    @keyframes ngBusySlide{from{margin-right:0}to{margin-right:62%}}
+    #ngBusyPill{position:fixed;bottom:1.1rem;inset-inline-start:1.1rem;z-index:9998;display:none;align-items:center;gap:.55rem;background:#0B2230;color:#fff;border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:.55rem 1rem;font-size:.82rem;font-weight:800;box-shadow:0 14px 34px rgba(11,34,48,.35)}
+    #ngBusyPill.on{display:inline-flex}
+    .ng-hourglass{display:inline-block;font-size:1.05rem;animation:ngFlip 1.2s ease-in-out infinite}
+    @keyframes ngFlip{0%{transform:rotate(0)}55%{transform:rotate(180deg)}100%{transform:rotate(360deg)}}
+    @media(prefers-reduced-motion:reduce){.ng-hourglass,#ngBusyBar.indeterminate #ngBusyFill{animation:none}}
+    .ng-progress{height:12px;border-radius:999px;background:#E2EDE6;overflow:hidden}
+    body:not(.theme-light) .ng-progress{background:#1D3542}
+    .ng-progress>div{height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#00A676,#14D8D8);transition:width .35s ease}
+  </style>
+  <div id="ngBusyBar" aria-hidden="true"><div id="ngBusyFill"></div></div>
+  <div id="ngBusyPill" role="status" aria-live="polite"><span class="ng-hourglass" aria-hidden="true">⏳</span><span id="ngBusyLabel">جارٍ العمل…</span><span id="ngBusyPct"></span></div>
+  <script>
+  (function(){
+    'use strict';
+    /* مؤشر عمل عام: شريط تقدم أعلى الصفحة + ساعة رملية، لكل AJAX طويل */
+    var explicit=0,inflight=0,showTimer=null,pct=null;
+    var bar=document.getElementById('ngBusyBar'),fill=document.getElementById('ngBusyFill'),
+        pill=document.getElementById('ngBusyPill'),label=document.getElementById('ngBusyLabel'),
+        pctEl=document.getElementById('ngBusyPct');
+    function render(){
+      var on=explicit>0||inflight>0;
+      bar.classList.toggle('on',on);pill.classList.toggle('on',on);
+      bar.classList.toggle('indeterminate',on&&pct==null);
+      if(pct!=null){fill.style.width=Math.max(2,Math.min(100,pct))+'%';
+        pctEl.textContent=Math.round(pct)+'%';}
+      else pctEl.textContent='';
+      document.body.style.cursor=on?'progress':'';}
+    function delayedShow(){clearTimeout(showTimer);
+      showTimer=setTimeout(render,explicit>0?0:450);}
+    window.ngBusyStart=function(text){explicit++;pct=0;
+      if(text)label.textContent=text;delayedShow();render();};
+    window.ngBusyProgress=function(p,text){if(p!=null)pct=p;
+      if(text)label.textContent=text;render();};
+    window.ngBusyDone=function(){explicit=Math.max(0,explicit-1);
+      if(!explicit){pct=null;label.textContent='جارٍ العمل…';}
+      clearTimeout(showTimer);render();};
+    if(window.fetch&&!window.__ngFetchBusy){
+      window.__ngFetchBusy=true;var origFetch=window.fetch;
+      window.fetch=function(){inflight++;delayedShow();
+        var done=function(){inflight=Math.max(0,inflight-1);
+          if(!inflight&&!explicit){clearTimeout(showTimer);render();}};
+        try{var pr=origFetch.apply(this,arguments);
+          if(pr&&pr.then)pr.then(done,done);else done();
+          return pr;}catch(e){done();throw e;}};}
+
+    /* لوحة تشغيل داخل البينتو */
+    var grid=document.querySelector('.ng-bento');if(!grid)return;
+    var panel=document.createElement('div');panel.id='ngBentoPanel';panel.hidden=true;
+    grid.parentNode.insertBefore(panel,grid.nextSibling);
+    function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+    function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');
+      localStorage.setItem(k,JSON.stringify(v));}catch(e){return null;}}
+    function head(title,sub){return '<div class="flex flex-wrap items-start justify-between gap-3 mb-4">'+
+      '<div><h3 class="text-lg font-black">'+title+'</h3><p class="text-sm opacity-70 mt-1">'+sub+'</p></div>'+
+      '<button type="button" id="ngBentoClose" class="px-4 py-2 rounded-full bg-slate-800 text-white text-xs font-bold">إغلاق ✕</button></div>';}
+    function bindClose(){var b=document.getElementById('ngBentoClose');
+      if(b)b.onclick=function(){panel.hidden=true;panel.innerHTML='';};}
+    function open(html){panel.innerHTML=html;panel.hidden=false;bindClose();
+      panel.scrollIntoView({behavior:'smooth',block:'nearest'});}
+    var btnCls='px-6 py-3 rounded-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm transition disabled:opacity-60';
+    var inputCls='w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm';
+
+    function speedPanel(){
+      open(head('⚡ قياس السرعة من هنا','قياس حقيقي متوازٍ دون مغادرة هذه البطاقة — تابع الساعة الرملية وشريط التقدم.')+
+      '<div class="grid grid-cols-3 gap-3 text-center mb-4">'+
+      [['التحميل','bentoDown','Mbps'],['الرفع','bentoUp','Mbps'],['الاستجابة','bentoPing','ms']].map(function(m){
+        return '<div class="p-4 rounded-2xl border border-slate-200"><span class="text-xs opacity-70 block">'+m[0]+
+        '</span><strong id="'+m[1]+'" class="text-2xl sm:text-3xl block mt-1">--</strong><span class="text-[11px] opacity-60">'+m[2]+'</span></div>';}).join('')+'</div>'+
+      '<div class="ng-progress mb-2" role="progressbar" aria-label="تقدم قياس السرعة"><div id="bentoSpeedFill"></div></div>'+
+      '<p id="bentoSpeedPhase" class="text-xs font-bold opacity-70 mb-4" aria-live="polite">جاهز للقياس 🌿</p>'+
+      '<button type="button" id="bentoSpeedBtn" class="'+btnCls+'">ابدأ قياس السرعة الآن</button>');
+      document.getElementById('bentoSpeedBtn').onclick=async function(){
+        var btn=this;btn.disabled=true;btn.innerHTML='<span class="ng-hourglass">⏳</span> جارٍ القياس…';
+        var phase=document.getElementById('bentoSpeedPhase'),fillEl=document.getElementById('bentoSpeedFill');
+        window.ngBusyStart('⏳ قياس سرعة شبكتك…');
+        try{
+          var res=await window.ngRealSpeed(function(text,p){
+            phase.textContent=text;if(p!=null){fillEl.style.width=p+'%';
+              window.ngBusyProgress(p,'⏳ '+text);}});
+          fillEl.style.width='100%';window.ngBusyProgress(100,'اكتمل القياس ✓');
+          document.getElementById('bentoDown').textContent=res.down;
+          document.getElementById('bentoUp').textContent=res.up==null?'--':res.up;
+          document.getElementById('bentoPing').textContent=res.ping;
+          phase.textContent='اكتمل ✓ متوسط التحميل '+res.down+' (أعلى '+res.downMax+') • الرفع '+
+            (res.up==null?'--':res.up)+' Mbps • خادم '+(window.ngSpeedServerText?ngSpeedServerText(res.server):'Cloudflare');
+          ['heroLiveDown','pubSpeedDown'].forEach(function(id){var e=document.getElementById(id);if(e)e.textContent=res.down;});
+          ['heroLivePing','pubSpeedPing'].forEach(function(id){var e=document.getElementById(id);if(e)e.textContent=res.ping;});
+          var up=document.getElementById('pubSpeedUp');if(up)up.textContent=res.up==null?'--':res.up;
+          btn.textContent='إعادة قياس السرعة';
+        }catch(e){phase.textContent='تعذر القياس: تحقق من اتصالك وحاول مجدداً 🌿';
+          btn.textContent='حاول مجدداً';}
+        btn.disabled=false;setTimeout(window.ngBusyDone,600);};
+    }
+    function qrPanel(){
+      open(head('📶 بطاقة QR ضيوفك من هنا','ولّد الرمز واطبعه A4 دون مشاركة كلمة شبكتك الأساسية.')+
+      '<div class="grid sm:grid-cols-2 gap-4 items-start"><div class="space-y-3">'+
+      '<label class="block text-xs font-bold">اسم الشبكة (SSID)<input id="bentoQrSsid" class="'+inputCls+' mt-1" value="MyHome_WiFi"></label>'+
+      '<label class="block text-xs font-bold">كلمة مرور الضيوف<input id="bentoQrPass" class="'+inputCls+' mt-1" placeholder="كلمة مرور شبكة الضيوف"></label>'+
+      '<div class="flex flex-wrap gap-2"><button type="button" id="bentoQrBtn" class="'+btnCls+'">توليد رمز QR</button>'+
+      '<button type="button" id="bentoQrPrint" class="px-6 py-3 rounded-full bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-black text-sm">🖨️ طباعة A4</button></div>'+
+      '<label class="flex items-center gap-2 text-xs font-bold"><input id="bentoQrShow" type="checkbox" class="w-4 h-4 accent-emerald-500"> إظهار كلمة المرور على الورقة</label></div>'+
+      '<div class="flex justify-center"><div class="p-3 bg-white rounded-2xl shadow"><canvas id="bentoQrCanvas" width="180" height="180"></canvas></div></div></div>');
+      var gen=function(){if(window.drawRealQrToCanvas&&window.buildWifiQrPayload)
+        drawRealQrToCanvas('bentoQrCanvas',buildWifiQrPayload(
+          document.getElementById('bentoQrSsid').value||'WiFi',
+          document.getElementById('bentoQrPass').value||''));};
+      document.getElementById('bentoQrBtn').onclick=function(){gen();
+        if(window.showToast)showToast('بطاقة QR جاهزة للمسح ✓','ضيوفك بمسحة واحدة');};
+      document.getElementById('bentoQrPrint').onclick=function(){gen();
+        if(window.ngPrintGuestQr)ngPrintGuestQr('bentoQrSsid','bentoQrPass','bentoQrShow');};
+      gen();
+    }
+    function familyPanel(){
+      var modes=store('ngModes')||{};
+      var defs=[['sleep','🌙 وضع النوم'],['exam','📚 وضع الامتحانات'],['focus','🎯 وضع التركيز']];
+      open(head('👨‍👩‍👧‍👦 أوضاع أسرتك من هنا','شغّل الوضع أو أوقفه هنا؛ تنفيذ الحظر على المودم بمساعد المنزل، والحالة محفوظة على جهازك.')+
+      '<div class="grid sm:grid-cols-3 gap-3">'+defs.map(function(m){
+        var on=!!(modes[m[0]]&&modes[m[0]].on);
+        return '<div class="p-4 rounded-2xl border border-slate-200 text-center"><p class="font-black mb-2">'+m[1]+'</p>'+
+        '<p class="text-xs font-bold mb-3" data-mode-state="'+m[0]+'">'+(on?'▶ يعمل الآن':'متوقف')+'</p>'+
+        '<button type="button" data-bento-mode="'+m[0]+'" class="'+btnCls+'">'+(on?'إيقاف والعودة للطبيعي':'تشغيل')+'</button></div>';}).join('')+
+      '</div><p class="text-xs opacity-70 mt-4">لجداول لكل ابن ويوم وتقرير أسرة كامل، أنشئ حسابك المجاني وستجدها في لوحتك 🌿</p>');
+      panel.querySelectorAll('[data-bento-mode]').forEach(function(b){
+        b.onclick=function(){var modes2=store('ngModes')||{};
+          var cur=modes2[b.dataset.bentoMode]||{};cur.on=!cur.on;cur.at=new Date().toISOString();
+          modes2[b.dataset.bentoMode]=cur;store('ngModes',modes2);familyPanel();};});
+    }
+    function devicesPanel(){
+      var conn=navigator.connection||{};
+      open(head('🔍 من على شبكتك؟','المتصفح وحده لا يرى أجهزة شبكتك؛ هذه حالة اتصال جهازك، والفحص الكامل بمساعد الربط بعد التسجيل.')+
+      '<div class="grid sm:grid-cols-3 gap-3 text-center mb-4">'+
+      [['حالة الاتصال',navigator.onLine?'متصل ✓':'غير متصل'],['نوع الاتصال',esc(conn.effectiveType||conn.type||'غير معروف للمتصفح')],
+       ['زمن الاستجابة',conn.rtt?conn.rtt+' ms':'--']].map(function(m){
+        return '<div class="p-4 rounded-2xl border border-slate-200"><span class="text-xs opacity-70 block">'+m[0]+
+        '</span><strong class="text-lg block mt-1">'+m[1]+'</strong></div>';}).join('')+'</div>'+
+      '<button type="button" id="bentoDevicesStart" class="'+btnCls+'">ابدأ مجاناً واربط شبكتي</button>');
+      document.getElementById('bentoDevicesStart').onclick=function(){
+        if(window.openModalEl)openModalEl('registerModal');};
+    }
+    function alertsPanel(){
+      var prefs=store('ngBentoAlerts')||{stranger:true,speed:true,expiry:true};
+      var defs=[['stranger','👀 جهاز غريب جديد'],['speed','⚠️ ضعف سرعة متكرر'],['expiry','⏰ قرب انتهاء الاشتراك']];
+      open(head('🤖 تنبيهاتك الاستباقية من هنا','اختر ما ينبّهك داخل المنصة؛ تُحفظ اختياراتك على جهازك وتُفعَّل كاملة بحسابك.')+
+      '<div class="space-y-2 mb-4">'+defs.map(function(d){
+        return '<label class="flex items-center justify-between gap-3 p-3 rounded-2xl border border-slate-200 font-bold text-sm">'+d[1]+
+        '<input type="checkbox" data-bento-alert="'+d[0]+'" class="w-5 h-5 accent-emerald-500" '+(prefs[d[0]]?'checked':'')+'></label>';}).join('')+'</div>'+
+      '<button type="button" id="bentoAlertsStart" class="'+btnCls+'">ابدأ مجاناً لتفعيل التنبيهات</button>');
+      panel.querySelectorAll('[data-bento-alert]').forEach(function(cb){
+        cb.onchange=function(){var p=store('ngBentoAlerts')||{};p[cb.dataset.bentoAlert]=cb.checked;
+          store('ngBentoAlerts',p);};});
+      document.getElementById('bentoAlertsStart').onclick=function(){
+        if(window.openModalEl)openModalEl('registerModal');};
+    }
+    var actions={speed:speedPanel,qr:qrPanel,family:familyPanel,devices:devicesPanel,alerts:alertsPanel};
+    window.ngBentoOpen=function(name){if(actions[name])actions[name]();};
+    document.addEventListener('click',function(e){
+      var card=e.target.closest?e.target.closest('[data-bento]'):null;
+      if(card&&actions[card.dataset.bento]){e.preventDefault();actions[card.dataset.bento]();}});
+    document.addEventListener('keydown',function(e){
+      if(e.key!=='Enter'&&e.key!==' ')return;
+      var card=e.target.closest?e.target.closest('[data-bento]'):null;
+      if(card&&actions[card.dataset.bento]){e.preventDefault();actions[card.dataset.bento]();}});
   })();
   </script>
 </body>

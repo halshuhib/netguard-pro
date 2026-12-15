@@ -68,5 +68,24 @@ function assert(x,m){if(!x)throw new Error(m)}
   toggle.click();await tick(150);vat.value='123';
   d.getElementById('zatcaSaveBtn').click();await tick(300);
   assert(toggle.checked&&!vat.disabled&&vat.value==='123','invalid vat keeps fields open');
-  console.log('v200 click test OK journal',jbuf.length,'finance',fbuf.length,'tax toggle OK');process.exit(0);
+  // bento operates in place; below workbench stays
+  assert(d.getElementById('pub-workbench'),'workbench below stays');
+  assert(d.querySelectorAll('[data-bento]').length>=8,'bento interactive cards');
+  d.querySelector('[data-bento="qr"]').click();await tick(200);
+  assert(!d.getElementById('ngBentoPanel').hidden&&d.getElementById('bentoQrCanvas'),'bento QR panel opens in place');
+  d.querySelector('[data-bento="family"]').click();await tick(200);
+  assert(d.querySelector('[data-bento-mode="sleep"]'),'bento family modes');
+  d.querySelector('[data-bento-mode="sleep"]').click();await tick(200);
+  assert(d.querySelector('[data-mode-state="sleep"]').textContent.includes('يعمل الآن'),'family mode on badge');
+  w.ngRealSpeed=async cb=>{cb('قياس التحميل',40);await tick(60);cb('قياس الرفع',80);await tick(60);
+    return {down:32.6,downMax:35.1,up:32.3,upMax:34,ping:51,jitter:4,server:'DMM',usedMB:80};};
+  d.querySelector('button[data-bento="speed"]').click();await tick(200);
+  assert(d.getElementById('bentoSpeedBtn'),'bento speed panel');
+  d.getElementById('bentoSpeedBtn').click();await tick(120);
+  assert(d.getElementById('ngBusyPill').classList.contains('on'),'hourglass busy pill during speed');
+  await tick(500);
+  assert(d.getElementById('bentoDown').textContent==='32.6','bento speed result in place');
+  assert(d.getElementById('bentoSpeedFill').style.width==='100%','speed progress complete');
+  assert(d.getElementById('heroLiveDown').textContent==='32.6','guard metric synced');
+  console.log('v200 click test OK journal',jbuf.length,'finance',fbuf.length,'tax+bento+busy OK');process.exit(0);
 })().catch(e=>{console.error(e);process.exit(1);});
