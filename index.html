@@ -8183,7 +8183,7 @@ body.theme-light #adBannerContainer .text-white,
         showToast(`تم إرسال الحملة الدعائية «${title}» بنجاح إلى ${matched.length} مشترك عبر (${channel}).`, 'تم إرسال الحملة');
       });
 
-      window.APP_VERSION='1.9.3';
+      window.APP_VERSION='1.9.4';
       document.querySelectorAll('[data-app-version]').forEach(el=>{el.textContent='v'+window.APP_VERSION;});
       // حقل كود الخصم فارغ دائماً رغم ملء المتصفح التلقائي
       (function(){ var touched=new WeakSet();
@@ -12005,6 +12005,209 @@ body.theme-light #adBannerContainer .text-white,
       var tries=0;var iv=setInterval(function(){tries++;ensureOps();if($('ngOpsPanel')||tries>40)clearInterval(iv);},1000);
     }
     window.ngOpenSmart=openSmart;
+    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+  })();
+  </script>
+
+  <!-- v1.9.4 fiber modem services: device guard, family report, guest QR,
+       modes, room coverage+speed, fiber setup assistant, security check,
+       outage/speed log. Real local data only; unknown = --. -->
+  <script>
+  (function(){
+    'use strict';
+    function $(id){return document.getElementById(id);}
+    function h(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
+    function btn(l,c,f){var b=h('button',c||'px-4 py-2 rounded-xl bg-slate-800 border border-slate-700 text-slate-200 font-bold text-sm',l);b.type='button';b.addEventListener('click',f);return b;}
+    function inp(p,t){var i=h('input','w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-slate-100 text-sm');i.placeholder=p;i.type=t||'text';i.autocomplete='off';return i;}
+    function popup(m,t){if(window.showToast)showToast(m,t||'حِصن الشبكة 🌿');else alert(m);}
+    function state(){try{return JSON.parse(localStorage.getItem('netguard_pro_state_v1')||'{}');}catch(e){return{};}}
+    function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v));}catch(e){return null;}}
+    function devices(){var s=state();var d=(s.discoveredNetwork&&s.discoveredNetwork.devices)||s.devices||[];return Array.isArray(d)?d:[];}
+    function isOwner(){try{var u=firebase.auth().currentUser;return !!u&&u.email===window.NG_OWNER_EMAIL;}catch(e){return false;}}
+    function familyTier(){var t=state().currentAccount||'free';return isOwner()||t==='silver'||t==='gold';}
+    var modal=null;
+    function makeModal(){
+      modal=h('div','hidden fixed inset-0 z-50 items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4');modal.id='ngFiberModal';
+      var box=h('div','w-full max-w-3xl max-h-[92vh] overflow-y-auto rounded-2xl bg-slate-900 border border-slate-700 p-5 space-y-4 text-right');box.dir='rtl';
+      var head=h('div','flex items-center justify-between gap-3');
+      head.appendChild(h('h3','font-bold text-white text-lg','📡 خدمات مودمات الألياف'));
+      head.appendChild(btn('×','px-3 py-1 rounded-lg bg-slate-800 text-slate-200 font-bold',function(){toggle(false);}));
+      var body=h('div','space-y-4');body.id='ngFiberBody';box.appendChild(head);box.appendChild(body);modal.appendChild(box);
+      modal.addEventListener('click',function(e){if(e.target===modal)toggle(false);});
+      document.body.appendChild(modal);
+    }
+    function toggle(o){modal.classList.toggle('hidden',!o);modal.classList.toggle('flex',o);}
+    function section(b,title,locked){
+      var s=h('div','rounded-2xl bg-slate-950 border border-slate-800 p-4 space-y-2');
+      s.appendChild(h('h4','font-bold text-cyan-300',title+(locked?' 🔒 الفضية والذهبية':'')));
+      if(locked)s.appendChild(h('p','text-sm text-amber-200','هذه الخدمة ضمن الباقة العائلية (الفضية والذهبية). رقِّ باقتك من قسم الباقات لتفعيلها 🌿'));
+      b.appendChild(s);return s;
+    }
+    function printDoc(title,text){
+      var w=window.open('','_blank');if(!w){popup('اسمح بالنوافذ المنبثقة لتصدير PDF 🌿','لحظة من فضلك');return;}
+      var d=w.document;d.title=title;
+      var st=d.createElement('style');st.textContent='body{font-family:Tahoma,sans-serif;direction:rtl;padding:40px;color:#0f172a}pre{white-space:pre-wrap;font-family:Tahoma;font-size:16px;line-height:2}h1{color:#0e7490}';
+      d.head.appendChild(st);
+      var h1=d.createElement('h1');h1.textContent=title+' — حِصن الشبكة';d.body.appendChild(h1);
+      var pre=d.createElement('pre');pre.textContent=text;d.body.appendChild(pre);
+      var p=d.createElement('p');p.textContent='اختر «حفظ كـ PDF» من نافذة الطباعة.';d.body.appendChild(p);
+      setTimeout(function(){w.print();},300);
+    }
+    function openFiber(){
+      if(!modal)makeModal();
+      var b=$('ngFiberBody');b.textContent='';
+      var s=state(),devs=devices(),fam=familyTier();
+      b.appendChild(h('p','text-sm text-slate-300 leading-7','خدمات مصممة لمودمات الألياف المقيدة من الشركات (زين وSTC وموبايلي): نعمل بما يسمح به جهازك دون كسره، وكل قيمة من فحصك الحقيقي أو «--».'));
+      /* 1 device guard + family naming */
+      var s1=section(b,'🛡️ حارس الأجهزة الغريبة وتسمية الأسرة',!fam);
+      var known=store('ngKnownDevices')||[],names=store('ngDeviceNames')||{};
+      var strangers=devs.filter(function(d){return known.indexOf(String(d.mac||d.ip||d.name||''))<0;});
+      if(!devs.length)s1.appendChild(h('p','text-sm text-slate-400','لا أجهزة من فحص حقيقي بعد — اربط شبكتك بالمساعد أولاً، ولن نختلق أجهزة.'));
+      else s1.appendChild(h('p','text-sm '+(strangers.length?'text-amber-300':'text-emerald-300'),strangers.length?('⚠️ '+strangers.length+' جهاز غريب من آخر فحص — راجعه وسمِّه إن كان لأسرتك.'):('✓ كل أجهزة آخر فحص معروفة ('+devs.length+').')));
+      devs.forEach(function(d){
+        var id=String(d.mac||d.ip||d.name||'');var isKnown=known.indexOf(id)>=0;
+        var r=h('div','flex flex-wrap items-center gap-2 rounded-xl bg-slate-900 border border-slate-800 px-3 py-2');
+        r.appendChild(h('span','text-sm '+(isKnown?'text-slate-200':'text-amber-300'),(isKnown?'✓ ':'⚠️ غريب: ')+(names[id]||d.name||d.hostname||'جهاز')+' — '+(d.ip||'--')+' — '+(d.mac||'--')));
+        if(fam){
+          var nm=inp('اسم الأسرة: جوال أمي…');nm.className+=' max-w-[170px]';nm.value=names[id]||'';
+          r.appendChild(nm);
+          r.appendChild(btn('حفظ الاسم',null,function(){
+            if(nm.value.trim().length<2){popup('اكتب اسماً واضحاً للجهاز 🌿','لحظة من فضلك');return;}
+            names[id]=nm.value.trim();store('ngDeviceNames',names);
+            if(!isKnown){known.push(id);store('ngKnownDevices',known);}
+            popup('سُمي الجهاز وسُجل معروفاً ✓','حارس الأجهزة');openFiber();
+          }));
+          if(!isKnown)r.appendChild(btn('هذا جهازي',null,function(){known.push(id);store('ngKnownDevices',known);popup('سُجل الجهاز معروفاً ✓','حارس الأجهزة');openFiber();}));
+        }
+        s1.appendChild(r);
+      });
+      if(fam&&devs.length)s1.appendChild(btn('🔔 تفعيل تنبيه المتصفح عند جهاز غريب',null,function(){
+        if(!('Notification' in window)){popup('متصفحك لا يدعم التنبيهات — التنبيه داخل المنصة يعمل عند فتحها 🌿','حارس الأجهزة');return;}
+        Notification.requestPermission().then(function(p){
+          if(p==='granted'&&strangers.length)new Notification('حِصن الشبكة 🛡️',{body:strangers.length+' جهاز غريب على شبكتك من آخر فحص'});
+          popup(p==='granted'?'فُعّل تنبيه المتصفح ✓':'لم يُفعّل التنبيه — يبقى التنبيه داخل المنصة 🌿','حارس الأجهزة');
+        });
+      }));
+      /* 2 family report */
+      var s2=section(b,'👨‍👩‍👧 تقرير الأسرة الأسبوعي — واتساب وPDF',!fam);
+      var speeds=Array.isArray(s.speedHistory)?s.speedHistory:[];
+      var lastSpeed=speeds.length?speeds[speeds.length-1]:null;
+      var rooms=store('ngRooms')||[],outages=store('ngOutages')||[];
+      var report='تقرير شبكة الأسرة الأسبوعي 🌿\nالشبكة: '+((s.discoveredNetwork&&s.discoveredNetwork.ssid)||'--')+
+        '\nأجهزة آخر فحص: '+(devs.length||'--')+' (غريبة: '+(devs.length?strangers.length:'--')+')'+
+        '\nآخر فحص: '+((s.discoveredNetwork&&s.discoveredNetwork.scannedAt)||'--')+
+        '\nآخر قياس سرعة: '+(lastSpeed?('تنزيل '+lastSpeed.down+' / رفع '+(lastSpeed.up||'--')+' Mbps'):'--')+
+        '\nغرف مقاسة التغطية: '+(rooms.length||'--')+
+        '\nانقطاعات مسجلة: '+outages.length+
+        '\nالاستهلاك: -- (يُقاس من المودم عند الربط)\n— حِصن الشبكة';
+      s2.appendChild(h('pre','whitespace-pre-wrap text-sm text-slate-200 bg-slate-900 rounded-xl p-3',report));
+      if(fam){var row=h('div','flex flex-wrap gap-2');
+        row.appendChild(btn('💬 إرسال واتساب','px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 font-bold text-sm',function(){window.open('https://wa.me/?text='+encodeURIComponent(report),'_blank');}));
+        row.appendChild(btn('📄 تصدير PDF',null,function(){printDoc('تقرير الأسرة الأسبوعي',report);}));
+        s2.appendChild(row);}
+      /* 3 guest QR */
+      var s3=section(b,'📶 QR ضيوف A4 وكلمة منفصلة',false);
+      s3.appendChild(h('p','text-sm text-slate-300 leading-7','اجعل للضيوف شبكة وكلمة منفصلة عن شبكة أسرتك، واطبع بطاقة QR على A4. كلمة المرور لا تُطبع إلا إن فعّلت إظهارها.'));
+      var gSsid=inp('اسم شبكة الضيوف');gSsid.id='ngFiberGuestSsid';
+      var gPass=inp('كلمة مرور الضيوف (منفصلة)');gPass.id='ngFiberGuestPass';gPass.type='password';
+      var gShow=h('input');gShow.type='checkbox';gShow.id='ngFiberGuestShow';gShow.className='w-5 h-5 accent-cyan-500';
+      var grow=h('div','grid sm:grid-cols-2 gap-2');grow.appendChild(gSsid);grow.appendChild(gPass);s3.appendChild(grow);
+      var lab=h('label','flex items-center gap-2 text-sm text-slate-300');lab.appendChild(gShow);lab.appendChild(h('span',null,'إظهار كلمة المرور على البطاقة المطبوعة'));s3.appendChild(lab);
+      s3.appendChild(btn('🖨️ طباعة بطاقة الضيوف A4','px-4 py-2 rounded-xl bg-cyan-500 text-slate-950 font-bold text-sm',function(){
+        if(window.ngPrintGuestQr)ngPrintGuestQr('ngFiberGuestSsid','ngFiberGuestPass','ngFiberGuestShow');
+      }));
+      s3.appendChild(h('p','text-xs text-slate-400 leading-6','لإنشاء شبكة الضيوف فعلياً: افتح صفحة مودمك ← Wi-Fi ← شبكة الضيوف ← فعّلها باسم وكلمة منفصلة، ثم اطبع البطاقة هنا.'));
+      /* 4 modes */
+      var s4=section(b,'🌙 أوضاع النوم والامتحانات والتركيز — جداول وتنبيهات',!fam);
+      s4.appendChild(h('p','text-xs text-amber-200 leading-6','بصدق: الجدول والتنبيه يعملان هنا الآن، وتنفيذ الإيقاف على المودم يتم بمساعد المنزل عند ربطه أو من إعدادات مودمك إن دعم جداول الرقابة.'));
+      var modes=store('ngModes')||{};
+      [['sleep','🌙 وضع النوم'],['exam','📚 وضع الامتحانات'],['focus','🎯 وضع التركيز']].forEach(function(m){
+        var r=h('div','flex flex-wrap items-center gap-2');
+        var from=inp('من 22:00');from.value=(modes[m[0]]||{}).from||'';from.className+=' max-w-[110px]';
+        var to=inp('إلى 06:00');to.value=(modes[m[0]]||{}).to||'';to.className+=' max-w-[110px]';
+        r.appendChild(h('span','text-sm text-slate-200 font-bold',m[1]));r.appendChild(from);r.appendChild(to);
+        if(fam)r.appendChild(btn(modes[m[0]]&&modes[m[0]].on?'⏹️ إيقاف':'▶️ تشغيل',null,function(){
+          var cur=modes[m[0]]||{};cur.from=from.value;cur.to=to.value;cur.on=!cur.on;cur.at=new Date().toISOString();modes[m[0]]=cur;store('ngModes',modes);
+          popup(cur.on?('شُغّل '+m[1]+' من '+(from.value||'الآن')+' إلى '+(to.value||'الإيقاف')+'. التنفيذ على المودم بمساعد المنزل عند ربطه.'):('أُوقف '+m[1]+' وعاد الوضع الطبيعي ✓'),m[1]);
+          openFiber();
+        }));
+        if(modes[m[0]]&&modes[m[0]].on)r.appendChild(h('span','text-xs font-bold text-cyan-300','▶ يعمل الآن منذ '+new Date(modes[m[0]].at).toLocaleTimeString('ar-SA')));
+        s4.appendChild(r);
+      });
+      /* 5 rooms coverage + speed */
+      var s5=section(b,'🗺️ خريطة تغطية الغرف وسرعة كل غرفة',!fam);
+      s5.appendChild(h('p','text-xs text-slate-400','قف في كل غرفة، اقرأ قوة الإشارة وقس السرعة من المنصة، ثم سجلهما؛ الخريطة من قياسك الحقيقي لا تقدير وهمي.'));
+      var grid=h('div','grid grid-cols-2 sm:grid-cols-3 gap-2');
+      rooms.forEach(function(r){var c=r.signal>=70?'border-emerald-500/60 text-emerald-200':r.signal>=40?'border-amber-500/60 text-amber-200':'border-rose-500/60 text-rose-200';
+        var card=h('div','rounded-xl bg-slate-900 border px-3 py-3 text-center font-bold '+c);
+        card.appendChild(h('p',null,r.name));card.appendChild(h('p','text-sm',r.signal+'%'+(r.down?' • ⬇️ '+r.down+' Mbps':'')));
+        grid.appendChild(card);});
+      if(!rooms.length)grid.appendChild(h('p','text-sm text-slate-400','لا قياسات غرف بعد.'));
+      s5.appendChild(grid);
+      if(fam){
+        var roomName=inp('اسم الغرفة');var roomSig=inp('قوة الإشارة %','number');var roomDown=inp('سرعة التنزيل Mbps (اختياري)','number');
+        var rr=h('div','grid sm:grid-cols-4 gap-2');rr.appendChild(roomName);rr.appendChild(roomSig);rr.appendChild(roomDown);
+        rr.appendChild(btn('إضافة قياس','px-4 py-2 rounded-xl bg-cyan-500 text-slate-950 font-bold text-sm',function(){
+          var v=Number(roomSig.value);if(!roomName.value.trim()||!(v>=0&&v<=100)){popup('أدخل اسم الغرفة وقوة إشارة بين 0 و100 🌿','لحظة من فضلك');return;}
+          rooms=rooms.filter(function(x){return x.name!==roomName.value.trim();});
+          rooms.push({name:roomName.value.trim(),signal:v,down:Number(roomDown.value)||null,at:new Date().toISOString()});
+          store('ngRooms',rooms);popup('سُجل قياس الغرفة ✓','خريطة التغطية');openFiber();
+        }));s5.appendChild(rr);
+      }
+      /* 6 fiber setup assistant */
+      var s6=section(b,'🧭 مساعد إعداد ألياف شركات الاتصالات',false);
+      var steps=h('div','text-sm text-slate-200 leading-7','اختر شركتك وسنرشدك خطوة بخطوة دون مساس بإعدادات الألياف.');
+      [['🟢 زين','1) صل جوالك أو كمبيوترك بشبكة المودم. 2) افتح 192.168.1.1 وسجل ببيانات ملصق الجهاز. 3) غيّر اسم الشبكة وكلمتها من Wi-Fi فقط، ولا تغيّر إعدادات GPON. 4) فعّل شبكة الضيوف إن توفرت. 5) اربط شبكتك بمساعد المنصة لترى أجهزتك.'],
+       ['🟣 STC','1) افتح 192.168.1.1 ببيانات الملصق. 2) من الشبكة اللاسلكية غيّر الاسم والكلمة. 3) لا تعدّل إعدادات الألياف أو VLAN. 4) فعّل الضيوف إن توفرت، ثم اربط بالمساعد.'],
+       ['🔵 موبايلي','1) افتح 192.168.1.1 أو العنوان على الملصق. 2) غيّر اسم الشبكة وكلمتها فقط. 3) لا تمس إعدادات الألياف. 4) شبكة ضيوف منفصلة إن توفرت، ثم اربط بالمساعد.'],
+       ['🤔 لا أعرف','انظر ملصق المودم: اسم الشركة والطراز وعنوان الصفحة وبيانات الدخول عليه. صوّره لنفسك ولا تشارك كلمة الواي فاي علناً، ثم اختر شركتك هنا.']
+      ].forEach(function(o){s6.appendChild(btn(o[0],null,function(){steps.textContent=o[1];}));});
+      s6.appendChild(steps);
+      /* 7 security check */
+      var s7=section(b,'🔐 فحص أمان الشبكة',false);
+      var checks=store('ngSecurityChecks')||{};
+      [['changedDefault','غيّرت كلمة الواي فاي الافتراضية من الملصق'],['guestSeparate','شبكة الضيوف منفصلة بكلمة مختلفة'],['adminChanged','غيّرت كلمة دخول صفحة المودم إن سمحت الشركة'],['reviewedStrangers','راجعت الأجهزة الغريبة وسميت أجهزة الأسرة']].forEach(function(c){
+        var lab2=h('label','flex items-center gap-2 text-sm text-slate-200');
+        var cb=h('input');cb.type='checkbox';cb.checked=!!checks[c[0]];cb.className='w-5 h-5 accent-cyan-500';
+        cb.addEventListener('change',function(){checks[c[0]]=cb.checked;store('ngSecurityChecks',checks);openFiber();});
+        lab2.appendChild(cb);lab2.appendChild(h('span',null,c[1]));s7.appendChild(lab2);
+      });
+      var done=Object.keys(checks).filter(function(k){return checks[k];}).length;
+      s7.appendChild(h('p','text-sm '+(done>=4&&!strangers.length?'text-emerald-300':'text-amber-300'),
+        'درجة أمانك من إجاباتك وفحصك: '+done+'/4'+(devs.length?(' • أجهزة غريبة: '+strangers.length):' • أجهزة غريبة: -- (لا فحص بعد)')+
+        (done<4?' — أكمل البنود أعلاه، وأهمها تغيير الكلمة الافتراضية.':' ✓ أحسنت، حافظ على مراجعة الأجهزة دورياً.')));
+      /* 8 outage + speed log */
+      var s8=section(b,'📉 سجل الانقطاع والسرعة — دليلك عند الشكوى',!fam);
+      if(speeds.length){
+        speeds.slice(-5).reverse().forEach(function(x){
+          s8.appendChild(h('p','text-sm text-slate-200 rounded-xl bg-slate-900 border border-slate-800 px-3 py-2','⬇️ '+x.down+' • ⬆️ '+(x.up||'--')+' Mbps — '+(x.label||'--')));
+        });
+      }else s8.appendChild(h('p','text-sm text-slate-400','لا قياسات سرعة بعد — قس من تبويب قياس السرعة وستُحفظ هنا تلقائياً.'));
+      outages.slice(-5).reverse().forEach(function(o){
+        s8.appendChild(h('p','text-sm text-rose-200 rounded-xl bg-slate-900 border border-slate-800 px-3 py-2','⚠️ انقطاع: '+new Date(o.at).toLocaleString('ar-SA')+(o.note?' — '+o.note:'')));
+      });
+      if(fam){
+        var note=inp('ملاحظة الانقطاع (اختياري)');
+        var orow=h('div','flex flex-wrap gap-2');orow.appendChild(note);
+        orow.appendChild(btn('⚠️ سجل انقطاعاً الآن','px-4 py-2 rounded-xl bg-rose-500 text-white font-bold text-sm',function(){
+          outages.push({at:new Date().toISOString(),note:note.value.trim()});store('ngOutages',outages);
+          popup('سُجل الانقطاع بوقته ✓','سجل الانقطاع');openFiber();
+        }));
+        orow.appendChild(btn('📄 تقرير شكوى PDF',null,function(){
+          var txt='تقرير انقطاع وسرعة — حِصن الشبكة\nالشبكة: '+((s.discoveredNetwork&&s.discoveredNetwork.ssid)||'--')+'\n\nقياسات السرعة:\n'+
+            (speeds.length?speeds.map(function(x){return (x.label||'--')+': تنزيل '+x.down+' / رفع '+(x.up||'--')+' Mbps';}).join('\n'):'لا قياسات بعد')+
+            '\n\nالانقطاعات المسجلة:\n'+(outages.length?outages.map(function(o){return new Date(o.at).toLocaleString('ar-SA')+(o.note?' — '+o.note:'');}).join('\n'):'لا انقطاعات مسجلة');
+          printDoc('تقرير شكوى للشركة',txt);
+        }));
+        s8.appendChild(orow);
+      }
+      toggle(true);
+    }
+    function init(){
+      var footer=document.querySelector('footer div');
+      if(footer&&!$('ngFiberBtn')){var b=btn('📡 خدمات الألياف',null,openFiber);b.id='ngFiberBtn';footer.appendChild(b);}
+    }
+    window.ngOpenFiber=openFiber;
     if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
   })();
   </script>
