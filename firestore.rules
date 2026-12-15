@@ -5,6 +5,13 @@ service cloud.firestore {
     // ملاحظة: لا نشترط email_verified حتى لا يُقفل المالك خارجاً إن لم يوثّق
     // بريده بعد؛ بعد توثيقه من Firebase Console يُضاف الشرط هنا.
     function isOwner() { return signedIn() && request.auth.token.email == 'halshuhiyb@gmail.com'; }
+    // v1.9.0 أدوار فريق: مستند لكل عضو ببريده، مالك يدير، والعضو يقرأ دوره
+    function teamRole() {
+      return signedIn() && exists(/databases/$(database)/documents/teamMembers/$(request.auth.token.email))
+        && get(/databases/$(database)/documents/teamMembers/$(request.auth.token.email)).data.archived == false
+        ? get(/databases/$(database)/documents/teamMembers/$(request.auth.token.email)).data.role : '';
+    }
+    function isTeam(roles) { return isOwner() || teamRole() in roles; }
     // جدول أسعار المنصة الرسمي (v1.5.0): شهري 29/59/99، أسبوعي round(شهري*0.32)،
     // سنوي شهري*12 بخصم 25%. أي تغيير أسعار يلزم تحديث هذه الدالة ونشر القواعد.
     function listPrice(tier, cycle) {
@@ -135,7 +142,7 @@ service cloud.firestore {
                           * request.resource.data.remainingDays / request.resource.data.cycleDays)),
                         request.resource.data.promoCode))
         );
-      allow read: if signedIn() && (resource.data.uid == request.auth.uid || isOwner());
+      allow read: if signedIn() && (resource.data.uid == request.auth.uid || isTeam(['accountant','supervisor']));
       allow update: if isOwner();
       allow delete: if false;
     }
@@ -406,6 +413,57 @@ service cloud.firestore {
     match /platform/paymentSettings {
       allow read: if signedIn();
       allow write: if isOwner();
+    }
+
+    // v1.9.0 تذاكر دعم: العميل يفتح ويرد على تذاكره، والدعم/المشرف/المالك يردون ويغيرون الحالة
+    match /supportTickets/{id} {
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.status == 'new'
+        && request.resource.data.keys().hasOnly(['no','uid','email','subject','category','priority','message','status','replies','createdAt','updatedAt'])
+        && request.resource.data.no is string && request.resource.data.no.size() <= 30
+        && request.resource.data.subject is string && request.resource.data.subject.size() >= 3 && request.resource.data.subject.size() <= 120
+        && request.resource.data.category in ['general','billing','technical','account']
+        && request.resource.data.priority in ['low','normal','high']
+        && request.resource.data.message is string && request.resource.data.message.size() >= 10 && request.resource.data.message.size() <= 2000
+        && request.resource.data.replies is list && request.resource.data.replies.size() == 0
+        && request.resource.data.createdAt == request.time;
+      allow read: if signedIn() && (resource.data.uid == request.auth.uid || isTeam(['support','supervisor']));
+      allow update: if signedIn()
+        && (resource.data.uid == request.auth.uid || isTeam(['support','supervisor']))
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['replies','status','updatedAt'])
+        && request.resource.data.status in ['new','processing','waiting','resolved','closed','archived']
+        && request.resource.data.replies is list && request.resource.data.replies.size() <= 100;
+      allow delete: if false;
+    }
+    match /teamMembers/{email} {
+      allow read: if isOwner() || (signedIn() && request.auth.token.email == email);
+      allow create, update: if isOwner()
+        && request.resource.data.keys().hasOnly(['role','archived','addedBy','createdAt','updatedAt'])
+        && request.resource.data.role in ['support','accountant','supervisor']
+        && request.resource.data.archived is bool;
+      allow delete: if false;
+    }
+    // اعتماد ثنائي: المنشئ لا يعتمد طلبه، والقرار لشخص ثانٍ من المالك/المحاسب/المشرف
+    match /financeApprovals/{id} {
+      allow create: if isTeam(['accountant','supervisor'])
+        && request.resource.data.createdBy == request.auth.token.email
+        && request.resource.data.status == 'pending'
+        && request.resource.data.keys().hasOnly(['type','amount','target','reason','status','createdBy','decidedBy','createdAt'])
+        && request.resource.data.amount is number && request.resource.data.amount > 0 && request.resource.data.amount <= 100000
+        && request.resource.data.type is string && request.resource.data.type.size() <= 40
+        && request.resource.data.target is string && request.resource.data.target.size() <= 120
+        && request.resource.data.reason is string && request.resource.data.reason.size() <= 500
+        && request.resource.data.createdAt == request.time;
+      allow read: if isTeam(['accountant','supervisor']);
+      allow update: if isTeam(['accountant','supervisor'])
+        && resource.data.status == 'pending'
+        && request.auth.token.email != resource.data.createdBy
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','decidedBy','decidedAt'])
+        && request.resource.data.status in ['approved','rejected']
+        && request.resource.data.decidedBy == request.auth.token.email;
+      allow delete: if false;
     }
     match /{document=**} { allow read, write: if false; }
   }
