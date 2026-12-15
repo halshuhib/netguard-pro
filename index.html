@@ -8733,7 +8733,7 @@ body:not(.theme-light) #sidebar .ng-admin-group .nav-item.active *{color:#231600
         showToast(`تم إرسال الحملة الدعائية «${title}» بنجاح إلى ${matched.length} مشترك عبر (${channel}).`, 'تم إرسال الحملة');
       });
 
-      window.APP_VERSION='2.0.2';
+      window.APP_VERSION='2.0.3';
       document.querySelectorAll('[data-app-version]').forEach(el=>{el.textContent='v'+window.APP_VERSION;});
       // حقل كود الخصم فارغ دائماً رغم ملء المتصفح التلقائي
       (function(){ var touched=new WeakSet();
@@ -12509,6 +12509,40 @@ body:not(.theme-light) #sidebar .ng-admin-group .nav-item.active *{color:#231600
         host.appendChild(h('p','text-xs text-slate-500','أرقام حقيقية من المشتركين وطلبات الدفع المعتمدة فقط؛ لا قيم وهمية.'));
       }).catch(function(e){host.textContent='تعذر حساب التقارير: '+((window.ngErr&&ngErr(e))||e.message);});
     }
+
+    function ngTempPassword(){var a=new Uint8Array(12);crypto.getRandomValues(a);return 'Hisn-'+Array.from(a).map(function(x){return 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789'[x%58];}).join('')+'!';}
+    function ngSecondaryAuth(){var name='ngEmployeeInvite';var app=firebase.apps.filter(function(a){return a.name===name;})[0]||firebase.initializeApp(firebase.app().options,name);return app.auth();}
+    async function ngLookupEmployee(email){
+      var out={tenant:null,team:null};
+      var q=await db().collection('tenants').where('email','==',email).limit(1).get();
+      if(!q.empty){out.tenant=q.docs[0].data();out.tenant.uid=q.docs[0].id;}
+      var td=await db().collection('teamMembers').doc(email).get();
+      if(td.exists)out.team=td.data();
+      return out;
+    }
+    async function ngForcePasswordChange(u){
+      if(!u||u.email===OWNER)return;
+      try{
+        var d=await db().collection('teamMembers').doc(u.email).get();
+        if(!d.exists||!d.data().mustChangePassword||d.data().archived)return;
+        var m=makeModal('ngForcePassModal','🔐 غيّر كلمة المرور المؤقتة');
+        var b=$('ngForcePassModalBody');b.textContent='';
+        b.appendChild(h('p','text-sm text-slate-300 leading-7','دخلت بكلمة مؤقتة أو دعوة موظف. اختر كلمة مرور جديدة خاصة بك قبل متابعة العمل، ولن يعرفها مالك المنصة.'));
+        var p1=inp('كلمة المرور الجديدة (8 أحرف فأكثر)','password');p1.id='ngForcePass1';p1.autocomplete='new-password';
+        var p2=inp('تأكيد كلمة المرور الجديدة','password');p2.id='ngForcePass2';p2.autocomplete='new-password';
+        b.appendChild(p1);b.appendChild(p2);
+        b.appendChild(btn('حفظ كلمة المرور الجديدة','px-5 py-2.5 rounded-xl bg-cyan-500 text-slate-950 font-bold text-sm',async function(){
+          if(p1.value.length<8){popup('كلمة المرور 8 أحرف فأكثر 🌿','لحظة من فضلك');return;}
+          if(p1.value!==p2.value){popup('كلمتا المرور غير متطابقتين، أعد كتابتهما 🌿','لحظة من فضلك');return;}
+          try{
+            await u.updatePassword(p1.value);
+            await db().collection('teamMembers').doc(u.email).update({mustChangePassword:false,status:'active',activatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+            toggle(m,false);popup('تم تغيير كلمة المرور وتفعيل حسابك ✓','أهلاً بك');
+          }catch(e){popup('تعذر تغيير كلمة المرور: '+((window.ngErr&&ngErr(e))||e.message)+' — إن طال دخولك سجل خروجاً ودخولاً ثم حاول.','عذراً');}
+        }));
+        toggle(m,true);
+      }catch(e){}
+    }
     function loadTeam(){
       var host=$('ngTeamList');if(!host)return;host.textContent='جارٍ تحميل الفريق…';
       db().collection('teamMembers').get().then(function(snap){
@@ -12516,7 +12550,7 @@ body:not(.theme-light) #sidebar .ng-admin-group .nav-item.active *{color:#231600
         if(snap.empty){host.appendChild(h('p','text-sm text-slate-400','لا أعضاء فريق بعد. أضف بريداً مسجلاً في المنصة ودوره.'));return;}
         snap.docs.forEach(function(d){var x=d.data();
           var r=h('div','flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-950 border border-slate-800 px-3 py-2');
-          r.appendChild(h('span','text-sm text-slate-200',d.id+' — '+(ROLE_AR[x.role]||x.role)+(x.archived?' (مؤرشف)':'')));
+          r.appendChild(h('span','text-sm text-slate-200',(x.fullName?x.fullName+' • ':'')+d.id+(x.mobile?' • '+x.mobile:'')+' — '+(ROLE_AR[x.role]||x.role)+' — '+({invited:'بانتظار تفعيل الدعوة',active:'نشط',registered:'مسجل'}[x.status]||'نشط')+(x.mustChangePassword?' • يجب تغيير كلمة المرور':'' )+(x.archived?' (مؤرشف)':'')));
           r.appendChild(btn(x.archived?'استعادة':'أرشفة',null,async function(){
             if(!await window.ngConfirmAction('⚠️ '+(x.archived?'استعادة':'أرشفة')+' صلاحية موظف',(x.archived?'ستعود صلاحية ':'ستنقطع صلاحية ')+d.id+' ('+(ROLE_AR[x.role]||x.role)+') '+(x.archived?'للعمل في المنصة.':'فوراً دون حذف حسابه.'),'نعم، '+(x.archived?'استعد الصلاحية':'أرشف الصلاحية')))return;
             db().collection('teamMembers').doc(d.id).update({archived:!x.archived,updatedAt:firebase.firestore.FieldValue.serverTimestamp()})
@@ -12587,19 +12621,74 @@ body:not(.theme-light) #sidebar .ng-admin-group .nav-item.active *{color:#231600
       .forEach(function(g){var c=h('div','rounded-2xl bg-slate-950 border border-slate-800 px-3 py-2');
         c.appendChild(h('p','font-bold text-slate-200',g[0]));c.appendChild(h('p','text-slate-400',g[1]));guideBox.appendChild(c);});
       sTeam.appendChild(guideBox);
-      var teamEmail=inp('بريد العضو المسجل');teamEmail.type='email';teamEmail.dir='ltr';
-      var teamRole=sel([['accountant','محاسب'],['assistant','مساعد إداري'],['support','دعم'],['supervisor','مشرف']]);
+      sTeam.appendChild(h('p','text-xs text-slate-400 leading-6','طريقتان: ١) موظف مسجل: اكتب بريده واضغط «جلب بياناته للتحقق» فتظهر بياناته المسجلة لتتأكد من شخصيته قبل منح الصلاحية. ٢) موظف جديد بلا عضوية: سجل اسمه وبريده وجواله ووظيفته، فيصله بريد دعوة لتعيين كلمة مروره، أو تُمنح كلمة مؤقتة تسلمها له ويُجبر على تغييرها أول دخول.'));
+      var teamEmail=inp('بريد الموظف');teamEmail.type='email';teamEmail.dir='ltr';teamEmail.id='ngTeamEmail';
+      var teamRole=sel([['accountant','محاسب'],['assistant','مساعد إداري'],['support','دعم'],['supervisor','مشرف']]);teamRole.id='ngTeamRole';
+      var lookupCard=h('div','rounded-2xl bg-slate-950 border border-slate-800 px-3 py-2 text-sm text-slate-300 leading-7');lookupCard.id='ngEmployeeLookup';lookupCard.textContent='لم تُجلب بيانات موظف بعد.';
+      var lookedUp=null;
       var teamRow=h('div','grid sm:grid-cols-3 gap-2');teamRow.appendChild(teamEmail);teamRow.appendChild(teamRole);
-      teamRow.appendChild(btn('إضافة العضو','px-4 py-2 rounded-xl bg-cyan-500 text-slate-950 font-bold text-sm',async function(){
+      teamRow.appendChild(btn('🔎 جلب بياناته للتحقق','px-4 py-2 rounded-xl bg-amber-400 text-slate-950 font-bold text-sm',async function(){
         var email=teamEmail.value.trim().toLowerCase();
-        if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){popup('أدخل بريداً صحيحاً للعضو 🌿','لحظة من فضلك');return;}
+        if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){popup('أدخل بريداً صحيحاً للموظف 🌿','لحظة من فضلك');return;}
+        lookupCard.textContent='جارٍ جلب بيانات '+email+'…';
+        try{
+          lookedUp=await ngLookupEmployee(email);lookedUp.email=email;
+          if(lookedUp.tenant){
+            var t=lookedUp.tenant;
+            lookupCard.textContent='✓ مسجل في المنصة — الاسم: '+(t.fullName||'غير مدخل')+' • الجوال: '+(t.mobile||'غير مدخل')+' • رقم الاشتراك: '+(t.subscriptionNo||'—')+' • سجل في: '+fmtDate(ts(t.createdAt))+(lookedUp.team?' • موظف حالي: '+(ROLE_AR[lookedUp.team.role]||lookedUp.team.role):' • ليس موظفاً بعد')+'. تأكد أن هذه بيانات موظفك قبل منح الصلاحية.';
+          }else{
+            lookupCard.textContent='لا عضوية بهذا البريد في المنصة بعد'+(lookedUp.team?'، لكنه مسجل موظفاً مدعواً: '+(lookedUp.team.fullName||'')+' — '+(ROLE_AR[lookedUp.team.role]||lookedUp.team.role):'')+'. يمكنك تسجيله موظفاً جديداً من النموذج أسفل وستصله دعوة بريد أو كلمة مؤقتة.';
+          }
+        }catch(e){lookupCard.textContent='تعذر جلب البيانات: '+((window.ngErr&&ngErr(e))||e.message);}
+      }));
+      sTeam.appendChild(teamRow);sTeam.appendChild(lookupCard);
+      sTeam.appendChild(btn('إضافة العضو المسجل بعد التحقق','px-4 py-2 rounded-xl bg-cyan-500 text-slate-950 font-bold text-sm',async function(){
+        var email=teamEmail.value.trim().toLowerCase();
+        if(!lookedUp||lookedUp.email!==email||!lookedUp.tenant){popup('اجلب بيانات الموظف أولاً وتأكد من اسمه وجواله قبل منح الصلاحية 🌿','تحقق من الهوية');return;}
         if(email===OWNER){popup('هذا بريد مالك المنصة، وصلاحيته كاملة أصلاً 🌿','لحظة من فضلك');return;}
-        if(!await window.ngConfirmAction('⚠️ منح صلاحية موظف','سيحصل '+email+' على وظيفة «'+ROLE_AR[teamRole.value]+'» في المنصة عند دخوله بحسابه المسجل بهذا البريد. تأكد أن البريد يخص موظفك فعلاً.','نعم، امنح الصلاحية'))return;
-        db().collection('teamMembers').doc(email).set({role:teamRole.value,archived:false,addedBy:OWNER,createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()})
-          .then(function(){teamEmail.value='';popup('أُضيف العضو بدوره ✓','تم');loadTeam();})
+        var t=lookedUp.tenant;
+        if(!await window.ngConfirmAction('⚠️ منح صلاحية موظف','تأكدت من هوية '+(t.fullName||email)+' ('+email+'، جوال '+(t.mobile||'غير مدخل')+') وسيحصل على وظيفة «'+ROLE_AR[teamRole.value]+'» عند دخوله بحسابه.','نعم، هذه بياناته، امنح الصلاحية'))return;
+        db().collection('teamMembers').doc(email).set({role:teamRole.value,archived:false,addedBy:OWNER,fullName:t.fullName||'',mobile:t.mobile||'',uid:t.uid||'',status:'active',mustChangePassword:false,inviteMethod:'existing',createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true})
+          .then(function(){popup('أُضيف '+(t.fullName||email)+' بدوره ✓','تم');loadTeam();})
           .catch(function(e){popup('تعذرت الإضافة: '+((window.ngErr&&ngErr(e))||e.message),'عذراً');});
       }));
-      sTeam.appendChild(teamRow);
+      var newBox=h('div','rounded-2xl border border-cyan-500/30 p-3 space-y-2');
+      newBox.appendChild(h('h5','font-bold text-cyan-300','➕ تسجيل موظف جديد بلا عضوية'));
+      var empName=inp('اسم الموظف الكامل');empName.id='ngEmpName';
+      var empEmail=inp('بريد الموظف');empEmail.type='email';empEmail.dir='ltr';empEmail.id='ngEmpEmail';
+      var empMobile=inp('جوال الموظف');empMobile.type='tel';empMobile.dir='ltr';empMobile.id='ngEmpMobile';
+      var empRole=sel([['accountant','محاسب'],['assistant','مساعد إداري'],['support','دعم'],['supervisor','مشرف']]);empRole.id='ngEmpRole';
+      var empMethod=sel([['email','دعوة بريد لتعيين كلمة المرور'],['temp','كلمة مؤقتة أسلمها له']]);empMethod.id='ngEmpMethod';
+      var empGrid=h('div','grid sm:grid-cols-2 gap-2');[empName,empEmail,empMobile,empRole,empMethod].forEach(function(x){empGrid.appendChild(x);});
+      newBox.appendChild(empGrid);
+      var empResult=h('p','text-sm text-amber-300 leading-7');empResult.id='ngEmpResult';newBox.appendChild(empResult);
+      newBox.appendChild(btn('تسجيل الموظف وإرسال الدعوة','px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 font-bold text-sm',async function(){
+        var name=empName.value.trim(),email=empEmail.value.trim().toLowerCase(),mobile=empMobile.value.trim();
+        if(name.length<3||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)||mobile.replace(/\D/g,'').length<9){popup('أكمل اسم الموظف وبريده الصحيح وجواله 🌿','لحظة من فضلك');return;}
+        if(email===OWNER){popup('هذا بريد مالك المنصة 🌿','لحظة من فضلك');return;}
+        if(!await window.ngConfirmAction('⚠️ تسجيل موظف جديد','سيُسجل '+name+' ('+email+'، '+mobile+') بوظيفة «'+ROLE_AR[empRole.value]+'» '+(empMethod.value==='email'?'وستصله دعوة بريد لتعيين كلمة مروره.':'وستظهر لك كلمة مؤقتة مرة واحدة لتسليمها له ويُجبر على تغييرها أول دخول.'),'نعم، سجل الموظف'))return;
+        empResult.textContent='جارٍ تسجيل الموظف…';
+        var temp=ngTempPassword(),uid='',existed=false;
+        try{
+          var auth2=ngSecondaryAuth();
+          try{var cred=await auth2.createUserWithEmailAndPassword(email,temp);uid=cred.user.uid;try{await cred.user.updateProfile({displayName:name});}catch(e){}}
+          catch(e){if(e.code==='auth/email-already-in-use'){existed=true;}else throw e;}
+          if(empMethod.value==='email'||existed){
+            await auth2.sendPasswordResetEmail(email,{url:'https://halshuhib.github.io/netguard-pro/',handleCodeInApp:false});
+          }
+          try{await auth2.signOut();}catch(e){}
+          await db().collection('teamMembers').doc(email).set({role:empRole.value,archived:false,addedBy:OWNER,fullName:name,mobile:mobile,uid:uid,status:'invited',mustChangePassword:true,inviteMethod:existed?'email-existing':empMethod.value,invitedAt:firebase.firestore.FieldValue.serverTimestamp(),createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+          if(empMethod.value==='temp'&&!existed){
+            empResult.textContent='✓ سُجل '+name+'. الكلمة المؤقتة (تظهر هنا مرة واحدة، سلمها له شخصياً ولا ترسلها مع بريده في رسالة واحدة): '+temp+' — سيُجبر على تغييرها أول دخول.';
+            popup('سُجل الموظف ✓ انسخ الكلمة المؤقتة الظاهرة أسفل النموذج وسلمها له.','تم التسجيل');
+          }else{
+            empResult.textContent='✓ سُجل '+name+' وأُرسلت دعوة بريد إلى '+email+' لتعيين كلمة مروره. قد تصل في غير المرغوب فيها أو العروض؛ إن وجدها هناك يضغط «الإبلاغ عن رسالة مرغوب فيها» أولاً لتفعيل الرابط.';
+            popup('سُجل الموظف وأُرسلت دعوة البريد ✓','تم التسجيل');
+          }
+          loadTeam();
+        }catch(e){empResult.textContent='تعذر تسجيل الموظف: '+((window.ngErr&&ngErr(e))||e.message);popup(empResult.textContent,'عذراً');}
+      }));
+      sTeam.appendChild(newBox);
       var teamList=h('div','space-y-2');teamList.id='ngTeamList';sTeam.appendChild(teamList);
       var sAppr=sec('✍️ اعتماد ثنائي للعمليات المالية');
       sAppr.appendChild(h('p','text-xs text-slate-400 leading-6','للاسترداد والهدايا والتمديدات الكبيرة: أنشئ طلباً هنا، ويعتمده شخص ثانٍ غير المنشئ، ثم يُنفذ من أدوات المنصة المعتادة.'));
@@ -12636,7 +12725,7 @@ body:not(.theme-light) #sidebar .ng-admin-group .nav-item.active *{color:#231600
         tries++;if(isOwner()){ensureEnterprisePanel();if($('ngEnterprisePanel'))clearInterval(iv);}
         if(tries>40)clearInterval(iv);
       },1000);
-      try{firebase.auth().onAuthStateChanged(function(){if(isOwner())ensureEnterprisePanel();});}catch(e){}
+      try{firebase.auth().onAuthStateChanged(function(u){if(isOwner())ensureEnterprisePanel();if(u)ngForcePasswordChange(u);});}catch(e){}
     }
     window.ngOpenTickets=openTickets;window.ngOpenLegal=openLegal;window.ngOpenStatus=openStatus;
     if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();

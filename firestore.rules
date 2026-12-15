@@ -475,9 +475,19 @@ service cloud.firestore {
     match /teamMembers/{email} {
       allow read: if isOwner() || (signedIn() && request.auth.token.email == email);
       allow create, update: if isOwner()
-        && request.resource.data.keys().hasOnly(['role','archived','addedBy','createdAt','updatedAt'])
+        && request.resource.data.keys().hasOnly(['role','archived','addedBy','createdAt','updatedAt','fullName','mobile','uid','status','mustChangePassword','inviteMethod','invitedAt','activatedAt'])
         && request.resource.data.role in ['support','accountant','assistant','supervisor']
-        && request.resource.data.archived is bool;
+        && request.resource.data.archived is bool
+        && (!('fullName' in request.resource.data) || (request.resource.data.fullName is string && request.resource.data.fullName.size() <= 120))
+        && (!('mobile' in request.resource.data) || (request.resource.data.mobile is string && request.resource.data.mobile.size() <= 20))
+        && (!('status' in request.resource.data) || request.resource.data.status in ['invited','active','registered'])
+        && (!('mustChangePassword' in request.resource.data) || request.resource.data.mustChangePassword is bool);
+      // الموظف نفسه بعد تغيير كلمته المؤقتة: يفعّل حسابه فقط
+      allow update: if signedIn() && request.auth.token.email == email
+        && resource.data.mustChangePassword == true
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['mustChangePassword','status','activatedAt','updatedAt'])
+        && request.resource.data.mustChangePassword == false
+        && request.resource.data.status == 'active';
       allow delete: if false;
     }
     // اعتماد ثنائي: المنشئ لا يعتمد طلبه، والقرار لشخص ثانٍ من المالك/المحاسب/المشرف
