@@ -435,6 +435,46 @@ body.theme-light .ng-hero-mark{color:var(--hisn-navy)}
 body.theme-light .bg-cyan-500,body.theme-light .bg-emerald-500{color:#fff!important}
 .bg-rose-600,.bg-rose-500{color:#fff!important}
 </style>
+
+<style id="ng-contrast-199">
+/* v1.9.9 تباين شامل: لا نص داكن على داكن ولا فاتح على فاتح في أي ثيم */
+body{font-variant-numeric:tabular-nums}
+strong,b,.font-black,.font-extrabold{letter-spacing:0}
+/* الفاتح: كل درجات خلفيات slate الداكنة تصبح فاتحة مقروءة (منها bg-slate-950/70 في بطاقات الأجهزة) */
+body.theme-light [class*="bg-slate-950"],body.theme-light [class*="bg-slate-900"]{background-color:#EFF6EF!important;color:#14231E!important}
+body.theme-light [class*="bg-slate-800"],body.theme-light [class*="bg-slate-700"]{background-color:#E4F5EC!important;color:#0B2230!important}
+body.theme-light [class*="bg-slate-950"] .text-slate-100,body.theme-light [class*="bg-slate-900"] .text-slate-100,
+body.theme-light [class*="bg-slate-950"] .text-white,body.theme-light [class*="bg-slate-900"] .text-white{color:#0B2230!important}
+body.theme-light [class*="bg-slate-950"] .text-slate-400,body.theme-light [class*="bg-slate-900"] .text-slate-400{color:#3E564B!important}
+body.theme-light [class*="bg-slate-950"] .text-cyan-300,body.theme-light [class*="bg-slate-900"] .text-cyan-300{color:#075E75!important}
+body.theme-light .text-slate-400,body.theme-light .text-slate-500{color:#40594D!important}
+body.theme-light input::placeholder,body.theme-light textarea::placeholder{color:#5A6E62!important;opacity:1}
+body.theme-light select option{background:#fff;color:#14231E}
+/* استثناءات داكنة مقصودة تبقى داكنة بنص أبيض */
+body.theme-light .ng-guard,body.theme-light .ng-steps,body.theme-light .ng-final-cta,
+body.theme-light #pubAdBannerSlot [class*="bg-slate-"],body.theme-light #adBannerContainer [class*="bg-slate-"],
+body.theme-light .theme-card[class*="bg-slate-"],body.theme-light .theme-card[class*="bg-indigo"],body.theme-light .theme-card[class*="bg-emerald"]{background-color:#0B2230!important;color:#fff!important}
+body.theme-light .ng-guard .text-white,body.theme-light .ng-steps .text-white,body.theme-light .ng-final-cta .text-white,
+body.theme-light #pubAdBannerSlot .text-white,body.theme-light #adBannerContainer .text-white,body.theme-light .theme-card .text-white{color:#fff!important}
+body.theme-light .ng-guard .text-slate-300,body.theme-light .ng-steps .text-slate-300{color:#D9EADF!important}
+/* الداكن والمناسبات: خلفيات داكنة بنص فاتح واضح وأرقام بارزة */
+body:not(.theme-light) [class*="bg-slate-950"],body:not(.theme-light) [class*="bg-slate-900"]{background-color:#0D1E2B!important;color:#E8F2EC!important}
+body:not(.theme-light) [class*="bg-slate-800"],body:not(.theme-light) [class*="bg-slate-700"]{background-color:#1B3442!important;color:#E8F2EC!important}
+body:not(.theme-light) .text-slate-400{color:#B7CBC0!important}
+body:not(.theme-light) .text-slate-500{color:#9DB4A7!important}
+body:not(.theme-light) input::placeholder,body:not(.theme-light) textarea::placeholder{color:#8FA89A!important;opacity:1}
+body:not(.theme-light) select option{background:#0D1E2B;color:#F4FAF6}
+body:not(.theme-light) .glass-card{background:#12262F!important;border-color:#27424B!important;color:#E8F2EC!important}
+body:not(.theme-light) td,body:not(.theme-light) th{color:#DCEAE1}
+/* بطاقات الأجهزة والإدارة المالية: أرقام وكتابات أكبر وأوضح */
+#tab-devices strong,#tab-finance strong{font-size:1.02em}
+#tab-devices [class*="bg-slate-950"] span,#tab-finance label{font-weight:800}
+#ngDocPreview{color:inherit;line-height:2}
+body.theme-light #ngDocPreview .text-emerald-300{color:#007A57!important}
+body:not(.theme-light) #ngDocPreview .text-emerald-300{color:#6EE7B7!important}
+body:not(.theme-light) #heroStartBtn,body:not(.theme-light) .bg-gradient-to-l.from-cyan-500{background:linear-gradient(135deg,#007A57,#00A676 60%,#0E9BB5)!important;color:#fff!important}
+.ng-guard-head{flex-wrap:wrap}.ng-guard-head h3{white-space:nowrap}
+</style>
 </head>
 <body class="min-h-screen flex flex-col theme-light theme-hisn">
 
@@ -465,7 +505,7 @@ body.theme-light .bg-cyan-500,body.theme-light .bg-emerald-500{color:#fff!import
         </div>
 
         <div class="flex items-center gap-2">
-          <span class="text-xs text-slate-400 font-bold" data-app-version>v1.9.8</span><button id="pubRefreshBtn" class="p-2 rounded-xl bg-slate-900 text-cyan-300 font-bold border border-slate-700/80" title="تحديث">🔄</button><button id="pubThemeCycleBtn" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 text-xs font-bold flex items-center gap-1.5 border border-slate-700/80 transition" title="تبديل الثيم">
+          <span class="text-xs text-slate-400 font-bold" data-app-version>v1.9.9</span><button id="pubRefreshBtn" class="p-2 rounded-xl bg-slate-900 text-cyan-300 font-bold border border-slate-700/80" title="تحديث">🔄</button><button id="pubThemeCycleBtn" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 text-xs font-bold flex items-center gap-1.5 border border-slate-700/80 transition" title="تبديل الثيم">
             <i data-lucide="palette" class="w-4 h-4"></i>
             <span class="hidden sm:inline">الثيم</span>
           </button>
@@ -793,7 +833,7 @@ body.theme-light .bg-cyan-500,body.theme-light .bg-emerald-500{color:#fff!import
       <div class="flex flex-wrap items-center justify-center gap-2">
         <button type="button" data-ng-feedback-open class="px-4 py-2 rounded-xl bg-cyan-500/15 border border-cyan-400/40 text-cyan-200 font-bold">💬 أرسل ملاحظة</button>
       </div>
-      <p class="text-center text-xs mt-5">&copy; 2026 حِصن الشبكة (NetGuard Pro) • <span data-app-version>v1.9.8</span></p>
+      <p class="text-center text-xs mt-5">&copy; 2026 حِصن الشبكة (NetGuard Pro) • <span data-app-version>v1.9.9</span></p>
     </footer>
   </div>
 
@@ -839,7 +879,7 @@ body.theme-light .bg-cyan-500,body.theme-light .bg-emerald-500{color:#fff!import
       <div class="flex items-center gap-2 sm:gap-3">
         <div class="flex items-center gap-2 bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5">
           <i data-lucide="crown" class="w-4 h-4 text-amber-400 shrink-0"></i>
-          <span class="text-xs text-slate-400" title="رقم الإصدار" data-app-version>v1.9.8</span><button id="refreshAppBtn" class="text-cyan-300 font-bold" title="تحديث">🔄</button><span id="currentUserLabel" class="text-xs sm:text-sm font-bold text-slate-100">زائر</span>
+          <span class="text-xs text-slate-400" title="رقم الإصدار" data-app-version>v1.9.9</span><button id="refreshAppBtn" class="text-cyan-300 font-bold" title="تحديث">🔄</button><span id="currentUserLabel" class="text-xs sm:text-sm font-bold text-slate-100">زائر</span>
         </div>
         <button id="notifBellBtn" class="hidden relative px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-100 text-xs sm:text-sm font-bold border border-slate-700 transition" title="تنبيهاتي">🔔<span id="notifBadge" class="hidden absolute -top-1.5 -left-1.5 min-w-[20px] px-1 py-0.5 rounded-full bg-rose-500 text-white text-[11px] font-black"></span></button>
         <button id="mailHeadBtn" class="hidden relative px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-100 text-xs sm:text-sm font-bold border border-slate-700 transition" title="البريد الداخلي">✉️<span id="mailBadge" class="hidden absolute -top-1.5 -left-1.5 min-w-[20px] px-1 py-0.5 rounded-full bg-rose-500 text-white text-[11px] font-black"></span></button>
@@ -2940,7 +2980,7 @@ body.theme-light .bg-cyan-500,body.theme-light .bg-emerald-500{color:#fff!import
       <section id="tab-documents" class="tab-panel hidden space-y-6">
         <div>
           <h2 class="text-xl font-bold text-white flex items-center gap-2"><span>📚 وثائق النظام — مالك المنصة فقط</span></h2>
-          <p class="text-sm text-slate-400 leading-7">وثائق رسمية محدثة مع إصدار المنصة: وثيقة النظام، دليل الاستخدام، المعمارية، التحليل والتصميم، المالية والضريبة، الأمان، والتشغيل والموظفون. اضغط «تنزيل PDF» فيفتح مستنداً جاهزاً للطباعة؛ اختر «حفظ بصيغة PDF» وجهةً في نافذة الطباعة.</p>
+          <p class="text-sm text-slate-400 leading-7">وثائق رسمية محدثة مع إصدار المنصة: وثيقة النظام، دليل الاستخدام، المعمارية، التحليل والتصميم، المالية والضريبة، الأمان، والتشغيل والموظفون. اضغط «تنزيل PDF» فينزّل ملف PDF حقيقياً مباشرة إلى جهازك دون نوافذ منبثقة. تشمل أدلة تقنية كاملة لتسليم المشروع لمبرمج آخر.</p>
         </div>
         <div id="ngDocsGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4"></div>
         <div class="glass-card rounded-2xl p-5 space-y-3">
@@ -4573,6 +4613,7 @@ body.theme-light .bg-cyan-500,body.theme-light .bg-emerald-500{color:#fff!import
       if(tabId==='mail'&&typeof window.ngReloadMail==='function') window.ngReloadMail();
       if(tabId==='supported'&&typeof window.ngRenderSupported==='function') window.ngRenderSupported();
       if(tabId==='promos'&&typeof window.ngSyncLegacyCoupons==='function') window.ngSyncLegacyCoupons(false);
+      if(tabId==='documents'&&window.ngOwnerDocs) window.ngOwnerDocs.render(true);
       // Resize charts when visible
       setTimeout(() => {
         Object.values(charts).forEach(c => c && c.resize && c.resize());
@@ -8591,7 +8632,7 @@ body.theme-light .bg-cyan-500,body.theme-light .bg-emerald-500{color:#fff!import
         showToast(`تم إرسال الحملة الدعائية «${title}» بنجاح إلى ${matched.length} مشترك عبر (${channel}).`, 'تم إرسال الحملة');
       });
 
-      window.APP_VERSION='1.9.8';
+      window.APP_VERSION='1.9.9';
       document.querySelectorAll('[data-app-version]').forEach(el=>{el.textContent='v'+window.APP_VERSION;});
       // حقل كود الخصم فارغ دائماً رغم ملء المتصفح التلقائي
       (function(){ var touched=new WeakSet();
@@ -12920,6 +12961,41 @@ body.theme-light .bg-cyan-500,body.theme-light .bg-emerald-500{color:#fff!import
        ['5. إجراءات يومية','مراجعة طلبات الدفع المعلقة والتذاكر وقرب الانتهاءات من لوحة التشغيل، اعتماد أو رفض بملاحظة، رد تذاكر وبريد داخلي، ونسخة احتياطية مشفرة كل 7 أيام على الأقل.'],
        ['6. قبل الإطلاق','اختبار حي بأدوار حقيقية: تسجيل وترقية واعتماد ورفض مكرر وكوبون وإحالة وتذكرة وتنبيه وهدية وقيد محاسبي وربط مساعد على شبكة حقيقية، وتأكيد النتائج على شاشة المالك قبل إعلان الجاهزية.']]}
     ];
+
+    /* v1.9.9 أدلة تقنية كاملة لتسليم المشروع لمبرمج آخر */
+    function addDoc(d){DOCS.push(d);}
+    addDoc({id:'handover',icon:'🧑‍💻',title:'دليل استلام المبرمج',desc:'كل ما يحتاجه مبرمج جديد للتحكم بالمشروع من أول يوم.',sections:[
+      ['1. هوية المشروع','الاسم: حِصن الشبكة (NetGuard Pro). المستودع: github.com/halshuhib/netguard-pro (عام). الموقع الحي: halshuhib.github.io/netguard-pro على GitHub Pages من فرع main. مشروع Firebase: netguard-pro-5e206 على خطة Spark المجانية، منطقة Firestore me-central1، تطبيق ويب netguard-pro-web دون Firebase Hosting. لا Blaze ولا خدمات مدفوعة دون قرار مالك صريح بالكلفة.'],
+      ['2. خريطة الملفات','index.html: التطبيق كاملاً (واجهة ومنطق وثيمات ووثائق) نحو 13 ألف سطر. tailwind-3.4.17.js: Tailwind مستضاف ذاتياً لأن CDN لا يرسل CORS فتحجبه بصمة SRI. firestore.rules: قواعد الأمان المنشورة (508 أسطر). assistant/hisn-assistant.bat: مساعد ويندوز لفحص الشبكة. tests/*.js: اختبارات ضغط فعلي. brand/: الشعار واللقطات. BRAND.md وAUDIT وFINANCE-AUDIT وLAUNCH-AUDIT: تقارير تاريخية. DEVELOPER-HANDOVER.md: هذا الدليل بصيغة Markdown داخل المستودع.'],
+      ['3. تشغيل محلي','لا بناء ولا npm للتطبيق: افتح index.html بخادم محلي بسيط مثل python3 -m http.server ثم المتصفح. ملاحظة: تسجيل الدخول وFirestore يعملان من النطاق الحي أو localhost المعتمد في Firebase Auth؛ قيود مفتاح API على halshuhib.github.io وnetguard-pro-5e206.firebaseapp.com فقد يفشل Auth محلياً دون إضافة النطاق. مفتاح Firebase للويب ليس سراً ولا يُدوَّر لمجرد تنبيه GitGuardian؛ الحماية بالقواعد وقيود النطاق و25 واجهة.'],
+      ['4. دورة تعديل ونشر','انسخ index.html احتياطياً قبل التعديل، عدّل، ارفع APP_VERSION، شغّل اختبارات الضغط، أنشئ فرعاً وطلب دمج، ادمج إلى main فينشر GitHub Pages تلقائياً خلال دقائق، ثم تحقق من الموقع الحي برقم الإصدار وزر التحديث، واختبر مسار المستخدم نفسه بالضغط الفعلي لا بقراءة الكود فقط. قواعد Firestore لا تُنشر من GitHub: تُلصق في Firebase Console ثم Publish ويُتحقق من تاريخ النسخة وعدد الأسطر.'],
+      ['5. حسابات وصلاحيات','مالك المنصة ببريد واحد معرف في window.NG_OWNER_EMAIL وقواعد isOwner. لا تطلب كلمات مرور في المحادثة ولا تحفظها. الموظفون يسجلون حساباتهم بأنفسهم ثم يضيف المالك بريدهم في teamMembers بدور support أو accountant أو assistant أو supervisor.'],
+      ['6. قواعد لا تُكسر','لا قيم وهمية: قيمة حقيقية أو «--». لا حذف بل أرشفة واستعادة بتحذير. كود الخصم افتراضياً بلا خصم. ضريبة افتراضياً إيقاف. دعوة التجربة أعلى الصفحة وعند الاشتراك فقط. كل خطأ بمنبثق عربي لطيف يشرح الخطوة التالية. العميل غير تقني.'],
+      ['7. استلام وتحقق','قبل أي تغيير: افتح الموقع زائراً وتأكد لا بيانات مالك ظاهرة، اقرأ tenants دون دخول فيجب 403، سجل دخول مالك وتحقق لوحة التشغيل والوثائق، جرّب حساباً تجريبياً ترقية وكوبوناً وتذكرة، وراجع سجل طلبات الدمج الأخيرة لمعرفة آخر إصدار منشور.']]});
+    addDoc({id:'database',icon:'🗄️',title:'دليل قاعدة البيانات والقواعد',desc:'مجموعات Firestore وحقولها وقواعد الأمان والنشر.',sections:[
+      ['1. المجموعات','tenants/{uid} حالة المشترك، payments/{id} طلبات الدفع، refundRequests، financeAudit، feedback، notifications، messages، assistantLinks/{code}، referralCodes/{code}، referrals/{inviteeUid}، platform/coupons وplatform/banners وplatform/paymentSettings وplatform/taxSettings، supportTickets، teamMembers/{email}، financeApprovals. ما عدا ذلك محظور بقاعدة إغلاق أخيرة.'],
+      ['2. مبادئ القواعد','حقول بيضاء hasOnly في كل إنشاء وتحديث، حذف ممنوع delete false في كل مكان، مالك ببريد موثق في isOwner، فريق بأدوار isTeam، أسعار خادمية ثابتة في القواعد (شهري 29 و59 و99، أسبوعي 9 و19 و32، سنوي 261 و531 و891) وأي تغيير أسعار يلزم تعديل القواعد والكود معاً. مبلغ بكوبون بين 10% وسعر القائمة شاملاً الضريبة إن فُعّلت، ونسبة الكوبون يتحقق منها المالك عند الاعتماد لأن القواعد لا تبحث في قائمة الأكواد.'],
+      ['3. حالة المشترك','tenants.state نص JSON حتى 800 ألف حرف يحمل حالة الواجهة، مع حقول تعريف وباقة مجانية واستحقاق إحالة. لا هدية ذاتية: giftSubscription وحقول الصلاحية يكتبها المالك فقط. مزامنة مؤجلة وحارس حجم قبل الكتابة.'],
+      ['4. نشر القواعد','Firebase Console ثم Firestore ثم Rules: الصق محتوى firestore.rules كاملاً، Publish، تحقق تاريخ النسخة الحالية وعدد الأسطر، ثم اختبر قراءة tenants دون دخول (403) وreferralCodes لكود غير موجود (404 يعني القواعد تسمح بالقراءة والمستند غير موجود). خطأ شائع سابق: نشر ملف قواعد مشروع آخر؛ تحقق من وجود referralAfter وplatform/coupons قبل النشر.'],
+      ['5. حدود Spark','قراءة 50 ألفاً وكتابة 20 ألفاً يومياً و1GiB تخزين؛ التجاوز يوقف الخدمة لبقية اليوم دون خصم مالي. لا Storage ولا Functions ولا Hosting على Spark. صور البنرات والوصول مضغوطة داخل المستندات بحدود حجم في القواعد.'],
+      ['6. نسخ وتصفير','نسخة مالك مشفرة AES-GCM بمفتاح PBKDF2 210 ألف دورة وبصمة SHA-256 تشمل المجموعات والإعدادات. التصفير أرشفة دون حذف بعد نسخة جلسة وكتابة «تصفير»، ويبقي المالك والإعدادات والأكواد والبنرات والتدقيق. الاستعادة بمعاينة وكتابة «استعادة» وكتابة فوق دون حذف.']]});
+    addDoc({id:'deploy',icon:'🚀',title:'دليل النشر والاختبار والتشغيل',desc:'إصدار جديد واختبارات ضغط ورجوع ومراقبة أعطال.',sections:[
+      ['1. قبل النشر','نسخة احتياطية من index.html، رفع APP_VERSION، فحص صياغة كل السكربتات المضمنة، واختبار ضغط فعلي بأزرار المسار المعدل في بيئة DOM بمحاكاة Firebase وChart وDOMPurify عند الحاجة، مع لقطات سطح مكتب وجوال للفاتح والداكن عند تغيير تصميم.'],
+      ['2. اختبارات موجودة','tests/enterprise-click-test.js مؤسسي، banners، speed، coupon-duration، fiber، ai، identity، layout، v198. كل اختبار يفتح index.html ويضغط أزراراً حقيقية ويؤكد نتائج؛ أضف اختباراً لكل إصلاح ولا تعلن نجاحاً بقراءة الكود وحده.'],
+      ['3. النشر','فرع ثم طلب دمج ثم دمج main؛ GitHub Pages ينشر خلال دقائق وقد يعرض زاحف أو متصفح نسخة مخزنة، فاستخدم ?v=رقم الإصدار وزر 🔄 الذي يفحص نسخة جديدة عند الفتح وكل ساعة. تحقق حياً: رقم الإصدار، tenants دون دخول 403، ومسار المستخدم المبلغ عنه نفسه.'],
+      ['4. الرجوع','طلب الدمج قابل للعكس من GitHub، والنسخ الاحتياطية المحلية index.html.bak-* تحفظ ما قبل كل إصدار. قواعد Firestore لها سجل نسخ في الكونسول يمكن الرجوع إليه. لا تحذف بيانات لإصلاح عطل عرض.'],
+      ['5. أعطال معروفة وحلولها','تخطيط منهار: بصمة SRI على Tailwind CDN دون CORS، الحل استضافة ذاتية. صفوف جداول تختفي: DOMPurify يحذف tr وtd منفردة، الحل بطاقات. أزرار بلا معالج: onclick مضمنة يحذفها DOMPurify، الحل ربط مفوض بسمات بيانات. رابط استعادة منتهٍ فوراً: قيود مفتاح API يجب أن تشمل firebaseapp.com. أكواد لا تظهر: مصدرا أكواد حالة مالك وplatform/coupons يجب اتحادهما.'],
+      ['6. تشغيل يومي','لوحة مالك: طلبات دفع وتذاكر وقرب انتهاء ومهام ونسخة كل 7 أيام. تنبيهات استباقية داخل المنصة مرة يومياً. لا إرسال واتساب أو بريد تلقائي مجاناً؛ رسائل جاهزة بنقرة. App Check غير منفذ بعد ويحتاج مفتاح Enterprise ومراقبة قبل الإنفاذ حتى لا ينكسر الدخول.']]});
+    /* توسعة تقنية للوثائق القائمة */
+    function ext(id,secs){var d=DOCS.filter(function(x){return x.id===id;})[0];if(d)secs.forEach(function(x){d.sections.push(x);});}
+    ext('arch',[['7. طبقات الكود','index.html طبقات متتابعة: هيكل HTML وتبويبات، سكربت رئيسي للحالة والتنقل والدفع، ثم سكربتات ميزات مستقلة مغلقة IIFE لكل دفعة (مؤسسي، بنرات، سرعة، ألياف، ذكاء، وثائق) تعرض دوال على window مثل ngOwnerDocs وngReloadRequests. innerHTML كله يمر بتنقية DOMPurify مغلقة عند غيابها.'],
+      ['8. مساعد ويندوز','assistant/hisn-assistant.bat ملف واحد بنقرتين دون تثبيت: PowerShell مضمن يفحص SSID والإشارة والبوابة وARP والأجهزة، يكتب تقريراً عربياً وhisn-network.json، ويرسل بموافقة تقنية فقط عبر رمز ربط أو رابط نتيجة مضغوط. لا يتحكم بالمودم ولا يرسل كلمة مروره.'],
+      ['9. قياس السرعة','Cloudflare: إحماء مستبعد و4 اتصالات متوازية تنزيلاً ورفعاً واستبعاد أول 1.5 ثانية و3 نوافذ بمتوسط وأعلى وخادم نصي. المقارنة العادلة مع Speedtest على الجهاز والشبكة نفسيهما مباشرة.']]);
+    ext('security',[['7. فحص أمني دوري','زائر دون دخول: لا بيانات مالك ولا لوحة. قراءة tenants وmessages وnotifications دون دخول 403. تجربة هدية ذاتية وكوبون باقة أخرى ودفع مكرر واعتماد منشئ يجب أن تُرفض. مراجعة قيود مفتاح API والنطاقات المعتمدة في Auth كل تغيير نطاق.'],
+      ['8. أسرار','لا أسرار في المستودع: مفتاح Firebase ويب عام مقيد، كلمات مرور لا تُحفظ ولا تُرسل، بيانات مودم لا تُرفع سحابة، وروابط استعادة لا تُعاد استخدامها. أي كلمة ظهرت في لقطة أو محادثة يجب تغييرها من صاحبها.']]);
+    ext('finance',[['7. حسابات الأستاذ','1010 نقدية ومحافظ، 1090 وسيط مرتجعة، 2020 إيرادات مؤجلة، 4010 و4020 إيرادات، 4030 خصومات، 4040 مردودات، 5010-5030 مصروفات وعمولات وتعويضات. كل قيد متوازن مدين يساوي دائن، والعكس بدل الحذف.'],
+      ['8. تدقيق مالي','اعتماد دفع يفعّل ويقيد، رفض يلغي ويرتجع، هدية قيد خصم ترويجي دون نقدية، ترقية نسبية بفرق الأيام المتبقية، وإيرادات التقارير من المعتمد فقط دون تكرار مزامنة.']]);
+
     function docHtml(d){
       var ver=window.APP_VERSION||'';
       var date=new Date().toLocaleDateString('ar-SA',{timeZone:'Asia/Riyadh'});
@@ -12941,25 +13017,80 @@ body.theme-light .bg-cyan-500,body.theme-light .bg-emerald-500{color:#fff!import
     function preview(d){
       var host=$('ngDocPreview');if(!host)return;
       host.textContent='';
-      var h=document.createElement('h4');h.className='font-bold text-white text-base';
+      var h=document.createElement('h4');h.className='font-black text-base';
       h.textContent=d.icon+' '+d.title;host.appendChild(h);
       d.sections.forEach(function(sec){
         var t=document.createElement('p');t.className='font-bold text-emerald-300 mt-3';t.textContent=sec[0];host.appendChild(t);
         var b=document.createElement('p');b.textContent=sec[1];host.appendChild(b);});
     }
+    function makePdfBlob(d){
+      var W=1240,H=1754,M=110,lines=[];
+      var cv=document.createElement('canvas');cv.width=W;cv.height=H;
+      var ctx=cv.getContext('2d');
+      function wrap(text,font,maxW){
+        ctx.font=font;var words=String(text).split(/\s+/),cur='',out=[];
+        words.forEach(function(w){var t=cur?cur+' '+w:w;
+          if(ctx.measureText(t).width>maxW&&cur){out.push(cur);cur=w;}else cur=t;});
+        if(cur)out.push(cur);return out;}
+      var ver=window.APP_VERSION||'';
+      var date=new Date().toLocaleDateString('ar-SA',{timeZone:'Asia/Riyadh'});
+      lines.push({t:d.title,f:'900 54px "Readex Pro","IBM Plex Sans Arabic",Tahoma,Arial',c:'#0B2230',h:78});
+      lines.push({t:'حِصن الشبكة (NetGuard Pro) — شبكتك… تحت سيطرتك • إصدار v'+ver+' • '+date,f:'700 30px Tahoma,Arial',c:'#52635B',h:52});
+      lines.push({t:'وثيقة داخلية لمالك المنصة — تُسلَّم لمبرمج آخر عند الحاجة',f:'700 28px Tahoma,Arial',c:'#007A57',h:64});
+      d.sections.forEach(function(sec){
+        wrap(sec[0],'900 38px "Readex Pro","IBM Plex Sans Arabic",Tahoma,Arial',W-2*M).forEach(function(t){
+          lines.push({t:t,f:'900 38px "Readex Pro","IBM Plex Sans Arabic",Tahoma,Arial',c:'#007A57',h:58});});
+        String(sec[1]).split('\n').forEach(function(par){
+          wrap(par,'400 31px "IBM Plex Sans Arabic",Tahoma,Arial',W-2*M).forEach(function(t){
+            lines.push({t:t,f:'400 31px "IBM Plex Sans Arabic",Tahoma,Arial',c:'#14231E',h:50});});});
+        lines.push({t:'',f:'400 20px Arial',c:'#000',h:22});
+      });
+      var pages=[],y=M+40,pageLines=[];
+      lines.forEach(function(l){if(y+l.h>H-M-60){pages.push(pageLines);pageLines=[];y=M+40;}pageLines.push({l:l,y:y});y+=l.h;});
+      if(pageLines.length)pages.push(pageLines);
+      var images=pages.map(function(pl,pi){
+        ctx.fillStyle='#FFFDF7';ctx.fillRect(0,0,W,H);
+        ctx.fillStyle='#00A676';ctx.fillRect(0,0,W,18);
+        ctx.direction='rtl';ctx.textAlign='right';ctx.textBaseline='alphabetic';
+        pl.forEach(function(it){ctx.font=it.l.f;ctx.fillStyle=it.l.c;ctx.fillText(it.l.t,W-M,it.y);});
+        ctx.font='700 24px Tahoma,Arial';ctx.fillStyle='#52635B';ctx.textAlign='center';
+        ctx.fillText('حِصن الشبكة — '+d.title+' — صفحة '+(pi+1)+' من '+pages.length,W/2,H-55);
+        return cv.toDataURL('image/jpeg',0.92);});
+      function b64bytes(u){var b=atob(u.split(',')[1]),a=new Uint8Array(b.length);
+        for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a;}
+      var objs=[],offsets=[],parts=[],pos=0;
+      function push(x){var a=typeof x==='string'?new TextEncoder().encode(x):x;parts.push(a);pos+=a.length;}
+      push('%PDF-1.4\n');
+      var n=pages.length,firstPage=4,firstImg=4+n;
+      objs[1]='<< /Type /Catalog /Pages 2 0 R >>';
+      objs[2]='<< /Type /Pages /Kids ['+pages.map(function(_,i){return (firstPage+i)+' 0 R';}).join(' ')+'] /Count '+n+' >>';
+      objs[3]='<< /Title (Hisn Alshabaka Document) /Producer (Hisn Alshabaka) >>';
+      pages.forEach(function(_,i){
+        objs[firstPage+i]='<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /Im'+i+' '+(firstImg+i)+' 0 R >> >> /Contents '+(firstImg+n+i)+' 0 R >>';});
+      for(var id=1;id<firstImg;id++){offsets[id]=pos;push(id+' 0 obj\n'+objs[id]+'\nendobj\n');}
+      images.forEach(function(u,i){var img=b64bytes(u);offsets[firstImg+i]=pos;
+        push((firstImg+i)+' 0 obj\n<< /Type /XObject /Subtype /Image /Width '+W+' /Height '+H+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+img.length+' >>\nstream\n');
+        push(img);push('\nendstream\nendobj\n');});
+      pages.forEach(function(_,i){var content='q 595 0 0 842 0 0 cm /Im'+i+' Do Q';offsets[firstImg+n+i]=pos;
+        push((firstImg+n+i)+' 0 obj\n<< /Length '+content.length+' >>\nstream\n'+content+'\nendstream\nendobj\n');});
+      var total=firstImg+2*n,xref=pos;
+      push('xref\n0 '+total+'\n0000000000 65535 f \n');
+      for(var j=1;j<total;j++)push(String(offsets[j]).padStart(10,'0')+' 00000 n \n');
+      push('trailer\n<< /Size '+total+' /Root 1 0 R /Info 3 0 R >>\nstartxref\n'+xref+'\n%%EOF');
+      return new Blob(parts,{type:'application/pdf'});
+    }
     function downloadPdf(d){
       if(!isOwner()){if(window.showToast)showToast('الوثائق لمالك المنصة فقط 🌿','لحظة من فضلك');return;}
-      var blob=new Blob([docHtml(d)],{type:'text/html;charset=utf-8'});
-      var url=URL.createObjectURL(blob);
-      var w=window.open(url,'_blank');
-      if(!w){var a=document.createElement('a');a.href=url;a.download=d.id+'-hisn-document.html';
+      try{
+        var blob=makePdfBlob(d),url=URL.createObjectURL(blob);
+        var a=document.createElement('a');a.href=url;a.download=d.id+'-hisn-alshabaka-v'+(window.APP_VERSION||'')+'.pdf';
         document.body.appendChild(a);a.click();a.remove();
-        if(window.showToast)showToast('حجب المتصفح النافذة فنزّلنا المستند؛ افتحه واطبعه واختر حفظ بصيغة PDF 🌿','الوثائق');}
-      else if(window.showToast)showToast('فتحنا «'+d.title+'» جاهزة للطباعة؛ اختر «حفظ بصيغة PDF» وجهةً 🌿','الوثائق');
-      setTimeout(function(){URL.revokeObjectURL(url);},60000);
+        setTimeout(function(){URL.revokeObjectURL(url);},4000);
+        if(window.showToast)showToast('نزّلنا «'+d.title+'» ملف PDF حقيقياً إلى جهازك ✓','الوثائق');
+      }catch(e){if(window.showToast)showToast('تعذر إنشاء PDF: '+((e&&e.message)||'خطأ غير متوقع')+' — جرّب المعاينة ثم أخبرنا 🌿','الوثائق');}
     }
-    function render(){
-      var grid=$('ngDocsGrid');if(!grid||grid.children.length)return;
+    function render(force){
+      var grid=$('ngDocsGrid');if(!grid)return;if(grid.children.length&&!force)return;grid.textContent='';
       DOCS.forEach(function(d){
         var card=document.createElement('div');
         card.className='glass-card rounded-2xl p-5 space-y-3';
@@ -12968,18 +13099,24 @@ body.theme-light .bg-cyan-500,body.theme-light .bg-emerald-500{color:#fff!import
         var row=document.createElement('div');row.className='flex flex-wrap gap-2';
         var pv=document.createElement('button');pv.type='button';pv.textContent='👁️ معاينة';
         pv.className='px-4 py-2 rounded-xl bg-slate-800 text-slate-200 border border-slate-700 font-bold text-xs';
-        pv.onclick=function(){preview(d);};
+        pv.setAttribute('data-doc-preview',d.id);
         var dl=document.createElement('button');dl.type='button';dl.textContent='⬇️ تنزيل PDF';
         dl.className='px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs';
         dl.setAttribute('data-doc-download',d.id);
-        dl.onclick=function(){downloadPdf(d);};
         row.appendChild(pv);row.appendChild(dl);card.appendChild(row);
         grid.appendChild(card);
       });
       preview(DOCS[0]);
     }
-    window.ngOwnerDocs={docs:DOCS,render:render,downloadPdf:downloadPdf,docHtml:docHtml};
-    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',render);else render();
+    window.ngOwnerDocs={docs:DOCS,render:render,downloadPdf:downloadPdf,docHtml:docHtml,makePdfBlob:makePdfBlob};
+    document.addEventListener('click',function(e){
+      var dl=e.target.closest?e.target.closest('[data-doc-download]'):null;
+      var pv=e.target.closest?e.target.closest('[data-doc-preview]'):null;
+      var id=dl?dl.getAttribute('data-doc-download'):(pv?pv.getAttribute('data-doc-preview'):null);
+      if(!id)return;var d=DOCS.filter(function(x){return x.id===id;})[0];if(!d)return;
+      if(dl)downloadPdf(d);else preview(d);
+    });
+    if($('ngDocsGrid'))render();else if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',render);else render();
   })();
   </script>
 </body>
