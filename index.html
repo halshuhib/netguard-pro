@@ -8238,7 +8238,9 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
           if(email!==window.NG_OWNER_EMAIL) profile.trialEntitlement=ngWelcomeTrial(cred.user);
           let refResult=null;
           try{ refResult=await ngRedeemReferralAtSignup(cred.user,refCode,profile); }
-          catch(re){ await firebase.firestore().collection('tenants').doc(cred.user.uid).set(profile,{merge:true});
+          catch(re){ try{ await firebase.firestore().collection('tenants').doc(cred.user.uid).set(profile,{merge:true}); }
+            catch(re2){ const p2=Object.assign({},profile); delete p2.trialEntitlement;
+              await firebase.firestore().collection('tenants').doc(cred.user.uid).set(p2,{merge:true}); }
             showToast('أُنشئ حسابك بالمجانية، لكن تعذر استخدام كود الإحالة: '+(re&&re.code==='referral/limit'?'استُخدم 5 مرات وانتهى':re&&re.code==='referral/not-paid'?'صاحبه ليس بباقة مدفوعة سارية':'تأكد من الكود')+' 🌿','كود الإحالة'); }
           await ngEnsureReferralCode(cred.user);
           state.currentAccount = email===window.NG_OWNER_EMAIL ? 'provider' : 'gold'; // v2.1.0 تجربة كاملة الخصائص فور التسجيل
