@@ -1196,6 +1196,8 @@ body.theme-light #adBannerContainer .text-white,
           <div id="discoveredDevicesList" class="space-y-2.5"></div>
         </div>
 
+        <div id="deviceConnectionSummary" class="glass-card rounded-2xl p-4 border border-cyan-500/30 space-y-3"></div>
+
         <!-- Smart Search & Filter -->
         <div class="glass-card rounded-2xl p-4 flex flex-wrap gap-3 items-center">
           <div class="relative flex-1 min-w-[220px]">
@@ -1213,7 +1215,7 @@ body.theme-light #adBannerContainer .text-white,
           </select>
           <select id="deviceStatusFilter" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:border-cyan-500 focus:outline-none">
             <option value="all">كل الحالات</option>
-            <option value="online">متصل</option>
+            <option value="online">ظهر في آخر فحص</option>
             <option value="blocked">محظور / متوقف</option>
           </select>
           <button id="resetAllDevicesSpeedBtn" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-cyan-500/30 text-xs sm:text-sm font-bold flex items-center gap-1.5 transition" title="إعادة جميع الأجهزة للسرعة الافتراضية بدون تقييد">
@@ -3601,6 +3603,8 @@ body.theme-light #adBannerContainer .text-white,
       }).map(d=>{
         d.source='assistant';
         if(!d.lastSeenAt&&scannedAt)d.lastSeenAt=scannedAt;
+        if(!d.firstSeenAt)d.firstSeenAt=d.lastSeenAt||scannedAt||'';
+        if(!Number(d.scanCount))d.scanCount=d.lastSeenAt?1:0;
         if(!(typeof d.usedGb==='number'&&d.usedGb>0))d.usedGb=null;
         if(!(typeof d.limitMbps==='number'&&d.limitMbps>0))d.limitMbps=null;
         return d;
@@ -4486,7 +4490,49 @@ body.theme-light #adBannerContainer .text-white,
     // =========================================================================
     // DEVICES MANAGEMENT
     // =========================================================================
+    function ngTimeAgo(v){
+      const t=v?new Date(v).getTime():0;if(!t||isNaN(t))return '--';
+      const sec=Math.max(0,Math.floor((Date.now()-t)/1000));
+      if(sec<60)return 'قبل أقل من دقيقة';
+      const min=Math.floor(sec/60);if(min<60)return 'قبل '+min+' دقيقة';
+      const hr=Math.floor(min/60);if(hr<24)return 'قبل '+hr+' ساعة'+(min%60?' و'+(min%60)+' دقيقة':'');
+      const day=Math.floor(hr/24);return 'قبل '+day+' يوم'+(hr%24?' و'+(hr%24)+' ساعة':'');
+    }
+    function ngFmtTime(v){const t=v?new Date(v).getTime():0;return t&&!isNaN(t)?new Date(t).toLocaleString('ar-SA'):'--';}
+    function ngDeviceConn(d){
+      const last=d.lastSeenAt||'',first=d.firstSeenAt||last,age=last?Date.now()-new Date(last).getTime():Infinity;
+      const status=d.status==='blocked'?'طلب حظر مسجل — التنفيذ بمساعد المنزل':age<=15*60000?'متصل عند آخر فحص':'غير مؤكد الآن — آخر ظهور في الفحص';
+      return {first,last,status,ageText:ngTimeAgo(last),
+        type:d.connectionType||d.interfaceType||d.radio||'',
+        signal:d.signal||d.signalStrength||''};
+    }
+    window.ngDeviceConn=ngDeviceConn;window.ngTimeAgo=ngTimeAgo;
+    function renderDeviceConnectionSummary(){
+      const box=document.getElementById('deviceConnectionSummary');if(!box)return;
+      const dn=state.discoveredNetwork||{},devs=Array.isArray(state.devices)?state.devices:[];
+      const firsts=devs.map(d=>d.firstSeenAt||d.lastSeenAt).filter(Boolean).sort();
+      const linkedAt=dn.firstLinkedAt||firsts[0]||'',lastScan=dn.scannedAt||devs.map(d=>d.lastSeenAt).filter(Boolean).sort().pop()||'';
+      const esc=x=>String(x==null?'':x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+      const item=(label,val)=>`<div class="rounded-xl bg-slate-950/70 border border-slate-800 p-3"><p class="text-[11px] text-slate-400">${label}</p><p class="text-sm font-bold text-white mt-1">${esc(val||'--')}</p></div>`;
+      box.innerHTML=`<div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="font-bold text-white">📡 ملخص اتصال الشبكة</h3>
+          <span class="text-[11px] px-2.5 py-1 rounded-full bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 font-bold">المعلومات من آخر فحص فعلي، لا اتصال لحظي مختلق</span>
+        </div>
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-2">
+          ${item('الشبكة المرتبطة',dn.ssid||'لم تُربط بعد')}
+          ${item('عدد الأجهزة المعروفة',devs.length+' جهازاً')}
+          ${item('آخر فحص',lastScan?ngFmtTime(lastScan)+' ('+ngTimeAgo(lastScan)+')':'--')}
+          ${item('منذ أول ربط معروف',linkedAt?ngTimeAgo(linkedAt).replace('قبل ','')+' — منذ '+ngFmtTime(linkedAt):'--')}
+          ${item('بوابة الشبكة',dn.gatewayIp||dn.gateway||'--')}
+          ${item('نوع اتصال جهاز الفحص',dn.radio||'غير معروف')}
+          ${item('إشارة جهاز الفحص عند آخر فحص',dn.signal||'--')}
+          ${item('حالة البيانات',lastScan&&Date.now()-new Date(lastScan).getTime()<=15*60000?'حديثة من فحص قريب':'تحتاج إعادة فحص لتأكيد المتصل الآن')}
+        </div>
+        <p class="text-[11px] text-slate-400 leading-6">مدة الاتصال اللحظية لكل جهاز لا يقيسها المساعد حالياً؛ لذلك نعرض أول ظهور وآخر فحص والمدة منذ آخر فحص بصدق، ولا ندّعي أن الجهاز متصل الآن إلا إن كان الفحص قريباً.</p>`;
+    }
+    window.renderDeviceConnectionSummary=renderDeviceConnectionSummary;
     function renderDevices() {
+      renderDeviceConnectionSummary();
       const q = (document.getElementById('deviceSearchInput').value || '').trim().toLowerCase();
       const grp = document.getElementById('deviceGroupFilter').value;
       const st = document.getElementById('deviceStatusFilter').value;
@@ -4524,17 +4570,25 @@ body.theme-light #adBannerContainer .text-white,
             <div class="flex items-start justify-between gap-2">
               <div>
                 <div class="flex items-center gap-2">
-                  <span class="w-2.5 h-2.5 rounded-full ${isBlocked ? 'bg-rose-500' : 'bg-emerald-400'}"></span>
+                  <span class="w-2.5 h-2.5 rounded-full ${isBlocked ? 'bg-rose-500' : (ngDeviceConn(d).ageText==='--'||Date.now()-new Date(d.lastSeenAt||0).getTime()>15*60000?'bg-amber-400':'bg-emerald-400')}"></span>
                   <h3 class="font-bold text-white text-sm">${d.personName ? `${d.personName} — ` : ''}${d.name}</h3>
                 </div>
                 <p class="text-xs text-slate-400 mt-0.5 font-mono">IP: ${d.ip || '--'} • MAC: ${d.mac || '--'}</p>
-                <p class="text-[11px] text-emerald-300 mt-0.5">✓ اكتشفه المساعد${d.lastSeenAt ? ' • آخر فحص: ' + new Date(d.lastSeenAt).toLocaleString('ar-SA') : ''}</p>
+                <p class="text-[11px] text-cyan-300 mt-0.5">✓ اكتشفه المساعد • ${ngDeviceConn(d).status}</p>
               </div>
               <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-${c}-500/20 text-${c}-300 border border-${c}-500/30">
                 ${groupLabels[d.group]}
               </span>
             </div>
 
+            <div class="grid grid-cols-2 gap-2 text-[11px]">
+              <div class="rounded-lg bg-slate-950/70 border border-slate-800 p-2"><span class="text-slate-400 block">أول ظهور معروف</span><strong class="text-slate-100">${ngFmtTime(ngDeviceConn(d).first)}</strong></div>
+              <div class="rounded-lg bg-slate-950/70 border border-slate-800 p-2"><span class="text-slate-400 block">آخر فحص</span><strong class="text-slate-100">${ngFmtTime(ngDeviceConn(d).last)}</strong></div>
+              <div class="rounded-lg bg-slate-950/70 border border-slate-800 p-2"><span class="text-slate-400 block">المدة منذ آخر فحص</span><strong class="text-cyan-300">${ngDeviceConn(d).ageText}</strong></div>
+              <div class="rounded-lg bg-slate-950/70 border border-slate-800 p-2"><span class="text-slate-400 block">مرات الظهور في الفحوص</span><strong class="text-slate-100">${Number(d.scanCount)||'--'}</strong></div>
+              ${ngDeviceConn(d).type?`<div class="rounded-lg bg-slate-950/70 border border-slate-800 p-2"><span class="text-slate-400 block">نوع الاتصال</span><strong class="text-slate-100">${ngDeviceConn(d).type}</strong></div>`:''}
+              ${ngDeviceConn(d).signal?`<div class="rounded-lg bg-slate-950/70 border border-slate-800 p-2"><span class="text-slate-400 block">الإشارة عند الفحص</span><strong class="text-slate-100">${ngDeviceConn(d).signal}</strong></div>`:''}
+            </div>
             <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300">
               <span>الاستهلاك: <strong>${typeof d.usedGb === 'number' && d.usedGb > 0 ? d.usedGb + ' GB' : '--'}</strong></span>
               <div class="flex items-center gap-2">
@@ -6742,7 +6796,7 @@ body.theme-light #adBannerContainer .text-white,
             <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 space-y-2 text-xs">
               <div class="flex items-center justify-between"><span class="text-slate-400">الأجهزة المكتشفة:</span><strong class="text-white">${Number(m.deviceCount)||0} جهازاً</strong></div>
               ${m.signal ? `<div class="flex items-center justify-between"><span class="text-slate-400">قوة الإشارة عند الفحص:</span><strong class="text-white">${esc(m.signal)}</strong></div>` : ''}
-              ${when ? `<div class="flex items-center justify-between gap-2"><span class="text-slate-400">آخر فحص:</span><strong class="text-white">${esc(when)}</strong></div>` : ''}
+              ${when ? `<div class="flex items-center justify-between gap-2"><span class="text-slate-400">آخر فحص:</span><strong class="text-white">${esc(when)} (${esc(ngTimeAgo(m.lastScanAt))})</strong></div>` : ''}
               <p class="text-slate-400">بيانات حقيقية من مساعد ويندوز على جهازك. لإعادة الفحص شغّل المساعد مجدداً من تبويب الأجهزة المدعومة.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2 pt-1">
@@ -11159,6 +11213,8 @@ body.theme-light #adBannerContainer .text-white,
     // assistantLinks/{code}; this page listens and merges it into place.
     // No platform password in the assistant, no manual import needed.
     function mergeScan(data){
+      const prevNet=state.discoveredNetwork||{};
+      data.firstLinkedAt=(prevNet.ssid&&data.ssid&&prevNet.ssid===data.ssid&&prevNet.firstLinkedAt)?prevNet.firstLinkedAt:(data.firstLinkedAt||data.scannedAt||'');
       state.discoveredNetwork=data;
       var added=0,updated=0;
       (data.devices||[]).forEach(function(d){
@@ -11166,8 +11222,8 @@ body.theme-light #adBannerContainer .text-white,
         var mac=String(d.mac).toUpperCase().replace(/-/g,':');
         if(!Array.isArray(state.devices))state.devices=[];
         var found=state.devices.find(function(x){return String(x.mac||'').toUpperCase().replace(/-/g,':')===mac;});
-        if(found){found.ip=d.ip||found.ip;found.status='online';found.source='assistant';found.lastSeenAt=data.scannedAt||found.lastSeenAt||'';if(!(typeof found.usedGb==='number'&&found.usedGb>0))found.usedGb=null;if(!(typeof found.limitMbps==='number'&&found.limitMbps>0))found.limitMbps=null;if(d.name&&!found.name)found.name=d.name;updated++;}
-        else{state.devices.push({id:'dev_'+mac.replace(/:/g,''),name:d.name||('جهاز '+(d.ip||'')),personName:'',ip:d.ip||'',mac:mac,group:d.role==='gateway'?'home':'family',status:'online',limitMbps:null,usedGb:null,source:'assistant',lastSeenAt:data.scannedAt||''});added++;}
+        if(found){found.ip=d.ip||found.ip;found.status='online';found.source='assistant';found.firstSeenAt=found.firstSeenAt||found.lastSeenAt||data.scannedAt||'';found.lastSeenAt=data.scannedAt||found.lastSeenAt||'';found.scanCount=(Number(found.scanCount)||0)+1;found.connectionType=d.connectionType||d.interfaceType||d.radio||found.connectionType||'';found.signal=d.signal||d.signalStrength||found.signal||'';found.role=d.role||found.role||'';if(!(typeof found.usedGb==='number'&&found.usedGb>0))found.usedGb=null;if(!(typeof found.limitMbps==='number'&&found.limitMbps>0))found.limitMbps=null;if(d.name&&!found.name)found.name=d.name;updated++;}
+        else{state.devices.push({id:'dev_'+mac.replace(/:/g,''),name:d.name||('جهاز '+(d.ip||'')),personName:'',ip:d.ip||'',mac:mac,group:d.role==='gateway'?'home':'family',status:'online',limitMbps:null,usedGb:null,source:'assistant',firstSeenAt:data.scannedAt||'',lastSeenAt:data.scannedAt||'',scanCount:1,connectionType:d.connectionType||d.interfaceType||d.radio||'',signal:d.signal||d.signalStrength||'',role:d.role||''});added++;}
       });
       if(typeof ngEnsureAssistantModem==='function')ngEnsureAssistantModem(state);
       saveState();if(typeof renderDevices==='function')renderDevices();
