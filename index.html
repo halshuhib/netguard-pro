@@ -475,6 +475,59 @@ body:not(.theme-light) #ngDocPreview .text-emerald-300{color:#6EE7B7!important}
 body:not(.theme-light) #heroStartBtn,body:not(.theme-light) .bg-gradient-to-l.from-cyan-500{background:linear-gradient(135deg,#007A57,#00A676 60%,#0E9BB5)!important;color:#fff!important}
 .ng-guard-head{flex-wrap:wrap}.ng-guard-head h3{white-space:nowrap}
 </style>
+
+<style id="ng-sidebar-201">
+/* v2.0.1 توحيد القائمة الجانبية كلها: كبسولات وأيقونات ومحاذاة ومسافات
+   ومجموعات واحدة أعلى وأسفل، فاتحاً وداكناً، جوالاً وسطح مكتب.
+   السبب السابق: قاعدة تباين [class*="bg-slate-800"] كانت تلتقط
+   hover:bg-slate-800/70 في عناصر الأعلى فتلونها نعناعياً، بينما عناصر
+   إدارة المنصة hover بلون آخر فبقيت بلا خلفية. هنا نمط واحد صريح. */
+#sidebar{overflow-y:auto;overscroll-behavior:contain}
+#sidebar .ng-nav-label{display:flex;align-items:center;gap:.55rem;padding:1.05rem .85rem .45rem;font-size:.74rem;font-weight:900;color:#7A9184}
+#sidebar .ng-nav-label::after{content:"";flex:1;height:1px;background:currentColor;opacity:.28}
+#sidebar .nav-item{display:flex!important;align-items:center;gap:.7rem;width:100%;min-height:48px;
+ margin:0 0 .42rem;padding:.55rem .85rem;border-radius:999px!important;border:1px solid transparent!important;
+ text-align:right!important;font-size:.92rem;font-weight:800;line-height:1.45;cursor:pointer;
+ transition:background .18s ease,color .18s ease,transform .18s ease}
+#sidebar .nav-item>span:not(:first-child):not([class*="Badge"]):not(.pending-badge){flex:1;min-width:0;text-align:right}
+#sidebar .nav-item>i,#sidebar .nav-item>svg,#sidebar .nav-item>span:first-child{
+ flex:0 0 34px;width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;
+ border-radius:50%;font-size:1rem;line-height:1}
+#sidebar .nav-item>svg{padding:8px}
+#sidebar .nav-item .pending-badge,#sidebar .nav-item [id$="Badge"],#sidebar .nav-item [id$="Count"]{
+ margin-inline-start:auto!important;margin-right:0!important;flex:0 0 auto}
+#sidebar .nav-item.hidden{display:none!important}
+#sidebar .nav-item:focus-visible{outline:3px solid #D98E1B;outline-offset:2px}
+/* فاتح */
+body.theme-light #sidebar .nav-item{background:#F1F6F0!important;color:#2C3E36!important;border-color:#E3EBDD!important}
+body.theme-light #sidebar .nav-item>i,body.theme-light #sidebar .nav-item>svg,body.theme-light #sidebar .nav-item>span:first-child{background:#E4F5EC;color:#007A57}
+body.theme-light #sidebar .nav-item:hover{background:#E4F5EC!important;color:#0B2230!important;transform:translateX(-2px)}
+body.theme-light #sidebar .nav-item.active{background:linear-gradient(135deg,#0B2230,#123A4A)!important;color:#fff!important;border-color:#0B2230!important;box-shadow:0 10px 24px rgba(11,34,48,.22)}
+body.theme-light #sidebar .nav-item.active>i,body.theme-light #sidebar .nav-item.active>svg,body.theme-light #sidebar .nav-item.active>span:first-child{background:rgba(255,255,255,.16);color:#6EE7B7}
+body.theme-light #sidebar .nav-item.active *{color:#fff!important}
+/* داكن ومناسبات */
+body:not(.theme-light) #sidebar .nav-item{background:rgba(255,255,255,.05)!important;color:#C9D8D2!important;border-color:rgba(255,255,255,.08)!important}
+body:not(.theme-light) #sidebar .nav-item>i,body:not(.theme-light) #sidebar .nav-item>svg,body:not(.theme-light) #sidebar .nav-item>span:first-child{background:rgba(0,166,118,.18);color:#6EE7B7}
+body:not(.theme-light) #sidebar .nav-item:hover{background:rgba(0,166,118,.18)!important;color:#fff!important;transform:translateX(-2px)}
+body:not(.theme-light) #sidebar .nav-item.active{background:linear-gradient(135deg,#007A57,#00A676)!important;color:#fff!important;border-color:transparent!important;box-shadow:0 10px 24px rgba(0,166,118,.28)}
+body:not(.theme-light) #sidebar .nav-item.active>i,body:not(.theme-light) #sidebar .nav-item.active>svg,body:not(.theme-light) #sidebar .nav-item.active>span:first-child{background:rgba(255,255,255,.18);color:#fff}
+body:not(.theme-light) #sidebar .nav-item.active *{color:#fff!important}
+@media(max-width:1023px){#sidebar{width:min(86vw,320px);max-height:100dvh;padding:1rem .85rem}}
+@media(min-width:1024px){#sidebar{width:17rem}}
+@media(prefers-reduced-motion:reduce){#sidebar .nav-item{transition:none;transform:none!important}}
+
+/* إدارة المنصة: نفس تصميم القائمة تماماً بلون كهرماني مميز */
+#sidebar .ng-admin-group .ng-nav-label{color:#B7791F}
+body.theme-light #sidebar .ng-admin-group .nav-item{background:#FFF6E3!important;color:#6B4A00!important;border-color:#F3DFB8!important}
+body.theme-light #sidebar .ng-admin-group .nav-item>i,body.theme-light #sidebar .ng-admin-group .nav-item>svg,body.theme-light #sidebar .ng-admin-group .nav-item>span:first-child{background:#FCE9BE;color:#9A5B00}
+body.theme-light #sidebar .ng-admin-group .nav-item:hover{background:#FCE9BE!important;color:#4A3200!important}
+body.theme-light #sidebar .ng-admin-group .nav-item.active{background:linear-gradient(135deg,#D98E1B,#B7791F)!important;color:#fff!important;border-color:#B7791F!important;box-shadow:0 10px 24px rgba(217,142,27,.3)}
+body:not(.theme-light) #sidebar .ng-admin-group .nav-item{background:rgba(245,166,35,.1)!important;color:#F3D9A4!important;border-color:rgba(245,166,35,.22)!important}
+body:not(.theme-light) #sidebar .ng-admin-group .nav-item>i,body:not(.theme-light) #sidebar .ng-admin-group .nav-item>svg,body:not(.theme-light) #sidebar .ng-admin-group .nav-item>span:first-child{background:rgba(245,166,35,.2);color:#FCD34D}
+body:not(.theme-light) #sidebar .ng-admin-group .nav-item:hover{background:rgba(245,166,35,.2)!important;color:#fff!important}
+body:not(.theme-light) #sidebar .ng-admin-group .nav-item.active{background:linear-gradient(135deg,#D98E1B,#F5A623)!important;color:#231600!important;border-color:transparent!important;box-shadow:0 10px 24px rgba(245,166,35,.3)}
+body:not(.theme-light) #sidebar .ng-admin-group .nav-item.active *{color:#231600!important}
+</style>
 </head>
 <body class="min-h-screen flex flex-col theme-light theme-hisn">
 
@@ -505,7 +558,7 @@ body:not(.theme-light) #heroStartBtn,body:not(.theme-light) .bg-gradient-to-l.fr
         </div>
 
         <div class="flex items-center gap-2">
-          <span class="text-xs text-slate-400 font-bold" data-app-version>v2.0.0</span><button id="pubRefreshBtn" class="p-2 rounded-xl bg-slate-900 text-cyan-300 font-bold border border-slate-700/80" title="تحديث">🔄</button><button id="pubThemeCycleBtn" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 text-xs font-bold flex items-center gap-1.5 border border-slate-700/80 transition" title="تبديل الثيم">
+          <span class="text-xs text-slate-400 font-bold" data-app-version>v2.0.1</span><button id="pubRefreshBtn" class="p-2 rounded-xl bg-slate-900 text-cyan-300 font-bold border border-slate-700/80" title="تحديث">🔄</button><button id="pubThemeCycleBtn" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 text-xs font-bold flex items-center gap-1.5 border border-slate-700/80 transition" title="تبديل الثيم">
             <i data-lucide="palette" class="w-4 h-4"></i>
             <span class="hidden sm:inline">الثيم</span>
           </button>
@@ -833,7 +886,7 @@ body:not(.theme-light) #heroStartBtn,body:not(.theme-light) .bg-gradient-to-l.fr
       <div class="flex flex-wrap items-center justify-center gap-2">
         <button type="button" data-ng-feedback-open class="px-4 py-2 rounded-xl bg-cyan-500/15 border border-cyan-400/40 text-cyan-200 font-bold">💬 أرسل ملاحظة</button>
       </div>
-      <p class="text-center text-xs mt-5">&copy; 2026 حِصن الشبكة (NetGuard Pro) • <span data-app-version>v2.0.0</span></p>
+      <p class="text-center text-xs mt-5">&copy; 2026 حِصن الشبكة (NetGuard Pro) • <span data-app-version>v2.0.1</span></p>
     </footer>
   </div>
 
@@ -879,7 +932,7 @@ body:not(.theme-light) #heroStartBtn,body:not(.theme-light) .bg-gradient-to-l.fr
       <div class="flex items-center gap-2 sm:gap-3">
         <div class="flex items-center gap-2 bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5">
           <i data-lucide="crown" class="w-4 h-4 text-amber-400 shrink-0"></i>
-          <span class="text-xs text-slate-400" title="رقم الإصدار" data-app-version>v2.0.0</span><button id="refreshAppBtn" class="text-cyan-300 font-bold" title="تحديث">🔄</button><span id="currentUserLabel" class="text-xs sm:text-sm font-bold text-slate-100">زائر</span>
+          <span class="text-xs text-slate-400" title="رقم الإصدار" data-app-version>v2.0.1</span><button id="refreshAppBtn" class="text-cyan-300 font-bold" title="تحديث">🔄</button><span id="currentUserLabel" class="text-xs sm:text-sm font-bold text-slate-100">زائر</span>
         </div>
         <button id="notifBellBtn" class="hidden relative px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-100 text-xs sm:text-sm font-bold border border-slate-700 transition" title="تنبيهاتي">🔔<span id="notifBadge" class="hidden absolute -top-1.5 -left-1.5 min-w-[20px] px-1 py-0.5 rounded-full bg-rose-500 text-white text-[11px] font-black"></span></button>
         <button id="mailHeadBtn" class="hidden relative px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-100 text-xs sm:text-sm font-bold border border-slate-700 transition" title="البريد الداخلي">✉️<span id="mailBadge" class="hidden absolute -top-1.5 -left-1.5 min-w-[20px] px-1 py-0.5 rounded-full bg-rose-500 text-white text-[11px] font-black"></span></button>
@@ -991,7 +1044,7 @@ body:not(.theme-light) #heroStartBtn,body:not(.theme-light) .bg-gradient-to-l.fr
           <span>✉️</span><span>البريد الداخلي</span>
           <span id="mailNavBadge" class="hidden mr-auto px-2 py-0.5 rounded-full bg-rose-500 text-white text-xs font-black"></span>
         </button>
-        <div class="pt-2 mt-2 border-t border-slate-800 space-y-1">
+        <div class="ng-admin-group pt-2 mt-2 border-t border-slate-800 space-y-1">
           <div class="ng-nav-label">إدارة المنصة 👑</div>
           <button data-tab="manage-plans" id="managePlansNavBtn" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold text-emerald-300 hover:bg-emerald-500/10 transition">
             <i data-lucide="layers" class="w-4 h-4"></i>
@@ -8673,7 +8726,7 @@ body:not(.theme-light) #heroStartBtn,body:not(.theme-light) .bg-gradient-to-l.fr
         showToast(`تم إرسال الحملة الدعائية «${title}» بنجاح إلى ${matched.length} مشترك عبر (${channel}).`, 'تم إرسال الحملة');
       });
 
-      window.APP_VERSION='2.0.0';
+      window.APP_VERSION='2.0.1';
       document.querySelectorAll('[data-app-version]').forEach(el=>{el.textContent='v'+window.APP_VERSION;});
       // حقل كود الخصم فارغ دائماً رغم ملء المتصفح التلقائي
       (function(){ var touched=new WeakSet();
