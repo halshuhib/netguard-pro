@@ -8763,7 +8763,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         showToast(`تم إرسال الحملة الدعائية «${title}» بنجاح إلى ${matched.length} مشترك عبر (${channel}).`, 'تم إرسال الحملة');
       });
 
-      window.APP_VERSION='2.0.5';
+      window.APP_VERSION='2.0.6';
       document.querySelectorAll('[data-app-version]').forEach(el=>{el.textContent='v'+window.APP_VERSION;});
       // حقل كود الخصم فارغ دائماً رغم ملء المتصفح التلقائي
       (function(){ var touched=new WeakSet();
@@ -11218,6 +11218,18 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         $('toastMsg').textContent=String(msg==null?'حدث خطأ غير متوقع، أعد المحاولة':msg).replace(/\bundefined\b/g,'خطأ غير معروف');
         o.classList.remove('hidden');o.classList.add('flex');}else alert(msg);}
     function err(e){return window.ngErr?ngErr(e):String(e&&e.message||e);}
+    function enc(t){return new TextEncoder().encode(t);}
+    function backupErr(e,stage){
+      var code=(e&&e.code)||'';
+      var where=stage?(' أثناء '+stage):'';
+      if(code==='permission-denied')return 'رفضت قاعدة البيانات القراءة'+where+' — تأكد أنك داخل ببريد المالك، ثم أعد المحاولة';
+      if(code==='unauthenticated')return 'انتهت جلستك'+where+' — سجّل الدخول مجدداً ببريد المالك ثم صدّر';
+      if(code==='unavailable'||code==='deadline-exceeded')return 'تعذر الوصول للخادم'+where+' — تحقق من الإنترنت وأعد المحاولة';
+      if(code==='resource-exhausted')return 'بلغنا حد الاستخدام اليومي المجاني'+where+' — حاول غداً';
+      if(e&&e.name==='OperationError')return 'تعذر فك التشفير — كلمة تشفير النسخة غير صحيحة غالباً';
+      if(e&&/crypto|subtle/i.test(String(e.message||e)))return 'المتصفح لا يدعم التشفير هنا — افتح المنصة برابط https في متصفح حديث';
+      var msg=String((e&&e.message)||e||'').slice(0,140);
+      return 'حدث خطأ'+where+(msg?(' ('+msg+')'):'')+' — أعد المحاولة، وإن تكرر أرسل لقطة لهذه الرسالة';}
     function isOwner(){var u=window.firebase&&firebase.auth&&firebase.auth().currentUser;
       return !!u&&u.email===OWNER;}
     function b64(buf){var b=new Uint8Array(buf),s='';for(var i=0;i<b.length;i+=8192)
@@ -11228,31 +11240,59 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
       var km=await crypto.subtle.importKey('raw',enc(pass),'PBKDF2',false,['deriveKey']);
       return crypto.subtle.deriveKey({name:'PBKDF2',salt:salt,iterations:210000,hash:'SHA-256'},
         km,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);}
-    function ser(v){
-      if(v==null)return v;
+    function ser(v,seen){
+      if(v==null||typeof v==='number'||typeof v==='string'||typeof v==='boolean')return v;
+      if(typeof v==='function'||typeof v==='undefined')return null;
       if(typeof v.toMillis==='function'&&('seconds' in v))return {_ngTs:v.toMillis()};
       if(v instanceof Date)return {_ngTs:v.getTime()};
-      if(Array.isArray(v))return v.map(ser);
-      if(typeof v==='object'){var o={};Object.keys(v).forEach(function(k){o[k]=ser(v[k]);});return o;}
-      return v;}
+      if(typeof v.latitude==='number'&&typeof v.longitude==='number'&&Object.keys(v).length<=2)
+        return {_ngGeo:{lat:v.latitude,lng:v.longitude}};
+      if(typeof v.path==='string'&&v.firestore)return {_ngRef:v.path};
+      if(v instanceof Uint8Array)return {_ngBytes:b64(v.buffer)};
+      seen=seen||new WeakSet();
+      if(seen.has(v))return null;
+      seen.add(v);
+      if(Array.isArray(v))return v.map(function(x){return ser(x,seen);});
+      if(typeof v==='object'){var o={};Object.keys(v).forEach(function(k){o[k]=ser(v[k],seen);});return o;}
+      return null;}
     function deser(v){
       if(v==null)return v;
       if(Array.isArray(v))return v.map(deser);
       if(typeof v==='object'){
         if(Object.keys(v).length===1&&typeof v._ngTs==='number')
           return firebase.firestore.Timestamp.fromMillis(v._ngTs);
+        if(Object.keys(v).length===1&&v._ngGeo&&firebase.firestore.GeoPoint)
+          return new firebase.firestore.GeoPoint(v._ngGeo.lat,v._ngGeo.lng);
+        if(Object.keys(v).length===1&&typeof v._ngRef==='string')
+          return firebase.firestore().doc(v._ngRef);
         var o={};Object.keys(v).forEach(function(k){o[k]=deser(v[k]);});return o;}
       return v;}
+    async function readWithFix(label,fn){
+      try{return await fn();}
+      catch(e){
+        var code=(e&&e.code)||'';
+        if(['permission-denied','unauthenticated','unavailable','deadline-exceeded','cancelled'].indexOf(code)<0)
+          {e.ngStage=label;throw e;}
+        // إصلاح تلقائي: تجديد جلسة الدخول ثم إعادة القراءة مرة واحدة
+        try{var u=firebase.auth().currentUser;if(u&&u.getIdToken)await u.getIdToken(true);}catch(_){}
+        await new Promise(function(r){setTimeout(r,600);});
+        try{return await fn();}
+        catch(e2){e2.ngStage=label;throw e2;}}}
     async function fetchAll(){
       var db=firebase.firestore(),out={};
       var cols=['tenants','payments','refundRequests','feedback','financeAudit','supportTickets','financeApprovals','notifications','messages'];
-      for(var i=0;i<cols.length;i++){var snap=await db.collection(cols[i]).get();
+      for(var i=0;i<cols.length;i++){(function(col){})(cols[i]);
+        var snap=await readWithFix('قراءة مجموعة «'+cols[i]+'»',
+          (function(col){return function(){return db.collection(col).get();};})(cols[i]));
         out[cols[i]]=[];snap.forEach(function(d){out[cols[i]].push({id:d.id,data:ser(d.data())});});}
       out.platform={};
       var names=['paymentSettings','coupons','banners','taxSettings'];
-      for(var j=0;j<names.length;j++){var doc=await db.collection('platform').doc(names[j]).get();
+      for(var j=0;j<names.length;j++){
+        var doc=await readWithFix('قراءة إعدادات «'+names[j]+'»',
+          (function(nm){return function(){return db.collection('platform').doc(nm).get();};})(names[j]));
         out.platform[names[j]]=doc.exists?ser(doc.data()):null;}
-      out.ownerState=(typeof state!=='undefined')?ser(JSON.parse(JSON.stringify(state))):null;
+      try{out.ownerState=(typeof state!=='undefined')?ser(JSON.parse(JSON.stringify(state))):null;}
+      catch(e){out.ownerState=null;}
       return out;}
     function counts(d){return {tenants:d.tenants.length,payments:d.payments.length,
       refundRequests:d.refundRequests.length,feedback:d.feedback.length,
@@ -11274,8 +11314,11 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
       var pass=$('ngBackupPass').value;
       if(!pass||pass.length<8){popup('اختر كلمة تشفير من 8 أحرف فأكثر واحفظها؛ لا يمكن الاستعادة دونها 🌿','لحظة من فضلك');return;}
       var btn=$('ngExportBackupBtn');btn.disabled=true;
+      var stage='جلب البيانات من قاعدة البيانات';
       try{
+        if(!(window.crypto&&crypto.subtle))throw new Error('crypto.subtle unavailable');
         var data=await fetchAll();
+        stage='تشفير النسخة';
         var payload={format:'hisn-alshabaka-backup',version:1,appVersion:window.APP_VERSION||'',
           exportedAt:new Date().toISOString(),exportedBy:firebase.auth().currentUser.email,
           counts:counts(data),data:data};
@@ -11289,7 +11332,9 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
           exportedAt:payload.exportedAt,counts:payload.counts,sha256:b64(digest),
           kdf:'PBKDF2-SHA256',iterations:210000,salt:b64(salt),iv:b64(iv),
           ciphertext:b64(cipher)};
+        stage='تنزيل ملف النسخة';
         var blob=new Blob([JSON.stringify(envelope,null,2)],{type:'application/json'});
+        if(!blob.size)throw new Error('empty backup file');
         var a=document.createElement('a');a.href=URL.createObjectURL(blob);
         a.download='hisn-backup-'+new Date().toISOString().slice(0,19).replace(/[:T]/g,'-')+'.json';
         document.body.appendChild(a);a.click();a.remove();
@@ -11299,7 +11344,8 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
           '). أكّد حفظ الملف واكتب «تصفير» لتفعيل زر التصفير.';
         popup('نزلت النسخة الاحتياطية الكاملة مشفرة ✓\n'+countsText(payload.counts)+
           '\nاحفظ الملف وكلمة تشفيره في مكان آمن، ثم أكّد الحفظ واكتب «تصفير».','تم التصدير');
-      }catch(e){popup('تعذر تصدير النسخة الاحتياطية: '+err(e),'لحظة من فضلك');}
+      }catch(e){popup('تعذر تصدير النسخة الاحتياطية: '+backupErr(e,(e&&e.ngStage)||stage)+
+          '\nلم يُنزَّل أي ملف ولم يتغير شيء في بياناتك.','لحظة من فضلك');}
       btn.disabled=false;refreshResetBtn();}
     async function commitChunks(ops){
       var db=firebase.firestore();
@@ -11389,7 +11435,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
           '، ملاحظات '+archived.feedback+'.\nبقي حسابك وإعدادات الاستلام والأكواد والمحاسبة وسجل التدقيق، وسُجّل التصفير '+resetId+'.','تم التصفير الآمن');
         if(window.ngReloadRequests)window.ngReloadRequests();
         if(window.ngReloadAccounting)window.ngReloadAccounting();
-      }catch(e){popup('تعذر التصفير الآمن ولم يُحذف شيء: '+err(e),'لحظة من فضلك');}
+      }catch(e){popup('تعذر التصفير الآمن ولم يُحذف شيء: '+backupErr(e,(e&&e.ngStage)||'التصفير الآمن'),'لحظة من فضلك');}
       refreshResetBtn();}
     async function previewRestore(){
       if(!isOwner()){popup('الاستعادة لمالك المنصة فقط 🌿','لحظة من فضلك');return;}
@@ -11424,7 +11470,11 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         inp.addEventListener('input',function(){btn.disabled=inp.value.trim()!=='استعادة';});
         btn.onclick=doRestore;box.appendChild(btn);
       }catch(e){restoreData=null;
-        popup('تعذر فك تشفير النسخة — تأكد من الملف وكلمة التشفير 🌿','لحظة من فضلك');}}
+        var why=(e&&e.message==='bad-format')?'هذا الملف ليس نسخة احتياطية مشفرة من حِصن الشبكة — اختر ملف hisn-backup الصحيح':
+          (e&&e.message==='checksum')?'بصمة النسخة لا تطابق محتواها — الملف تالف أو عُدّل، استخدم نسخة أخرى':
+          (e&&e.message==='bad-payload')?'محتوى النسخة غير مكتمل — استخدم نسخة أخرى':
+          backupErr(e,'فك تشفير النسخة');
+        popup('تعذرت معاينة الاستعادة: '+why+' 🌿','لحظة من فضلك');}}
     async function doRestore(){
       if(!isOwner()||!restoreData)return;
       if(!await window.ngConfirmAction('⚠️ استعادة نسخة احتياطية',
@@ -11470,7 +11520,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         restoreData=null;$('ngRestorePreview').classList.add('hidden');
         if(window.ngReloadRequests)window.ngReloadRequests();
         if(window.ngReloadAccounting)window.ngReloadAccounting();
-      }catch(e){popup('تعذرت الاستعادة: '+err(e),'لحظة من فضلك');}}
+      }catch(e){popup('تعذرت الاستعادة: '+backupErr(e,(e&&e.ngStage)||'كتابة بيانات الاستعادة'),'لحظة من فضلك');}}
     function watch(){
       if(!$('ngExportBackupBtn')){setTimeout(watch,500);return;}
       document.querySelectorAll('.ng-eye').forEach(function(b){
