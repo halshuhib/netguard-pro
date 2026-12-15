@@ -410,6 +410,14 @@ service cloud.firestore {
         && request.resource.data.items is list
         && request.resource.data.items.size() <= 100;
     }
+    // v1.9.1 بنرات المنصة: قراءة عامة للزائر، وكتابة مالك فقط
+    match /platform/banners {
+      allow read: if true;
+      allow write: if isOwner()
+        && request.resource.data.keys().hasOnly(['items','updatedAt'])
+        && request.resource.data.items is list
+        && request.resource.data.items.size() <= 20;
+    }
     match /platform/paymentSettings {
       allow read: if signedIn();
       allow write: if isOwner();
