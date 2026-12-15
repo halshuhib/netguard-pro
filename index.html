@@ -7976,7 +7976,7 @@
         showToast(`تم إرسال الحملة الدعائية «${title}» بنجاح إلى ${matched.length} مشترك عبر (${channel}).`, 'تم إرسال الحملة');
       });
 
-      window.APP_VERSION='1.8.3';
+      window.APP_VERSION='1.9.0';
       document.querySelectorAll('[data-app-version]').forEach(el=>{el.textContent='v'+window.APP_VERSION;});
       // حقل كود الخصم فارغ دائماً رغم ملء المتصفح التلقائي
       (function(){ var touched=new WeakSet();
@@ -11239,6 +11239,347 @@
       });
     }
     function init(){wireGuide();wireImport();wireLink();ngCaptureFragmentScan();}
+    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+  })();
+  </script>
+  <!-- v1.9.0 Enterprise free batch: support tickets, team roles, dual approval,
+       owner monthly reports, backup reminder, terms/privacy, in-platform status.
+       No SMS, no mail server, no Blaze. User text rendered via textContent only. -->
+  <script>
+  (function(){
+    'use strict';
+    var OWNER=window.NG_OWNER_EMAIL||'halshuhiyb@gmail.com';
+    function $(id){return document.getElementById(id);}
+    function h(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+    function btn(label,cls,fn){var b=h('button',cls||'px-4 py-2 rounded-xl bg-slate-800 border border-slate-700 text-slate-200 font-bold text-sm',label);b.type='button';b.addEventListener('click',fn);return b;}
+    function inp(ph,type){var i=h('input','w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-slate-100 text-sm');i.placeholder=ph||'';i.type=type||'text';i.autocomplete='off';return i;}
+    function sel(opts){var s=h('select','w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-slate-100 text-sm');opts.forEach(function(o){var op=h('option',null,o[1]);op.value=o[0];s.appendChild(op);});return s;}
+    function popup(msg,title){if(window.showToast)showToast(msg,title||'حِصن الشبكة 🌿');else alert(msg);}
+    function user(){try{return firebase.auth().currentUser;}catch(e){return null;}}
+    function isOwner(){var u=user();return !!u&&u.email===OWNER;}
+    function db(){return firebase.firestore();}
+    function ts(v){if(!v)return 0;if(v.toDate)return v.toDate().getTime();var t=new Date(v).getTime();return isNaN(t)?0:t;}
+    function fmtDate(t){return t?new Date(t).toLocaleDateString('ar-SA'):'—';}
+    var STATUS_AR={new:'جديدة',processing:'قيد المعالجة',waiting:'بانتظار ردك',resolved:'تم الحل',closed:'مغلقة',archived:'مؤرشفة'};
+    var ROLE_AR={support:'دعم',accountant:'محاسب',supervisor:'مشرف'};
+
+    /* ---------- generic modal ---------- */
+    function makeModal(id,title){
+      var m=h('div','hidden fixed inset-0 z-50 items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4');m.id=id;m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');
+      var box=h('div','w-full max-w-2xl max-h-[92vh] overflow-y-auto rounded-2xl bg-slate-900 border border-slate-700 p-5 space-y-3 text-right');box.dir='rtl';
+      var head=h('div','flex items-center justify-between gap-3');
+      head.appendChild(h('h3','font-bold text-white text-lg',title));
+      head.appendChild(btn('×','px-3 py-1 rounded-lg bg-slate-800 text-slate-200 font-bold',function(){toggle(m,false);}));
+      var body=h('div','space-y-3');body.id=id+'Body';
+      box.appendChild(head);box.appendChild(body);m.appendChild(box);
+      m.addEventListener('click',function(e){if(e.target===m)toggle(m,false);});
+      document.body.appendChild(m);return m;
+    }
+    function toggle(m,open){m.classList.toggle('hidden',!open);m.classList.toggle('flex',open);}
+
+    /* ---------- legal: terms & privacy ---------- */
+    var legalModal=null;
+    function openLegal(which){
+      if(!legalModal)legalModal=makeModal('ngLegalModal','الشروط والخصوصية');
+      var b=$('ngLegalModalBody');b.textContent='';
+      var tabs=h('div','flex gap-2');
+      tabs.appendChild(btn('📜 شروط الاستخدام',null,function(){openLegal('terms');}));
+      tabs.appendChild(btn('🔒 سياسة الخصوصية',null,function(){openLegal('privacy');}));
+      b.appendChild(tabs);
+      var lines=which==='privacy'?[
+        'نجمع أقل قدر لازم لتشغيل حسابك: الاسم والبريد والجوال وبيانات شبكتك التقنية التي توافق على إرسالها من المساعد.',
+        'لا نجمع محتوى تصفحك، ولا نبيع بياناتك، ولا نشاركها مع طرف ثالث إلا بما يلزم تشغيل المنصة (Firebase من Google كمستضيف قاعدة البيانات).',
+        'بيانات دخول مودمك لا تُحفظ في السحابة؛ تبقى على جهازك أو جهاز البوابة بتصريحك.',
+        'رسائل الترويج تصلك فقط إن وافقت عليها عند التسجيل، ويمكنك إيقافها من إعدادات حسابك في أي وقت.',
+        'لك طلب أرشفة حسابك وبياناتك، ونحتفظ بسجلات الدفع والتدقيق للمدة اللازمة محاسبياً.',
+        'قد تصل رسائل الاستعادة إلى البريد غير المرغوب فيه؛ راجعها هناك إن لم تجدها في الوارد.'
+      ]:[
+        'حِصن الشبكة منصة إدارة شبكة منزلية باشتراكات؛ الباقة المجانية دائمة، والمدفوعة تُفعَّل بعد تأكد مالك المنصة من استلام التحويل.',
+        'الدفع تحويل بنكي أو محفظة برقم الجوال، وإرفاق إثبات التحويل اختياري؛ يكفي التواصل على واتساب المنصة أو وصول إشعار التحويل.',
+        'لا ضريبة قيمة مضافة على فواتير المنصة حالياً، والمبالغ المعروضة هي النهائية.',
+        'الاسترداد والتعويض والإلغاء وفق سياسة المنصة داخل لوحتك: الاسترداد بعد مراجعة المالك، والتعويض بتمديد، والإلغاء يبقي الوصول لنهاية المدة المدفوعة.',
+        'التحكم الفعلي بالمودم يحتاج مساعداً يعمل داخل منزلك وبتصريحك؛ صفحة الويب وحدها لا تصل إلى مودمك.',
+        'أكواد الخصم والإحالة بشروطها المعروضة عند الاستخدام، ولا تُطبق إلا باختيارك أو كتابتك.',
+        'نحرص على استمرارية الخدمة دون ضمان مطلق، ونعلن حالة المنصة داخل صفحة «حالة الخدمة».'
+      ];
+      lines.forEach(function(t){b.appendChild(h('p','text-sm text-slate-300 leading-7','• '+t));});
+      b.appendChild(h('p','text-xs text-slate-500','آخر تحديث: ديسمبر 2026 — حِصن الشبكة (NetGuard Pro)، تصميم وتطوير حسين يوسف الشهيب.'));
+      toggle(legalModal,true);
+    }
+
+    /* ---------- in-platform status (no external service) ---------- */
+    var statusModal=null;
+    function openStatus(){
+      if(!statusModal)statusModal=makeModal('ngStatusModal','حالة الخدمة');
+      var b=$('ngStatusModalBody');b.textContent='';
+      b.appendChild(h('p','text-sm text-slate-300 leading-7','فحص مباشر من متصفحك الآن، دون أي خدمة خارجية 🌿'));
+      var list=h('div','space-y-2');b.appendChild(list);
+      function row(name,state,ok){var r=h('div','flex items-center justify-between rounded-xl bg-slate-950 border border-slate-800 px-3 py-2');r.appendChild(h('span','text-sm text-slate-200',name));r.appendChild(h('span','text-sm font-bold '+(ok?'text-emerald-300':'text-amber-300'),state));list.appendChild(r);}
+      row('المنصة (الإصدار v'+(window.APP_VERSION||'')+')','تعمل ✓',true);
+      row('اتصالك بالإنترنت',navigator.onLine?'متصل ✓':'غير متصل',!!navigator.onLine);
+      var u=user();row('جلسة الدخول',u?('مسجل: '+u.email):'زائر',true);
+      var dbRow=h('div','flex items-center justify-between rounded-xl bg-slate-950 border border-slate-800 px-3 py-2');
+      dbRow.appendChild(h('span','text-sm text-slate-200','قاعدة البيانات'));var dbState=h('span','text-sm font-bold text-slate-400','جارٍ الفحص…');dbRow.appendChild(dbState);list.appendChild(dbRow);
+      fetch('https://firestore.googleapis.com/v1/projects/netguard-pro-5e206/databases/(default)/documents/tenants')
+        .then(function(r){dbState.textContent=(r.status===403||r.ok)?'تعمل ✓':'رد غير متوقع ('+r.status+')';dbState.className='text-sm font-bold '+((r.status===403||r.ok)?'text-emerald-300':'text-amber-300');})
+        .catch(function(){dbState.textContent='تعذر الوصول — تحقق من اتصالك';dbState.className='text-sm font-bold text-amber-300';});
+      b.appendChild(h('p','text-xs text-slate-500','آخر فحص: '+new Date().toLocaleString('ar-SA')+' — إن واجهت مشكلة افتح تذكرة دعم وسنرد عليك داخل المنصة.'));
+      b.appendChild(btn('🎫 فتح تذكرة دعم','px-4 py-2 rounded-xl bg-cyan-500 text-slate-950 font-bold text-sm',function(){toggle(statusModal,false);openTickets();}));
+      toggle(statusModal,true);
+    }
+
+    /* ---------- support tickets ---------- */
+    var ticketModal=null,myTickets=[];
+    function ticketNo(){return 'TKT-'+new Date().getFullYear()+'-'+Math.random().toString(36).slice(2,8).toUpperCase();}
+    function renderTicketList(host,tickets,admin){
+      host.textContent='';
+      if(!tickets.length){host.appendChild(h('p','text-sm text-slate-400','لا تذاكر بعد 🌿 افتح تذكرة وسنرد عليك هنا داخل المنصة.'));return;}
+      tickets.forEach(function(t){
+        var card=h('div','rounded-2xl bg-slate-950 border border-slate-800 p-3 space-y-2');
+        var head=h('div','flex flex-wrap items-center gap-2 justify-between');
+        head.appendChild(h('strong','text-slate-100 text-sm',(t.no||'')+' — '+(t.subject||'')));
+        head.appendChild(h('span','text-xs font-bold text-cyan-300',STATUS_AR[t.status]||t.status));
+        card.appendChild(head);
+        card.appendChild(h('p','text-xs text-slate-500',(admin?((t.email||'')+' • '):'')+fmtDate(ts(t.createdAt))+' • أولوية: '+({low:'منخفضة',normal:'عادية',high:'عالية'}[t.priority]||'عادية')));
+        card.appendChild(h('p','text-sm text-slate-300 leading-6',t.message||''));
+        (t.replies||[]).forEach(function(r){
+          var rb=h('div','rounded-xl bg-slate-900 border border-slate-800 px-3 py-2');
+          rb.appendChild(h('p','text-xs font-bold '+(r.byRole==='customer'?'text-slate-300':'text-emerald-300'),(r.byRole==='customer'?'أنت':'فريق الدعم')+' • '+fmtDate(r.at)));
+          rb.appendChild(h('p','text-sm text-slate-200 leading-6',r.text||''));card.appendChild(rb);
+        });
+        var replyInp=inp('اكتب ردك هنا…');
+        var actions=h('div','flex flex-wrap gap-2');
+        actions.appendChild(replyInp);
+        actions.appendChild(btn('إرسال الرد','px-4 py-2 rounded-xl bg-cyan-500 text-slate-950 font-bold text-sm',function(){
+          var text=replyInp.value.trim();if(text.length<2){popup('اكتب رداً من حرفين على الأقل 🌿','لحظة من فضلك');return;}
+          var u=user();if(!u){popup('سجل دخولك أولاً للرد على التذكرة 🌿','لحظة من فضلك');return;}
+          var replies=(t.replies||[]).concat([{text:text,by:u.email,byRole:admin?'support':'customer',at:Date.now()}]);
+          db().collection('supportTickets').doc(t.id).update({replies:replies,status:admin?'waiting':'processing',updatedAt:firebase.firestore.FieldValue.serverTimestamp()})
+            .then(function(){popup('وصل ردك على التذكرة '+(t.no||'')+' ✓','تم الإرسال');admin?loadAdminTickets():loadMyTickets();})
+            .catch(function(e){popup('تعذر إرسال الرد: '+((window.ngErr&&ngErr(e))||e.message),'عذراً');});
+        }));
+        if(admin){
+          var stSel=sel([['new','جديدة'],['processing','قيد المعالجة'],['waiting','بانتظار العميل'],['resolved','تم الحل'],['closed','مغلقة'],['archived','أرشفة']]);stSel.value=t.status||'new';stSel.className='rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-slate-100 text-sm';
+          actions.appendChild(stSel);
+          actions.appendChild(btn('حفظ الحالة',null,function(){
+            if(!confirm('⚠️ تغيير حالة التذكرة '+(t.no||'')+' إلى «'+(STATUS_AR[stSel.value]||stSel.value)+'»؟'))return;
+            db().collection('supportTickets').doc(t.id).update({status:stSel.value,updatedAt:firebase.firestore.FieldValue.serverTimestamp()})
+              .then(function(){popup('حُدثت حالة التذكرة ✓','تم');loadAdminTickets();})
+              .catch(function(e){popup('تعذر التحديث: '+((window.ngErr&&ngErr(e))||e.message),'عذراً');});
+          }));
+        }else if(t.status!=='closed'&&t.status!=='archived'){
+          actions.appendChild(btn('إغلاق التذكرة',null,function(){
+            if(!confirm('⚠️ إغلاق التذكرة '+(t.no||'')+'؟ يمكنك فتح تذكرة جديدة متى احتجت.'))return;
+            db().collection('supportTickets').doc(t.id).update({status:'closed',updatedAt:firebase.firestore.FieldValue.serverTimestamp()})
+              .then(function(){popup('أُغلقت التذكرة، شكراً لتواصلك 🌿','تم');loadMyTickets();})
+              .catch(function(e){popup('تعذر الإغلاق: '+((window.ngErr&&ngErr(e))||e.message),'عذراً');});
+          }));
+        }
+        card.appendChild(actions);host.appendChild(card);
+      });
+    }
+    function loadMyTickets(){
+      var host=$('ngMyTickets');if(!host)return;var u=user();
+      if(!u){host.textContent='';host.appendChild(h('p','text-sm text-slate-400','سجل دخولك لفتح تذكرة ومتابعة ردود الدعم داخل المنصة 🌿'));return;}
+      host.textContent='جارٍ تحميل تذاكرك…';
+      db().collection('supportTickets').where('uid','==',u.uid).get().then(function(snap){
+        myTickets=snap.docs.map(function(d){var x=d.data();x.id=d.id;return x;}).sort(function(a,b){return ts(b.createdAt)-ts(a.createdAt);});
+        renderTicketList(host,myTickets,false);
+      }).catch(function(e){host.textContent='تعذر تحميل التذاكر: '+((window.ngErr&&ngErr(e))||e.message);});
+    }
+    function openTickets(){
+      if(!ticketModal){
+        ticketModal=makeModal('ngTicketModal','🎫 تذاكر الدعم');
+        var b=$('ngTicketModalBody');
+        b.appendChild(h('p','text-sm text-slate-300 leading-7','افتح تذكرة برقم متابعة، وسيصلك رد فريق الدعم هنا داخل المنصة دون بريد خارجي 🌿'));
+        var subj=inp('موضوع التذكرة');subj.id='ngTicketSubject';subj.maxLength=120;
+        var cat=sel([['general','عام'],['billing','الدفع والاشتراك'],['technical','مشكلة تقنية'],['account','الحساب']]);cat.id='ngTicketCategory';
+        var pri=sel([['normal','أولوية عادية'],['low','أولوية منخفضة'],['high','أولوية عالية']]);pri.id='ngTicketPriority';
+        var msg=h('textarea','w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-slate-100 text-sm');msg.id='ngTicketMessage';msg.rows=4;msg.maxLength=2000;msg.placeholder='اشرح مشكلتك باختصار، وما الخطوة التي توقفت عندها…';
+        var grid=h('div','grid sm:grid-cols-2 gap-2');grid.appendChild(cat);grid.appendChild(pri);
+        b.appendChild(subj);b.appendChild(grid);b.appendChild(msg);
+        b.appendChild(btn('🎫 فتح التذكرة','px-5 py-2.5 rounded-xl bg-cyan-500 text-slate-950 font-bold text-sm',function(){
+          var u=user();if(!u){popup('سجل دخولك أولاً لفتح تذكرة 🌿','لحظة من فضلك');return;}
+          var s=subj.value.trim(),m=msg.value.trim();
+          if(s.length<3||m.length<10){popup('اكتب موضوعاً واضحاً وشرحاً من 10 أحرف على الأقل حتى نساعدك بسرعة 🌿','لحظة من فضلك');return;}
+          var no=ticketNo();
+          db().collection('supportTickets').add({no:no,uid:u.uid,email:u.email,subject:s,category:cat.value,priority:pri.value,message:m,status:'new',replies:[],createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()})
+            .then(function(){subj.value='';msg.value='';popup('فُتحت تذكرتك برقم '+no+' ✓ سنرد عليك هنا داخل المنصة.','تم فتح التذكرة');loadMyTickets();})
+            .catch(function(e){popup('تعذر فتح التذكرة: '+((window.ngErr&&ngErr(e))||e.message),'عذراً');});
+        }));
+        b.appendChild(h('h4','font-bold text-cyan-300 pt-2','تذاكري'));
+        var host=h('div','space-y-3');host.id='ngMyTickets';b.appendChild(host);
+      }
+      toggle(ticketModal,true);loadMyTickets();
+    }
+
+    /* ---------- owner enterprise panel ---------- */
+    function loadAdminTickets(){
+      var host=$('ngAdminTickets');if(!host)return;host.textContent='جارٍ تحميل التذاكر…';
+      db().collection('supportTickets').orderBy('createdAt','desc').limit(100).get().then(function(snap){
+        var list=snap.docs.map(function(d){var x=d.data();x.id=d.id;return x;});
+        var open=list.filter(function(t){return ['new','processing','waiting'].indexOf(t.status)>=0;}).length;
+        var badge=$('ngTicketBadge');if(badge)badge.textContent=open?('('+open+' مفتوحة)'):'';
+        renderTicketList(host,list,true);
+      }).catch(function(e){host.textContent='تعذر تحميل التذاكر: '+((window.ngErr&&ngErr(e))||e.message)+' — قد تحتاج قواعد Firestore الجديدة للنشر.';});
+    }
+    function monthKey(t){var d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');}
+    function loadReports(){
+      var host=$('ngReports');if(!host)return;host.textContent='جارٍ حساب التقارير من بيانات حقيقية…';
+      Promise.all([db().collection('tenants').get(),db().collection('payments').get()]).then(function(res){
+        var tenants=res[0].docs.map(function(d){return d.data();}).filter(function(t){return t.email&&t.email!==OWNER;});
+        var payments=res[1].docs.map(function(d){return d.data();});
+        var approved=payments.filter(function(p){return p.status==='approved';});
+        var months=[];var now=new Date();
+        for(var i=5;i>=0;i--){var d=new Date(now.getFullYear(),now.getMonth()-i,1);months.push(monthKey(d.getTime()));}
+        var seenUid={};var renewals={};
+        approved.slice().sort(function(a,b){return ts(a.createdAt)-ts(b.createdAt);}).forEach(function(p){
+          if(seenUid[p.uid]){var k=monthKey(ts(p.createdAt));renewals[k]=(renewals[k]||0)+1;}seenUid[p.uid]=1;
+        });
+        host.textContent='';
+        var table=h('div','overflow-x-auto');var tbl=h('table','w-full text-sm text-slate-200');
+        var thead=h('tr','text-cyan-300');['الشهر','مشتركون جدد','إيرادات معتمدة','تجديدات'].forEach(function(x){thead.appendChild(h('th','px-2 py-1 text-right',x));});tbl.appendChild(thead);
+        months.forEach(function(k){
+          var tr=h('tr','border-t border-slate-800');
+          var news=tenants.filter(function(t){return monthKey(ts(t.createdAt))===k;}).length;
+          var rev=approved.filter(function(p){return monthKey(ts(p.createdAt))===k;}).reduce(function(s,p){return s+(Number(p.amount)||0);},0);
+          [k,String(news),rev.toLocaleString('ar-SA')+' ر.س',String(renewals[k]||0)].forEach(function(x){tr.appendChild(h('td','px-2 py-1',x));});
+          tbl.appendChild(tr);
+        });
+        table.appendChild(tbl);host.appendChild(table);
+        var paidUids={};approved.forEach(function(p){paidUids[p.uid]=1;});
+        var expired=0,active=0;
+        tenants.forEach(function(t){
+          var st=null;try{st=JSON.parse(t.state||'{}');}catch(e){}
+          var sub=st&&st.subscription;var exp=sub?ts(sub.expiresAt):0;
+          if(exp&&exp>Date.now())active++;else if(exp)expired++;
+        });
+        var churn=(active+expired)?Math.round(expired*100/(active+expired)):0;
+        host.appendChild(h('p','text-sm text-slate-300','مشتركون مدفوعون نشطون الآن: '+active+' • منتهون: '+expired+' • نسبة التسرب من المدفوعين: '+churn+'% • إجمالي الإيرادات المعتمدة: '+approved.reduce(function(s,p){return s+(Number(p.amount)||0);},0).toLocaleString('ar-SA')+' ر.س'));
+        host.appendChild(h('p','text-xs text-slate-500','أرقام حقيقية من المشتركين وطلبات الدفع المعتمدة فقط؛ لا قيم وهمية.'));
+      }).catch(function(e){host.textContent='تعذر حساب التقارير: '+((window.ngErr&&ngErr(e))||e.message);});
+    }
+    function loadTeam(){
+      var host=$('ngTeamList');if(!host)return;host.textContent='جارٍ تحميل الفريق…';
+      db().collection('teamMembers').get().then(function(snap){
+        host.textContent='';
+        if(snap.empty){host.appendChild(h('p','text-sm text-slate-400','لا أعضاء فريق بعد. أضف بريداً مسجلاً في المنصة ودوره.'));return;}
+        snap.docs.forEach(function(d){var x=d.data();
+          var r=h('div','flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-950 border border-slate-800 px-3 py-2');
+          r.appendChild(h('span','text-sm text-slate-200',d.id+' — '+(ROLE_AR[x.role]||x.role)+(x.archived?' (مؤرشف)':'')));
+          r.appendChild(btn(x.archived?'استعادة':'أرشفة',null,function(){
+            if(!confirm('⚠️ '+(x.archived?'استعادة':'أرشفة')+' صلاحية '+d.id+'؟'))return;
+            db().collection('teamMembers').doc(d.id).update({archived:!x.archived,updatedAt:firebase.firestore.FieldValue.serverTimestamp()})
+              .then(function(){popup('حُدثت صلاحية العضو ✓','تم');loadTeam();})
+              .catch(function(e){popup('تعذر التحديث: '+((window.ngErr&&ngErr(e))||e.message),'عذراً');});
+          }));
+          host.appendChild(r);
+        });
+      }).catch(function(e){host.textContent='تعذر تحميل الفريق: '+((window.ngErr&&ngErr(e))||e.message);});
+    }
+    function loadApprovals(){
+      var host=$('ngApprovals');if(!host)return;host.textContent='جارٍ تحميل طلبات الاعتماد…';
+      db().collection('financeApprovals').orderBy('createdAt','desc').limit(50).get().then(function(snap){
+        host.textContent='';
+        if(snap.empty){host.appendChild(h('p','text-sm text-slate-400','لا طلبات اعتماد ثنائي بعد.'));return;}
+        snap.docs.forEach(function(d){var x=d.data();
+          var card=h('div','rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 space-y-1');
+          card.appendChild(h('p','text-sm text-slate-200',x.type+' — '+Number(x.amount||0).toLocaleString('ar-SA')+' ر.س — '+(x.target||'')));
+          card.appendChild(h('p','text-xs text-slate-500','طلبها '+x.createdBy+' • '+fmtDate(ts(x.createdAt))+' • الحالة: '+({pending:'بانتظار اعتماد ثانٍ',approved:'معتمدة',rejected:'مرفوضة'}[x.status]||x.status)+(x.decidedBy?' • قررها '+x.decidedBy:'')));
+          card.appendChild(h('p','text-sm text-slate-400',x.reason||''));
+          if(x.status==='pending'){
+            var row=h('div','flex gap-2');
+            [['approved','✅ اعتماد ثانٍ'],['rejected','رفض']].forEach(function(o){
+              row.appendChild(btn(o[1],null,function(){
+                var u=user();if(u&&u.email===x.createdBy){popup('لا يعتمد الطلب منشئه؛ يلزم شخص ثانٍ من الفريق أو المالك 🌿','اعتماد ثنائي');return;}
+                if(!confirm('⚠️ '+(o[0]==='approved'?'اعتماد':'رفض')+' طلب '+x.type+' بمبلغ '+x.amount+' ر.س؟ التنفيذ يتم بعدها من أدوات المنصة المعتادة.'))return;
+                db().collection('financeApprovals').doc(d.id).update({status:o[0],decidedBy:u?u.email:'',decidedAt:firebase.firestore.FieldValue.serverTimestamp()})
+                  .then(function(){popup('سُجل القرار ✓','اعتماد ثنائي');loadApprovals();})
+                  .catch(function(e){popup('تعذر تسجيل القرار: '+((window.ngErr&&ngErr(e))||e.message),'عذراً');});
+              }));
+            });
+            card.appendChild(row);
+          }
+          host.appendChild(card);
+        });
+      }).catch(function(e){host.textContent='تعذر تحميل الاعتمادات: '+((window.ngErr&&ngErr(e))||e.message);});
+    }
+    function backupReminder(host){
+      var last=0;try{last=Number(localStorage.getItem('ngLastBackupAt')||0);}catch(e){}
+      var days=last?Math.floor((Date.now()-last)/86400000):null;
+      var p=h('p','text-sm '+(days===null||days>=7?'text-amber-300':'text-emerald-300'),
+        days===null?'⚠️ لم تُصدَّر نسخة احتياطية من هذا المتصفح بعد — صدّر نسخة مشفرة من قسم النسخ والتصفير الآمن أسفل.':
+        days>=7?'⚠️ مرّت '+days+' أيام على آخر نسخة احتياطية من هذا المتصفح — يُنصح بتصدير نسخة جديدة الآن.':
+        '✓ آخر نسخة احتياطية من هذا المتصفح قبل '+days+' يوم. التذكير كل 7 أيام.');
+      host.appendChild(p);
+      document.addEventListener('click',function(e){
+        if(e.target&&e.target.id==='ngExportBackupBtn'){try{localStorage.setItem('ngLastBackupAt',String(Date.now()));}catch(err){}}
+      });
+    }
+    function ensureEnterprisePanel(){
+      var host=$('adminWorkspace');if(!host||$('ngEnterprisePanel'))return;
+      var panel=h('div','rounded-3xl bg-slate-900/70 border border-cyan-500/30 p-5 space-y-5');panel.id='ngEnterprisePanel';
+      panel.appendChild(h('h3','font-bold text-white text-lg','🏢 الإدارة المؤسسية — تذاكر وأدوار وتقارير واعتماد ثنائي'));
+      var sec=function(title){var s=h('div','space-y-2');s.appendChild(h('h4','font-bold text-cyan-300',title));panel.appendChild(s);return s;};
+      var sTickets=sec('🎫 تذاكر الدعم');var badge=h('span','text-amber-300 text-sm');badge.id='ngTicketBadge';sTickets.firstChild.appendChild(badge);
+      var adminTickets=h('div','space-y-3');adminTickets.id='ngAdminTickets';sTickets.appendChild(adminTickets);
+      sTickets.appendChild(btn('🔄 تحديث التذاكر',null,loadAdminTickets));
+      var sReports=sec('📊 تقارير شهرية — نمو وإيرادات وتجديدات وتسرب');
+      var reports=h('div','space-y-2');reports.id='ngReports';sReports.appendChild(reports);
+      sReports.appendChild(btn('🔄 حساب التقارير',null,loadReports));
+      var sTeam=sec('👥 أدوار الفريق — دعم ومحاسب ومشرف');
+      sTeam.appendChild(h('p','text-xs text-slate-400 leading-6','العضو يسجل في المنصة ببريده أولاً، ثم تضيفه هنا. الدعم والمشرف يردان على التذاكر، والمحاسب والمشرف يريان المدفوعات، والاعتماد الثنائي يمنع منشئ الطلب من اعتماده.'));
+      var teamEmail=inp('بريد العضو المسجل');teamEmail.type='email';teamEmail.dir='ltr';
+      var teamRole=sel([['support','دعم'],['accountant','محاسب'],['supervisor','مشرف']]);
+      var teamRow=h('div','grid sm:grid-cols-3 gap-2');teamRow.appendChild(teamEmail);teamRow.appendChild(teamRole);
+      teamRow.appendChild(btn('إضافة العضو','px-4 py-2 rounded-xl bg-cyan-500 text-slate-950 font-bold text-sm',function(){
+        var email=teamEmail.value.trim().toLowerCase();
+        if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){popup('أدخل بريداً صحيحاً للعضو 🌿','لحظة من فضلك');return;}
+        if(!confirm('⚠️ منح '+email+' دور «'+ROLE_AR[teamRole.value]+'» في المنصة؟'))return;
+        db().collection('teamMembers').doc(email).set({role:teamRole.value,archived:false,addedBy:OWNER,createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()})
+          .then(function(){teamEmail.value='';popup('أُضيف العضو بدوره ✓','تم');loadTeam();})
+          .catch(function(e){popup('تعذرت الإضافة: '+((window.ngErr&&ngErr(e))||e.message),'عذراً');});
+      }));
+      sTeam.appendChild(teamRow);
+      var teamList=h('div','space-y-2');teamList.id='ngTeamList';sTeam.appendChild(teamList);
+      var sAppr=sec('✍️ اعتماد ثنائي للعمليات المالية');
+      sAppr.appendChild(h('p','text-xs text-slate-400 leading-6','للاسترداد والهدايا والتمديدات الكبيرة: أنشئ طلباً هنا، ويعتمده شخص ثانٍ غير المنشئ، ثم يُنفذ من أدوات المنصة المعتادة.'));
+      var apType=sel([['استرداد','استرداد'],['هدية باقة','هدية باقة'],['تمديد تعويضي','تمديد تعويضي'],['عملية أخرى','عملية أخرى']]);
+      var apAmount=inp('المبلغ بالريال','number');var apTarget=inp('المستفيد أو رقم الاشتراك');var apReason=inp('السبب');
+      var apRow=h('div','grid sm:grid-cols-2 gap-2');apRow.appendChild(apType);apRow.appendChild(apAmount);apRow.appendChild(apTarget);apRow.appendChild(apReason);
+      sAppr.appendChild(apRow);
+      sAppr.appendChild(btn('إنشاء طلب اعتماد','px-4 py-2 rounded-xl bg-cyan-500 text-slate-950 font-bold text-sm',function(){
+        var amount=Number(apAmount.value);var u=user();
+        if(!u||!(amount>0)||apTarget.value.trim().length<2||apReason.value.trim().length<3){popup('أكمل المبلغ والمستفيد والسبب 🌿','لحظة من فضلك');return;}
+        if(!confirm('⚠️ إنشاء طلب اعتماد ثنائي: '+apType.value+' بمبلغ '+amount+' ر.س لـ'+apTarget.value.trim()+'؟'))return;
+        db().collection('financeApprovals').add({type:apType.value,amount:amount,target:apTarget.value.trim(),reason:apReason.value.trim(),status:'pending',createdBy:u.email,decidedBy:'',createdAt:firebase.firestore.FieldValue.serverTimestamp()})
+          .then(function(){apAmount.value='';apTarget.value='';apReason.value='';popup('أُنشئ طلب الاعتماد وبانتظار شخص ثانٍ ✓','تم');loadApprovals();})
+          .catch(function(e){popup('تعذر الإنشاء: '+((window.ngErr&&ngErr(e))||e.message),'عذراً');});
+      }));
+      var approvals=h('div','space-y-2');approvals.id='ngApprovals';sAppr.appendChild(approvals);
+      var sBackup=sec('🗄️ تذكير النسخة الاحتياطية');backupReminder(sBackup);
+      host.insertBefore(panel,host.firstChild);
+      loadAdminTickets();loadReports();loadTeam();loadApprovals();
+    }
+
+    /* ---------- footer links + init ---------- */
+    function init(){
+      var footer=document.querySelector('footer div');
+      if(footer&&!$('ngFooterLinks')){
+        var wrap=h('span','contents');wrap.id='ngFooterLinks';
+        wrap.appendChild(btn('🎫 تذاكر الدعم',null,openTickets));
+        wrap.appendChild(btn('📜 الشروط',null,function(){openLegal('terms');}));
+        wrap.appendChild(btn('🔒 الخصوصية',null,function(){openLegal('privacy');}));
+        wrap.appendChild(btn('🟢 حالة الخدمة',null,openStatus));
+        footer.appendChild(wrap);
+      }
+      var tries=0;var iv=setInterval(function(){
+        tries++;if(isOwner()){ensureEnterprisePanel();if($('ngEnterprisePanel'))clearInterval(iv);}
+        if(tries>40)clearInterval(iv);
+      },1000);
+      try{firebase.auth().onAuthStateChanged(function(){if(isOwner())ensureEnterprisePanel();});}catch(e){}
+    }
+    window.ngOpenTickets=openTickets;window.ngOpenLegal=openLegal;window.ngOpenStatus=openStatus;
     if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
   })();
   </script>
