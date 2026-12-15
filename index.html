@@ -1472,7 +1472,7 @@ body.theme-light #adBannerContainer .text-white,
             <button id="runSpeedTestBtn" class="mt-5 px-8 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-bold text-sm shadow-lg shadow-cyan-500/20 transition">
               بدء قياس السرعة الآن
             </button>
-            <p class="text-[11px] text-slate-400 mt-3 leading-relaxed">قياس أدق بثلاث محاولات، ويستهلك نحو 36 ميغابايت من باقتك. قد تختلف النتيجة عن Speedtest لأن خادم القياس مختلف (Cloudflare هنا وOokla هناك)، ولأن سرعة نقطة اتصال الجوال تتقلب مع الإشارة والازدحام 🌿</p>
+            <p class="text-[11px] text-slate-400 mt-3 leading-relaxed">قياس بأربعة اتصالات متوازية بعد إحماء مستبعد، ويستهلك بيانات بحسب سرعتك. قد تختلف النتيجة عن Speedtest لاختلاف الخادم أو الجهاز أو الشبكة؛ قارن على الجهاز والشبكة نفسيهما 🌿</p>
             <div id="speedTestDetails" class="w-full text-right text-xs text-slate-300 mt-3 space-y-1"></div>
           </div>
 
@@ -3261,7 +3261,7 @@ body.theme-light #adBannerContainer .text-white,
       {id:'hisn-banner-free',title:'شبكتك… تحت سيطرتك',subtitle:'ابدأ بالباقة المجانية وجرّب أدوات فحص شبكتك دون دفع',advertiser:'🛡️ حِصن الشبكة — قبة حماية',cta:'ابدأ مجاناً',action:'plans',theme:'cyan',link:'',fee:0,image:'',active:true,archived:false,impressions:0,clicks:0,house:true},
       {id:'hisn-banner-family',title:'حماية أبنائك تبدأ من شبكة البيت',subtitle:'حدود وجداول نوم ودراسة ورقابة لطيفة تشرح الخطوة التالية',advertiser:'👨‍👩‍👧 حماية الأسرة',cta:'اكتشف حماية الأبناء',action:'parental',theme:'violet',link:'',fee:0,image:'',active:true,archived:false,impressions:0,clicks:0,house:true},
       {id:'hisn-banner-guests',title:'ضيوفك يتصلون بمسحة واحدة',subtitle:'بطاقة QR لشبكة الضيوف جاهزة للطباعة على ورقة A4',advertiser:'📶 شبكة الضيوف',cta:'أنشئ بطاقة ضيوفك',action:'guests',theme:'emerald',link:'',fee:0,image:'',active:true,archived:false,impressions:0,clicks:0,house:true},
-      {id:'hisn-banner-speed',title:'اعرف سرعة شبكتك الحقيقية',subtitle:'قياس فعلي ثلاث محاولات بمتوسط وأعلى نتيجة، بلا أرقام وهمية',advertiser:'⚡ قياس السرعة',cta:'قِس سرعتي الآن',action:'speedtest',theme:'amber',link:'',fee:0,image:'',active:true,archived:false,impressions:0,clicks:0,house:true}
+      {id:'hisn-banner-speed',title:'اعرف سرعة شبكتك الحقيقية',subtitle:'قياس فعلي متوازٍ بمتوسط وأعلى نتيجة، بلا أرقام وهمية',advertiser:'⚡ قياس السرعة',cta:'قِس سرعتي الآن',action:'speedtest',theme:'amber',link:'',fee:0,image:'',active:true,archived:false,impressions:0,clicks:0,house:true}
     ];
     const DEFAULT_STATE = {
       appearance: {
@@ -5055,51 +5055,111 @@ body.theme-light #adBannerContainer .text-white,
     // SPEED TEST SIMULATION
     // =========================================================================
 
-    // قياس سرعة حقيقي عبر Cloudflare (تنزيل/رفع فعليان، لا أرقام عشوائية)
+    // قياس سرعة حقيقي عبر Cloudflare v1.9.2: إحماء مستبعد + 4 اتصالات
+    // متوازية + استبعاد البدء البطيء، مثل منهج Speedtest، لا اتصال واحد
+    // متسلسل يشمل زمن الاتصال في النتيجة فيقللها كثيراً.
     function ngAvg(a){return a.length?+(a.reduce((x,y)=>x+y,0)/a.length).toFixed(1):null;}
+    function ngSpeedText(v){
+      if(v==null)return '';
+      if(typeof v==='string'||typeof v==='number')return String(v).replace(/[<>&"']/g,'').trim();
+      if(typeof v==='object'){
+        const keys=['iata','code','colo','name','city','country','value','id'];
+        for(const k of keys){const t=ngSpeedText(v[k]);if(t)return t;}
+      }
+      return '';
+    }
+    function ngSpeedServerText(server){
+      if(!server)return 'Cloudflare';
+      if(typeof server==='string')return ngSpeedText(server)||'Cloudflare';
+      const colo=ngSpeedText(server.colo), city=ngSpeedText(server.city), country=ngSpeedText(server.country);
+      const place=[city,country].filter(Boolean).join('، ');
+      return [colo,place].filter(Boolean).join(' — ')||'Cloudflare';
+    }
+    const ngSleep=ms=>new Promise(r=>setTimeout(r,ms));
+    async function ngTimedPhase(startWorkers){
+      const counter={bytes:0};
+      const stop=startWorkers(counter);
+      await ngSleep(1500); // إحماء/بدء بطيء مستبعد من الحساب
+      const snaps=[{t:performance.now(),bytes:counter.bytes}];
+      for(let i=0;i<3;i++){await ngSleep(2000);snaps.push({t:performance.now(),bytes:counter.bytes});}
+      try{stop();}catch(e){}
+      const rates=[];
+      for(let i=1;i<snaps.length;i++){
+        const sec=(snaps[i].t-snaps[i-1].t)/1000;
+        rates.push(+(((snaps[i].bytes-snaps[i-1].bytes)*8/sec)/1e6).toFixed(1));
+      }
+      const totalSec=(snaps[3].t-snaps[0].t)/1000;
+      const avg=+(((snaps[3].bytes-snaps[0].bytes)*8/totalSec)/1e6).toFixed(1);
+      return {rates:rates,avg:avg,max:Math.max.apply(null,rates),totalBytes:counter.bytes};
+    }
+    function ngDownloadWorkers(counter,streams){
+      const ctrl=new AbortController(); let stopped=false;
+      const worker=async()=>{
+        while(!stopped){
+          try{
+            const r=await fetch('https://speed.cloudflare.com/__down?bytes=25000000',{cache:'no-store',signal:ctrl.signal});
+            if(!r.body){const b=await r.arrayBuffer();counter.bytes+=b.byteLength;continue;}
+            const reader=r.body.getReader();
+            while(!stopped){const part=await reader.read();if(part.done)break;counter.bytes+=part.value.byteLength;}
+          }catch(e){if(stopped)break;await ngSleep(150);}
+        }
+      };
+      for(let i=0;i<streams;i++)worker();
+      return ()=>{stopped=true;try{ctrl.abort();}catch(e){}};
+    }
+    function ngUploadWorkers(counter,streams){
+      let stopped=false; const xhrs=new Set();
+      const payload=new Uint8Array(2000000);
+      for(let i=0;i<payload.length;i+=4096)payload[i]=(i/4096)%251;
+      const worker=()=>{
+        if(stopped)return;
+        const xhr=new XMLHttpRequest(); xhrs.add(xhr);
+        let last=0;
+        xhr.open('POST','https://speed.cloudflare.com/__up',true);
+        xhr.upload.onprogress=e=>{if(e.loaded>last){counter.bytes+=e.loaded-last;last=e.loaded;}};
+        xhr.onload=xhr.onerror=xhr.onabort=()=>{xhrs.delete(xhr);if(!stopped)setTimeout(worker,30);};
+        try{xhr.send(payload);}catch(e){xhrs.delete(xhr);if(!stopped)setTimeout(worker,150);}
+      };
+      for(let i=0;i<streams;i++)worker();
+      return ()=>{stopped=true;xhrs.forEach(x=>{try{x.abort();}catch(e){}});};
+    }
     async function ngRealSpeed(onPhase){
-      // ثلاث محاولات تنزيل/رفع بأحجام متدرجة (المجموع نحو 36MB) لمتوسط وأعلى نتيجة
-      const downSizes=[5000000,10000000,15000000], upSizes=[1000000,2000000,3000000];
-      let server=null;
+      const streams=4; let server=null;
       try{const m=await (await fetch('https://speed.cloudflare.com/meta',{cache:'no-store'})).json();
-        if(m&&m.colo)server={colo:m.colo,city:m.city||'',country:m.country||''};}catch(e){}
+        if(m)server={colo:ngSpeedText(m.colo),city:ngSpeedText(m.city),country:ngSpeedText(m.country)};}catch(e){}
+      if(onPhase)onPhase('إحماء الاتصال قبل القياس...');
+      try{await (await fetch('https://speed.cloudflare.com/__down?bytes=1000000',{cache:'no-store'})).arrayBuffer();}catch(e){}
       const pings=[];
-      for(let i=0;i<3;i++){const t0=performance.now();
-        await fetch('https://speed.cloudflare.com/__down?bytes=0',{cache:'no-store'});
+      for(let i=0;i<5;i++){const t0=performance.now();
+        try{await fetch('https://speed.cloudflare.com/__down?bytes=0',{cache:'no-store'});}catch(e){}
         pings.push(Math.max(1,Math.round(performance.now()-t0)));}
       pings.sort((a,b)=>a-b);
-      const ping=pings[1], jitter=Math.max(0,Math.round((Math.abs(pings[1]-pings[0])+Math.abs(pings[2]-pings[1]))/2));
-      const downs=[];
-      for(let i=0;i<3;i++){
-        if(onPhase)onPhase('قياس التحميل — محاولة '+(i+1)+' من 3...');
-        const d0=performance.now();
-        const r=await fetch('https://speed.cloudflare.com/__down?bytes='+downSizes[i],{cache:'no-store'});
-        if(!server){const ray=r.headers.get('cf-ray')||'';const colo=ray.split('-')[1];if(colo)server={colo:colo,city:'',country:''};}
-        const buf=await r.arrayBuffer();
-        downs.push(+(buf.byteLength*8/((performance.now()-d0)/1000)/1e6).toFixed(1));
-      }
-      const ups=[];
-      for(let i=0;i<3;i++){
-        if(onPhase)onPhase('قياس الرفع — محاولة '+(i+1)+' من 3...');
-        try{const u0=performance.now();
-          await fetch('https://speed.cloudflare.com/__up',{method:'POST',body:new Uint8Array(upSizes[i]),cache:'no-store'});
-          ups.push(+(upSizes[i]*8/((performance.now()-u0)/1000)/1e6).toFixed(1));}catch(e){}
-      }
-      return {down:ngAvg(downs),downMax:Math.max.apply(null,downs),downs:downs,
-        up:ngAvg(ups),upMax:ups.length?Math.max.apply(null,ups):null,ups:ups,
-        ping:ping,jitter:jitter,server:server,usedMB:36};
+      const ping=pings[2], jitter=Math.max(0,Math.round((pings[3]-pings[1])/2));
+      if(onPhase)onPhase('قياس التحميل — 4 اتصالات متوازية...');
+      const down=await ngTimedPhase(c=>ngDownloadWorkers(c,streams));
+      if(onPhase)onPhase('قياس الرفع — 4 اتصالات متوازية...');
+      let up=null; try{up=await ngTimedPhase(c=>ngUploadWorkers(c,streams));}catch(e){}
+      const conn=(navigator&&navigator.connection)?navigator.connection:null;
+      return {down:down.avg,downMax:down.max,downs:down.rates,
+        up:up?up.avg:null,upMax:up?up.max:null,ups:up?up.rates:[],
+        ping:ping,jitter:jitter,server:server,streams:streams,
+        connection:conn?{type:ngSpeedText(conn.effectiveType||conn.type),downlink:conn.downlink||null,rtt:conn.rtt||null}:null,
+        usedMB:Math.max(1,Math.round((1000000+down.totalBytes+(up?up.totalBytes:0))/1e6))};
     }
     function ngSpeedDetailsHtml(res){
-      const srv=res.server?('خادم Cloudflare: '+res.server.colo+(res.server.city?' — '+res.server.city:'')+(res.server.country?'، '+res.server.country:'')):'خادم Cloudflare';
-      return '<p>🌐 '+srv+'</p>'
-        +'<p>⬇️ التحميل: متوسط '+res.down+' • أعلى '+res.downMax+' Mbps (المحاولات: '+res.downs.join(' / ')+')</p>'
-        +'<p>⬆️ الرفع: '+(res.up==null?'--':'متوسط '+res.up+' • أعلى '+res.upMax+' Mbps (المحاولات: '+res.ups.join(' / ')+')')+'</p>'
-        +'<p>📶 الاستجابة '+res.ping+' ms • التذبذب '+res.jitter+' ms • استهلك القياس نحو '+res.usedMB+' ميغابايت</p>';
+      const srv=ngSpeedServerText(res.server);
+      const conn=res.connection&&res.connection.type?('<p>📱 نوع اتصال هذا الجهاز كما يراه المتصفح: '+res.connection.type+'</p>'):'';
+      return '<p>🌐 خادم Cloudflare: '+srv+' • '+(res.streams||4)+' اتصالات متوازية بعد إحماء مستبعد</p>'
+        +'<p>⬇️ التحميل: متوسط '+res.down+' • أعلى '+res.downMax+' Mbps (نوافذ القياس: '+res.downs.join(' / ')+')</p>'
+        +'<p>⬆️ الرفع: '+(res.up==null?'--':'متوسط '+res.up+' • أعلى '+res.upMax+' Mbps (نوافذ القياس: '+res.ups.join(' / ')+')')+'</p>'
+        +'<p>📶 الاستجابة '+res.ping+' ms • التذبذب '+res.jitter+' ms • استهلك القياس نحو '+res.usedMB+' ميغابايت</p>'
+        +conn
+        +'<p>🌿 للمقارنة العادلة مع Speedtest قِس على الجهاز نفسه والشبكة نفسها وفي الوقت نفسه؛ اختلاف الجهاز أو نقطة الاتصال أو الخادم يغيّر النتيجة.</p>';
     }
     function ngRenderSpeedHistory(){
       const el=document.getElementById('speedHistoryList'); if(!el)return;
       const h=(state.speedHistory||[]).slice(-5).reverse();
-      el.innerHTML=h.length?h.map(x=>'<p class="flex justify-between border-b border-slate-800 pb-1"><span>'+x.label+'</span><span>⬇️ '+x.down+(x.downMax?' (أعلى '+x.downMax+')':'')+' • ⬆️ '+(x.up||'--')+' Mbps'+(x.server?' • '+x.server:'')+'</span></p>').join('')
+      el.innerHTML=h.length?h.map(x=>'<p class="flex justify-between border-b border-slate-800 pb-1"><span>'+ngSpeedText(x.label)+'</span><span>⬇️ '+x.down+(x.downMax?' (أعلى '+x.downMax+')':'')+' • ⬆️ '+(x.up||'--')+' Mbps'+(ngSpeedServerText(x.server)!=='Cloudflare'?' • '+ngSpeedServerText(x.server):'')+'</span></p>').join('')
         :'<p class="text-slate-400">لا قياسات بعد — أول قياس سيظهر هنا.</p>';
     }
     let speedTestRunning = false;
@@ -5129,7 +5189,7 @@ body.theme-light #adBannerContainer .text-white,
         document.getElementById('kpiPing').textContent = res.ping + ' ms';
         if (getEffectiveTier() === 'free') state.freeSpeedTestsUsed++;
         const nowLabel = new Date().toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' });
-        state.speedHistory.push({ label: nowLabel, down: res.down, downMax: res.downMax, up: res.up||0, upMax: res.upMax, ping: res.ping, jitter: res.jitter, server: res.server?res.server.colo:'' });
+        state.speedHistory.push({ label: nowLabel, down: res.down, downMax: res.downMax, up: res.up||0, upMax: res.upMax, ping: res.ping, jitter: res.jitter, server: ngSpeedServerText(res.server) });
         if (state.speedHistory.length > 20) state.speedHistory.shift();
         ngRenderSpeedHistory();
         saveState();
@@ -8117,7 +8177,7 @@ body.theme-light #adBannerContainer .text-white,
         showToast(`تم إرسال الحملة الدعائية «${title}» بنجاح إلى ${matched.length} مشترك عبر (${channel}).`, 'تم إرسال الحملة');
       });
 
-      window.APP_VERSION='1.9.1';
+      window.APP_VERSION='1.9.2';
       document.querySelectorAll('[data-app-version]').forEach(el=>{el.textContent='v'+window.APP_VERSION;});
       // حقل كود الخصم فارغ دائماً رغم ملء المتصفح التلقائي
       (function(){ var touched=new WeakSet();
@@ -8517,7 +8577,7 @@ body.theme-light #adBannerContainer .text-white,
           const hPing = document.getElementById('heroLivePing');
           if (hDown) hDown.textContent = res.down;
           if (hPing) hPing.textContent = res.ping;
-          showToast('متوسط التحميل ' + res.down + ' Mbps (أعلى ' + res.downMax + ') • الرفع ' + (res.up==null?'--':res.up) + ' Mbps • الاستجابة ' + res.ping + ' ms' + (res.server?' • خادم '+res.server.colo:'') + ' — استهلك نحو 36 ميغابايت، وقد تختلف عن Speedtest لاختلاف الخادم 🌿', 'نتيجة قياس السرعة');
+          showToast('متوسط التحميل ' + res.down + ' Mbps (أعلى ' + res.downMax + ') • الرفع ' + (res.up==null?'--':res.up) + ' Mbps • الاستجابة ' + res.ping + ' ms' + (' • خادم '+ngSpeedServerText(res.server)) + ' — استهلك نحو '+res.usedMB+' ميغابايت، وقارن على الجهاز والشبكة نفسيهما 🌿', 'نتيجة قياس السرعة');
         } catch(err) { showToast('تعذر قياس السرعة: تحقق من اتصالك وحاول مجدداً.','لحظة من فضلك'); }
         btn.disabled = false; btn.textContent = 'إعادة قياس السرعة';
       });
