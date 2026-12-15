@@ -3770,6 +3770,13 @@
       }catch(e){ list.textContent='تعذر تحميل سجل الإحالات: '+ngErr(e); }
     }
     window.ngRenderReferralLog=ngRenderReferralLog;
+    // v1.7.4: نوافذ عالمية — كانت openModalEl معرّفة داخل DOMContentLoaded فقط
+    // فأزرار الباقات خارجها ترمي ReferenceError بصمت ولا يحدث شيء للزائر.
+    function openModalEl(id){ const el=document.getElementById(id);
+      if(el){ el.classList.remove('hidden'); el.classList.add('flex'); return true; } return false; }
+    function closeModalEl(id){ const el=document.getElementById(id);
+      if(el){ el.classList.add('hidden'); el.classList.remove('flex'); return true; } return false; }
+    window.openModalEl=openModalEl; window.closeModalEl=closeModalEl;
     function showToast(msg, title = 'إشعار النظام') {
       const overlay = document.getElementById('systemPopupOverlay');
       document.getElementById('popupTitle').textContent = title;
@@ -4870,6 +4877,40 @@
       return { disabled: false, label: activeTier === 'free' ? 'اشترك الآن' : 'ترقية الآن', kind: 'upgrade' };
     }
     window.ngPlanButtonState = ngPlanButtonState;
+    // v1.7.4: كل ضغطة باقة لها أثر أو رسالة واضحة — زائر ومسجل ومالك.
+    function ngPickPlan(tierKey){
+      try{
+        const info=state.pricing[tierKey]; if(!info){ showToast('تعذر تحديد هذه الباقة، حدّث الصفحة وحاول مجدداً 🌿','لحظة من فضلك'); return false; }
+        const st=ngPlanButtonState(tierKey);
+        const u=(window.firebase&&firebase.auth)?firebase.auth().currentUser:null;
+        if(state.currentAccount==='provider'||st.kind==='provider'){
+          showToast('أنت مالك المنصة ووصولك كامل لكل الباقات، لا تحتاج شراء أو ترقية 🌿','مالك المنصة 👑'); return false; }
+        if(st.disabled){
+          showToast(st.kind==='lower'?'باقتك الحالية أعلى من هذه الباقة، فلا حاجة للنزول إليها 🌿':'هذه باقتك الحالية مفعّلة الآن ✓ اختر باقة أعلى إن أردت الترقية 🌿','باقتك الحالية ✓'); return false; }
+        if(!u){
+          if(tierKey==='free'){ window.__ngPendingPlanTier=null; try{sessionStorage.removeItem('ngPendingPlanTier');}catch(e){}
+            openModalEl('registerModal');
+            showToast('أنشئ حسابك وستُفعَّل لك الباقة المجانية تلقائياً فور إنشاء الحساب 🌿','ابدأ مجاناً'); return true; }
+          window.__ngPendingPlanTier=tierKey; try{sessionStorage.setItem('ngPendingPlanTier',tierKey);}catch(e){}
+          openModalEl('registerModal');
+          showToast('اخترت '+info.name+' 🌿 أنشئ حسابك أولاً، وبعد إنشاء الحساب مباشرة ستظهر لك فاتورة '+info.name+' لإتمام التحويل والتفعيل.','خطوة واحدة أولاً'); return true; }
+        if(tierKey==='free'){ showToast('باقتك المجانية مفعّلة دون فاتورة أو تحويل 🌿','باقتك الحالية ✓'); return false; }
+        showPublicView(false); switchTab('pricing');
+        return openCheckoutModal(tierKey,{renew:st.kind==='renew'});
+      }catch(e){ showToast('تعذر فتح هذه الباقة الآن، حدّث الصفحة وحاول مجدداً 🌿','لحظة من فضلك'); return false; }
+    }
+    window.ngPickPlan=ngPickPlan;
+    function ngResumePendingPlan(){
+      let tier=window.__ngPendingPlanTier||null;
+      if(!tier){ try{tier=sessionStorage.getItem('ngPendingPlanTier');}catch(e){} }
+      if(!tier||tier==='free'||!state.pricing[tier]) return false;
+      window.__ngPendingPlanTier=null; try{sessionStorage.removeItem('ngPendingPlanTier');}catch(e){}
+      setTimeout(()=>{ try{ showPublicView(false); switchTab('pricing');
+        if(openCheckoutModal(tier,{})) showToast('هذه فاتورة '+state.pricing[tier].name+' التي اخترتها قبل إنشاء الحساب 🌿 أكمل التحويل ثم أرسل الطلب للمراجعة.','فاتورتك جاهزة');
+      }catch(e){} },350);
+      return true;
+    }
+    window.ngResumePendingPlan=ngResumePendingPlan;
     // v1.6.9: اختيار كود الخصم من داخل بطاقة الباقة نفسها لا صندوق فوق الباقات
     function ngCouponSelectHtml(k){
       if(k==='free') return '';
@@ -4954,7 +4995,7 @@
                 ${featuresMap[k].map(f => `<li class="flex items-center gap-2"><span class="text-emerald-400 font-bold">&#10003;</span><span>${f}</span></li>`).join('')}
               </ul>
             </div>
-            <button data-select-tier="${k}" ${btnState.disabled ? 'disabled aria-disabled="true"' : ''} class="mt-6 w-full py-2.5 rounded-xl text-sm font-bold transition ${btnState.disabled ? 'bg-slate-800 text-emerald-400 border border-emerald-500/40 cursor-not-allowed opacity-80' : (isGold ? 'gold-gradient text-slate-950 hover:opacity-90' : 'bg-cyan-500 hover:bg-cyan-400 text-slate-950')}">
+            <button type="button" data-select-tier="${k}" ${btnState.disabled ? 'aria-disabled="true"' : ''} class="mt-6 w-full py-2.5 rounded-xl text-sm font-bold transition ${btnState.disabled ? 'bg-slate-800 text-emerald-400 border border-emerald-500/40 cursor-not-allowed opacity-80' : (isGold ? 'gold-gradient text-slate-950 hover:opacity-90' : 'bg-cyan-500 hover:bg-cyan-400 text-slate-950')}">
               ${btnState.label}
             </button>
           </div>
@@ -4962,15 +5003,7 @@
       }).join('');
 
       document.querySelectorAll('[data-select-tier]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          if (btn.disabled) return;
-          const tierKey = btn.dataset.selectTier;
-          const st = ngPlanButtonState(tierKey);
-          if (st.disabled) return;
-          if (st.kind === 'register') { openModalEl('registerModal');
-            showToast('أنشئ حسابك أولاً بالباقة المجانية، ثم رقِّ اشتراكك بشروط الدفع 🌿','ابدأ مجاناً'); return; }
-          openCheckoutModal(tierKey, { renew: st.kind === 'renew' });
-        });
+        btn.addEventListener('click', () => ngPickPlan(btn.dataset.selectTier));
       });
     }
 
@@ -5007,8 +5040,9 @@
       const info = state.pricing[tierKey];
       if (!info) return false;
       const u = (window.firebase && firebase.auth) ? firebase.auth().currentUser : null;
-      if (!u) { openModalEl('registerModal');
-        showToast('أنشئ حسابك أولاً بالباقة المجانية، ثم رقِّ اشتراكك بشروط الدفع 🌿','ابدأ مجاناً'); return false; }
+      if (!u) { window.__ngPendingPlanTier=tierKey; try{sessionStorage.setItem('ngPendingPlanTier',tierKey);}catch(e){}
+        openModalEl('registerModal');
+        showToast('اخترت '+info.name+' 🌿 أنشئ حسابك أولاً، وبعد إنشاء الحساب مباشرة ستظهر لك فاتورتها لإتمام التحويل والتفعيل.','خطوة واحدة أولاً'); return false; }
       if (state.currentAccount === 'provider') {
         showToast('أنت مالك المنصة ووصولك كامل، لا تحتاج شراء باقة 🌿','مالك المنصة 👑'); return false; }
       const st = ngPlanButtonState(tierKey);
@@ -5951,7 +5985,7 @@
                   <li>${info.features?.dnsFilter ? '&#10003;' : '&mdash;'} حجب المواقع والتطبيقات</li>
                 </ul>
               </div>
-              <button data-pub-pick="${k}" ${btnState.disabled ? 'disabled aria-disabled="true"' : ''} class="mt-5 w-full py-2.5 rounded-xl font-bold text-xs transition ${btnState.disabled ? 'bg-slate-800 text-emerald-400 border border-emerald-500/40 cursor-not-allowed opacity-80' : (isGold ? 'gold-gradient text-slate-950' : 'bg-cyan-500 hover:bg-cyan-400 text-slate-950')}">
+              <button type="button" data-pub-pick="${k}" ${btnState.disabled ? 'aria-disabled="true"' : ''} class="mt-5 w-full py-2.5 rounded-xl font-bold text-xs transition ${btnState.disabled ? 'bg-slate-800 text-emerald-400 border border-emerald-500/40 cursor-not-allowed opacity-80' : (isGold ? 'gold-gradient text-slate-950' : 'bg-cyan-500 hover:bg-cyan-400 text-slate-950')}">
                 ${btnState.kind === 'register' && k !== 'free' ? 'اختر ' + info.name : btnState.label}
               </button>
             </div>
@@ -5959,16 +5993,7 @@
         }).join('');
 
         grid.querySelectorAll('[data-pub-pick]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            if (btn.disabled) return;
-            const st = ngPlanButtonState(btn.dataset.pubPick);
-            if (st.disabled) return;
-            if(!firebase.auth().currentUser){ openModalEl('registerModal');
-              showToast('أنشئ حسابك أولاً بالباقة المجانية، ثم رقِّ اشتراكك بشروط الدفع 🌿','ابدأ مجاناً'); return; }
-            showPublicView(false);
-            switchTab('pricing');
-            openCheckoutModal(btn.dataset.pubPick, { renew: st.kind === 'renew' });
-          });
+          btn.addEventListener('click', () => ngPickPlan(btn.dataset.pubPick));
         });
       }
 
@@ -7104,6 +7129,7 @@
           state.currentAccount = email===window.NG_OWNER_EMAIL ? 'provider' : (refResult?refResult.tier:'free');
           saveState(); applyAccountUI(); closeModalEl('registerModal'); showPublicView(false);
           showToast(refResult?'مرحباً بك يا '+fullName+' — أخذت نفس باقة صاحب الكود ('+refResult.tierName+') 10 أيام حتى '+refResult.inviteeExp.toLocaleDateString('ar-SA')+'، ثم ترجع تلقائياً للمجانية، وزادت باقة صاحب الكود 10 أيام ✓':'مرحباً بك يا '+fullName+' — تم إنشاء حسابك وباقتك المجانية مفعلة تلقائياً ✓','تم إنشاء الحساب');
+          if(window.ngResumePendingPlan) window.ngResumePendingPlan();
         }catch(err){ showToast(err.code==='auth/email-already-in-use'?'هذا البريد مسجل من قبل، سجّل الدخول به.':'تعذر إنشاء الحساب: تأكد من البيانات وكلمة مرور 6 أحرف فأكثر.','لحظة من فضلك'); }
       });
 
@@ -7665,7 +7691,7 @@
         showToast(`تم إرسال الحملة الدعائية «${title}» بنجاح إلى ${matched.length} مشترك عبر (${channel}).`, 'تم إرسال الحملة');
       });
 
-      window.APP_VERSION='1.7.3';
+      window.APP_VERSION='1.7.4';
       document.querySelectorAll('[data-app-version]').forEach(el=>{el.textContent='v'+window.APP_VERSION;});
       // حقل كود الخصم فارغ دائماً رغم ملء المتصفح التلقائي
       (function(){ var touched=new WeakSet();
