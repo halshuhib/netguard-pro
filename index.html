@@ -2752,7 +2752,7 @@
   </div>
 
 
-  <!-- MODAL: Password Recovery (standalone, no tabs) v1.8.1 -->
+  <!-- MODAL: Password Recovery (standalone, no tabs) v1.8.2 -->
   <div id="recoverModal" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden items-center justify-center p-4">
     <div class="glass-card rounded-2xl max-w-lg w-full p-6 space-y-4 border border-slate-700 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
@@ -2766,7 +2766,8 @@
         <button id="recoverSubmitBtn" type="submit" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm">
           إرسال رابط استعادة كلمة المرور
         </button>
-        <p class="text-[11px] text-slate-400 leading-relaxed">تنبيه لطيف 🌿 استخدم البريد نفسه الذي سجلت به حسابك هنا بالضبط. إن كان مسجلاً فستصلك رسالة من <span dir="ltr">noreply@netguard-pro-5e206.firebaseapp.com</span> خلال دقائق؛ ابحث أيضاً في «الرسائل غير المرغوبة» و«العروض الترويجية»، ولا تكرر الإرسال بسرعة حتى لا يتوقف مؤقتاً.</p>
+        <div class="text-[11px] text-amber-200 leading-relaxed rounded-xl border border-amber-500/50 bg-amber-500/10 px-3 py-2">⚠️ تنبيه مهم قبل الإرسال: رسالة الاستعادة قد تصل إلى «البريد غير المرغوب فيه» أو «العروض الترويجية» لا إلى الوارد. إن وجدتها هناك فاضغط أولاً «الإبلاغ عن رسالة مرغوب فيها» لتفعيل الرابط، ثم اضغط رابط إعادة ضبط كلمة المرور داخلها.</div>
+        <p class="text-[11px] text-slate-400 leading-relaxed">تنبيه لطيف 🌿 استخدم البريد نفسه الذي سجلت به حسابك هنا بالضبط. إن كان مسجلاً فستصلك رسالة من <span dir="ltr">noreply@netguard-pro-5e206.firebaseapp.com</span> خلال دقائق، ولا تكرر الإرسال بسرعة حتى لا يتوقف مؤقتاً.</p>
       </form>
       <div class="pt-3 border-t border-slate-800 text-center text-xs text-slate-400">
         تذكرت كلمة المرور؟
@@ -7756,7 +7757,7 @@
           await firebase.auth().sendPasswordResetEmail(target);
           // حماية تعداد البريد في Firebase: النجاح هنا لا يؤكد وحده وجود الحساب،
           // لذا لا نقول «أُرسل» جزماً بل نشرح أين يبحث ومتى يعيد المحاولة.
-          const msg='طلبك وصلنا 🌿 إن كان '+target+' هو بريد حسابك المسجل هنا بالضبط، فسيصلك رابط إعادة ضبط كلمة المرور خلال دقائق من noreply@netguard-pro-5e206.firebaseapp.com. ابحث في الوارد و«الرسائل غير المرغوبة» و«العروض الترويجية». إن لم يصلك بعد 10 دقائق فتأكد أنك لم تستخدم بريداً آخر عند التسجيل، ثم أعد المحاولة مرة واحدة فقط.';
+          const msg='طلبك وصلنا 🌿 إن كان '+target+' هو بريد حسابك المسجل هنا بالضبط، فسيصلك رابط إعادة ضبط كلمة المرور خلال دقائق من noreply@netguard-pro-5e206.firebaseapp.com. قد تصل الرسالة إلى «البريد غير المرغوب فيه» أو «العروض الترويجية» لا إلى الوارد، فابحث فيها كلها. وإن وجدتها في غير المرغوبة فاضغط أولاً «الإبلاغ عن رسالة مرغوب فيها» لتفعيل الرابط، ثم اضغط رابط إعادة ضبط كلمة المرور داخلها. إن لم يصلك بعد 10 دقائق فتأكد أنك لم تستخدم بريداً آخر عند التسجيل، ثم أعد المحاولة مرة واحدة فقط.';
           setStatus(msg,true);
           showToast(msg,'استعادة كلمة المرور');
         }catch(err){
@@ -7865,7 +7866,7 @@
         showToast(`تم إرسال الحملة الدعائية «${title}» بنجاح إلى ${matched.length} مشترك عبر (${channel}).`, 'تم إرسال الحملة');
       });
 
-      window.APP_VERSION='1.8.1';
+      window.APP_VERSION='1.8.2';
       document.querySelectorAll('[data-app-version]').forEach(el=>{el.textContent='v'+window.APP_VERSION;});
       // حقل كود الخصم فارغ دائماً رغم ملء المتصفح التلقائي
       (function(){ var touched=new WeakSet();
