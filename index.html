@@ -161,6 +161,21 @@
       transition: stroke-dashoffset 0.35s ease;
     }
   </style>
+<style>
+    #ngPrintCard{display:none}
+    @media print{
+      @page{size:A4 portrait;margin:12mm}
+      body.ng-printing>*{display:none!important}
+      body.ng-printing>#ngPrintCard{display:block!important}
+      .ng-print-inner{text-align:center;font-family:Tahoma,Arial,sans-serif;color:#0A1628;padding-top:18mm}
+      .ng-print-inner h1{font-size:34pt;margin:0 0 6mm}
+      .ng-print-ssid{font-size:30pt;font-weight:bold;direction:ltr;margin-bottom:8mm;word-break:break-all}
+      #ngPrintQrCanvas{width:130mm;height:130mm}
+      .ng-print-ins{font-size:16pt;margin-top:8mm}
+      .ng-print-pass{font-size:18pt;font-weight:bold;direction:ltr}
+      .ng-print-foot{font-size:12pt;color:#555;margin-top:14mm}
+    }
+  </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -394,9 +409,13 @@
                   <input id="pubQrPass" type="text" placeholder="كلمة المرور" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm font-mono" />
                 </div>
               </div>
+              <div class="flex flex-wrap items-center gap-3">
               <button id="pubGenQrBtn" class="px-6 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition">
                 توليد وتحديث رمز QR
               </button>
+              <button type="button" onclick="ngPrintGuestQr('pubQrSsid','pubQrPass','pubQrShowPass')" class="px-6 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-sm transition">🖨️ طباعة بطاقة الشبكة A4</button>
+              <label class="flex items-center gap-2 text-xs text-slate-300 font-bold"><input id="pubQrShowPass" type="checkbox" class="w-4 h-4 accent-amber-500" /> إظهار كلمة المرور على الورقة</label>
+              </div>
             </div>
             <div class="md:col-span-5 flex justify-center">
               <div class="p-3 bg-white rounded-2xl shadow-xl">
@@ -1368,6 +1387,8 @@
             </div>
             <p class="text-sm text-cyan-300 font-bold" id="qrSsidPreview">AlShuhiyb_Guest_5G</p>
             <p class="text-xs text-slate-400">يمسح الضيف الرمز بكاميرا الجوال للاتصال المباشر بعزل تام عن أجهزة المنزل.</p>
+            <button type="button" onclick="ngPrintGuestQr('guestSsidInput','guestPassInput','guestQrShowPass')" class="w-full py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-sm">🖨️ طباعة بطاقة الشبكة A4</button>
+            <label class="flex items-center gap-2 text-xs text-slate-300 font-bold"><input id="guestQrShowPass" type="checkbox" class="w-4 h-4 accent-amber-500" /> إظهار كلمة المرور على الورقة</label>
           </div>
         </div>
       </section>
@@ -4704,6 +4725,31 @@
       }
     }
 
+    // v1.7.5: طباعة بطاقة شبكة الضيوف على A4
+    function ngPrintGuestQr(ssidId,passId,showId){
+      const ssid=(document.getElementById(ssidId)||{}).value||'';
+      const pass=(document.getElementById(passId)||{}).value||'';
+      const show=!!(document.getElementById(showId)||{}).checked;
+      if(!ssid.trim()){ showToast('اكتب اسم الشبكة أولاً ثم اطبع البطاقة 🌿','بطاقة الشبكة'); return; }
+      let area=document.getElementById('ngPrintCard');
+      if(!area){ area=document.createElement('div'); area.id='ngPrintCard'; document.body.appendChild(area); }
+      area.innerHTML='';
+      const card=document.createElement('div'); card.className='ng-print-inner';
+      const h=document.createElement('h1'); h.textContent='📶 شبكة الضيوف'; card.appendChild(h);
+      const name=document.createElement('div'); name.className='ng-print-ssid'; name.textContent=ssid; card.appendChild(name);
+      const cv=document.createElement('canvas'); cv.id='ngPrintQrCanvas'; cv.width=900; cv.height=900; card.appendChild(cv);
+      const ins=document.createElement('p'); ins.className='ng-print-ins';
+      ins.textContent='امسح الرمز بكاميرا جوالك للاتصال بالشبكة مباشرة 🌿'; card.appendChild(ins);
+      if(show&&pass){ const pw=document.createElement('p'); pw.className='ng-print-pass'; pw.textContent='كلمة المرور: '+pass; card.appendChild(pw); }
+      const foot=document.createElement('p'); foot.className='ng-print-foot'; foot.textContent='حِصن الشبكة — شبكتك… تحت سيطرتك'; card.appendChild(foot);
+      area.appendChild(card);
+      drawRealQrToCanvas('ngPrintQrCanvas', buildWifiQrPayload(ssid, pass));
+      document.body.classList.add('ng-printing');
+      const cleanup=()=>{document.body.classList.remove('ng-printing');window.removeEventListener('afterprint',cleanup);};
+      window.addEventListener('afterprint',cleanup);
+      setTimeout(()=>window.print(),60);
+    }
+    window.ngPrintGuestQr=ngPrintGuestQr;
     function drawGuestQr() {
       const ssid = document.getElementById('guestSsidInput').value || 'Guest_WiFi';
       const pass = document.getElementById('guestPassInput').value || '';
