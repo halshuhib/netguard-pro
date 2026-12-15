@@ -3904,6 +3904,8 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
       if(!Array.isArray(state.invoices)) state.invoices=[];
       let changed=false;
       (payDocs||[]).forEach(doc=>{ const d=typeof doc.data==='function'?doc.data():doc; if(!d||!d.invoiceId)return;
+        if(d.status==='archived'){ const i0=state.invoices.findIndex(x=>x.id===d.invoiceId);
+          if(i0>=0){state.invoices.splice(i0,1);changed=true;} return; }
         let inv=state.invoices.find(x=>x.id===d.invoiceId);
         if(!inv){ inv={id:d.invoiceId,date:(d.createdAt&&d.createdAt.toDate?d.createdAt.toDate():new Date()).toISOString().slice(0,10),
           tierName:d.tierName||d.tier||'',cycle:d.cycle||'monthly',method:'تحويل بنكي',amount:Number(d.amount||0),note:''};
@@ -4177,15 +4179,20 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
     }
 
     let ngSyncTimer=null;
+    window.ngCancelStateSync=function(){clearTimeout(ngSyncTimer);};
     function saveState() {
       const u=firebase.auth().currentUser;
       // v1.5.0: لا حالة حساسة على الجهاز دون جلسة مسجلة
       if(!u){ try{ localStorage.removeItem('netguard_pro_state_v1'); }catch(e){} return; }
       ngSanitizeGateway(state); ngSanitizeDevices(state);
       const ngSnapshot=Object.assign({},state,{appliedPromoCode:'',appliedPromoByTier:{}}); // v1.7.0: الكوبون اختيار جلسة فقط ولا يُحفظ
-      try { localStorage.setItem('netguard_pro_state_v1', JSON.stringify(ngSnapshot)); } catch (e) {}
+      try { localStorage.setItem('netguard_pro_state_v1', JSON.stringify(ngSnapshot));
+        localStorage.setItem('ngStateOwnerUid',u.uid); } catch (e) {}
+      // v2.0.8: حساب مؤرشف بالتصفير أو تصفير جارٍ — لا رفع حالة قديمة فوق السحابة
+      if(window.__ngAccountArchived||window.__ngResetting){clearTimeout(ngSyncTimer);return;}
       clearTimeout(ngSyncTimer);
       ngSyncTimer=setTimeout(()=>{ try{
+        if(window.__ngAccountArchived||window.__ngResetting)return;
         const payload=JSON.stringify(Object.assign({},state,{appliedPromoCode:'',appliedPromoByTier:{}})); if(payload.length>800000){if(!window.__ngSyncWarned){window.__ngSyncWarned=1;showToast('حجم بياناتك تجاوز حد المزامنة — خفّف الصور أو البيانات ثم احفظ مجدداً.','لحظة من فضلك');}return;}
         firebase.firestore().collection('tenants').doc(u.uid).set(
           {email:u.email,state:payload,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true})
@@ -4194,11 +4201,38 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
     }
     async function ngLoadCloudState(u){
       try{ const doc=await firebase.firestore().collection('tenants').doc(u.uid).get();
+        const tdata=doc.exists?doc.data():{};
+        // v2.0.8: حالة هذا الجهاز لحساب آخر لا تُورث، والسحابة هي المرجع
+        try{ if(localStorage.getItem('ngStateOwnerUid')&&localStorage.getItem('ngStateOwnerUid')!==u.uid){
+          localStorage.removeItem('netguard_pro_state_v1');
+          Object.keys(state).forEach(k=>delete state[k]);
+          Object.assign(state,structuredClone(DEFAULT_STATE)); } }catch(e){}
+        if(tdata.accountArchived||tdata.subscriptionArchived){
+          // حساب أُرشف بالتصفير الشامل: نظام جديد فارغ، ولا تعود أجهزته
+          // أو أكواده من ذاكرة هذا الجهاز، ولا تُرفع فوق السحابة المؤرشفة
+          window.__ngAccountArchived=true;
+          if(window.ngCancelStateSync)window.ngCancelStateSync();
+          Object.keys(state).forEach(k=>delete state[k]);
+          Object.assign(state,structuredClone(DEFAULT_STATE));
+          state.devices=[];state.modems=[];state.discoveredDevices=[];delete state.discoveredNetwork;
+          state.promoCodes=[];state.invoices=[];state.subscribers=[];state.financeTransactions=[];
+          state.currentAccount='free';
+          try{localStorage.setItem('netguard_pro_state_v1',JSON.stringify(state));
+            localStorage.setItem('ngStateOwnerUid',u.uid);}catch(e){}
+          showToast('حسابك مؤرشف حالياً من مالك المنصة، وبياناتك السابقة محفوظة دون حذف. تواصل مع مالك المنصة لاستعادته 🌿','لحظة من فضلك');
+          return;
+        }
+        window.__ngAccountArchived=false;
         if(doc.exists&&doc.data().state){ const cloud=JSON.parse(doc.data().state);
-          Object.assign(state,cloud); state.appliedPromoCode=''; state.appliedPromoByTier={}; // v1.7.0: بلا خصم افتراضياً عند كل دخول state.promoCodes=(state.promoCodes||[]).map(c=>['TECH20','SARA15','KHALID25','RAMADAN20','SAUDI96'].includes(c.code)?Object.assign({},c,{uses:0,revenue:0}):c); ngSanitizeGateway(state); ngSanitizeDevices(state); state.userProfile=ngSanitizeProfile(cloud.userProfile,u);
+          // استبدال كامل لا دمج: ما غاب من السحابة المصفّرة لا يبقى من الجهاز
+          Object.keys(state).forEach(k=>delete state[k]);
+          Object.assign(state,structuredClone(DEFAULT_STATE),cloud); state.appliedPromoCode=''; state.appliedPromoByTier={}; // v1.7.0: بلا خصم افتراضياً عند كل دخول state.promoCodes=(state.promoCodes||[]).map(c=>['TECH20','SARA15','KHALID25','RAMADAN20','SAUDI96'].includes(c.code)?Object.assign({},c,{uses:0,revenue:0}):c); ngSanitizeGateway(state); ngSanitizeDevices(state); state.userProfile=ngSanitizeProfile(cloud.userProfile,u);
           ngEnsureHouseBanners(state);
           state.subscribers=(state.subscribers||[]).filter(x=>String(x.email||'').toLowerCase()!==window.NG_OWNER_EMAIL&&!x.locked);
           state.financeTransactions=(state.financeTransactions||[]).filter(t=>!(t.source==='payment'&&String(t.desc||'').includes(window.NG_OWNER_EMAIL)));
+          // ذاكرة الجهاز تُستبدل بالسحابة فوراً فلا تعود بيانات قبل التصفير
+          try{localStorage.setItem('netguard_pro_state_v1',JSON.stringify(state));
+            localStorage.setItem('ngStateOwnerUid',u.uid);}catch(e){}
           if(u.email===window.NG_OWNER_EMAIL&&window.ngSyncLegacyCoupons)window.ngSyncLegacyCoupons(false); }
       }catch(e){ console.warn('load',e.code); showToast('تعذر تحميل بياناتك السحابية — تعمل الآن بنسخة هذا الجهاز.','لحظة من فضلك'); }
     }
@@ -6292,7 +6326,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
       }
 
       // Admin Influencer Promo Codes KPIs + Filtered List
-      const allPromos = state.promoCodes || [];
+      const allPromos = (state.promoCodes || []).filter(c=>c&&!c.archived); // v2.0.8 المؤرشف مخفي
       const statsEl = document.getElementById('influencerPromoStats');
       if (statsEl) {
         const activeCount = allPromos.filter(c => c.active).length;
@@ -8765,7 +8799,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         showToast(`تم إرسال الحملة الدعائية «${title}» بنجاح إلى ${matched.length} مشترك عبر (${channel}).`, 'تم إرسال الحملة');
       });
 
-      window.APP_VERSION='2.0.7';
+      window.APP_VERSION='2.0.8';
       document.querySelectorAll('[data-app-version]').forEach(el=>{el.textContent='v'+window.APP_VERSION;});
       // حقل كود الخصم فارغ دائماً رغم ملء المتصفح التلقائي
       (function(){ var touched=new WeakSet();
@@ -9739,6 +9773,8 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         legacy.forEach(function(item){
           var i=next.findIndex(function(c){return String(c.code).toUpperCase()===item.code;});
           if(i<0){next.unshift(item);changed=true;}
+          // v2.0.8: كود مؤرشف بالتصفير لا يعيده ترحيل قديم نشطاً أبداً
+          else if(next[i].archived&&!item.archived){/* يبقى مؤرشفاً */}
           else if(forceUpdate&&JSON.stringify(next[i])!==JSON.stringify(Object.assign({},next[i],item))){next[i]=Object.assign({},next[i],item);changed=true;}
         });
         if(!changed)return false;
@@ -10127,7 +10163,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
     function render(){
       var list=document.getElementById('subsList');if(!list)return;
       var sum=document.getElementById('subsSummary');
-      var act=customers.filter(function(c){return c.status==='active'||c.status==='cancelled';}).length;
+      var act=customers.filter(function(c){return !c.archived&&(c.status==='active'||c.status==='cancelled');}).length;
       var pend=customers.reduce(function(n,c){return n+((c.pending&&c.pending.length)||0);},0);
       if(window.ngSetPendingBadge)window.ngSetPendingBadge(pend);
       sum.textContent='العملاء النشطون: '+customers.filter(function(c){return !c.archived;}).length+' • مؤرشفون (لا يظهرون إلا بتصفية مؤرشف): '+customers.filter(function(c){return c.archived;}).length+' • اشتراك مدفوع نشط: '+act+' • ⏳ طلبات ترقية معلقة بانتظار اعتمادك: '+pend+
@@ -11419,10 +11455,19 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
           '\nلم يُنزَّل أي ملف ولم يتغير شيء في بياناتك.','لحظة من فضلك');}
       btn.disabled=false;refreshResetBtn();}
     async function commitChunks(ops){
-      var db=firebase.firestore();
-      for(var i=0;i<ops.length;i+=400){var batch=db.batch();
-        ops.slice(i,i+400).forEach(function(op){op(batch);});
-        await batch.commit();}}
+      // v2.0.8: رفض عملية واحدة لا يُسقط التصفير كله؛ تُعاد كل عملية
+      // منفردة وتُجمع الإخفاقات لتظهر للمالك بدل فشل صامت شامل
+      var db=firebase.firestore(),failures=[];
+      for(var i=0;i<ops.length;i+=400){
+        var chunk=ops.slice(i,i+400);
+        try{var batch=db.batch();
+          chunk.forEach(function(op){op(batch);});
+          await batch.commit();}
+        catch(e){
+          for(var j=0;j<chunk.length;j++){
+            try{var b2=db.batch();chunk[j](b2);await b2.commit();}
+            catch(e2){failures.push(e2);}}}}
+      return failures;}
     async function safeReset(){
       if(!isOwner()){popup('التصفير الشامل لمالك المنصة فقط 🌿','لحظة من فضلك');return;}
       if(!backupDone){popup('صدّر نسخة احتياطية مشفرة أولاً؛ زر التصفير مقفل دونها 🌿','لحظة من فضلك');return;}
@@ -11431,15 +11476,15 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         var current=await fetchAll(),cc=counts(current),before=activeCounts(current);
         showPreview('🔍 معاينة قبل التصفير — النشط الآن (سيُؤرشف ويختفي من القوائم):',before);
         if(JSON.stringify(cc)!==JSON.stringify(backupDone.counts)){
-          backupDone=null;$('ngBackupSavedChk').checked=false;
-          $('ngBackupStatus').textContent='⚠️ تغيّرت البيانات بعد التصدير ('+countsText(cc)+
-            ') — صدّر نسخة جديدة قبل التصفير.';
-          popup('تغيّرت البيانات بعد تصدير النسخة، فأُلغي تفعيل التصفير. صدّر نسخة جديدة أولاً 🌿','لحظة من فضلك');
-          refreshResetBtn();return;}
+          if(!await window.ngConfirmAction('⚠️ تغيّرت البيانات بعد النسخة',
+            'تغيّرت أعداد البيانات بعد تصدير النسخة ('+countsText(cc)+'). التصفير سيؤرشف الحالي كله، وما تغيّر بعد النسخة لن يكون فيها. الأأمن تصدير نسخة جديدة، أو تابع إن كنت متأكداً.',
+            'نعم، تابع التصفير')){refreshResetBtn();return;}}
         if(!await window.ngConfirmAction('⚠️ تصفير شامل — أرشفة دون حذف',
           'سيُؤرشف النشط الآن: '+activeText(before)+'. يبقى فقط حسابك مالكاً وإعدادات استلام التحويل؛ الأكواد والبنرات والموظفون والإحالات والأجهزة والمودمات والبيانات المحلية لن تبقى ظاهرة. لا يُحذف أي مستند، والاستعادة من النسخة المشفرة التي صدّرتها.',
           'نعم، نفّذ التصفير الشامل')){refreshResetBtn();return;}
         var db=firebase.firestore(),u=firebase.auth().currentUser;
+        window.__ngResetting=true;
+        if(window.ngCancelStateSync)window.ngCancelStateSync();
         var resetId='RESET-'+Date.now().toString(36).toUpperCase();
         var ops=[],archived={tenants:0,payments:0,refundRequests:0,feedback:0,supportTickets:0,
           financeApprovals:0,notifications:0,messages:0,assistantLinks:0,referralCodes:0,
@@ -11462,9 +11507,10 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         if(Array.isArray(fresh.ads))fresh.ads=fresh.ads.map(function(a){return Object.assign({},a,{archived:true,active:false,impressions:0,clicks:0});});
         fresh.resetLog=[{id:resetId,at:new Date().toISOString(),by:u.email,before:before}];
         fresh.resetArchive=[];
+        var ownerDocSeen=false;
         current.tenants.forEach(function(t){
           var em=String((t.data&&t.data.email)||'').toLowerCase();
-          if(em===OWNER){
+          if(em===OWNER){ownerDocSeen=true;
             ops.push(function(b){b.set(db.collection('tenants').doc(t.id),{
               email:OWNER,state:JSON.stringify(fresh),subscriptionArchived:false,accountArchived:false,
               dataResetId:resetId,dataResetAt:FV.serverTimestamp(),dataResetBy:u.email,
@@ -11480,6 +11526,10 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
             referralEntitlement:FV.delete(),referralNotice:FV.delete(),state:'{}'};
           if(t.data&&t.data.state&&t.data.state!=='{}')patch.archivedState=t.data.state;
           ops.push(function(b){b.set(db.collection('tenants').doc(t.id),patch,{merge:true});});});
+        if(!ownerDocSeen)ops.push(function(b){b.set(db.collection('tenants').doc(u.uid),{
+          email:OWNER,state:JSON.stringify(fresh),subscriptionArchived:false,accountArchived:false,
+          dataResetId:resetId,dataResetAt:FV.serverTimestamp(),dataResetBy:u.email,
+          updatedAt:FV.serverTimestamp()},{merge:true});});
         ['payments','refundRequests'].forEach(function(col){
           current[col].forEach(function(d){
             if(d.data&&d.data.status==='archived')return;
@@ -11539,14 +11589,15 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         if(plat.taxSettings)ops.push(function(b){b.set(db.collection('platform').doc('taxSettings'),
           {enabled:false,vatRate:15,sellerName:'',vatNumber:'',crNumber:'',address:'',
            phase:'phase1',updatedAt:FV.serverTimestamp()});});
-        await commitChunks(ops);
+        var failures=await commitChunks(ops);
         // بيانات هذا الجهاز المحلية كلها، عدا ما يلزم بقاء الجلسة
-        try{['ngConnType','ngAssistantLink','ngFeedbackLast','ngModemVault202','ngBentoAlerts',
-          'ngDeviceNames','ngKnownDevices','ngLaunchChecks202','ngModes','ngOutages','ngOwnerTasks',
-          'ngProactiveSeen','ngRooms','ngSecurityChecks'].forEach(function(k){localStorage.removeItem(k);});
-          sessionStorage.removeItem('ngPendingPlanTier');sessionStorage.removeItem('ngPendingScan');
+        try{Object.keys(localStorage).filter(function(k){return k.indexOf('ng')===0&&k!=='ngLastBackupAt';})
+            .forEach(function(k){localStorage.removeItem(k);});
+          Object.keys(sessionStorage).filter(function(k){return k.indexOf('ng')===0;})
+            .forEach(function(k){sessionStorage.removeItem(k);});
           localStorage.setItem('ngLastBackupAt',String(Date.now()));}catch(e){}
         if(window.ngModemVault202&&window.ngModemVault202.wipe)window.ngModemVault202.wipe();
+        window.__ngResetting=false;
         if(typeof state!=='undefined'){
           Object.keys(state).forEach(function(k){delete state[k];});
           Object.assign(state,fresh);
@@ -11554,23 +11605,36 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         if(window.ngAudit)await ngAudit('data_reset',resetId,0);
         var after=null;
         try{var afterData=await fetchAll();
-          afterData.ownerState=fresh;after=activeCounts(afterData);}catch(e){after=null;}
-        backupDone=null;$('ngBackupSavedChk').checked=false;$('ngResetType').value='';
+          // عدّاد بعد من السحابة فعلياً: حالة المالك كما في مستنده لا كما نتمنى
+          var ownDoc=(afterData.tenants||[]).filter(function(t){
+            return String((t.data&&t.data.email)||'').toLowerCase()===OWNER;})[0];
+          try{afterData.ownerState=ownDoc&&ownDoc.data.state?JSON.parse(ownDoc.data.state):fresh;}
+          catch(e){afterData.ownerState=fresh;}
+          after=activeCounts(afterData);}catch(e){after=null;}
+        var remaining=after?Object.keys(after).reduce(function(n,k){return n+(after[k]||0);},0):-1;
+        if(remaining===0){backupDone=null;$('ngBackupSavedChk').checked=false;}$('ngResetType').value='';
         $('ngBackupStatus').textContent='✅ تم التصفير الشامل '+resetId+' — قبل: '+activeText(before)+
           (after?(' | بعد: '+activeText(after)):'');
         if(after)showPreview('✅ معاينة بعد التصفير — النشط الآن (المفترض صفر في كل شيء):',after);
-        popup('تم التصفير الشامل ✓\nقبل: '+activeText(before)+
-          (after?('\nبعد: '+activeText(after)):'')+
-          '\nبقي فقط حسابك مالكاً وإعدادات استلام التحويل، والمؤرشف محفوظ دون حذف ولا يظهر في القوائم النشطة. سُجّل التصفير '+resetId+'. حدّث الصفحة بزر 🔄 لرؤية النظام الجديد.',
-          'تم التصفير الشامل');
+        if(remaining===0&&!failures.length)
+          popup('تم التصفير الشامل ✓\nقبل: '+activeText(before)+
+            '\nبعد: '+activeText(after)+
+            '\nبقي فقط حسابك مالكاً وإعدادات استلام التحويل، والمؤرشف محفوظ دون حذف ولا يظهر في القوائم النشطة. سُجّل التصفير '+resetId+'. حدّث الصفحة بزر 🔄 لرؤية النظام الجديد.',
+            'تم التصفير الشامل');
+        else
+          popup('نُفّذ التصفير لكن بقي نشطاً: '+(after?activeText(after):'تعذرت القراءة الراجعة')+
+            (failures.length?('\nرُفضت '+failures.length+' عملية: '+backupErr(failures[0],'أرشفة')):'')+
+            '\nاضغط «تصفير شامل» مرة أخرى لإكمال الباقي؛ نسختك المشفرة ما زالت صالحة لهذه الجلسة.',
+            'لحظة من فضلك');
         if(window.ngReloadSubscriptions)window.ngReloadSubscriptions();
         if(window.ngReloadRequests)window.ngReloadRequests();
         if(window.ngReloadAccounting)window.ngReloadAccounting();
         if(window.ngReloadNotifications)window.ngReloadNotifications();
         if(window.ngReloadMail)window.ngReloadMail();
+        if(window.ngLoadCoupons)window.ngLoadCoupons();
         if(typeof renderAdminAds==='function')renderAdminAds();
         if(typeof renderAdCarousel==='function')renderAdCarousel();
-      }catch(e){popup('تعذر التصفير الشامل ولم يُحذف شيء: '+backupErr(e,(e&&e.ngStage)||'التصفير الشامل'),'لحظة من فضلك');}
+      }catch(e){window.__ngResetting=false;popup('تعذر التصفير الشامل ولم يُحذف شيء: '+backupErr(e,(e&&e.ngStage)||'التصفير الشامل'),'لحظة من فضلك');}
       refreshResetBtn();}
     async function previewRestore(){
       if(!isOwner()){popup('الاستعادة لمالك المنصة فقط 🌿','لحظة من فضلك');return;}
@@ -12015,7 +12079,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         snap.forEach(function(doc){var d=doc.data(),prof={};
           try{if(d.state)prof=(JSON.parse(d.state).userProfile)||{};}catch(e){}
           var email=String(d.email||prof.email||'').toLowerCase();
-          if(email===OWNER)return;
+          if(email===OWNER||d.accountArchived||d.subscriptionArchived)return;
           customers.push({uid:doc.id,name:d.fullName||prof.fullName||'',email:email,
             subNo:d.subscriptionNo||(window.ngSubscriptionNo?ngSubscriptionNo(doc.id):'')});});
         customers.sort(function(a,b){return String(a.name||a.email).localeCompare(String(b.name||b.email),'ar');});
