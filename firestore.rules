@@ -45,9 +45,18 @@ service cloud.firestore {
     // مبلغ مقبول: بلا كوبون يساوي سعر القائمة (أو فرق الترقية النسبية) تماماً،
     // وبكوبون لا يقل عن 10% منه ولا يتجاوزه (نسبة الكوبون نفسها يتحقق منها
     // المالك عند الاعتماد، لأن القواعد لا تستطيع البحث داخل قائمة الأكواد).
+    // v1.9.8 ضريبة اختيارية مغلقة افتراضياً: النسبة من إعدادات المالك فقط
+    function taxRate() {
+      return exists(/databases/$(database)/documents/platform/taxSettings)
+        && get(/databases/$(database)/documents/platform/taxSettings).data.enabled == true
+        ? get(/databases/$(database)/documents/platform/taxSettings).data.vatRate : 0;
+    }
+    function taxed(expected) {
+      return math.round(expected * (100 + taxRate())) / 100;
+    }
     function amountOk(amount, expected, promoCode) {
-      return promoCode == '' ? amount == expected
-        : (amount >= math.ceil(expected * 0.1) && amount <= expected);
+      return promoCode == '' ? (amount == expected || amount == taxed(expected))
+        : (amount >= math.ceil(expected * 0.1) && amount <= taxed(expected));
     }
     match /tenants/{uid} {
       allow read: if signedIn() && (request.auth.uid == uid || isOwner());
@@ -105,7 +114,7 @@ service cloud.firestore {
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.email == request.auth.token.email
         && request.resource.data.status == 'pending'
-        && request.resource.data.keys().hasOnly(['uid','email','invoiceId','tier','tierName','cycle','amount','promoCode','durationDays','kind','fromTier','fromTierName','remainingDays','cycleDays','currentPrice','targetPrice','upgradeExpiresAt','receipt','subscriptionNo','status','createdAt'])
+        && request.resource.data.keys().hasOnly(['uid','email','invoiceId','tier','tierName','cycle','amount','promoCode','durationDays','kind','fromTier','fromTierName','remainingDays','cycleDays','currentPrice','targetPrice','upgradeExpiresAt','receipt','subscriptionNo','status','createdAt','subtotal','vatRate','vatAmount'])
         && request.resource.data.amount is number
         && request.resource.data.tier in ['basic','silver','gold']
         && request.resource.data.cycle in ['weekly','monthly','yearly']
@@ -199,8 +208,8 @@ service cloud.firestore {
             : request.resource.data.uid == request.auth.uid
               && request.resource.data.accountEmail == request.auth.token.email)
         && request.resource.data.createdAt == request.time;
-      allow read: if isOwner();
-      allow update: if isOwner()
+      allow read: if isTeam(['assistant','supervisor']);
+      allow update: if isTeam(['assistant','supervisor'])
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','updatedAt','reviewedBy'])
         && request.resource.data.status in ['new','processing','replied','archived'];
       allow delete: if false;
@@ -423,6 +432,24 @@ service cloud.firestore {
       allow write: if isOwner();
     }
 
+    // v1.9.8 إعدادات ضريبة اختيارية: قراءة عامة ليعرف العميل السعر النهائي
+    // قبل الدفع، وكتابة مالك فقط بحقول بيضاء ونسبة محدودة
+    match /platform/taxSettings {
+      allow read: if true;
+      allow write: if isOwner()
+        && request.resource.data.keys().hasOnly(['enabled','vatRate','sellerName','vatNumber','crNumber','address','phase','updatedAt'])
+        && request.resource.data.enabled is bool
+        && request.resource.data.vatRate is number
+        && request.resource.data.vatRate >= 0 && request.resource.data.vatRate <= 25
+        && request.resource.data.sellerName is string && request.resource.data.sellerName.size() <= 120
+        && request.resource.data.vatNumber is string && request.resource.data.vatNumber.size() <= 15
+        && (request.resource.data.enabled == false
+            || request.resource.data.vatNumber.matches('3[0-9]{13}3'))
+        && request.resource.data.crNumber is string && request.resource.data.crNumber.size() <= 20
+        && request.resource.data.address is string && request.resource.data.address.size() <= 200
+        && request.resource.data.phase in ['phase1','phase2'];
+    }
+
     // v1.9.0 تذاكر دعم: العميل يفتح ويرد على تذاكره، والدعم/المشرف/المالك يردون ويغيرون الحالة
     match /supportTickets/{id} {
       allow create: if signedIn()
@@ -437,9 +464,9 @@ service cloud.firestore {
         && request.resource.data.message is string && request.resource.data.message.size() >= 10 && request.resource.data.message.size() <= 2000
         && request.resource.data.replies is list && request.resource.data.replies.size() == 0
         && request.resource.data.createdAt == request.time;
-      allow read: if signedIn() && (resource.data.uid == request.auth.uid || isTeam(['support','supervisor']));
+      allow read: if signedIn() && (resource.data.uid == request.auth.uid || isTeam(['support','assistant','supervisor']));
       allow update: if signedIn()
-        && (resource.data.uid == request.auth.uid || isTeam(['support','supervisor']))
+        && (resource.data.uid == request.auth.uid || isTeam(['support','assistant','supervisor']))
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['replies','status','updatedAt'])
         && request.resource.data.status in ['new','processing','waiting','resolved','closed','archived']
         && request.resource.data.replies is list && request.resource.data.replies.size() <= 100;
@@ -449,7 +476,7 @@ service cloud.firestore {
       allow read: if isOwner() || (signedIn() && request.auth.token.email == email);
       allow create, update: if isOwner()
         && request.resource.data.keys().hasOnly(['role','archived','addedBy','createdAt','updatedAt'])
-        && request.resource.data.role in ['support','accountant','supervisor']
+        && request.resource.data.role in ['support','accountant','assistant','supervisor']
         && request.resource.data.archived is bool;
       allow delete: if false;
     }
@@ -465,12 +492,15 @@ service cloud.firestore {
         && request.resource.data.reason is string && request.resource.data.reason.size() <= 500
         && request.resource.data.createdAt == request.time;
       allow read: if isTeam(['accountant','supervisor']);
-      allow update: if isTeam(['accountant','supervisor'])
+      allow update: if (isOwner()
+          && request.resource.data.status == 'archived'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','decidedBy','decidedAt']))
+        || (isTeam(['accountant','supervisor'])
         && resource.data.status == 'pending'
         && request.auth.token.email != resource.data.createdBy
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','decidedBy','decidedAt'])
         && request.resource.data.status in ['approved','rejected']
-        && request.resource.data.decidedBy == request.auth.token.email;
+        && request.resource.data.decidedBy == request.auth.token.email);
       allow delete: if false;
     }
     match /{document=**} { allow read, write: if false; }
