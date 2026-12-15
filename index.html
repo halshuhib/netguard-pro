@@ -2687,10 +2687,9 @@
       </div>
 
       <!-- Account Sub-Tabs -->
-      <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-slate-900 border border-slate-800 text-xs font-bold">
+      <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-900 border border-slate-800 text-xs font-bold">
         <button type="button" data-acc-tab="profile" class="acc-tab-btn py-2 rounded-lg bg-cyan-500 text-slate-950">بيانات الحساب</button>
         <button type="button" data-acc-tab="password" class="acc-tab-btn py-2 rounded-lg text-slate-300">تغيير كلمة المرور</button>
-        <button type="button" data-acc-tab="recover" class="acc-tab-btn py-2 rounded-lg text-slate-300">استعادة كلمة المرور</button>
       </div>
 
       <!-- Sub-Tab 1: Profile (Name, Mobile, Email) -->
@@ -2749,14 +2748,28 @@
         </button>
       </form>
 
-      <!-- Sub-Tab 3: Password Recovery -->
-      <form id="recoverPasswordForm" autocomplete="off" class="acc-panel hidden space-y-3" data-acc-panel="recover">
+    </div>
+  </div>
+
+
+  <!-- MODAL: Password Recovery (standalone, no tabs) v1.8.0 -->
+  <div id="recoverModal" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="glass-card rounded-2xl max-w-lg w-full p-6 space-y-4 border border-slate-700 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-white">استعادة كلمة المرور</h3>
+        <button id="closeRecoverModal" type="button" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="recoverPasswordForm" autocomplete="off" class="space-y-3">
         <p class="text-xs text-slate-300 leading-relaxed">أدخل بريدك الإلكتروني المسجّل لإرسال رابط استعادة كلمة المرور إلى بريدك.</p>
         <div><label class="block text-xs text-slate-300 font-bold mb-1">البريد الإلكتروني المسجّل</label><input id="recoverTargetInput" name="ng-recover-target" type="email" value="" autocomplete="off" required placeholder="name@example.com" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm" /></div>
         <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm">
           إرسال رابط استعادة كلمة المرور
         </button>
       </form>
+      <div class="pt-3 border-t border-slate-800 text-center text-xs text-slate-400">
+        تذكرت كلمة المرور؟
+        <button type="button" id="recoverBackToLoginBtn" class="text-cyan-400 hover:text-cyan-300 font-bold mr-1">تسجيل الدخول</button>
+      </div>
     </div>
   </div>
 
@@ -7211,8 +7224,13 @@
       });
       document.getElementById('authForgotPassLink').addEventListener('click', () => {
         closeModalEl('authLoginModal');
-        setAccountTab('recover');
-        openModalEl('loginModal');
+        ngClearPasswordTabs();
+        openModalEl('recoverModal');
+      });
+      document.getElementById('closeRecoverModal').addEventListener('click', () => closeModalEl('recoverModal'));
+      document.getElementById('recoverBackToLoginBtn').addEventListener('click', () => {
+        closeModalEl('recoverModal');
+        openModalEl('authLoginModal');
       });
       document.getElementById('authLoginForm').addEventListener('submit', async e => {
         e.preventDefault();
@@ -7703,7 +7721,7 @@
       document.getElementById('changePasswordForm').addEventListener('submit', async e => {
         e.preventDefault();
         const u=firebase.auth().currentUser;
-        if(!u){ ngClearPasswordTabs(); showToast('سجّل الدخول أولاً لتغيير كلمة المرور، أو استخدم تبويب الاستعادة 🌿','لحظة من فضلك'); return; }
+        if(!u){ ngClearPasswordTabs(); showToast('سجّل الدخول أولاً لتغيير كلمة المرور، أو استخدم «نسيت كلمة المرور؟» من نافذة الدخول 🌿','لحظة من فضلك'); return; }
         const cur=document.getElementById('curPassInput').value;
         const np = document.getElementById('newPassInput').value;
         const cp = document.getElementById('confirmPassInput').value;
@@ -7724,7 +7742,8 @@
         try{
           await firebase.auth().sendPasswordResetEmail(target);
           ngClearPasswordTabs();
-          document.getElementById('loginModal').classList.add('hidden');
+          document.getElementById('recoverModal').classList.add('hidden');
+          document.getElementById('recoverModal').classList.remove('flex');
           showToast('إن كان هذا البريد مسجلاً فسيصلك رابط استعادة كلمة المرور 🌿','استعادة كلمة المرور');
         }catch(err){ ngClearPasswordTabs();
           showToast('تعذر إرسال رابط الاستعادة — تأكد من صيغة البريد وحاول مجدداً.','لحظة من فضلك'); }
@@ -7817,7 +7836,7 @@
         showToast(`تم إرسال الحملة الدعائية «${title}» بنجاح إلى ${matched.length} مشترك عبر (${channel}).`, 'تم إرسال الحملة');
       });
 
-      window.APP_VERSION='1.7.9';
+      window.APP_VERSION='1.8.0';
       document.querySelectorAll('[data-app-version]').forEach(el=>{el.textContent='v'+window.APP_VERSION;});
       // حقل كود الخصم فارغ دائماً رغم ملء المتصفح التلقائي
       (function(){ var touched=new WeakSet();
