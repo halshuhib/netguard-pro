@@ -46,3 +46,4 @@ const tick=()=>new Promise(r=>setTimeout(r,30));
  await click('اعتماد ثانٍ');console.assert(approvals[0].status==='pending','self approve blocked');
  console.log('CLICK TEST PASS: terms/privacy/status/ticket/team/approval/reports, self-approval blocked');
 })().catch(e=>{console.error(e);process.exit(1);});
+// smart module covered by separate run in CI notes

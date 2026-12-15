@@ -11583,5 +11583,202 @@
     if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
   })();
   </script>
+  <!-- v1.9.0 smart services + owner ops: setup assistant, family WhatsApp report,
+       stranger radar, exam/focus/sleep modes, room coverage, data forecast,
+       modem guides, contests/gifts, advertiser panel, PDF export, owner ops.
+       Real local data only; unknown values shown as --. -->
+  <script>
+  (function(){
+    'use strict';
+    function $(id){return document.getElementById(id);}
+    function h(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
+    function btn(l,c,f){var b=h('button',c||'px-4 py-2 rounded-xl bg-slate-800 border border-slate-700 text-slate-200 font-bold text-sm',l);b.type='button';b.addEventListener('click',f);return b;}
+    function inp(p,t){var i=h('input','w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-slate-100 text-sm');i.placeholder=p;i.type=t||'text';i.autocomplete='off';return i;}
+    function popup(m,t){if(window.showToast)showToast(m,t||'حِصن الشبكة 🌿');else alert(m);}
+    function state(){try{return JSON.parse(localStorage.getItem('netguard_pro_state_v1')||'{}');}catch(e){return{};}}
+    function devices(){var s=state();var d=(s.discoveredNetwork&&s.discoveredNetwork.devices)||s.devices||[];return Array.isArray(d)?d:[];}
+    function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v));}catch(e){return null;}}
+    var modal=null;
+    function makeModal(){
+      modal=h('div','hidden fixed inset-0 z-50 items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4');modal.id='ngSmartModal';
+      var box=h('div','w-full max-w-3xl max-h-[92vh] overflow-y-auto rounded-2xl bg-slate-900 border border-slate-700 p-5 space-y-4 text-right');box.dir='rtl';
+      var head=h('div','flex items-center justify-between gap-3');
+      head.appendChild(h('h3','font-bold text-white text-lg','🧠 خدمات ذكية لشبكتك'));
+      head.appendChild(btn('×','px-3 py-1 rounded-lg bg-slate-800 text-slate-200 font-bold',function(){toggle(false);}));
+      var body=h('div','space-y-4');body.id='ngSmartBody';box.appendChild(head);box.appendChild(body);modal.appendChild(box);
+      modal.addEventListener('click',function(e){if(e.target===modal)toggle(false);});
+      document.body.appendChild(modal);
+    }
+    function toggle(o){modal.classList.toggle('hidden',!o);modal.classList.toggle('flex',o);}
+    function section(body,title){var s=h('div','rounded-2xl bg-slate-950 border border-slate-800 p-4 space-y-2');s.appendChild(h('h4','font-bold text-cyan-300',title));body.appendChild(s);return s;}
+    function openSmart(){
+      if(!modal)makeModal();
+      var b=$('ngSmartBody');b.textContent='';var devs=devices();var s=state();
+      /* setup assistant */
+      var s1=section(b,'🧭 مساعد الإعداد الذكي');
+      s1.appendChild(h('p','text-sm text-slate-300 leading-7','أجب بضغطة وسنرشدك: ما نوع اتصالك؟'));
+      var steps=h('div','text-sm text-slate-200 leading-7');
+      [['📱 نقطة اتصال جوال','1) فعّل نقطة الاتصال من جوالك. 2) شارك اسم الشبكة وكلمتها ببطاقة QR من تبويب الضيوف. 3) راقب الأجهزة المتصلة من إعدادات الجوال. لا يحتاج مودماً.'],
+       ['📡 مودم منزلي','1) صل كمبيوترك بالشبكة. 2) اضغط «اربط شبكتي تلقائياً» في تبويب الأجهزة المدعومة ونزّل المساعد. 3) شغّله بنقرتين وستظهر أجهزتك هنا تلقائياً.'],
+       ['🤔 لا أعرف','انظر حولك: إن كان الإنترنت من جوالك فهي نقطة اتصال، وإن كان من جهاز ثابت بشريحة أو ألياف فهو مودم. يمكنك البدء بالمجانية وتجربة قياس السرعة الآن.']
+      ].forEach(function(o){s1.appendChild(btn(o[0],null,function(){steps.textContent=o[1];}));});
+      s1.appendChild(steps);
+      /* family report */
+      var s2=section(b,'👨‍👩‍👧 تقرير الأسرة الأسبوعي — واتساب');
+      var report='تقرير شبكة الأسرة الأسبوعي 🌿\nالشبكة: '+((s.discoveredNetwork&&s.discoveredNetwork.ssid)||'--')+'\nأجهزة معروفة من آخر فحص: '+(devs.length||'--')+'\nآخر فحص: '+((s.discoveredNetwork&&s.discoveredNetwork.scannedAt)||'--')+'\nالاستهلاك: -- (يُقاس من المودم عند الربط)\n— حِصن الشبكة';
+      var pre=h('pre','whitespace-pre-wrap text-sm text-slate-200 bg-slate-900 rounded-xl p-3',report);s2.appendChild(pre);
+      var row=h('div','flex flex-wrap gap-2');
+      row.appendChild(btn('💬 إرسال واتساب','px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 font-bold text-sm',function(){window.open('https://wa.me/?text='+encodeURIComponent(report),'_blank');}));
+      row.appendChild(btn('📄 تصدير PDF',null,function(){printDoc('تقرير الأسرة الأسبوعي',report);}));
+      s2.appendChild(row);
+      /* radar */
+      var s3=section(b,'🛰️ رادار الأجهزة الغريبة');
+      var known=store('ngKnownDevices')||[];
+      if(!devs.length)s3.appendChild(h('p','text-sm text-slate-400','لا أجهزة من فحص حقيقي بعد — اربط شبكتك بالمساعد أولاً، ولن نختلق أجهزة.'));
+      devs.forEach(function(d){
+        var id=String(d.mac||d.ip||d.name||'');var isKnown=known.indexOf(id)>=0;
+        var r=h('div','flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-900 border border-slate-800 px-3 py-2');
+        r.appendChild(h('span','text-sm '+(isKnown?'text-slate-200':'text-amber-300'),(isKnown?'✓ معروف: ':'⚠️ غريب: ')+(d.name||d.hostname||'جهاز')+' — '+(d.ip||'--')+' — '+(d.mac||'--')));
+        if(!isKnown)r.appendChild(btn('هذا جهازي',null,function(){known.push(id);store('ngKnownDevices',known);popup('سُجل الجهاز معروفاً ✓','رادار الأجهزة');openSmart();}));
+        s3.appendChild(r);
+      });
+      /* modes */
+      var s4=section(b,'🎓 أوضاع الامتحانات والتركيز والنوم');
+      var modes=store('ngModes')||{};
+      [['exam','📚 وضع الامتحانات'],['focus','🎯 وضع التركيز'],['sleep','🌙 وضع النوم']].forEach(function(m){
+        var r=h('div','flex flex-wrap items-center gap-2');
+        var from=inp('من 22:00');from.value=(modes[m[0]]||{}).from||'';from.className+=' max-w-[110px]';
+        var to=inp('إلى 06:00');to.value=(modes[m[0]]||{}).to||'';to.className+=' max-w-[110px]';
+        r.appendChild(h('span','text-sm text-slate-200 font-bold',m[1]));r.appendChild(from);r.appendChild(to);
+        r.appendChild(btn(modes[m[0]]&&modes[m[0]].on?'⏹️ إيقاف':'▶️ تشغيل',null,function(){
+          var cur=modes[m[0]]||{};cur.from=from.value;cur.to=to.value;cur.on=!cur.on;cur.at=new Date().toISOString();modes[m[0]]=cur;store('ngModes',modes);
+          popup(cur.on?('شُغّل '+m[1]+' من '+(from.value||'الآن')+' إلى '+(to.value||'الإيقاف')+'. التنفيذ على المودم يتم بمساعد المنزل عند ربطه.'):('أُوقف '+m[1]+' وعاد الوضع الطبيعي ✓'),m[1]);
+          openSmart();
+        }));
+        if(modes[m[0]]&&modes[m[0]].on)r.appendChild(h('span','text-xs font-bold text-cyan-300','▶ يعمل الآن منذ '+new Date(modes[m[0]].at).toLocaleTimeString('ar-SA')));
+        s4.appendChild(r);
+      });
+      /* coverage */
+      var s5=section(b,'🗺️ خريطة تغطية الغرف');
+      s5.appendChild(h('p','text-xs text-slate-400','قف في كل غرفة واقرأ قوة الإشارة من جوالك ثم سجلها؛ الخريطة من قياسك الحقيقي لا تقدير وهمي.'));
+      var rooms=store('ngRooms')||[];
+      var grid=h('div','grid grid-cols-2 sm:grid-cols-3 gap-2');
+      rooms.forEach(function(r){var c=r.signal>=70?'border-emerald-500/60 text-emerald-200':r.signal>=40?'border-amber-500/60 text-amber-200':'border-rose-500/60 text-rose-200';
+        grid.appendChild(h('div','rounded-xl bg-slate-900 border px-3 py-3 text-center font-bold '+c,r.name+'\n'+r.signal+'%'));});
+      s5.appendChild(grid);
+      var roomName=inp('اسم الغرفة');var roomSig=inp('قوة الإشارة %','number');
+      var rr=h('div','grid sm:grid-cols-3 gap-2');rr.appendChild(roomName);rr.appendChild(roomSig);
+      rr.appendChild(btn('إضافة قياس','px-4 py-2 rounded-xl bg-cyan-500 text-slate-950 font-bold text-sm',function(){
+        var v=Number(roomSig.value);if(!roomName.value.trim()||!(v>=0&&v<=100)){popup('أدخل اسم الغرفة وقوة إشارة بين 0 و100 🌿','لحظة من فضلك');return;}
+        rooms=rooms.filter(function(x){return x.name!==roomName.value.trim();});rooms.push({name:roomName.value.trim(),signal:v});store('ngRooms',rooms);openSmart();
+      }));s5.appendChild(rr);
+      /* forecast */
+      var s6=section(b,'📉 توقع نفاد الباقة');
+      var quota=inp('حجم الباقة GB','number'),used=inp('المستهلك حتى الآن GB','number'),days=inp('أيام مضت من الدورة','number'),cycle=inp('أيام الدورة (30)','number');
+      var fr=h('div','grid sm:grid-cols-2 gap-2');[quota,used,days,cycle].forEach(function(i){fr.appendChild(i);});s6.appendChild(fr);
+      var fout=h('p','text-sm text-slate-200');s6.appendChild(fout);
+      s6.appendChild(btn('احسب التوقع','px-4 py-2 rounded-xl bg-cyan-500 text-slate-950 font-bold text-sm',function(){
+        var q=Number(quota.value),u=Number(used.value),d=Number(days.value),c=Number(cycle.value)||30;
+        if(!(q>0&&u>=0&&d>0)){popup('أدخل حجم الباقة والمستهلك والأيام الماضية 🌿','لحظة من فضلك');return;}
+        var daily=u/d,left=q-u,leftDays=daily>0?Math.floor(left/daily):c;
+        fout.textContent='معدلك اليومي '+daily.toFixed(2)+' GB، والمتبقي '+left.toFixed(1)+' GB يكفي نحو '+leftDays+' يوم'+(leftDays<c-d?' — ⚠️ قد تنفد قبل نهاية الدورة، خفف الفيديو عالي الجودة.':' — ✓ يكفي لنهاية الدورة بمعدلك الحالي.');
+      }));
+      /* modem guides */
+      var s7=section(b,'📚 مكتبة أدلة المودمات');
+      var guides=[['Huawei (هواوي)','العنوان الشائع 192.168.8.1 أو 192.168.3.1 — بيانات الدخول على ملصق الجهاز. لتغيير كلمة الواي فاي: الإعدادات ← Wi-Fi ← كلمة المرور.'],
+        ['ZTE','العنوان الشائع 192.168.0.1 — الإعدادات ← الشبكة اللاسلكية. أعد التشغيل من الإدارة ← إعادة التشغيل.'],
+        ['Nokia (نوكيا)','العنوان الشائع 192.168.1.1 — الشبكة ← Wi-Fi. فعّل شبكة الضيوف من قسم الضيوف إن توفر.'],
+        ['TP-Link','العنوان الشائع 192.168.0.1 أو tplinkwifi.net — اللاسلكي ← الإعدادات. حدّث البرنامج الثابت من أدوات النظام.'],
+        ['ألياف STC / موبايلي / زين','العنوان على ملصق المودم غالباً 192.168.1.1. لا تغيّر إعدادات الألياف (GPON)؛ غيّر اسم الشبكة وكلمتها فقط.']];
+      var search=inp('ابحث عن شركة مودمك…');var glist=h('div','space-y-2');
+      function renderGuides(q){glist.textContent='';guides.filter(function(g){return !q||g[0].toLowerCase().indexOf(q.toLowerCase())>=0;}).forEach(function(g){
+        var c=h('div','rounded-xl bg-slate-900 border border-slate-800 px-3 py-2');c.appendChild(h('p','font-bold text-slate-100 text-sm',g[0]));c.appendChild(h('p','text-sm text-slate-300 leading-6',g[1]));glist.appendChild(c);});
+        if(!glist.children.length)glist.appendChild(h('p','text-sm text-slate-400','لا دليل بهذا الاسم بعد — افتح تذكرة دعم وسنرشدك.'));}
+      search.addEventListener('input',function(){renderGuides(search.value.trim());});
+      s7.appendChild(search);s7.appendChild(glist);renderGuides('');
+      /* contests gifts referral */
+      var s8=section(b,'🎁 الإحالة والمسابقات والهدايا');
+      s8.appendChild(h('p','text-sm text-slate-300 leading-7','كود إحالتك في لوحتك: شاركه عند تسجيل صديقك فيأخذ باقتك 10 أيام وتُزاد أنت 10 أيام، حتى 5 مرات. الهدايا والمسابقات يعلنها مالك المنصة داخل البوابة، وتصلك تنبيهاً وبريداً داخلياً.'));
+      s8.appendChild(btn('🎫 اسأل عن مسابقة أو هدية',null,function(){toggle(false);if(window.ngOpenTickets)ngOpenTickets();}));
+      toggle(true);
+    }
+    function printDoc(title,text){
+      var w=window.open('','_blank');if(!w){popup('اسمح بالنوافذ المنبثقة لتصدير PDF 🌿','لحظة من فضلك');return;}
+      var d=w.document;d.title=title;
+      var st=d.createElement('style');st.textContent='body{font-family:Tahoma,sans-serif;direction:rtl;padding:40px;color:#0f172a}pre{white-space:pre-wrap;font-family:Tahoma;font-size:16px;line-height:2}h1{color:#0e7490}';
+      d.head.appendChild(st);
+      var h1=d.createElement('h1');h1.textContent=title+' — حِصن الشبكة';d.body.appendChild(h1);
+      var pre=d.createElement('pre');pre.textContent=text;d.body.appendChild(pre);
+      var p=d.createElement('p');p.textContent='اختر «حفظ كـ PDF» من نافذة الطباعة.';d.body.appendChild(p);
+      setTimeout(function(){w.print();},300);
+    }
+    /* owner ops + advertiser */
+    function ensureOps(){
+      var panel=$('ngEnterprisePanel');if(!panel||$('ngOpsPanel'))return;
+      var host=$('adminWorkspace');if(!host)return;
+      var box=h('div','rounded-3xl bg-slate-900/70 border border-amber-500/30 p-5 space-y-4');box.id='ngOpsPanel';
+      box.appendChild(h('h3','font-bold text-white text-lg','🧭 لوحة المالك التشغيلية — تنبيهات ومهام ومتابعة ومؤشرات'));
+      var kpis=h('div','grid grid-cols-2 sm:grid-cols-4 gap-2');kpis.id='ngOpsKpis';box.appendChild(kpis);
+      var alerts=h('div','space-y-2');alerts.id='ngOpsAlerts';box.appendChild(alerts);
+      var tasks=h('div','space-y-2');tasks.appendChild(h('h4','font-bold text-cyan-300','✅ مهامي التشغيلية'));
+      var list=store('ngOwnerTasks')||[];
+      var tlist=h('div','space-y-1');
+      function renderTasks(){tlist.textContent='';if(!list.length)tlist.appendChild(h('p','text-sm text-slate-400','لا مهام — أضف أول مهمة تشغيلية.'));
+        list.forEach(function(t,i){var r=h('div','flex items-center justify-between gap-2 rounded-xl bg-slate-950 border border-slate-800 px-3 py-2');
+          r.appendChild(h('span','text-sm '+(t.done?'text-slate-500 line-through':'text-slate-200'),t.text));
+          r.appendChild(btn(t.done?'إعادة فتح':'إنجاز',null,function(){list[i].done=!list[i].done;store('ngOwnerTasks',list);renderTasks();}));tlist.appendChild(r);});}
+      var tin=inp('مهمة جديدة…');var trow=h('div','flex gap-2');trow.appendChild(tin);
+      trow.appendChild(btn('إضافة','px-4 py-2 rounded-xl bg-cyan-500 text-slate-950 font-bold text-sm',function(){
+        if(tin.value.trim().length<3){popup('اكتب مهمة واضحة 🌿','لحظة من فضلك');return;}
+        list.unshift({text:tin.value.trim(),done:false,at:Date.now()});store('ngOwnerTasks',list);tin.value='';renderTasks();}));
+      tasks.appendChild(trow);tasks.appendChild(tlist);box.appendChild(tasks);renderTasks();
+      var adv=h('div','space-y-2');adv.appendChild(h('h4','font-bold text-cyan-300','📣 لوحة المعلن — مشاهدات ونقرات واستهداف'));
+      adv.appendChild(h('p','text-xs text-slate-400 leading-6','المشاهدات والنقرات تُحسب من بنرات المنصة الفعلية؛ الاستهداف: فاعلون مدفوعون أو مجانية أو الجميع، مع استبعاد غير الموافقين على الترويج من مركز التواصل.'));
+      var advStats=h('div','text-sm text-slate-200');advStats.id='ngAdvStats';advStats.textContent='جارٍ قراءة عدّادات الإعلانات…';adv.appendChild(advStats);
+      adv.appendChild(btn('📄 تصدير تقرير PDF',null,function(){printDoc('تقرير المعلن والتشغيل',advStats.textContent+'\n'+alerts.textContent);}));
+      box.appendChild(adv);
+      host.insertBefore(box,host.children[1]||null);
+      /* KPIs + alerts from real collections */
+      function ts(v){if(!v)return 0;if(v.toDate)return v.toDate().getTime();var t=new Date(v).getTime();return isNaN(t)?0:t;}
+      Promise.all([
+        firebase.firestore().collection('tenants').get(),
+        firebase.firestore().collection('payments').get(),
+        firebase.firestore().collection('supportTickets').get().catch(function(){return{docs:[]};}),
+        firebase.firestore().collection('platform').doc('paymentSettings').get().catch(function(){return{exists:false,data:function(){return{};}};})
+      ]).then(function(res){
+        var tenants=res[0].docs.map(function(d){return d.data();}).filter(function(t){return t.email&&t.email!==window.NG_OWNER_EMAIL;});
+        var payments=res[1].docs.map(function(d){return d.data();});
+        var pending=payments.filter(function(p){return p.status==='pending';}).length;
+        var revenue=payments.filter(function(p){return p.status==='approved';}).reduce(function(s,p){return s+(Number(p.amount)||0);},0);
+        var openTickets=res[2].docs.map(function(d){return d.data();}).filter(function(t){return ['new','processing','waiting'].indexOf(t.status)>=0;}).length;
+        var expiring=0;tenants.forEach(function(t){try{var st=JSON.parse(t.state||'{}');var exp=st.subscription?ts(st.subscription.expiresAt):0;
+          if(exp>Date.now()&&exp-Date.now()<7*86400000)expiring++;}catch(e){}});
+        [['المشتركون',tenants.length],['طلبات دفع معلقة',pending],['تذاكر مفتوحة',openTickets],['إيرادات معتمدة',revenue.toLocaleString('ar-SA')+' ر.س']].forEach(function(k){
+          var c=h('div','rounded-2xl bg-slate-950 border border-slate-800 p-3 text-center');
+          c.appendChild(h('p','text-xl font-bold text-cyan-300',String(k[1])));c.appendChild(h('p','text-xs text-slate-400',k[0]));kpis.appendChild(c);});
+        alerts.textContent='';
+        var msgs=[];
+        if(pending)msgs.push('⏳ '+pending+' طلب دفع بانتظار اعتمادك في تبويب الطلبات.');
+        if(openTickets)msgs.push('🎫 '+openTickets+' تذكرة دعم مفتوحة بانتظار الرد.');
+        if(expiring)msgs.push('📅 '+expiring+' اشتراك ينتهي خلال 7 أيام — تابع التجديد من مركز التواصل.');
+        var lastBackup=Number(localStorage.getItem('ngLastBackupAt')||0);
+        if(!lastBackup||Date.now()-lastBackup>7*86400000)msgs.push('🗄️ النسخة الاحتياطية مستحقة — صدّر نسخة مشفرة اليوم.');
+        if(!msgs.length)msgs.push('✓ لا تنبيهات تشغيلية الآن — المنظومة هادئة 🌿');
+        msgs.forEach(function(m){alerts.appendChild(h('p','text-sm text-amber-200 rounded-xl bg-slate-950 border border-slate-800 px-3 py-2',m));});
+        var st={};try{st=JSON.parse(localStorage.getItem('netguard_pro_state_v1')||'{}');}catch(e){}
+        var ads=st.ads||st.banners||[];
+        var views=0,clicks=0;(Array.isArray(ads)?ads:[]).forEach(function(a){views+=Number(a.views||a.impressions||0);clicks+=Number(a.clicks||0);});
+        advStats.textContent='إعلانات مسجلة: '+(Array.isArray(ads)?ads.length:0)+' • مشاهدات: '+views+' • نقرات: '+clicks+' • نسبة النقر: '+(views?Math.round(clicks*100/views):0)+'%';
+      }).catch(function(e){alerts.textContent='تعذر قراءة مؤشرات التشغيل: '+((window.ngErr&&ngErr(e))||e.message);});
+    }
+    function init(){
+      var footer=document.querySelector('footer div');
+      if(footer&&!$('ngSmartBtn')){var b=btn('🧠 خدمات ذكية',null,openSmart);b.id='ngSmartBtn';footer.appendChild(b);}
+      var tries=0;var iv=setInterval(function(){tries++;ensureOps();if($('ngOpsPanel')||tries>40)clearInterval(iv);},1000);
+    }
+    window.ngOpenSmart=openSmart;
+    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+  })();
+  </script>
 </body>
 </html>
