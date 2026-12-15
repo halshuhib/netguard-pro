@@ -4396,17 +4396,18 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
       const [tSnap,pSnap,rSnap]=await Promise.all([
         db.collection('tenants').limit(500).get(),db.collection('payments').get(),
         db.collection('referrals').get()]);
-      const best={},used={};
-      pSnap.forEach(doc=>{ const d=doc.data();
+      const best={},used={},archUids={};
+      tSnap.forEach(doc=>{ const d=doc.data(); if(d.subscriptionArchived||d.accountArchived)archUids[doc.id]=1; });
+      pSnap.forEach(doc=>{ const d=doc.data(); if(archUids[d.uid])return;
         if(d.status!=='approved'&&d.status!=='cancelled')return;
         const exp=(d.expiresAt?new Date(d.expiresAt).getTime():0)+(Number(d.extensionDays)||0)*86400000;
         if(exp>Date.now()&&(!best[d.uid]||exp>best[d.uid].exp)) best[d.uid]={tier:d.tier,exp}; });
-      tSnap.forEach(doc=>{ const d=doc.data();
+      tSnap.forEach(doc=>{ const d=doc.data(); if(archUids[doc.id])return;
         [d.giftSubscription,d.referralEntitlement].forEach(g=>{ if(!g||!g.tier)return;
           const exp=ngRefTs(g.expiresAt);
           if(exp>Date.now()&&(!best[doc.id]||exp>best[doc.id].exp)) best[doc.id]={tier:g.tier,exp}; }); });
       rSnap.forEach(doc=>{ const d=doc.data();
-        if(d.status==='rewarded') used[d.referrerUid]=(used[d.referrerUid]||0)+1; });
+        if(d.status==='rewarded'&&!archUids[d.referrerUid]) used[d.referrerUid]=(used[d.referrerUid]||0)+1; });
       const uids=new Set([...Object.keys(best),...Object.keys(used)]);
       for(const uid of uids){ await ngSyncReferralCodeForUid(uid,best[uid]?.tier||'free',best[uid]?.exp||0);
         // عدّاد الاستخدام الحقيقي من الإحالات المكافأة
@@ -8780,7 +8781,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
           if (target === 'all') return true;
           if (target === 'active') return !s.archived;
           if (target === 'archived') return !!s.archived;
-          if (target === 'free') return s.tier === 'free';
+          if (target === 'free') return s.tier === 'free' && !s.archived;
           return true;
         });
         const targetLabels = { all: 'الجميع (نشط + مؤرشف)', active: 'النشطون فقط', archived: 'المؤرشفون فقط', free: 'الباقة المجانية' };
@@ -8799,7 +8800,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         showToast(`تم إرسال الحملة الدعائية «${title}» بنجاح إلى ${matched.length} مشترك عبر (${channel}).`, 'تم إرسال الحملة');
       });
 
-      window.APP_VERSION='2.0.8';
+      window.APP_VERSION='2.0.9';
       document.querySelectorAll('[data-app-version]').forEach(el=>{el.textContent='v'+window.APP_VERSION;});
       // حقل كود الخصم فارغ دائماً رغم ملء المتصفح التلقائي
       (function(){ var touched=new WeakSet();
@@ -9030,9 +9031,11 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
 
         try{ const snap=await firebase.firestore().collection('payments').where('status','==','pending').get();
           const list=document.getElementById('pendingPaymentsList');
-          window.ngSetPendingBadge(snap.size);
-          if(snap.empty){ list.textContent='لا طلبات معلقة الآن 🌿'; return; }
-          const docs=[]; snap.forEach(doc=>docs.push(doc));
+          const archUids={}; try{ const tSnap=await firebase.firestore().collection('tenants').limit(500).get();
+            tSnap.forEach(doc=>{ const x=doc.data(); if(x.subscriptionArchived||x.accountArchived)archUids[doc.id]=1; }); }catch(e){}
+          const docs=[]; snap.forEach(doc=>{ if(!archUids[doc.data().uid])docs.push(doc); }); // v2.0.9 المؤرشف خارج المعلقة
+          window.ngSetPendingBadge(docs.length);
+          if(!docs.length){ list.textContent='لا طلبات معلقة الآن 🌿'; return; }
           docs.sort((a,b)=>{ const ta=a.data().createdAt&&a.data().createdAt.toMillis?a.data().createdAt.toMillis():0;
             const tb=b.data().createdAt&&b.data().createdAt.toMillis?b.data().createdAt.toMillis():0; return tb-ta; });
           list.innerHTML=''; docs.forEach(doc=>{ const d=doc.data();
@@ -9571,6 +9574,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         tSnap.forEach(function(doc){var d=doc.data();
           var _prof={}; try{if(d.state)_prof=(JSON.parse(d.state).userProfile)||{};}catch(e){}
           if(String(d.email||_prof.email||'').toLowerCase()===OWNER)return;
+          if(d.subscriptionArchived||d.accountArchived)return; // v2.0.9 المؤرشف لا يظهر بمركز التواصل
           var prof={};
           try{if(d.state){var st=JSON.parse(d.state);prof=st.userProfile||{};}}catch(e){}
           var pay=pays[doc.id];
@@ -10164,7 +10168,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
       var list=document.getElementById('subsList');if(!list)return;
       var sum=document.getElementById('subsSummary');
       var act=customers.filter(function(c){return !c.archived&&(c.status==='active'||c.status==='cancelled');}).length;
-      var pend=customers.reduce(function(n,c){return n+((c.pending&&c.pending.length)||0);},0);
+      var pend=customers.reduce(function(n,c){return n+((!c.archived&&c.pending&&c.pending.length)||0);},0); // v2.0.9
       if(window.ngSetPendingBadge)window.ngSetPendingBadge(pend);
       sum.textContent='العملاء النشطون: '+customers.filter(function(c){return !c.archived;}).length+' • مؤرشفون (لا يظهرون إلا بتصفية مؤرشف): '+customers.filter(function(c){return c.archived;}).length+' • اشتراك مدفوع نشط: '+act+' • ⏳ طلبات ترقية معلقة بانتظار اعتمادك: '+pend+
         ' • مالك المنصة لا يُحسب ضمن العملاء ولا الإيرادات 👑';
@@ -10465,8 +10469,9 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         var email=String(t.email||prof.email||'').toLowerCase();
         byId[t.id]={uid:t.id,email:email,name:t.fullName||prof.fullName||'',
           mobile:t.mobile||prof.mobile||'',
-          subNo:t.subscriptionNo||(window.ngSubscriptionNo?window.ngSubscriptionNo(t.id):'')};});
-      rows=payments.filter(function(p){return String(p.email||'').toLowerCase()!==OWNER;})
+          subNo:t.subscriptionNo||(window.ngSubscriptionNo?window.ngSubscriptionNo(t.id):''),
+          archived:!!(t.subscriptionArchived||t.accountArchived)};});
+      rows=payments.filter(function(p){return String(p.email||'').toLowerCase()!==OWNER&&p.status!=='archived'&&!(byId[p.uid]&&byId[p.uid].archived);}) // v2.0.9
         .map(function(p){var c=byId[p.uid]||{};
           return {p:p,name:c.name||'',mobile:c.mobile||'',
             email:String(p.email||c.email||'').toLowerCase(),
@@ -10475,7 +10480,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
       // customers for monitoring: tenants (non-owner) + payment-only uids
       var seen={};customers=[];
       Object.keys(byId).forEach(function(uid){var c=byId[uid];
-        if(c.email===OWNER)return;seen[uid]=1;
+        if(c.email===OWNER||c.archived)return;seen[uid]=1; // v2.0.9 المؤرشف خارج المراقبة
         customers.push({uid:uid,name:c.name,email:c.email,subNo:c.subNo});});
       rows.forEach(function(r){if(r.p.uid&&!seen[r.p.uid]){seen[r.p.uid]=1;
         customers.push({uid:r.p.uid,name:r.name,email:r.email,subNo:r.subNo});}});
@@ -12773,9 +12778,10 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
     function loadReports(){
       var host=$('ngReports');if(!host)return;host.textContent='جارٍ حساب التقارير من بيانات حقيقية…';
       Promise.all([db().collection('tenants').get(),db().collection('payments').get()]).then(function(res){
-        var tenants=res[0].docs.map(function(d){return d.data();}).filter(function(t){return t.email&&t.email!==OWNER;});
+        var archUids={};res[0].docs.forEach(function(d){var x=d.data();if(x.subscriptionArchived||x.accountArchived)archUids[d.id]=1;});
+        var tenants=res[0].docs.map(function(d){return d.data();}).filter(function(t){return t.email&&t.email!==OWNER&&!t.subscriptionArchived&&!t.accountArchived;});
         var payments=res[1].docs.map(function(d){return d.data();});
-        var approved=payments.filter(function(p){return p.status==='approved';});
+        var approved=payments.filter(function(p){return p.status==='approved'&&!archUids[p.uid];}); // v2.0.9 المؤرشف خارج التقارير والجدد
         var months=[];var now=new Date();
         for(var i=5;i>=0;i--){var d=new Date(now.getFullYear(),now.getMonth()-i,1);months.push(monthKey(d.getTime()));}
         var seenUid={};var renewals={};
@@ -13190,10 +13196,11 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         firebase.firestore().collection('supportTickets').get().catch(function(){return{docs:[]};}),
         firebase.firestore().collection('platform').doc('paymentSettings').get().catch(function(){return{exists:false,data:function(){return{};}};})
       ]).then(function(res){
-        var tenants=res[0].docs.map(function(d){return d.data();}).filter(function(t){return t.email&&t.email!==window.NG_OWNER_EMAIL;});
+        var archUids={};res[0].docs.forEach(function(d){var x=d.data();if(x.subscriptionArchived||x.accountArchived)archUids[d.id]=1;});
+        var tenants=res[0].docs.map(function(d){return d.data();}).filter(function(t){return t.email&&t.email!==window.NG_OWNER_EMAIL&&!t.subscriptionArchived&&!t.accountArchived;});
         var payments=res[1].docs.map(function(d){return d.data();});
-        var pending=payments.filter(function(p){return p.status==='pending';}).length;
-        var revenue=payments.filter(function(p){return p.status==='approved';}).reduce(function(s,p){return s+(Number(p.amount)||0);},0);
+        var pending=payments.filter(function(p){return p.status==='pending'&&!archUids[p.uid];}).length;
+        var revenue=payments.filter(function(p){return p.status==='approved'&&!archUids[p.uid];}).reduce(function(s,p){return s+(Number(p.amount)||0);},0); // v2.0.9 المؤرشف خارج لوحة التشغيل
         var openTickets=res[2].docs.map(function(d){return d.data();}).filter(function(t){return ['new','processing','waiting'].indexOf(t.status)>=0;}).length;
         var expiring=0;tenants.forEach(function(t){try{var st=JSON.parse(t.state||'{}');var exp=st.subscription?ts(st.subscription.expiresAt):0;
           if(exp>Date.now()&&exp-Date.now()<7*86400000)expiring++;}catch(e){}});
@@ -13210,7 +13217,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         if(!msgs.length)msgs.push('✓ لا تنبيهات تشغيلية الآن — المنظومة هادئة 🌿');
         msgs.forEach(function(m){alerts.appendChild(h('p','text-sm text-amber-200 rounded-xl bg-slate-950 border border-slate-800 px-3 py-2',m));});
         var st={};try{st=JSON.parse(localStorage.getItem('netguard_pro_state_v1')||'{}');}catch(e){}
-        var ads=st.ads||st.banners||[];
+        var ads=(st.ads||st.banners||[]).filter(function(a){return a&&!a.archived;});
         var views=0,clicks=0;(Array.isArray(ads)?ads:[]).forEach(function(a){views+=Number(a.views||a.impressions||0);clicks+=Number(a.clicks||0);});
         advStats.textContent='إعلانات مسجلة: '+(Array.isArray(ads)?ads.length:0)+' • مشاهدات: '+views+' • نقرات: '+clicks+' • نسبة النقر: '+(views?Math.round(clicks*100/views):0)+'%';
       }).catch(function(e){alerts.textContent='تعذر قراءة مؤشرات التشغيل: '+((window.ngErr&&ngErr(e))||e.message);});
