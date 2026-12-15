@@ -314,6 +314,10 @@ service cloud.firestore {
           && request.resource.data.completedAt is timestamp
           && request.resource.data.completedAt <= request.time + duration.value(5, 'm')
           && request.resource.data.completedAt >= resource.data.createdAt)
+        // v2.0.7 تصفير شامل: المالك يؤرشف الرابط دون حذف، ويستعيده من نسخة
+        || (isOwner() && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['status','scan','completedAt','dataResetId'])
+            && request.resource.data.status in ['archived','pending','done','consumed'])
         // صاحب الحساب يوسمه مستهلكاً بعد الدمج
         || (signedIn() && resource.data.uid == request.auth.uid
           && resource.data.status == 'done'
@@ -402,6 +406,11 @@ service cloud.firestore {
       allow read: if signedIn() && (isOwner()
         || resource.data.referrerUid == request.auth.uid
         || resource.data.inviteeUid == request.auth.uid);
+      // v2.0.7 تصفير شامل: المالك يؤرشف الإحالة دون حذف ويستعيدها من نسخة
+      allow update: if isOwner()
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['status','rewardedAt','paymentId','invoiceId','rewardDays','previousStatus','dataResetId'])
+        && request.resource.data.status in ['archived','registered','rewarded','limit_reached'];
       // إحالات قديمة مسجلة قبل v1.7.3 يكملها المالك عند اعتماد الدفع فقط
       allow update: if isOwner() && resource.data.status == 'registered'
         && request.resource.data.diff(resource.data).affectedKeys()
@@ -503,7 +512,7 @@ service cloud.firestore {
         && request.resource.data.createdAt == request.time;
       allow read: if isTeam(['accountant','supervisor']);
       allow update: if (isOwner()
-          && request.resource.data.status == 'archived'
+          && request.resource.data.status in ['archived','pending','approved','rejected']
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','decidedBy','decidedAt']))
         || (isTeam(['accountant','supervisor'])
         && resource.data.status == 'pending'
