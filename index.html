@@ -527,6 +527,16 @@ body:not(.theme-light) #sidebar .ng-admin-group .nav-item>i,body:not(.theme-ligh
 body:not(.theme-light) #sidebar .ng-admin-group .nav-item:hover{background:rgba(245,166,35,.2)!important;color:#fff!important}
 body:not(.theme-light) #sidebar .ng-admin-group .nav-item.active{background:linear-gradient(135deg,#D98E1B,#F5A623)!important;color:#231600!important;border-color:transparent!important;box-shadow:0 10px 24px rgba(245,166,35,.3)}
 body:not(.theme-light) #sidebar .ng-admin-group .nav-item.active *{color:#231600!important}
+
+/* v2.0.5 ترتيب إدارة المنصة: مجموعات منطقية ومحاذاة موحدة */
+#sidebar .ng-admin-group{margin-top:.65rem;padding-top:.35rem}
+#sidebar .ng-admin-sublabel{display:flex;align-items:center;gap:.5rem;padding:.85rem .9rem .35rem;font-size:.72rem;font-weight:900;letter-spacing:.01em;color:#B7791F}
+#sidebar .ng-admin-sublabel::after{content:"";flex:1;height:1px;background:currentColor;opacity:.25}
+body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
+#sidebar .ng-admin-group .nav-item{min-height:52px;margin-bottom:.38rem;padding:.48rem .8rem;font-size:.9rem}
+#sidebar .ng-admin-group .nav-item>span:nth-child(2){flex:1;min-width:0;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sidebar .ng-admin-group .nav-item>span:first-child,#sidebar .ng-admin-group .nav-item>i,#sidebar .ng-admin-group .nav-item>svg{flex:0 0 34px}
+.ng-admin-anchor-flash{outline:3px solid #D98E1B!important;outline-offset:3px;transition:outline-color .3s ease}
 </style>
 </head>
 <body class="min-h-screen flex flex-col theme-light theme-hisn">
@@ -1046,45 +1056,51 @@ body:not(.theme-light) #sidebar .ng-admin-group .nav-item.active *{color:#231600
         </button>
         <div class="ng-admin-group pt-2 mt-2 border-t border-slate-800 space-y-1">
           <div class="ng-nav-label">إدارة المنصة 👑</div>
-          <button data-tab="manage-plans" id="managePlansNavBtn" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold text-emerald-300 hover:bg-emerald-500/10 transition">
-            <i data-lucide="layers" class="w-4 h-4"></i>
-            <span>إدارة الباقات وخصائصها</span>
+          <div class="ng-admin-sublabel">التشغيل اليومي</div>
+          <button data-tab="admin" data-nav-key="admin-ops" data-admin-anchor="ngEnterprisePanel" id="adminOpsNavBtn" class="nav-item hidden w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold transition">
+            <span>🧭</span><span>لوحة التشغيل</span>
           </button>
-          <button data-tab="admin" id="adminNavBtn" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold text-amber-300 hover:bg-amber-500/10 transition">
-            <i data-lucide="settings-2" class="w-4 h-4"></i>
-            <span>لوحة المزود والإعلانات</span>
-          </button>
-          <button data-tab="subscriptions" id="subscriptionsNavBtn" class="nav-item hidden w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold text-cyan-300 hover:bg-cyan-500/10 transition">
-            <i data-lucide="users" class="w-4 h-4"></i>
-            <span>لوحة المشتركين وإدارة الاشتراكات</span>
+          <button data-tab="subscriptions" data-nav-key="subscriptions" id="subscriptionsNavBtn" class="nav-item hidden w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold transition">
+            <span>👥</span><span>المشتركون والاشتراكات</span>
             <span id="pendingPaymentsBadge" class="pending-badge hidden mr-auto px-2 py-0.5 rounded-full bg-amber-500 text-slate-950 text-xs font-black" title="طلبات ترقية بانتظار اعتمادك"></span>
           </button>
-          <button data-tab="requests" id="requestsNavBtn" class="nav-item hidden w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold text-amber-300 hover:bg-amber-500/10 transition">
-            <i data-lucide="inbox" class="w-4 h-4"></i>
-            <span>طلبات الترقية</span>
+          <button data-tab="requests" data-nav-key="requests" id="requestsNavBtn" class="nav-item hidden w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold transition">
+            <span>📥</span><span>طلبات الترقية</span>
             <span class="pending-badge hidden mr-auto px-2 py-0.5 rounded-full bg-amber-500 text-slate-950 text-xs font-black" title="طلبات ترقية بانتظار اعتمادك"></span>
           </button>
-          <button data-tab="monitoring" id="monitoringNavBtn" class="nav-item hidden w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold text-cyan-300 hover:bg-cyan-500/10 transition">
-            <i data-lucide="activity" class="w-4 h-4"></i>
-            <span>مراقبة الاشتراكات</span>
+          <button data-tab="monitoring" data-nav-key="monitoring" id="monitoringNavBtn" class="nav-item hidden w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold transition">
+            <span>📊</span><span>مراقبة الاشتراكات</span>
           </button>
-          <button data-tab="accounting" id="accountingNavBtn" class="nav-item hidden w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold text-emerald-300 hover:bg-emerald-500/10 transition">
-            <i data-lucide="book-open" class="w-4 h-4"></i>
-            <span>المحاسبة: اليومية والأستاذ</span>
+          <div class="ng-admin-sublabel">الباقات والتسويق</div>
+          <button data-tab="manage-plans" data-nav-key="manage-plans" id="managePlansNavBtn" class="nav-item hidden w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold transition">
+            <span>🧩</span><span>الباقات وخصائصها</span>
           </button>
-          <button data-tab="notify-admin" id="notifyAdminNavBtn" class="nav-item hidden w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold text-cyan-300 hover:bg-cyan-500/10 transition">
-            <span>📨</span><span>إرسال تنبيهات للمشتركين</span>
+          <button data-tab="admin" data-nav-key="admin-ads" data-admin-anchor="ngAdsCard" id="adminNavBtn" class="nav-item hidden w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold transition">
+            <span>📣</span><span>الإعلانات والبنرات</span>
           </button>
-          <button data-tab="promos" id="promosNavBtn" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold text-cyan-300 hover:bg-cyan-500/10 transition">
-            <i data-lucide="ticket-percent" class="w-4 h-4"></i>
-            <span>أكواد الخصم والمشاهير</span>
+          <button data-tab="promos" data-nav-key="promos" id="promosNavBtn" class="nav-item hidden w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold transition">
+            <span>🎟️</span><span>أكواد الخصم والمشاهير</span>
           </button>
-          <button data-tab="finance" id="financeNavBtn" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold text-emerald-400 hover:bg-emerald-500/10 transition">
-            <i data-lucide="landmark" class="w-4 h-4"></i>
-            <span>الإدارة المالية والتقارير</span>
+          <div class="ng-admin-sublabel">المالية والمحاسبة</div>
+          <button data-tab="finance" data-nav-key="finance" id="financeNavBtn" class="nav-item hidden w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold transition">
+            <span>🏦</span><span>الإدارة المالية والتقارير</span>
           </button>
-          <button data-tab="documents" id="documentsNavBtn" class="nav-item hidden w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold text-amber-300 hover:bg-amber-500/10 transition">
-            <span>📚</span><span>وثائق النظام (PDF)</span>
+          <button data-tab="accounting" data-nav-key="accounting" id="accountingNavBtn" class="nav-item hidden w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold transition">
+            <span>📒</span><span>المحاسبة: اليومية والأستاذ</span>
+          </button>
+          <div class="ng-admin-sublabel">الفريق والتواصل</div>
+          <button data-tab="admin" data-nav-key="admin-team" data-admin-anchor="ngTeamSection" id="adminTeamNavBtn" class="nav-item hidden w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold transition">
+            <span>🧑‍💼</span><span>الموظفون والفريق</span>
+          </button>
+          <button data-tab="notify-admin" data-nav-key="notify-admin" id="notifyAdminNavBtn" class="nav-item hidden w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold transition">
+            <span>📨</span><span>التواصل والتنبيهات</span>
+          </button>
+          <div class="ng-admin-sublabel">الوثائق والحماية</div>
+          <button data-tab="documents" data-nav-key="documents" id="documentsNavBtn" class="nav-item hidden w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold transition">
+            <span>📚</span><span>الوثائق والجاهزية</span>
+          </button>
+          <button data-tab="admin" data-nav-key="admin-backup" data-admin-anchor="ngSafeResetCard" id="adminBackupNavBtn" class="nav-item hidden w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold transition">
+            <span>🗄️</span><span>النسخ والتصفير</span>
           </button>
         </div>
       </div>
@@ -2382,7 +2398,7 @@ body:not(.theme-light) #sidebar .ng-admin-group .nav-item.active *{color:#231600
           </div>
 
           <!-- Paid Ad Banner Manager -->
-          <div class="glass-card rounded-2xl p-5 space-y-4">
+          <div id="ngAdsCard" class="glass-card rounded-2xl p-5 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <h3 class="font-bold text-white flex items-center gap-2">
                 <i data-lucide="megaphone" class="w-5 h-5 text-cyan-400"></i>
@@ -4641,13 +4657,13 @@ body:not(.theme-light) #sidebar .ng-admin-group .nav-item.active *{color:#231600
     // =========================================================================
     // NAVIGATION & ACCOUNT PERMISSIONS
     // =========================================================================
-    function switchTab(tabId) {
+    function switchTab(tabId, navKey) {
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
       const target = document.getElementById(`tab-${tabId}`);
       if (target) target.classList.remove('hidden');
 
       document.querySelectorAll('.nav-item').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.tab === tabId);
+        btn.classList.toggle('active', (btn.dataset.navKey||btn.dataset.tab) === (navKey||tabId));
       });
 
       // Close mobile sidebar
@@ -4716,8 +4732,7 @@ body:not(.theme-light) #sidebar .ng-admin-group .nav-item.active *{color:#231600
 
       // Dynamic Sidebar Visibility — show tabs strictly according to the user's package features!
       const setNavVis = (tabName, visible) => {
-        const navBtn = document.querySelector(`.nav-item[data-tab="${tabName}"]`);
-        if (navBtn) navBtn.classList.toggle('hidden', !visible);
+        document.querySelectorAll(`.nav-item[data-tab="${tabName}"]`).forEach(navBtn => navBtn.classList.toggle('hidden', !visible));
         const panel = document.getElementById(`tab-${tabName}`);
         if (!visible && panel && !panel.classList.contains('hidden')) {
           switchTab('dashboard');
@@ -7662,7 +7677,22 @@ body:not(.theme-light) #sidebar .ng-admin-group .nav-item.active *{color:#231600
 
       // Nav tabs
       document.querySelectorAll('.nav-item').forEach(btn => {
-        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        btn.addEventListener('click', () => {
+          switchTab(btn.dataset.tab, btn.dataset.navKey || btn.dataset.tab);
+          const anchorId = btn.dataset.adminAnchor;
+          if (anchorId) {
+            let tries = 0;
+            const go = () => {
+              const el = document.getElementById(anchorId);
+              if (el) {
+                el.scrollIntoView({behavior:'smooth', block:'start'});
+                el.classList.add('ng-admin-anchor-flash');
+                setTimeout(() => el.classList.remove('ng-admin-anchor-flash'), 1800);
+              } else if (++tries < 20) setTimeout(go, 150);
+            };
+            setTimeout(go, 80);
+          }
+        });
       });
       document.querySelectorAll('.jump-btn').forEach(btn => {
         btn.addEventListener('click', () => switchTab(btn.dataset.jump));
@@ -8733,7 +8763,7 @@ body:not(.theme-light) #sidebar .ng-admin-group .nav-item.active *{color:#231600
         showToast(`تم إرسال الحملة الدعائية «${title}» بنجاح إلى ${matched.length} مشترك عبر (${channel}).`, 'تم إرسال الحملة');
       });
 
-      window.APP_VERSION='2.0.4';
+      window.APP_VERSION='2.0.5';
       document.querySelectorAll('[data-app-version]').forEach(el=>{el.textContent='v'+window.APP_VERSION;});
       // حقل كود الخصم فارغ دائماً رغم ملء المتصفح التلقائي
       (function(){ var touched=new WeakSet();
@@ -12618,7 +12648,7 @@ body:not(.theme-light) #sidebar .ng-admin-group .nav-item.active *{color:#231600
       var sReports=sec('📊 تقارير شهرية — نمو وإيرادات وتجديدات وتسرب');
       var reports=h('div','space-y-2');reports.id='ngReports';sReports.appendChild(reports);
       sReports.appendChild(btn('🔄 حساب التقارير',null,loadReports));
-      var sTeam=sec('👥 الموظفون وأدوار الفريق — محاسب ومساعد إداري ودعم ومشرف');
+      var sTeam=sec('👥 الموظفون وأدوار الفريق — محاسب ومساعد إداري ودعم ومشرف');sTeam.id='ngTeamSection';
       sTeam.appendChild(h('p','text-xs text-slate-400 leading-6','كيف تضيف موظفاً؟ ١) يسجل الموظف حساباً عادياً في المنصة ببريده وكلمة مرور يختارها بنفسه (لا ترسل له كلمة مرورك أبداً). ٢) اكتب بريده نفسه هنا واختر وظيفته واضغط «إضافة العضو» وأكّد التحذير. ٣) يدخل الموظف بحسابه فتعمل صلاحيات وظيفته. لإيقافه اضغط «أرشفة» بجانب اسمه فتنقطع صلاحيته دون حذف حسابه، و«استعادة» تعيدها.'));
       var guideBox=h('div','grid sm:grid-cols-2 gap-2 text-xs leading-6');
       [['🧮 المحاسب','يرى طلبات الدفع والمدفوعات، ينشئ طلبات اعتماد ثنائي (استرداد/هدية/تمديد) ويعتمد طلبات غيره، ويراجع التقارير والمحاسبة. لا يعتمد دفعاً ولا يفعّل اشتراكاً ولا يغير الأسعار أو إعدادات المنصة، ولا يعتمد طلباً أنشأه بنفسه.'],
