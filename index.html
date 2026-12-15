@@ -505,7 +505,7 @@ body:not(.theme-light) #heroStartBtn,body:not(.theme-light) .bg-gradient-to-l.fr
         </div>
 
         <div class="flex items-center gap-2">
-          <span class="text-xs text-slate-400 font-bold" data-app-version>v1.9.9</span><button id="pubRefreshBtn" class="p-2 rounded-xl bg-slate-900 text-cyan-300 font-bold border border-slate-700/80" title="تحديث">🔄</button><button id="pubThemeCycleBtn" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 text-xs font-bold flex items-center gap-1.5 border border-slate-700/80 transition" title="تبديل الثيم">
+          <span class="text-xs text-slate-400 font-bold" data-app-version>v2.0.0</span><button id="pubRefreshBtn" class="p-2 rounded-xl bg-slate-900 text-cyan-300 font-bold border border-slate-700/80" title="تحديث">🔄</button><button id="pubThemeCycleBtn" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 text-xs font-bold flex items-center gap-1.5 border border-slate-700/80 transition" title="تبديل الثيم">
             <i data-lucide="palette" class="w-4 h-4"></i>
             <span class="hidden sm:inline">الثيم</span>
           </button>
@@ -536,21 +536,21 @@ body:not(.theme-light) #heroStartBtn,body:not(.theme-light) .bg-gradient-to-l.fr
 
         <div class="ng-bento">
           <div class="ng-bento-col">
-            <div class="ng-bento-card">
+            <div class="ng-bento-card" data-bento="family" role="button" tabindex="0" aria-label="فتح أوضاع الأسرة هنا">
               <div class="ng-bento-ico">👨‍👩‍👧‍👦</div>
               <h3>حماية أسرتك أولاً</h3>
-              <ul class="ng-check"><li>حدود أبناء لكل يوم</li><li>أوضاع نوم وامتحانات وتركيز</li><li>تقرير أسرة أسبوعي</li></ul>
+              <ul class="ng-check"><li>حدود أبناء لكل يوم</li><li>أوضاع نوم وامتحانات وتركيز</li><li>تقرير أسرة أسبوعي</li></ul><span class="ng-bento-open">شغّل الأوضاع هنا ←</span>
             </div>
-            <div class="ng-bento-card">
+            <div class="ng-bento-card" data-bento="qr" role="button" tabindex="0" aria-label="فتح بطاقة QR الضيوف هنا">
               <div class="ng-bento-ico">📶</div>
               <h3>ضيوفك بمسحة واحدة</h3>
-              <p>بطاقة QR لشبكة الضيوف، قابلة للطباعة A4، دون مشاركة كلمة شبكتك الأساسية.</p>
+              <p>بطاقة QR لشبكة الضيوف، قابلة للطباعة A4، دون مشاركة كلمة شبكتك الأساسية.</p><span class="ng-bento-open">ولّد QR هنا ←</span>
             </div>
           </div>
 
           <div class="ng-guard">
             <div class="ng-guard-head">
-              <div><strong class="text-lg">مركز حراسة شبكتك</strong><span class="block text-xs" style="color:#A9D8C6">معاينة حية — قِس سرعتك من الأسفل وتظهر هنا</span></div>
+              <div><strong class="text-lg">مركز حراسة شبكتك</strong><span class="block text-xs" style="color:#A9D8C6">مركز تشغيل حي — قِس سرعتك من هنا دون نزول</span></div>
               <span class="ng-pill">● جاهز للفحص</span>
             </div>
             <div class="ng-guard-metrics">
@@ -558,23 +558,23 @@ body:not(.theme-light) #heroStartBtn,body:not(.theme-light) .bg-gradient-to-l.fr
               <div class="ng-guard-metric"><span class="text-xs" style="color:#A9D8C6">زمن الاستجابة</span><strong><span id="heroLivePing">--</span> <small class="text-sm">ms</small></strong></div>
             </div>
             <div class="ng-guard-rows">
-              <div class="ng-guard-row"><span>🛡️ درع الحماية العائلية</span><span class="ng-pill">نشط</span></div>
-              <div class="ng-guard-row"><span>🕐 جدول الأبناء اليومي</span><span class="ng-pill">مخصّص باليوم</span></div>
-              <div class="ng-guard-row"><span>👀 حارس الأجهزة الغريبة</span><span class="ng-pill amber">ينبّهك عند الجديد</span></div>
+              <div class="ng-guard-row" data-bento="family" role="button" tabindex="0"><span>🛡️ درع الحماية العائلية</span><span class="ng-pill">نشط</span></div>
+              <div class="ng-guard-row" data-bento="family" role="button" tabindex="0"><span>🕐 جدول الأبناء اليومي</span><span class="ng-pill">مخصّص باليوم</span></div>
+              <div class="ng-guard-row" data-bento="devices" role="button" tabindex="0"><span>👀 حارس الأجهزة الغريبة</span><span class="ng-pill amber">ينبّهك عند الجديد</span></div>
             </div>
-            <a href="#pub-workbench" class="ng-guard-cta">اختبر سرعة اتصالك مجاناً الآن ←</a>
+            <button type="button" data-bento="speed" class="ng-guard-cta">⚡ اختبر سرعة اتصالك هنا الآن ←</button>
           </div>
 
           <div class="ng-bento-col">
-            <div class="ng-bento-card">
+            <div class="ng-bento-card" data-bento="devices" role="button" tabindex="0" aria-label="فحص من على شبكتك هنا">
               <div class="ng-bento-ico">🔍</div>
               <h3>اعرف من على شبكتك</h3>
-              <p>فحص أجهزة حقيقي بمساعد الربط، مع أول ظهور وآخر فحص وحالة كل جهاز.</p>
+              <p>فحص أجهزة حقيقي بمساعد الربط، مع أول ظهور وآخر فحص وحالة كل جهاز.</p><span class="ng-bento-open">افحص هنا ←</span>
             </div>
-            <div class="ng-bento-card">
+            <div class="ng-bento-card" data-bento="alerts" role="button" tabindex="0" aria-label="فتح التنبيهات الاستباقية هنا">
               <div class="ng-bento-ico">🤖</div>
               <h3>تنبيهات استباقية</h3>
-              <ul class="ng-check"><li>جهاز غريب جديد</li><li>ضعف سرعة متكرر</li><li>قرب انتهاء اشتراكك</li></ul>
+              <ul class="ng-check"><li>جهاز غريب جديد</li><li>ضعف سرعة متكرر</li><li>قرب انتهاء اشتراكك</li></ul><span class="ng-bento-open">اختر تنبيهاتك هنا ←</span>
             </div>
           </div>
         </div>
@@ -833,7 +833,7 @@ body:not(.theme-light) #heroStartBtn,body:not(.theme-light) .bg-gradient-to-l.fr
       <div class="flex flex-wrap items-center justify-center gap-2">
         <button type="button" data-ng-feedback-open class="px-4 py-2 rounded-xl bg-cyan-500/15 border border-cyan-400/40 text-cyan-200 font-bold">💬 أرسل ملاحظة</button>
       </div>
-      <p class="text-center text-xs mt-5">&copy; 2026 حِصن الشبكة (NetGuard Pro) • <span data-app-version>v1.9.9</span></p>
+      <p class="text-center text-xs mt-5">&copy; 2026 حِصن الشبكة (NetGuard Pro) • <span data-app-version>v2.0.0</span></p>
     </footer>
   </div>
 
@@ -879,7 +879,7 @@ body:not(.theme-light) #heroStartBtn,body:not(.theme-light) .bg-gradient-to-l.fr
       <div class="flex items-center gap-2 sm:gap-3">
         <div class="flex items-center gap-2 bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5">
           <i data-lucide="crown" class="w-4 h-4 text-amber-400 shrink-0"></i>
-          <span class="text-xs text-slate-400" title="رقم الإصدار" data-app-version>v1.9.9</span><button id="refreshAppBtn" class="text-cyan-300 font-bold" title="تحديث">🔄</button><span id="currentUserLabel" class="text-xs sm:text-sm font-bold text-slate-100">زائر</span>
+          <span class="text-xs text-slate-400" title="رقم الإصدار" data-app-version>v2.0.0</span><button id="refreshAppBtn" class="text-cyan-300 font-bold" title="تحديث">🔄</button><span id="currentUserLabel" class="text-xs sm:text-sm font-bold text-slate-100">زائر</span>
         </div>
         <button id="notifBellBtn" class="hidden relative px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-100 text-xs sm:text-sm font-bold border border-slate-700 transition" title="تنبيهاتي">🔔<span id="notifBadge" class="hidden absolute -top-1.5 -left-1.5 min-w-[20px] px-1 py-0.5 rounded-full bg-rose-500 text-white text-[11px] font-black"></span></button>
         <button id="mailHeadBtn" class="hidden relative px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-100 text-xs sm:text-sm font-bold border border-slate-700 transition" title="البريد الداخلي">✉️<span id="mailBadge" class="hidden absolute -top-1.5 -left-1.5 min-w-[20px] px-1 py-0.5 rounded-full bg-rose-500 text-white text-[11px] font-black"></span></button>
@@ -2557,7 +2557,7 @@ body:not(.theme-light) #heroStartBtn,body:not(.theme-light) .bg-gradient-to-l.fr
           </div>
           <div class="flex flex-wrap gap-2">
             <button id="acctReloadBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-100 font-bold text-sm border border-slate-600">🔄 تحديث</button>
-            <button id="acctCsvBtn" type="button" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm">تصدير CSV</button>
+            <button id="acctCsvBtn" type="button" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm">تصدير Excel منسق</button>
           </div>
         </div>
         <div class="flex flex-wrap gap-2">
@@ -2808,7 +2808,7 @@ body:not(.theme-light) #heroStartBtn,body:not(.theme-light) .bg-gradient-to-l.fr
           <div class="flex flex-wrap gap-2">
             <button type="button" id="exportFinanceCsvBtn" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs flex items-center gap-1.5">
               <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
-              <span>تصدير التقرير المالي (Excel / CSV)</span>
+              <span>تصدير التقرير المالي (Excel منسق)</span>
             </button>
             <button type="button" id="printFinanceReportBtn" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-bold text-xs flex items-center gap-1.5">
               <i data-lucide="printer" class="w-4 h-4"></i>
@@ -2872,19 +2872,19 @@ body:not(.theme-light) #heroStartBtn,body:not(.theme-light) .bg-gradient-to-l.fr
             </label>
           </div>
           <p class="text-sm text-slate-400 leading-7">الافتراضي <b>إيقاف</b> والأسعار صافية بلا ضريبة. لا تُفعّلها إلا إذا كانت منشأتك مسجلة في ضريبة القيمة المضافة لدى هيئة الزكاة والضريبة والجمارك؛ عند التفعيل تُضاف النسبة إلى فواتير الاشتراك الجديدة فقط، وتظهر في الفاتورة برقمك الضريبي ورمز QR للفاتورة الضريبية المبسطة، ولا تتغير الفواتير السابقة.</p>
-          <div id="zatcaSettingsBody" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+          <div id="zatcaSettingsBody" class="opacity-50 pointer-events-none grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
             <div><label class="block text-slate-300 font-bold mb-1">اسم المنشأة (كما في السجل)</label>
-              <input id="zatcaSellerName" type="text" placeholder="حِصن الشبكة" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white"></div>
+              <input disabled id="zatcaSellerName" type="text" placeholder="حِصن الشبكة" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white"></div>
             <div><label class="block text-slate-300 font-bold mb-1">الرقم الضريبي (15 رقماً)</label>
-              <input id="zatcaVatNumber" type="text" inputmode="numeric" maxlength="15" placeholder="3xxxxxxxxxxxxx3" dir="ltr" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white font-mono"></div>
+              <input disabled id="zatcaVatNumber" type="text" inputmode="numeric" maxlength="15" placeholder="3xxxxxxxxxxxxx3" dir="ltr" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white font-mono"></div>
             <div><label class="block text-slate-300 font-bold mb-1">نسبة الضريبة %</label>
-              <input id="zatcaVatRate" type="number" min="0" max="25" step="0.01" value="15" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white font-mono"></div>
+              <input disabled id="zatcaVatRate" type="number" min="0" max="25" step="0.01" value="15" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white font-mono"></div>
             <div><label class="block text-slate-300 font-bold mb-1">السجل التجاري (اختياري)</label>
-              <input id="zatcaCrNumber" type="text" dir="ltr" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white font-mono"></div>
+              <input disabled id="zatcaCrNumber" type="text" dir="ltr" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white font-mono"></div>
             <div><label class="block text-slate-300 font-bold mb-1">العنوان الوطني (اختياري)</label>
-              <input id="zatcaAddress" type="text" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white"></div>
+              <input disabled id="zatcaAddress" type="text" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white"></div>
             <div><label class="block text-slate-300 font-bold mb-1">مرحلة الفوترة</label>
-              <select id="zatcaPhaseSelect" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white">
+              <select disabled id="zatcaPhaseSelect" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white">
                 <option value="phase1">المرحلة الأولى — إصدار وحفظ</option>
                 <option value="phase2">المرحلة الثانية — ربط وتكامل (يتطلب مزوداً معتمداً)</option>
               </select></div>
@@ -4706,33 +4706,45 @@ body:not(.theme-light) #heroStartBtn,body:not(.theme-light) .bg-gradient-to-l.fr
         const vatNumber=document.getElementById('zatcaVatNumber').value.trim();
         const vatRate=Math.max(0,Math.min(25,Number(document.getElementById('zatcaVatRate').value)||0));
         if(enabled && !/^3\d{13}3$/.test(vatNumber)){
-          document.getElementById('zatcaMasterToggle').checked=false;
-          showToast('لتفعيل الضريبة أدخل الرقم الضريبي الصحيح: 15 رقماً يبدأ وينتهي بـ 3 كما في شهادة التسجيل لدى هيئة الزكاة والضريبة والجمارك 🌿','لحظة من فضلك');
-          renderZatcaSettingsUI(); return false; }
+          if(window.ngApplyTaxToggleUI)ngApplyTaxToggleUI(true);
+          showToast('لتفعيل الضريبة أدخل الرقم الضريبي الصحيح: 15 رقماً يبدأ وينتهي بـ 3 كما في شهادة التسجيل لدى هيئة الزكاة والضريبة والجمارك 🌿 الحقول مفتوحة الآن، أكملها ثم اضغط حفظ.','لحظة من فضلك');
+          document.getElementById('zatcaVatNumber').focus(); return false; }
         if(enabled && !(vatRate>0)){
-          document.getElementById('zatcaMasterToggle').checked=false;
-          showToast('أدخل نسبة ضريبة أكبر من صفر (المعتادة 15%) 🌿','لحظة من فضلك'); renderZatcaSettingsUI(); return false; }
+          if(window.ngApplyTaxToggleUI)ngApplyTaxToggleUI(true);
+          showToast('أدخل نسبة ضريبة أكبر من صفر (المعتادة 15%) 🌿','لحظة من فضلك');
+          document.getElementById('zatcaVatRate').focus(); return false; }
         const cfg={enabled:enabled,vatRate:vatRate||15,
           sellerName:document.getElementById('zatcaSellerName').value.trim()||'حِصن الشبكة',
           vatNumber:vatNumber,crNumber:document.getElementById('zatcaCrNumber').value.trim(),
           address:document.getElementById('zatcaAddress').value.trim(),
           phase:document.getElementById('zatcaPhaseSelect').value||'phase1'};
         const u=firebase.auth().currentUser;
-        if(!u||u.email!==window.NG_OWNER_EMAIL){ showToast('إعدادات الضريبة لمالك المنصة فقط 🌿','لحظة من فضلك'); renderZatcaSettingsUI(); return false; }
+        if(!u||u.email!==window.NG_OWNER_EMAIL){ showToast('إعدادات الضريبة لمالك المنصة فقط 🌿','لحظة من فضلك'); return false; }
         try{
           const ref=firebase.firestore().collection('platform').doc('taxSettings');
           await ref.set(Object.assign({},cfg,{updatedAt:firebase.firestore.FieldValue.serverTimestamp()}));
           const back=await ref.get({source:'server'});
-          if(!back.exists||back.data().enabled!==cfg.enabled) throw new Error('readback');
-          state.taxConfig=cfg; saveState(); renderZatcaSettingsUI();
+          if(!back.exists||back.data().enabled!==cfg.enabled||Number(back.data().vatRate)!==cfg.vatRate||(back.data().vatNumber||'')!==cfg.vatNumber) throw new Error('readback');
+          state.taxConfig=cfg; window.__ngTaxDirty=false; saveState(); renderZatcaSettingsUI();
           const note=document.getElementById('ngTaxNote');
           if(note)note.textContent=cfg.enabled?('🧾 الضريبة مفعّلة بنسبة '+cfg.vatRate+'% على فواتير الاشتراك الجديدة، وتظهر برقمك الضريبي في الفاتورة الضريبية المبسطة.'):'🧾 الضريبة غير مفعّلة حالياً فالفواتير صافية، والدفع تحويل بنكي أو محفظة برقم الجوال باعتماد المالك.';
           if(showMsg)showToast(cfg.enabled?('تم تفعيل ضريبة القيمة المضافة ('+cfg.vatRate+'%) وحفظها وقراءتها راجعاً من الخادم ✓ تظهر على الفواتير الجديدة فقط.'):'تم إيقاف الضريبة وحفظه ✓ عادت الفواتير الجديدة صافية بلا ضريبة.','إعدادات الضريبة');
           return true;
-        }catch(e){ showToast('تعذر حفظ إعدادات الضريبة: '+ngErr(e)+' — تأكد أن قواعد platform/taxSettings منشورة 🌿','لحظة من فضلك'); renderZatcaSettingsUI(); return false; }
+        }catch(e){ showToast('تعذر حفظ إعدادات الضريبة: '+ngErr(e)+' — تأكد أن قواعد platform/taxSettings منشورة، وبياناتك المكتوبة باقية كما هي 🌿','لحظة من فضلك'); return false; }
       }
       var _zb=document.getElementById('zatcaSaveBtn');
       if(_zb&&!_zb.dataset.ngBound){_zb.dataset.ngBound='1';_zb.addEventListener('click',()=>saveZatcaFromUI(true));}
+      var _zt=document.getElementById('zatcaMasterToggle');
+      if(_zt&&!_zt.dataset.ngBound){_zt.dataset.ngBound='1';
+        _zt.addEventListener('change',function(){
+          window.__ngTaxDirty=true;
+          if(window.ngApplyTaxToggleUI)ngApplyTaxToggleUI(_zt.checked);
+          if(_zt.checked){var f=document.getElementById('zatcaVatNumber');
+            if(f&&!/^3\d{13}3$/.test(f.value.trim()))f.focus();}
+        });
+        ['zatcaSellerName','zatcaVatNumber','zatcaVatRate','zatcaCrNumber','zatcaAddress','zatcaPhaseSelect']
+          .forEach(function(id){var n=document.getElementById(id);
+            if(n)n.addEventListener('input',function(){window.__ngTaxDirty=true;});});}
       /* v1.9.8: تبديل الضريبة وحده لا يحفظ؛ الحفظ بزر الحفظ بعد إكمال البيانات */
       document.getElementById('saveZatcaSettingsBtn')?.addEventListener('click', () => saveZatcaFromUI(true));
       document.getElementById('previewSampleZatcaBtn')?.addEventListener('click', () => {
@@ -5419,7 +5431,7 @@ body:not(.theme-light) #heroStartBtn,body:not(.theme-light) .bg-gradient-to-l.fr
       window.addEventListener('afterprint',cleanup);
       setTimeout(()=>window.print(),60);
     }
-    window.ngPrintGuestQr=ngPrintGuestQr;
+    window.ngPrintGuestQr=ngPrintGuestQr; window.drawRealQrToCanvas=drawRealQrToCanvas; window.buildWifiQrPayload=buildWifiQrPayload;
     function drawGuestQr() {
       const ssid = document.getElementById('guestSsidInput').value || 'Guest_WiFi';
       const pass = document.getElementById('guestPassInput').value || '';
@@ -5503,12 +5515,15 @@ body:not(.theme-light) #heroStartBtn,body:not(.theme-light) .bg-gradient-to-l.fr
       return [colo,place].filter(Boolean).join(' — ')||'Cloudflare';
     }
     const ngSleep=ms=>new Promise(r=>setTimeout(r,ms));
-    async function ngTimedPhase(startWorkers){
+    async function ngTimedPhase(startWorkers,onTick){
       const counter={bytes:0};
       const stop=startWorkers(counter);
+      if(onTick)onTick(0);
       await ngSleep(1500); // إحماء/بدء بطيء مستبعد من الحساب
+      if(onTick)onTick(0.2);
       const snaps=[{t:performance.now(),bytes:counter.bytes}];
-      for(let i=0;i<3;i++){await ngSleep(2000);snaps.push({t:performance.now(),bytes:counter.bytes});}
+      for(let i=0;i<3;i++){await ngSleep(2000);snaps.push({t:performance.now(),bytes:counter.bytes});
+        if(onTick)onTick(0.2+0.8*(i+1)/3);}
       try{stop();}catch(e){}
       const rates=[];
       for(let i=1;i<snaps.length;i++){
@@ -5550,11 +5565,12 @@ body:not(.theme-light) #heroStartBtn,body:not(.theme-light) .bg-gradient-to-l.fr
       for(let i=0;i<streams;i++)worker();
       return ()=>{stopped=true;xhrs.forEach(x=>{try{x.abort();}catch(e){}});};
     }
+    window.ngSpeedServerText=ngSpeedServerText;
     async function ngRealSpeed(onPhase){
       const streams=4; let server=null;
       try{const m=await (await fetch('https://speed.cloudflare.com/meta',{cache:'no-store'})).json();
         if(m)server={colo:ngSpeedText(m.colo),city:ngSpeedText(m.city),country:ngSpeedText(m.country)};}catch(e){}
-      if(onPhase)onPhase('إحماء الاتصال قبل القياس...');
+      if(onPhase)onPhase('⏳ إحماء الاتصال قبل القياس...',5);
       try{await (await fetch('https://speed.cloudflare.com/__down?bytes=1000000',{cache:'no-store'})).arrayBuffer();}catch(e){}
       const pings=[];
       for(let i=0;i<5;i++){const t0=performance.now();
@@ -5562,10 +5578,11 @@ body:not(.theme-light) #heroStartBtn,body:not(.theme-light) .bg-gradient-to-l.fr
         pings.push(Math.max(1,Math.round(performance.now()-t0)));}
       pings.sort((a,b)=>a-b);
       const ping=pings[2], jitter=Math.max(0,Math.round((pings[3]-pings[1])/2));
-      if(onPhase)onPhase('قياس التحميل — 4 اتصالات متوازية...');
-      const down=await ngTimedPhase(c=>ngDownloadWorkers(c,streams));
-      if(onPhase)onPhase('قياس الرفع — 4 اتصالات متوازية...');
-      let up=null; try{up=await ngTimedPhase(c=>ngUploadWorkers(c,streams));}catch(e){}
+      if(onPhase)onPhase('⏳ قياس التحميل — 4 اتصالات متوازية...',20);
+      const down=await ngTimedPhase(c=>ngDownloadWorkers(c,streams),f=>{if(onPhase)onPhase('⏳ قياس التحميل — 4 اتصالات متوازية...',20+35*f);});
+      if(onPhase)onPhase('⏳ قياس الرفع — 4 اتصالات متوازية...',60);
+      let up=null; try{up=await ngTimedPhase(c=>ngUploadWorkers(c,streams),f=>{if(onPhase)onPhase('⏳ قياس الرفع — 4 اتصالات متوازية...',60+35*f);});}catch(e){}
+      if(onPhase)onPhase('اكتمل القياس ✓',100);
       const conn=(navigator&&navigator.connection)?navigator.connection:null;
       return {down:down.avg,downMax:down.max,downs:down.rates,
         up:up?up.avg:null,upMax:up?up.max:null,ups:up?up.rates:[],
@@ -5573,6 +5590,7 @@ body:not(.theme-light) #heroStartBtn,body:not(.theme-light) .bg-gradient-to-l.fr
         connection:conn?{type:ngSpeedText(conn.effectiveType||conn.type),downlink:conn.downlink||null,rtt:conn.rtt||null}:null,
         usedMB:Math.max(1,Math.round((1000000+down.totalBytes+(up?up.totalBytes:0))/1e6))};
     }
+    window.ngRealSpeed=ngRealSpeed;
     function ngSpeedDetailsHtml(res){
       const srv=ngSpeedServerText(res.server);
       const conn=res.connection&&res.connection.type?('<p>📱 نوع اتصال هذا الجهاز كما يراه المتصفح: '+res.connection.type+'</p>'):'';
@@ -5603,7 +5621,8 @@ body:not(.theme-light) #heroStartBtn,body:not(.theme-light) .bg-gradient-to-l.fr
       const valEl = document.getElementById('speedGaugeVal');
       const phaseEl = document.getElementById('speedGaugePhase');
       try {
-        const res = await ngRealSpeed(ph => phaseEl.textContent = ph);
+        if(window.ngBusyStart)ngBusyStart('⏳ قياس سرعة شبكتك…');
+        const res = await ngRealSpeed((ph,p)=>{phaseEl.textContent=ph; if(window.ngBusyProgress)ngBusyProgress(p,'⏳ '+ph);});
         phaseEl.textContent = 'اكتمل الفحص بنجاح';
         valEl.textContent = res.down.toFixed(1);
         circle.style.strokeDashoffset = Math.max(20, 314 - (res.down / 350) * 314);
@@ -5630,7 +5649,7 @@ body:not(.theme-light) #heroStartBtn,body:not(.theme-light) .bg-gradient-to-l.fr
         phaseEl.textContent = 'تعذر القياس';
         showToast('تعذر قياس السرعة: تحقق من اتصالك وحاول مجدداً.','لحظة من فضلك');
       } finally {
-        speedTestRunning = false; btn.disabled = false; btn.textContent = 'إعادة قياس السرعة';
+        speedTestRunning = false; btn.disabled = false; btn.textContent = 'إعادة قياس السرعة'; if(window.ngBusyDone)setTimeout(ngBusyDone,600);
       }
     }
 
@@ -6367,31 +6386,39 @@ body:not(.theme-light) #heroStartBtn,body:not(.theme-light) .bg-gradient-to-l.fr
       modal.classList.add('flex');
     }
 
+    /* v2.0.0: التفعيل يفتح الحقول فوراً والإيقاف يقفلها، دون مسح ما كتبه المالك */
+    window.ngApplyTaxToggleUI=function(enabled){
+      var body=document.getElementById('zatcaSettingsBody');
+      var badge=document.getElementById('zatcaMasterBadge');
+      if(!body)return;
+      body.classList.toggle('opacity-50',!enabled);
+      body.classList.toggle('pointer-events-none',!enabled);
+      body.querySelectorAll('input,select,textarea').forEach(function(n){n.disabled=!enabled;});
+      if(badge){
+        var saved=!!(state.taxConfig&&state.taxConfig.enabled);
+        if(enabled&&!saved){badge.textContent='جارٍ التفعيل — أكمل البيانات ثم اضغط حفظ';
+          badge.className='px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40';}
+        else if(enabled){badge.textContent='مفعّلة ('+((state.taxConfig||{}).vatRate??15)+'% VAT — ZATCA)';
+          badge.className='px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';}
+        else{badge.textContent=saved?'جارٍ الإيقاف — اضغط حفظ للتأكيد':'غير مفعّلة افتراضياً (0% ضريبة)';
+          badge.className='px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-800 text-slate-400 border border-slate-700';}}
+    };
     function renderZatcaSettingsUI() {
       const tax = Object.assign({enabled:false,vatRate:15,sellerName:'حِصن الشبكة',vatNumber:'',crNumber:'',address:'',phase:'phase1'}, state.taxConfig||{});
       const toggle = document.getElementById('zatcaMasterToggle');
-      const badge = document.getElementById('zatcaMasterBadge');
       const body = document.getElementById('zatcaSettingsBody');
-      if (!toggle || !badge || !body) return;
-      toggle.checked = !!tax.enabled;
-      document.getElementById('zatcaSellerName').value = tax.sellerName || '';
-      document.getElementById('zatcaVatNumber').value = tax.vatNumber || '';
-      document.getElementById('zatcaCrNumber').value = tax.crNumber || '';
-      document.getElementById('zatcaAddress').value = tax.address || '';
-      document.getElementById('zatcaVatRate').value = tax.vatRate ?? 15;
-      document.getElementById('zatcaPhaseSelect').value = tax.phase || 'phase1';
-
-      if (tax.enabled) {
-        badge.textContent = `مفعّلة (${tax.vatRate}% VAT — ZATCA)`;
-        badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
-        body.classList.remove('opacity-50', 'pointer-events-none');
-      } else {
-        badge.textContent = 'غير مفعّلة افتراضياً (0% ضريبة)';
-        badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-800 text-slate-400 border border-slate-700';
-        body.classList.add('opacity-50', 'pointer-events-none');
+      if (!toggle || !body) return;
+      if (!window.__ngTaxDirty) {
+        toggle.checked = !!tax.enabled;
+        document.getElementById('zatcaSellerName').value = tax.sellerName || '';
+        document.getElementById('zatcaVatNumber').value = tax.vatNumber || '';
+        document.getElementById('zatcaCrNumber').value = tax.crNumber || '';
+        document.getElementById('zatcaAddress').value = tax.address || '';
+        document.getElementById('zatcaVatRate').value = tax.vatRate ?? 15;
+        document.getElementById('zatcaPhaseSelect').value = tax.phase || 'phase1';
       }
+      window.ngApplyTaxToggleUI(toggle.checked);
     }
-
     // =========================================================================
     // FINANCIAL MANAGEMENT & REPORTS ENGINE (0% VAT — SAR)
     // =========================================================================
@@ -6595,23 +6622,37 @@ body:not(.theme-light) #heroStartBtn,body:not(.theme-light) .bg-gradient-to-l.fr
     }
 
     function exportFinanceCSV() {
-      const txs = state.financeTransactions || [];
-      const header = ['رقم القيد', 'التاريخ', 'النوع', 'البيان', 'وسيلة الدفع', 'المبلغ (ر.س)'];
-      const typeAr = { subscription: 'إيراد اشتراك', ad_revenue: 'إيراد إعلان', expense: 'مصروف تشغيلي', commission: 'عمولة مشهور' };
-      const rows = txs.map(t => [t.id, t.date, typeAr[t.type] || t.type, `"${(t.desc || '').replace(/"/g, '""')}"`, t.method, t.amount]);
-      const csv = '\uFEFF' + [header.join(','), ...rows.map(r => r.join(','))].join('\n');
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `netguard_financial_report_${new Date().toISOString().slice(0, 10)}.csv`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
-      showToast('تم تصدير التقرير المالي بصيغة Excel/CSV (يدعم اللغة العربية) بنجاح.', 'تصدير التقرير المالي');
+      const txs = (state.financeTransactions || []).slice()
+        .sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));
+      const typeAr = { subscription: 'إيراد اشتراك', ad_revenue: 'إيراد إعلان', expense: 'مصروف تشغيلي', commission: 'عمولة مشهور', refund: 'استرداد', journal_reversal: 'عكس قيد' };
+      const sign = t => (t.type==='expense'||t.type==='commission'||t.type==='refund') ? -1 : 1;
+      const rows = txs.map(t => [t.id||'', t.date||'', typeAr[t.type] || t.type || '',
+        t.desc || '', t.method || '', sign(t)*Math.abs(Number(t.amount)||0), t.ref||'']);
+      const byType = {};
+      txs.forEach(t=>{ const k=typeAr[t.type]||t.type||'أخرى';
+        byType[k]=byType[k]||{n:0,sum:0}; byType[k].n++; byType[k].sum+=sign(t)*Math.abs(Number(t.amount)||0); });
+      const stamp = new Date().toISOString().slice(0,10);
+      try{
+        window.ngExportXlsx(`hisn-financial-report-${stamp}.xlsx`, [
+          { name:'التقرير المالي', title:'حِصن الشبكة — التقرير المالي',
+            subtitle:'صُدّر في '+stamp+' • المبلغ موجب للإيراد وسالب للمصروف والاسترداد • العملة: ريال سعودي',
+            columns:[{label:'رقم القيد',width:20,type:'center'},{label:'التاريخ',width:14,type:'date'},
+              {label:'النوع',width:18,type:'center'},{label:'البيان',width:52},
+              {label:'وسيلة الدفع',width:18,type:'center'},{label:'المبلغ (ر.س)',width:16,type:'money'},
+              {label:'المرجع',width:20,type:'center'}],
+            rows, totals:{label:'صافي الحركة المالية',cols:[5]},
+            notes:['الإجمالي في آخر صف معادلة Excel حية (SUM) تتحدث عند تعديل أي مبلغ.',
+                   'لا ضريبة قيمة مضافة في هذا التقرير ما لم تُفعَّل من الإدارة المالية.'] },
+          { name:'ملخص حسب النوع', title:'حِصن الشبكة — ملخص حسب النوع',
+            subtitle:'صُدّر في '+stamp+' • تجميع تلقائي من حركات التقرير المالي',
+            columns:[{label:'النوع',width:26},{label:'عدد الحركات',width:16,type:'int'},
+              {label:'المبلغ (ر.س)',width:18,type:'money'}],
+            rows:Object.keys(byType).map(k=>[k,byType[k].n,Math.round(byType[k].sum*100)/100]),
+            totals:{label:'الإجمالي',cols:[1,2]} }
+        ]);
+        showToast('تم تصدير التقرير المالي ملف Excel منسقاً بأعمدة عربية ومجاميع ✓', 'تصدير التقرير المالي');
+      }catch(e){ showToast('تعذر التصدير: '+(window.ngErr?ngErr(e):e), 'لحظة من فضلك'); }
     }
-
     // =========================================================================
     // PROVIDER SUPER ADMIN PANEL (ADS + PRICING + SUBSCRIBERS)
     // =========================================================================
@@ -8632,7 +8673,7 @@ body:not(.theme-light) #heroStartBtn,body:not(.theme-light) .bg-gradient-to-l.fr
         showToast(`تم إرسال الحملة الدعائية «${title}» بنجاح إلى ${matched.length} مشترك عبر (${channel}).`, 'تم إرسال الحملة');
       });
 
-      window.APP_VERSION='1.9.9';
+      window.APP_VERSION='2.0.0';
       document.querySelectorAll('[data-app-version]').forEach(el=>{el.textContent='v'+window.APP_VERSION;});
       // حقل كود الخصم فارغ دائماً رغم ملء المتصفح التلقائي
       (function(){ var touched=new WeakSet();
@@ -9022,9 +9063,10 @@ body:not(.theme-light) #heroStartBtn,body:not(.theme-light) .bg-gradient-to-l.fr
 
       // Free Visitor Tool 1: Speed Test
       document.getElementById('pubRunSpeedBtn').addEventListener('click', async e => {
-        const btn = e.target; btn.disabled = true; btn.textContent = 'جاري قياس السرعة...';
+        const btn = e.target; btn.disabled = true; btn.innerHTML = '<span class="ng-hourglass">⏳</span> جاري قياس السرعة...';
+        if(window.ngBusyStart)ngBusyStart('⏳ قياس سرعة شبكتك…');
         try {
-          const res = await ngRealSpeed();
+          const res = await ngRealSpeed((ph,p)=>{btn.innerHTML='<span class="ng-hourglass">⏳</span> '+ph; if(window.ngBusyProgress)ngBusyProgress(p,'⏳ '+ph);});
           document.getElementById('pubSpeedDown').textContent = res.down;
           document.getElementById('pubSpeedUp').textContent = res.up==null?'--':res.up;
           document.getElementById('pubSpeedPing').textContent = res.ping;
@@ -9034,7 +9076,7 @@ body:not(.theme-light) #heroStartBtn,body:not(.theme-light) .bg-gradient-to-l.fr
           if (hPing) hPing.textContent = res.ping;
           showToast('متوسط التحميل ' + res.down + ' Mbps (أعلى ' + res.downMax + ') • الرفع ' + (res.up==null?'--':res.up) + ' Mbps • الاستجابة ' + res.ping + ' ms' + (' • خادم '+ngSpeedServerText(res.server)) + ' — استهلك نحو '+res.usedMB+' ميغابايت، وقارن على الجهاز والشبكة نفسيهما 🌿', 'نتيجة قياس السرعة');
         } catch(err) { showToast('تعذر قياس السرعة: تحقق من اتصالك وحاول مجدداً.','لحظة من فضلك'); }
-        btn.disabled = false; btn.textContent = 'إعادة قياس السرعة';
+        btn.disabled = false; btn.textContent = 'إعادة قياس السرعة'; if(window.ngBusyDone)setTimeout(ngBusyDone,600);
       });
 
       // Free Visitor Tool 2: Connection Quality Test
@@ -10511,6 +10553,215 @@ body:not(.theme-light) #heroStartBtn,body:not(.theme-light) .bg-gradient-to-l.fr
   })();
   </script>
 
+  <!-- Formatted Excel export (v2.0.0): real .xlsx, Arabic RTL, no CSV.
+       CSV collapsed to one column in Arabic Excel (list separator is ';'),
+       so every tabular export now builds a styled workbook locally. -->
+  <script>
+  (function(){
+    'use strict';
+    function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;')
+      .replace(/>/g,'&gt;').replace(/"/g,'&quot;')
+      .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'');}
+    function colName(i){var s='';i++;while(i>0){var m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26);}return s;}
+    function dateSerial(v){
+      var m=String(v||'').match(/^(\d{4})-(\d{2})-(\d{2})/);if(!m)return null;
+      return Math.round((Date.UTC(+m[1],+m[2]-1,+m[3])-Date.UTC(1899,11,30))/86400000);}
+    var CRC=null;
+    function crc32(bytes){
+      if(!CRC){CRC=[];for(var n=0;n<256;n++){var c=n;
+        for(var k=0;k<8;k++)c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1);CRC[n]=c>>>0;}}
+      var crc=0xFFFFFFFF;
+      for(var i=0;i<bytes.length;i++)crc=CRC[(crc^bytes[i])&0xFF]^(crc>>>8);
+      return (crc^0xFFFFFFFF)>>>0;}
+    function zipStore(files){
+      var enc=new TextEncoder(),chunks=[],central=[],offset=0;
+      var now=new Date();
+      var dosTime=((now.getHours()&31)<<11)|((now.getMinutes()&63)<<5)|((now.getSeconds()/2)&31);
+      var dosDate=(((Math.max(1980,now.getFullYear())-1980)&127)<<9)|(((now.getMonth()+1)&15)<<5)|(now.getDate()&31);
+      files.forEach(function(f){
+        var name=enc.encode(f.name),data=typeof f.data==='string'?enc.encode(f.data):f.data;
+        var crc=crc32(data);
+        var h=new DataView(new ArrayBuffer(30));
+        h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);
+        h.setUint16(8,0,true);h.setUint16(10,dosTime,true);h.setUint16(12,dosDate,true);
+        h.setUint32(14,crc,true);h.setUint32(18,data.length,true);h.setUint32(22,data.length,true);
+        h.setUint16(26,name.length,true);h.setUint16(28,0,true);
+        chunks.push(new Uint8Array(h.buffer),name,data);
+        var c=new DataView(new ArrayBuffer(46));
+        c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);
+        c.setUint16(8,0x0800,true);c.setUint16(10,0,true);
+        c.setUint16(12,dosTime,true);c.setUint16(14,dosDate,true);
+        c.setUint32(16,crc,true);c.setUint32(20,data.length,true);c.setUint32(24,data.length,true);
+        c.setUint16(28,name.length,true);c.setUint32(42,offset,true);
+        central.push(new Uint8Array(c.buffer),name);
+        offset+=30+name.length+data.length;});
+      var centralSize=central.reduce(function(s,x){return s+x.length;},0);
+      var end=new DataView(new ArrayBuffer(22));
+      end.setUint32(0,0x06054b50,true);end.setUint16(8,files.length,true);
+      end.setUint16(10,files.length,true);end.setUint32(12,centralSize,true);
+      end.setUint32(16,offset,true);
+      return new Blob(chunks.concat(central,[new Uint8Array(end.buffer)]),
+        {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});}
+    var STYLES='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+    '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'+
+    '<numFmts count="3"><numFmt numFmtId="164" formatCode="#,##0.00"/>'+
+    '<numFmt numFmtId="165" formatCode="yyyy-mm-dd"/><numFmt numFmtId="166" formatCode="#,##0"/></numFmts>'+
+    '<fonts count="5">'+
+    '<font><sz val="11"/><name val="Calibri"/></font>'+
+    '<font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>'+
+    '<font><b/><sz val="16"/><color rgb="FF0B2230"/><name val="Calibri"/></font>'+
+    '<font><b/><sz val="11"/><color rgb="FF0B2230"/><name val="Calibri"/></font>'+
+    '<font><sz val="10"/><color rgb="FF5B6B62"/><name val="Calibri"/></font></fonts>'+
+    '<fills count="6"><fill><patternFill patternType="none"/></fill>'+
+    '<fill><patternFill patternType="gray125"/></fill>'+
+    '<fill><patternFill patternType="solid"><fgColor rgb="FF0B2230"/></patternFill></fill>'+
+    '<fill><patternFill patternType="solid"><fgColor rgb="FFE6F7EC"/></patternFill></fill>'+
+    '<fill><patternFill patternType="solid"><fgColor rgb="FFFFF3D6"/></patternFill></fill>'+
+    '<fill><patternFill patternType="solid"><fgColor rgb="FFF2F7F4"/></patternFill></fill></fills>'+
+    '<borders count="2"><border/><border>'+
+    ['left','right','top','bottom'].map(function(s){
+      return '<'+s+' style="thin"><color rgb="FFD9E2DC"/></'+s+'>';}).join('')+
+    '</border></borders>'+
+    '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'+
+    '<cellXfs count="19">'+
+    '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'+                                     /*0*/
+    '<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"><alignment horizontal="right" vertical="center"/></xf>'+ /*1 title*/
+    '<xf numFmtId="0" fontId="4" fillId="0" borderId="0" xfId="0" applyFont="1"><alignment horizontal="right" vertical="center" wrapText="1"/></xf>'+ /*2 subtitle*/
+    '<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>'+ /*3 header*/
+    '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1"><alignment horizontal="right" vertical="center" wrapText="1"/></xf>'+ /*4 text*/
+    '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>'+ /*5 center*/
+    '<xf numFmtId="164" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1"><alignment vertical="center"/></xf>'+ /*6 money*/
+    '<xf numFmtId="165" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1"><alignment horizontal="center" vertical="center"/></xf>'+ /*7 date*/
+    '<xf numFmtId="166" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1"><alignment horizontal="center" vertical="center"/></xf>'+ /*8 int*/
+    '<xf numFmtId="0" fontId="3" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1"><alignment horizontal="right" vertical="center"/></xf>'+ /*9 total label*/
+    '<xf numFmtId="164" fontId="3" fillId="4" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1"><alignment vertical="center"/></xf>'+ /*10 total money*/
+    '<xf numFmtId="166" fontId="3" fillId="4" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1"><alignment horizontal="center" vertical="center"/></xf>'+ /*11 total int*/
+    '<xf numFmtId="0" fontId="4" fillId="0" borderId="0" xfId="0" applyFont="1"><alignment horizontal="right" vertical="center" wrapText="1"/></xf>'+ /*12 note*/
+    '<xf numFmtId="0" fontId="3" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1"><alignment horizontal="center" vertical="center"/></xf>'+ /*13 total center*/
+    '<xf numFmtId="0" fontId="0" fillId="5" borderId="1" xfId="0" applyFill="1" applyBorder="1"><alignment horizontal="right" vertical="center" wrapText="1"/></xf>'+ /*14 text zebra*/
+    '<xf numFmtId="0" fontId="0" fillId="5" borderId="1" xfId="0" applyFill="1" applyBorder="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>'+ /*15 center zebra*/
+    '<xf numFmtId="164" fontId="0" fillId="5" borderId="1" xfId="0" applyNumberFormat="1" applyFill="1" applyBorder="1"><alignment vertical="center"/></xf>'+ /*16 money zebra*/
+    '<xf numFmtId="165" fontId="0" fillId="5" borderId="1" xfId="0" applyNumberFormat="1" applyFill="1" applyBorder="1"><alignment horizontal="center" vertical="center"/></xf>'+ /*17 date zebra*/
+    '<xf numFmtId="166" fontId="0" fillId="5" borderId="1" xfId="0" applyNumberFormat="1" applyFill="1" applyBorder="1"><alignment horizontal="center" vertical="center"/></xf>'+ /*18 int zebra*/
+    '</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+    function styleFor(type,zebra){
+      if(type==='money')return zebra?16:6;
+      if(type==='date')return zebra?17:7;
+      if(type==='int')return zebra?18:8;
+      if(type==='center')return zebra?15:5;
+      return zebra?14:4;}
+    function cellXml(ref,value,type,zebra){
+      var s=styleFor(type,zebra);
+      if(value==null||value==='')return '<c r="'+ref+'" s="'+s+'"/>';
+      if(type==='date'){var serial=dateSerial(value);
+        if(serial!=null)return '<c r="'+ref+'" s="'+s+'"><v>'+serial+'</v></c>';}
+      if((type==='money'||type==='int'||type==='number')&&isFinite(Number(value)))
+        return '<c r="'+ref+'" s="'+s+'"><v>'+Number(value)+'</v></c>';
+      return '<c r="'+ref+'" s="'+s+'" t="inlineStr"><is><t xml:space="preserve">'+esc(value)+'</t></is></c>';}
+    function sheetXml(sh){
+      var cols=sh.columns||[],rows=sh.rows||[],n=cols.length,last=colName(n-1);
+      var out='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+      '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'+
+      '<sheetPr><tabColor rgb="FF00A676"/><pageSetUpPr fitToPage="1"/></sheetPr>'+
+      '<sheetViews><sheetView workbookViewId="0" rightToLeft="1" showGridLines="0">'+
+      '<pane ySplit="3" topLeftCell="A4" activePane="bottomLeft" state="frozen"/>'+
+      '<selection pane="bottomLeft" activeCell="A4" sqref="A4"/></sheetView></sheetViews>'+
+      '<sheetFormatPr defaultRowHeight="18"/><cols>'+
+      cols.map(function(c,i){return '<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+(c.width||16)+'" customWidth="1"/>';}).join('')+
+      '</cols><sheetData>';
+      out+='<row r="1" ht="30" customHeight="1"><c r="A1" s="1" t="inlineStr"><is><t>'+esc(sh.title||sh.name)+'</t></is></c></row>';
+      out+='<row r="2" ht="20" customHeight="1"><c r="A2" s="2" t="inlineStr"><is><t>'+esc(sh.subtitle||'')+'</t></is></c></row>';
+      out+='<row r="3" ht="26" customHeight="1">'+cols.map(function(c,i){
+        return '<c r="'+colName(i)+'3" s="3" t="inlineStr"><is><t>'+esc(c.label)+'</t></is></c>';}).join('')+'</row>';
+      var r=4;
+      if(!rows.length){
+        out+='<row r="4" ht="24" customHeight="1"><c r="A4" s="5" t="inlineStr"><is><t>لا بيانات في الفترة المحددة</t></is></c></row>';r=5;
+      }else{
+        rows.forEach(function(row,ri){
+          out+='<row r="'+r+'">'+cols.map(function(c,i){
+            return cellXml(colName(i)+r,row[i],c.type||'text',ri%2===1);}).join('')+'</row>';r++;});
+      }
+      var dataEnd=r-1,merges=['A1:'+last+'1','A2:'+last+'2'];
+      if(!rows.length)merges.push('A4:'+last+'4');
+      if(sh.totals&&rows.length){
+        var tcols=sh.totals.cols||[];
+        out+='<row r="'+r+'" ht="24" customHeight="1">'+cols.map(function(c,i){
+          var ref=colName(i)+r;
+          if(i===0)return '<c r="'+ref+'" s="9" t="inlineStr"><is><t>'+esc(sh.totals.label||'الإجمالي')+'</t></is></c>';
+          if(tcols.indexOf(i)>=0){
+            var sum=rows.reduce(function(s,row){return s+(Number(row[i])||0);},0);
+            var st=c.type==='int'?11:10;
+            return '<c r="'+ref+'" s="'+st+'"><f>SUM('+colName(i)+'4:'+colName(i)+dataEnd+')</f><v>'+
+              (Math.round(sum*100)/100)+'</v></c>';}
+          return '<c r="'+ref+'" s="13"/>';}).join('')+'</row>';r++;}
+      (sh.notes||[]).forEach(function(note){
+        r++;merges.push('A'+r+':'+last+r);
+        out+='<row r="'+r+'" ht="34" customHeight="1"><c r="A'+r+'" s="12" t="inlineStr"><is><t>'+esc(note)+'</t></is></c></row>';});
+      out+='</sheetData>';
+      if(rows.length)out+='<autoFilter ref="A3:'+last+dataEnd+'"/>';
+      out+='<mergeCells count="'+merges.length+'">'+merges.map(function(m){
+        return '<mergeCell ref="'+m+'"/>';}).join('')+'</mergeCells>';
+      out+='<pageSetup paperSize="9" orientation="'+(n>6?'landscape':'portrait')+
+        '" fitToWidth="1" fitToHeight="0"/>';
+      out+='<pageMargins left="0.35" right="0.35" top="0.5" bottom="0.5" header="0.3" footer="0.3"/>';
+      out+='<headerFooter><oddFooter><C>&amp;P / &amp;N</C></oddFooter></headerFooter>';
+      return out+'</worksheet>';}
+    function buildXlsx(sheets){
+      sheets=(sheets||[]).slice(0,12);
+      var names=sheets.map(function(sh,i){
+        var nm=String(sh.name||('ورقة '+(i+1))).replace(/[\\\/\?\*\[\]:]/g,' ').slice(0,31).trim();
+        return nm||('ورقة '+(i+1));});
+      var ct='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+      '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'+
+      '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'+
+      '<Default Extension="xml" ContentType="application/xml"/>'+
+      '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'+
+      '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'+
+      sheets.map(function(_,i){return '<Override PartName="/xl/worksheets/sheet'+(i+1)+
+        '.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>';}).join('')+
+      '<Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>';
+      var rels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+      '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+
+      '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>'+
+      '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>';
+      var wb='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+      '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" '+
+      'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'+
+      '<workbookPr/><bookViews><workbookView activeTab="0"/></bookViews><sheets>'+
+      names.map(function(nm,i){return '<sheet name="'+esc(nm)+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>';}).join('')+
+      '</sheets><definedNames>'+
+      names.map(function(nm,i){return '<definedName name="_xlnm.Print_Titles" localSheetId="'+i+'">\''+
+        esc(nm.replace(/'/g,"''"))+'\'!$1:$3</definedName>';}).join('')+
+      '</definedNames><calcPr fullCalcOnLoad="1"/></workbook>';
+      var wbRels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+      '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+
+      sheets.map(function(_,i){return '<Relationship Id="rId'+(i+1)+
+        '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>';}).join('')+
+      '<Relationship Id="rId'+(sheets.length+1)+
+      '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>';
+      var core='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+      '<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" '+
+      'xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>حِصن الشبكة — تصدير منسق</dc:title>'+
+      '<dc:creator>حِصن الشبكة</dc:creator></cp:coreProperties>';
+      var files=[{name:'[Content_Types].xml',data:ct},{name:'_rels/.rels',data:rels},
+        {name:'xl/workbook.xml',data:wb},{name:'xl/_rels/workbook.xml.rels',data:wbRels},
+        {name:'xl/styles.xml',data:STYLES},{name:'docProps/core.xml',data:core}];
+      sheets.forEach(function(sh,i){files.push({name:'xl/worksheets/sheet'+(i+1)+'.xml',data:sheetXml(sh)});});
+      return zipStore(files);}
+    function exportXlsx(filename,sheets){
+      var blob=buildXlsx(sheets);
+      var a=document.createElement('a');
+      a.href=URL.createObjectURL(blob);
+      a.download=filename;
+      document.body.appendChild(a);a.click();a.remove();
+      setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+      return blob;}
+    window.ngBuildXlsx=buildXlsx;
+    window.ngExportXlsx=exportXlsx;
+    if(typeof module!=='undefined'&&module.exports)
+      module.exports={buildXlsx:buildXlsx,sheetXml:sheetXml};
+  })();
+  </script>
   <!-- Accounting: double-entry journal + ledger + trial balance (v1.4.15) -->
   <script>
   (function(){
@@ -10767,16 +11018,44 @@ body:not(.theme-light) #heroStartBtn,body:not(.theme-light) .bg-gradient-to-l.fr
       }catch(err){popup('تعذر العكس: '+(window.ngErr?ngErr(err):err),'لحظة من فضلك');}}
     function exportCsv(){
       var list=filtered();
-      var rows=[['رقم القيد','التاريخ','البيان','رمز الحساب','الحساب','مدين','دائن','الفاتورة','رقم الاشتراك','سجل التدقيق']];
+      var rows=[];
       list.forEach(function(e){e.lines.forEach(function(l){
-        rows.push([e.no,e.dateStr,e.desc,l.code,l.name,l.debit||'',l.credit||'',
-          e.invoice,e.subNo,e.audit]);});});
-      var csv='\ufeff'+rows.map(function(r){return r.map(function(c){
-        return '"'+String(c==null?'':c).replace(/"/g,'""')+'"';}).join(',');}).join('\n');
-      var a=document.createElement('a');
-      a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
-      a.download='hisn-journal-'+new Date().toISOString().slice(0,10)+'.csv';
-      a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},2000);}
+        rows.push([e.no,e.dateStr,e.desc,l.code,l.name,l.debit||0,l.credit||0,
+          e.invoice||'',e.subNo||'',e.audit||'']);});});
+      var agg={};
+      list.forEach(function(e){e.lines.forEach(function(l){
+        if(!agg[l.code])agg[l.code]={d:0,c:0};
+        agg[l.code].d=r2(agg[l.code].d+l.debit);
+        agg[l.code].c=r2(agg[l.code].c+l.credit);});});
+      var trial=Object.keys(agg).sort().map(function(code){
+        var bal=r2(agg[code].d-agg[code].c);
+        return [code,ACCOUNTS[code]||code,agg[code].d,agg[code].c,
+          Math.abs(bal),bal>0?'مدين':bal<0?'دائن':'—'];});
+      var from=document.getElementById('acctFrom').value||'';
+      var to=document.getElementById('acctTo').value||'';
+      var period=(from||to)?('الفترة: '+(from||'البداية')+' إلى '+(to||'اليوم')):'كل القيود المعروضة';
+      var stamp=new Date().toISOString().slice(0,10);
+      try{
+        window.ngExportXlsx('hisn-journal-'+stamp+'.xlsx',[
+          {name:'دفتر اليومية',title:'حِصن الشبكة — دفتر اليومية',
+           subtitle:period+' • صُدّر في '+stamp+' • قيد مزدوج متوازن • العملة: ريال سعودي',
+           columns:[{label:'رقم القيد',width:15,type:'center'},{label:'التاريخ',width:13,type:'date'},
+             {label:'البيان',width:56},{label:'رمز الحساب',width:12,type:'center'},
+             {label:'الحساب',width:30},{label:'مدين (ر.س)',width:15,type:'money'},
+             {label:'دائن (ر.س)',width:15,type:'money'},{label:'الفاتورة',width:18,type:'center'},
+             {label:'رقم الاشتراك',width:17,type:'center'},{label:'سجل التدقيق',width:34}],
+           rows:rows,totals:{label:'إجمالي المدين والدائن',cols:[5,6]},
+           notes:['المجاميع معادلات Excel حية (SUM) ويجب أن يتساوى إجمالي المدين والدائن.',
+                  'لا تُحذف القيود أبداً؛ التصحيح بعكس موثق يظهر في اليومية وسجل التدقيق.']},
+          {name:'ميزان المراجعة',title:'حِصن الشبكة — ميزان المراجعة',
+           subtitle:period+' • صُدّر في '+stamp,
+           columns:[{label:'رمز الحساب',width:13,type:'center'},{label:'الحساب',width:34},
+             {label:'مدين (ر.س)',width:16,type:'money'},{label:'دائن (ر.س)',width:16,type:'money'},
+             {label:'الرصيد (ر.س)',width:16,type:'money'},{label:'طبيعة الرصيد',width:15,type:'center'}],
+           rows:trial,totals:{label:'الإجمالي',cols:[2,3]}}
+        ]);
+        popup('تم تصدير دفتر اليومية وميزان المراجعة ملف Excel منسقاً بأعمدة عربية ومجاميع ✓','تصدير المحاسبة');
+      }catch(err){popup('تعذر التصدير: '+(window.ngErr?ngErr(err):err),'لحظة من فضلك');}}
     async function load(){
       var body=document.getElementById('acctJournalBody');if(!body)return;
       try{
@@ -12941,7 +13220,7 @@ body:not(.theme-light) #heroStartBtn,body:not(.theme-light) .bg-gradient-to-l.fr
        ['6. حالات حدية','طلب دفع مكرر لنفس الباقة والفترة يُرفض برسالة تسمي الطلب القائم، فاتورة صفر لا تصدر، كود خصم لباقة لا يخصها يُرفض ويُمسح، إحالة ذاتية أو مكررة أو من مجاني لا تمنح، واعتماد مالي لا يعتمده منشئه.']]},
      {id:'finance',icon:'🧮',title:'وثيقة المالية والضريبة',desc:'الإيرادات والمحاسبة والاسترداد وخيار الضريبة الاختياري.',sections:[
        ['1. نموذج الإيراد','اشتراكات مدفوعة وبنرات إعلانية وأكواد مشاهير بعمولة. الإيراد يُحتسب من المدفوعات المعتمدة فقط، والهدايا والترقيات المجانية خصم ترويجي محاسبي لا إيراد نقدي.'],
-       ['2. المحاسبة','قيد مزدوج متوازن: يومية وأستاذ وميزان مراجعة وبحث وتصدير CSV، ولا حذف قيود بل عكس موثق بتحذير. الفاتورة المرفوضة أو المستردة مرتجعة ملغية وقيدها مردودات دون إيراد أو نقدية.'],
+       ['2. المحاسبة','قيد مزدوج متوازن: يومية وأستاذ وميزان مراجعة وبحث وتصدير Excel منسق RTL بمجاميع، ولا حذف قيود بل عكس موثق بتحذير. الفاتورة المرفوضة أو المستردة مرتجعة ملغية وقيدها مردودات دون إيراد أو نقدية.'],
        ['3. الاسترداد والتعويض','طلب مشترك ومراجعة مالك بملاحظة، استرداد يدوي موثق يوقف الاشتراك ويسجل، تعويض بتمديد أيام، وإلغاء يبقي الوصول لنهاية المدة المدفوعة. العمليات الكبيرة باعتماد ثنائي لا يعتمده المنشئ.'],
        ['4. الضريبة اختيارية','الافتراضي إيقاف والأسعار صافية. إن سُجلت المنشأة في ضريبة القيمة المضافة لدى هيئة الزكاة والضريبة والجمارك يفعّل المالك الخيار من الإدارة المالية ويدخل الرقم الضريبي (15 رقماً يبدأ وينتهي بـ 3) والنسبة (المعتادة 15%) واسم المنشأة، فتُضاف الضريبة إلى فواتير الاشتراك الجديدة فقط وتظهر فاتورة ضريبية مبسطة برقم ضريبي ورمز QR، ولا تتغير الفواتير السابقة.'],
        ['5. مرحلتا الفوترة','المرحلة الأولى إصدار وحفظ فاتورة ضريبية مبسطة برمز QR. المرحلة الثانية ربط وتكامل مع الهيئة تتطلب مزوداً معتمداً وشهادات، وهي خارج التشغيل المجاني الحالي وتُفعَّل بقرار وكلفة منفصلين عند انطباقها.'],
@@ -13117,6 +13396,184 @@ body:not(.theme-light) #heroStartBtn,body:not(.theme-light) .bg-gradient-to-l.fr
       if(dl)downloadPdf(d);else preview(d);
     });
     if($('ngDocsGrid'))render();else if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',render);else render();
+  })();
+  </script>
+  <!-- v2.0.0 بينتو تفاعلي + مؤشر عمل AJAX: النظام يعمل من البينتو دون نزول -->
+  <style>
+    .ng-bento-card[data-bento],.ng-guard-row[data-bento]{cursor:pointer;transition:transform .18s ease,box-shadow .18s ease}
+    .ng-bento-card[data-bento]:hover,.ng-bento-card[data-bento]:focus-visible{transform:translateY(-4px);box-shadow:0 18px 40px rgba(11,34,48,.16);outline:2px solid #00A676;outline-offset:2px}
+    .ng-bento-open{display:inline-flex;margin-top:.7rem;padding:.32rem .8rem;border-radius:999px;background:#E6F7EC;color:#067647;font-size:.75rem;font-weight:800}
+    body:not(.theme-light) .ng-bento-open{background:rgba(0,166,118,.18);color:#6EE7B7}
+    #ngBentoPanel{margin-top:1.1rem;text-align:right;background:rgba(255,255,255,.97);border:1px solid var(--hisn-line,#DCE5D8);border-radius:30px;padding:1.4rem;box-shadow:var(--hisn-shadow)}
+    body:not(.theme-light) #ngBentoPanel{background:#12262F;border-color:#27424B;color:#E8F2EC}
+    #ngBusyBar{position:fixed;top:0;right:0;left:0;height:4px;z-index:9998;background:transparent;pointer-events:none;opacity:0;transition:opacity .2s}
+    #ngBusyBar.on{opacity:1}
+    #ngBusyFill{height:100%;width:0;background:linear-gradient(90deg,#00A676,#14D8D8,#F5A623);border-radius:0 0 4px 4px;transition:width .35s ease}
+    #ngBusyBar.indeterminate #ngBusyFill{width:38%!important;animation:ngBusySlide 1.1s ease-in-out infinite alternate}
+    @keyframes ngBusySlide{from{margin-right:0}to{margin-right:62%}}
+    #ngBusyPill{position:fixed;bottom:1.1rem;inset-inline-start:1.1rem;z-index:9998;display:none;align-items:center;gap:.55rem;background:#0B2230;color:#fff;border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:.55rem 1rem;font-size:.82rem;font-weight:800;box-shadow:0 14px 34px rgba(11,34,48,.35)}
+    #ngBusyPill.on{display:inline-flex}
+    .ng-hourglass{display:inline-block;font-size:1.05rem;animation:ngFlip 1.2s ease-in-out infinite}
+    @keyframes ngFlip{0%{transform:rotate(0)}55%{transform:rotate(180deg)}100%{transform:rotate(360deg)}}
+    @media(prefers-reduced-motion:reduce){.ng-hourglass,#ngBusyBar.indeterminate #ngBusyFill{animation:none}}
+    .ng-progress{height:12px;border-radius:999px;background:#E2EDE6;overflow:hidden}
+    body:not(.theme-light) .ng-progress{background:#1D3542}
+    .ng-progress>div{height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#00A676,#14D8D8);transition:width .35s ease}
+  </style>
+  <div id="ngBusyBar" aria-hidden="true"><div id="ngBusyFill"></div></div>
+  <div id="ngBusyPill" role="status" aria-live="polite"><span class="ng-hourglass" aria-hidden="true">⏳</span><span id="ngBusyLabel">جارٍ العمل…</span><span id="ngBusyPct"></span></div>
+  <script>
+  (function(){
+    'use strict';
+    /* مؤشر عمل عام: شريط تقدم أعلى الصفحة + ساعة رملية، لكل AJAX طويل */
+    var explicit=0,inflight=0,showTimer=null,pct=null;
+    var bar=document.getElementById('ngBusyBar'),fill=document.getElementById('ngBusyFill'),
+        pill=document.getElementById('ngBusyPill'),label=document.getElementById('ngBusyLabel'),
+        pctEl=document.getElementById('ngBusyPct');
+    function render(){
+      var on=explicit>0||inflight>0;
+      bar.classList.toggle('on',on);pill.classList.toggle('on',on);
+      bar.classList.toggle('indeterminate',on&&pct==null);
+      if(pct!=null){fill.style.width=Math.max(2,Math.min(100,pct))+'%';
+        pctEl.textContent=Math.round(pct)+'%';}
+      else pctEl.textContent='';
+      document.body.style.cursor=on?'progress':'';}
+    function delayedShow(){clearTimeout(showTimer);
+      showTimer=setTimeout(render,explicit>0?0:450);}
+    window.ngBusyStart=function(text){explicit++;pct=0;
+      if(text)label.textContent=text;delayedShow();render();};
+    window.ngBusyProgress=function(p,text){if(p!=null)pct=p;
+      if(text)label.textContent=text;render();};
+    window.ngBusyDone=function(){explicit=Math.max(0,explicit-1);
+      if(!explicit){pct=null;label.textContent='جارٍ العمل…';}
+      clearTimeout(showTimer);render();};
+    if(window.fetch&&!window.__ngFetchBusy){
+      window.__ngFetchBusy=true;var origFetch=window.fetch;
+      window.fetch=function(){inflight++;delayedShow();
+        var done=function(){inflight=Math.max(0,inflight-1);
+          if(!inflight&&!explicit){clearTimeout(showTimer);render();}};
+        try{var pr=origFetch.apply(this,arguments);
+          if(pr&&pr.then)pr.then(done,done);else done();
+          return pr;}catch(e){done();throw e;}};}
+
+    /* لوحة تشغيل داخل البينتو */
+    var grid=document.querySelector('.ng-bento');if(!grid)return;
+    var panel=document.createElement('div');panel.id='ngBentoPanel';panel.hidden=true;
+    grid.parentNode.insertBefore(panel,grid.nextSibling);
+    function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+    function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');
+      localStorage.setItem(k,JSON.stringify(v));}catch(e){return null;}}
+    function head(title,sub){return '<div class="flex flex-wrap items-start justify-between gap-3 mb-4">'+
+      '<div><h3 class="text-lg font-black">'+title+'</h3><p class="text-sm opacity-70 mt-1">'+sub+'</p></div>'+
+      '<button type="button" id="ngBentoClose" class="px-4 py-2 rounded-full bg-slate-800 text-white text-xs font-bold">إغلاق ✕</button></div>';}
+    function bindClose(){var b=document.getElementById('ngBentoClose');
+      if(b)b.onclick=function(){panel.hidden=true;panel.innerHTML='';};}
+    function open(html){panel.innerHTML=html;panel.hidden=false;bindClose();
+      panel.scrollIntoView({behavior:'smooth',block:'nearest'});}
+    var btnCls='px-6 py-3 rounded-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm transition disabled:opacity-60';
+    var inputCls='w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm';
+
+    function speedPanel(){
+      open(head('⚡ قياس السرعة من هنا','قياس حقيقي متوازٍ دون مغادرة هذه البطاقة — تابع الساعة الرملية وشريط التقدم.')+
+      '<div class="grid grid-cols-3 gap-3 text-center mb-4">'+
+      [['التحميل','bentoDown','Mbps'],['الرفع','bentoUp','Mbps'],['الاستجابة','bentoPing','ms']].map(function(m){
+        return '<div class="p-4 rounded-2xl border border-slate-200"><span class="text-xs opacity-70 block">'+m[0]+
+        '</span><strong id="'+m[1]+'" class="text-2xl sm:text-3xl block mt-1">--</strong><span class="text-[11px] opacity-60">'+m[2]+'</span></div>';}).join('')+'</div>'+
+      '<div class="ng-progress mb-2" role="progressbar" aria-label="تقدم قياس السرعة"><div id="bentoSpeedFill"></div></div>'+
+      '<p id="bentoSpeedPhase" class="text-xs font-bold opacity-70 mb-4" aria-live="polite">جاهز للقياس 🌿</p>'+
+      '<button type="button" id="bentoSpeedBtn" class="'+btnCls+'">ابدأ قياس السرعة الآن</button>');
+      document.getElementById('bentoSpeedBtn').onclick=async function(){
+        var btn=this;btn.disabled=true;btn.innerHTML='<span class="ng-hourglass">⏳</span> جارٍ القياس…';
+        var phase=document.getElementById('bentoSpeedPhase'),fillEl=document.getElementById('bentoSpeedFill');
+        window.ngBusyStart('⏳ قياس سرعة شبكتك…');
+        try{
+          var res=await window.ngRealSpeed(function(text,p){
+            phase.textContent=text;if(p!=null){fillEl.style.width=p+'%';
+              window.ngBusyProgress(p,'⏳ '+text);}});
+          fillEl.style.width='100%';window.ngBusyProgress(100,'اكتمل القياس ✓');
+          document.getElementById('bentoDown').textContent=res.down;
+          document.getElementById('bentoUp').textContent=res.up==null?'--':res.up;
+          document.getElementById('bentoPing').textContent=res.ping;
+          phase.textContent='اكتمل ✓ متوسط التحميل '+res.down+' (أعلى '+res.downMax+') • الرفع '+
+            (res.up==null?'--':res.up)+' Mbps • خادم '+(window.ngSpeedServerText?ngSpeedServerText(res.server):'Cloudflare');
+          ['heroLiveDown','pubSpeedDown'].forEach(function(id){var e=document.getElementById(id);if(e)e.textContent=res.down;});
+          ['heroLivePing','pubSpeedPing'].forEach(function(id){var e=document.getElementById(id);if(e)e.textContent=res.ping;});
+          var up=document.getElementById('pubSpeedUp');if(up)up.textContent=res.up==null?'--':res.up;
+          btn.textContent='إعادة قياس السرعة';
+        }catch(e){phase.textContent='تعذر القياس: تحقق من اتصالك وحاول مجدداً 🌿';
+          btn.textContent='حاول مجدداً';}
+        btn.disabled=false;setTimeout(window.ngBusyDone,600);};
+    }
+    function qrPanel(){
+      open(head('📶 بطاقة QR ضيوفك من هنا','ولّد الرمز واطبعه A4 دون مشاركة كلمة شبكتك الأساسية.')+
+      '<div class="grid sm:grid-cols-2 gap-4 items-start"><div class="space-y-3">'+
+      '<label class="block text-xs font-bold">اسم الشبكة (SSID)<input id="bentoQrSsid" class="'+inputCls+' mt-1" value="MyHome_WiFi"></label>'+
+      '<label class="block text-xs font-bold">كلمة مرور الضيوف<input id="bentoQrPass" class="'+inputCls+' mt-1" placeholder="كلمة مرور شبكة الضيوف"></label>'+
+      '<div class="flex flex-wrap gap-2"><button type="button" id="bentoQrBtn" class="'+btnCls+'">توليد رمز QR</button>'+
+      '<button type="button" id="bentoQrPrint" class="px-6 py-3 rounded-full bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-black text-sm">🖨️ طباعة A4</button></div>'+
+      '<label class="flex items-center gap-2 text-xs font-bold"><input id="bentoQrShow" type="checkbox" class="w-4 h-4 accent-emerald-500"> إظهار كلمة المرور على الورقة</label></div>'+
+      '<div class="flex justify-center"><div class="p-3 bg-white rounded-2xl shadow"><canvas id="bentoQrCanvas" width="180" height="180"></canvas></div></div></div>');
+      var gen=function(){if(window.drawRealQrToCanvas&&window.buildWifiQrPayload)
+        drawRealQrToCanvas('bentoQrCanvas',buildWifiQrPayload(
+          document.getElementById('bentoQrSsid').value||'WiFi',
+          document.getElementById('bentoQrPass').value||''));};
+      document.getElementById('bentoQrBtn').onclick=function(){gen();
+        if(window.showToast)showToast('بطاقة QR جاهزة للمسح ✓','ضيوفك بمسحة واحدة');};
+      document.getElementById('bentoQrPrint').onclick=function(){gen();
+        if(window.ngPrintGuestQr)ngPrintGuestQr('bentoQrSsid','bentoQrPass','bentoQrShow');};
+      gen();
+    }
+    function familyPanel(){
+      var modes=store('ngModes')||{};
+      var defs=[['sleep','🌙 وضع النوم'],['exam','📚 وضع الامتحانات'],['focus','🎯 وضع التركيز']];
+      open(head('👨‍👩‍👧‍👦 أوضاع أسرتك من هنا','شغّل الوضع أو أوقفه هنا؛ تنفيذ الحظر على المودم بمساعد المنزل، والحالة محفوظة على جهازك.')+
+      '<div class="grid sm:grid-cols-3 gap-3">'+defs.map(function(m){
+        var on=!!(modes[m[0]]&&modes[m[0]].on);
+        return '<div class="p-4 rounded-2xl border border-slate-200 text-center"><p class="font-black mb-2">'+m[1]+'</p>'+
+        '<p class="text-xs font-bold mb-3" data-mode-state="'+m[0]+'">'+(on?'▶ يعمل الآن':'متوقف')+'</p>'+
+        '<button type="button" data-bento-mode="'+m[0]+'" class="'+btnCls+'">'+(on?'إيقاف والعودة للطبيعي':'تشغيل')+'</button></div>';}).join('')+
+      '</div><p class="text-xs opacity-70 mt-4">لجداول لكل ابن ويوم وتقرير أسرة كامل، أنشئ حسابك المجاني وستجدها في لوحتك 🌿</p>');
+      panel.querySelectorAll('[data-bento-mode]').forEach(function(b){
+        b.onclick=function(){var modes2=store('ngModes')||{};
+          var cur=modes2[b.dataset.bentoMode]||{};cur.on=!cur.on;cur.at=new Date().toISOString();
+          modes2[b.dataset.bentoMode]=cur;store('ngModes',modes2);familyPanel();};});
+    }
+    function devicesPanel(){
+      var conn=navigator.connection||{};
+      open(head('🔍 من على شبكتك؟','المتصفح وحده لا يرى أجهزة شبكتك؛ هذه حالة اتصال جهازك، والفحص الكامل بمساعد الربط بعد التسجيل.')+
+      '<div class="grid sm:grid-cols-3 gap-3 text-center mb-4">'+
+      [['حالة الاتصال',navigator.onLine?'متصل ✓':'غير متصل'],['نوع الاتصال',esc(conn.effectiveType||conn.type||'غير معروف للمتصفح')],
+       ['زمن الاستجابة',conn.rtt?conn.rtt+' ms':'--']].map(function(m){
+        return '<div class="p-4 rounded-2xl border border-slate-200"><span class="text-xs opacity-70 block">'+m[0]+
+        '</span><strong class="text-lg block mt-1">'+m[1]+'</strong></div>';}).join('')+'</div>'+
+      '<button type="button" id="bentoDevicesStart" class="'+btnCls+'">ابدأ مجاناً واربط شبكتي</button>');
+      document.getElementById('bentoDevicesStart').onclick=function(){
+        if(window.openModalEl)openModalEl('registerModal');};
+    }
+    function alertsPanel(){
+      var prefs=store('ngBentoAlerts')||{stranger:true,speed:true,expiry:true};
+      var defs=[['stranger','👀 جهاز غريب جديد'],['speed','⚠️ ضعف سرعة متكرر'],['expiry','⏰ قرب انتهاء الاشتراك']];
+      open(head('🤖 تنبيهاتك الاستباقية من هنا','اختر ما ينبّهك داخل المنصة؛ تُحفظ اختياراتك على جهازك وتُفعَّل كاملة بحسابك.')+
+      '<div class="space-y-2 mb-4">'+defs.map(function(d){
+        return '<label class="flex items-center justify-between gap-3 p-3 rounded-2xl border border-slate-200 font-bold text-sm">'+d[1]+
+        '<input type="checkbox" data-bento-alert="'+d[0]+'" class="w-5 h-5 accent-emerald-500" '+(prefs[d[0]]?'checked':'')+'></label>';}).join('')+'</div>'+
+      '<button type="button" id="bentoAlertsStart" class="'+btnCls+'">ابدأ مجاناً لتفعيل التنبيهات</button>');
+      panel.querySelectorAll('[data-bento-alert]').forEach(function(cb){
+        cb.onchange=function(){var p=store('ngBentoAlerts')||{};p[cb.dataset.bentoAlert]=cb.checked;
+          store('ngBentoAlerts',p);};});
+      document.getElementById('bentoAlertsStart').onclick=function(){
+        if(window.openModalEl)openModalEl('registerModal');};
+    }
+    var actions={speed:speedPanel,qr:qrPanel,family:familyPanel,devices:devicesPanel,alerts:alertsPanel};
+    window.ngBentoOpen=function(name){if(actions[name])actions[name]();};
+    document.addEventListener('click',function(e){
+      var card=e.target.closest?e.target.closest('[data-bento]'):null;
+      if(card&&actions[card.dataset.bento]){e.preventDefault();actions[card.dataset.bento]();}});
+    document.addEventListener('keydown',function(e){
+      if(e.key!=='Enter'&&e.key!==' ')return;
+      var card=e.target.closest?e.target.closest('[data-bento]'):null;
+      if(card&&actions[card.dataset.bento]){e.preventDefault();actions[card.dataset.bento]();}});
   })();
   </script>
 </body>
