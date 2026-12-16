@@ -5841,8 +5841,10 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
           saveState();
           renderDevices();
           renderDashboardKPIs();
-          dispatchGatewayCommand(dev.status === 'blocked' ? 'block_device' : 'unblock_device', { deviceId: dev.id, mac: dev.mac, name: dev.name, prevStatus }, 'block');
-          renderDevices(); showToast(dev.status === 'blocked' ? `سجلنا طلب حظر «${dev.name}». لم يُحظر بعد — ننتظر مساعد المنزل لينفذه على المودم. تابع «سجل الأحداث» أعلى صفحة الأجهزة 🌿` : `سجلنا طلب إلغاء حظر «${dev.name}». لم يُلغَ بعد — ننتظر مساعد المنزل لينفذه. تابع «سجل الأحداث» أعلى صفحة الأجهزة 🌿`, dev.status==='blocked'?'⏳ طلب الحظر بانتظار التنفيذ':'⏳ طلب إلغاء الحظر بانتظار التنفيذ');
+          const blockCmd = dispatchGatewayCommand(dev.status === 'blocked' ? 'block_device' : 'unblock_device', { deviceId: dev.id, mac: dev.mac, name: dev.name, prevStatus }, 'block');
+          renderDevices(); renderDashboardKPIs();
+          if (blockCmd && blockCmd.status === 'failed') return;
+          showToast(dev.status === 'blocked' ? `سجلنا طلب حظر «${dev.name}». لم يُحظر بعد — ننتظر مساعد المنزل لينفذه على المودم. تابع «سجل الأحداث» أعلى صفحة الأجهزة 🌿` : `سجلنا طلب إلغاء حظر «${dev.name}». لم يُلغَ بعد — ننتظر مساعد المنزل لينفذه. تابع «سجل الأحداث» أعلى صفحة الأجهزة 🌿`, dev.status==='blocked'?'⏳ طلب الحظر بانتظار التنفيذ':'⏳ طلب إلغاء الحظر بانتظار التنفيذ');
         });
       });
 
@@ -8312,6 +8314,25 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
       return changed;
     }
     /*BLOCK_REVERT_END*/
+    /*BLOCK_PREFLIGHT_START v2.1.33: refuse block/unblock immediately when the
+       home agent has no fresh heartbeat (e.g. home PC off) or is outdated,
+       instead of queueing a pending command that only fails at the deadline.*/
+    function ngBlockPreflight(agent,nowMs){
+      var FRESH_MS=60000,MIN_AGENT=5;
+      var now=(typeof nowMs==='number')?nowMs:Date.now();
+      function ts(v){if(!v)return 0;if(v.toDate)return v.toDate().getTime();var t=new Date(v).getTime();return isNaN(t)?0:t}
+      var seen=agent?ts(agent.lastSeenAt||agent.heartbeatAt):0;
+      var fresh=!!(agent&&seen&&(now-seen)<=FRESH_MS&&agent.agentStatus!=='stopped'&&agent.desiredState!=='stopped');
+      if(!fresh)return{ok:false,reason:'agent_offline',
+        message:'مساعد المنزل غير متصل الآن 🌿 الحظر يحتاج كمبيوتر البيت مشغّلاً ومتصلاً بشبكة البيت، لأن المساعد يعمل عليه وينفّذ الحظر على المودم من داخل شبكتك. لم ننشئ طلباً معلقاً، ورجع الجهاز إلى حالته السابقة. شغّل كمبيوتر البيت وتأكد من اتصاله بشبكة البيت (أو ثبّت المساعد مرة واحدة من الزر الأخضر إن لم يكن مثبّتاً)، ثم أعد المحاولة.'};
+      var m=String(agent.agentVersion||'').match(/home-agent-(\d+)/);
+      var ver=m?Number(m[1]):0;
+      if(ver<MIN_AGENT)return{ok:false,reason:'agent_outdated',
+        message:'مساعد المنزل متصل، لكن نسخته قديمة'+(agent.agentVersion?' ('+agent.agentVersion+')':'')+' ولا تنفّذ الحظر بثقة 🌿 حدّثه مرة واحدة من الزر الأخضر «تشغيل مساعد المنزل» وافتح الملف الذي ينزّل، وبعدها يعمل وحده تلقائياً. لم ننشئ طلباً معلقاً، ورجع الجهاز إلى حالته السابقة؛ أعد المحاولة بعد التحديث.'};
+      return{ok:true,reason:'agent_ready',message:''};
+    }
+    window.ngBlockPreflight=ngBlockPreflight;
+    /*BLOCK_PREFLIGHT_END*/
     function expireDiscoverCommands(announce) {
       if (!state.gateway || !Array.isArray(state.gateway.commands)) return false;
       let changed=false; const now=Date.now();
@@ -8332,6 +8353,23 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
     window.ngExpireDiscoverCommands=expireDiscoverCommands;
     function dispatchGatewayCommand(type, payload, requiredScope) {
       if (!state.gateway) return null;
+      if (type==='block_device'||type==='unblock_device') {
+        var agentNow=null;
+        try{agentNow=window.__homeAgentDaemon?window.__homeAgentDaemon.status():null;}catch(e){agentNow=null;}
+        var pre=ngBlockPreflight(agentNow);
+        if (!pre.ok) {
+          var rejected={id:'cmd_'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),
+            type:type,payload:payload,status:'failed',result:pre.message,
+            preflight:pre.reason,createdAt:Date.now(),finishedAt:new Date().toISOString(),
+            evidence:'',time:new Date().toLocaleTimeString('ar-SA',{hour:'2-digit',minute:'2-digit',second:'2-digit'})};
+          state.gateway.commands.unshift(rejected);
+          if (state.gateway.commands.length>15) state.gateway.commands.pop();
+          ngRevertFailedBlockCommand(rejected);
+          saveState(); renderGatewayPanel();
+          showToast(pre.message, pre.reason==='agent_outdated'?'حدّث مساعد المنزل مرة واحدة 🌿':'مساعد المنزل غير متصل الآن 🌿');
+          return rejected;
+        }
+      }
       const nowTime = new Date().toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
       const cmd = {
         id: 'cmd_' + Date.now().toString(36) + Math.random().toString(36).slice(2,8),
@@ -9604,7 +9642,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         showToast(`تم إرسال الحملة الدعائية «${title}» بنجاح إلى ${matched.length} مشترك عبر (${channel}).`, 'تم إرسال الحملة');
       });
 
-      window.APP_VERSION='2.1.32';
+      window.APP_VERSION='2.1.33';
       document.querySelectorAll('[data-app-version]').forEach(el=>{el.textContent='v'+window.APP_VERSION;});
       // حقل كود الخصم فارغ دائماً رغم ملء المتصفح التلقائي
       (function(){ var touched=new WeakSet();
@@ -16315,7 +16353,7 @@ async function install(){
   try{
     var id=randomId();
     await db().collection('homeAgents').doc(id).set({uid:u.uid,email:u.email,status:'pending',desiredState:'running',consent:true,commandsJson:'[]',resultsJson:'[]',createdAt:firebase.firestore.FieldValue.serverTimestamp()});
-    var resp=await fetch('assistant/home-agent.bat?v=2.1.32', {cache:'no-store'});
+    var resp=await fetch('assistant/home-agent.bat?v=2.1.33', {cache:'no-store'});
     if(!resp.ok)throw new Error('download-template');
     var tpl=await resp.text();
     var apiKey='';try{apiKey=firebase.app().options.apiKey||''}catch(e){}

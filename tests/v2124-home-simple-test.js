@@ -2,7 +2,7 @@ const fs=require('fs'),assert=require('assert'),vm=require('vm');
 const s=fs.readFileSync(__dirname+'/../index.html','utf8');
 
 // version + one simplified page
-assert(s.includes("window.APP_VERSION='2.1.32'"));
+assert(s.includes("window.APP_VERSION='2.1.33'"));
 assert.strictEqual((s.match(/id="ngHomeNextBtn"/g)||[]).length,1,'exactly one next button');
 assert(s.includes('id="tab-home"')&&s.includes('🏠 شبكتي وأجهزتي'));
 ['1 — اضغط الزر الأخضر','2 — افتح الملف المنزّل بنقرتين','على كمبيوتر ويندوز متصل بشبكة البيت',
