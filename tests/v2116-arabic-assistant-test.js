@@ -1,4 +1,4 @@
-// v2.1.16 مساعد ويندوز عربي مبسط: 4 خطوات مرقمة، بلا سؤال حفظ بيانات
+// v2.1.18 مساعد ويندوز عربي مبسط: 4 خطوات مرقمة، بلا سؤال حفظ بيانات
 // دخول المودم، سؤال Enter واحد عند الحاجة، نتيجة نهائية عربية، نافذة
 // تبقى مفتوحة، CRLF، وHuawei OptiXstar LG8245X6-10 دعم جزئي صريح.
 const fs=require('fs');
@@ -8,10 +8,10 @@ const batBuf=fs.readFileSync(root+'assistant/hisn-assistant.bat');
 const bat=batBuf.toString('utf8');
 const a=(x,m)=>{if(!x)throw new Error(m)};
 // Version + fresh assistant fetch.
-a(idx.includes("APP_VERSION='2.1.16'"),'version 2.1.16');
-a(idx.includes("hisn-assistant.bat?v=2116"),'fresh assistant fetch v2116');
-a(bat.includes('الإصدار 2.1.16'),'assistant shows 2.1.16');
-a(bat.includes('assistantVersion="2.1.16"'),'payload assistantVersion');
+a(idx.includes("APP_VERSION='2.1.18'"),'version 2.1.18');
+a(idx.includes("hisn-assistant.bat?v=2118"),'fresh assistant fetch v2118');
+a(bat.includes('الإصدار 2.1.18'),'assistant shows 2.1.18');
+a(bat.includes('assistantVersion="2.1.18"'),'payload assistantVersion');
 // CRLF: repo file itself and download normalization.
 const lf=(batBuf.toString('binary').match(/\n/g)||[]).length;
 const crlf=(batBuf.toString('binary').match(/\r\n/g)||[]).length;
@@ -57,4 +57,4 @@ a(bat.includes('Find-ModemModel ([string]$gwDevice.name)'),'gateway DNS name hin
 // Link-code handoff untouched.
 a(bat.includes('__HISN_LINK_CODE__'),'link code placeholder kept');
 a(bat.includes('assistantLinks/$linkCode'),'firestore link send kept');
-console.log('v2116 arabic assistant OK');
+console.log('v2118 arabic assistant OK');
