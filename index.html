@@ -1317,6 +1317,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
               <i data-lucide="pause-circle" class="w-4 h-4"></i>
               <span id="quickKidsPauseLabel">إيقاف إنترنت الأبناء</span><span id="quickKidsPauseState" class="px-2 py-0.5 rounded-full text-[11px] font-black bg-slate-800 text-slate-300 border border-slate-600">يعمل الآن</span>
             </button>
+            <button id="homeAgentShortcutBtn" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white border-2 border-emerald-300 text-sm font-black flex items-center gap-2 transition">🏠 تثبيت مساعد المنزل المخفي</button>
             <button id="quickSpeedBtn" class="px-3.5 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-sm font-bold flex items-center gap-2 transition">
               <i data-lucide="zap" class="w-4 h-4"></i>
               <span>فحص سرعة فوري</span>
@@ -9526,7 +9527,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         showToast(`تم إرسال الحملة الدعائية «${title}» بنجاح إلى ${matched.length} مشترك عبر (${channel}).`, 'تم إرسال الحملة');
       });
 
-      window.APP_VERSION='2.1.21';
+      window.APP_VERSION='2.1.22';
       document.querySelectorAll('[data-app-version]').forEach(el=>{el.textContent='v'+window.APP_VERSION;});
       // حقل كود الخصم فارغ دائماً رغم ملء المتصفح التلقائي
       (function(){ var touched=new WeakSet();
@@ -14544,7 +14545,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         +'<script>window.onload=function(){setTimeout(function(){window.print();},350);};<\/script>'
         +'
 <script>
-/* HOME_AGENT_DAEMON_START v2.1.21 hidden background agent + platform stop */
+/* HOME_AGENT_DAEMON_START v2.1.22 hidden background agent + platform stop */
 (function(){
 'use strict';
 var KIND='hisn', APP='حِصن الشبكة', PROJECT='netguard-pro-5e206', PORTAL='https://halshuhib.github.io/netguard-pro/', INSTALL='HisnAlShabaka', FORMAT='hisn-assistant';
@@ -14562,23 +14563,24 @@ function save(){
 function ts(v){if(!v)return 0;if(v.toDate)return v.toDate().getTime();var t=new Date(v).getTime();return isNaN(t)?0:t}
 function panel(){
   var el=document.getElementById('homeAgentDaemonPanel');
-  if(el)return el;
+  if(el){var h0=document.getElementById('tab-devices');if(h0&&el.parentNode!==h0)h0.insertBefore(el,h0.firstChild);return el;}
   el=document.createElement('section');el.id='homeAgentDaemonPanel';
   el.setAttribute('style','border:1px solid #155e75;background:#082f3a;color:#ecfeff;border-radius:18px;padding:16px;margin:14px 0;font-family:inherit');
-  el.innerHTML='<h3 style="margin:0 0 8px;font-size:18px">🏠 مساعد المنزل الدائم — يعمل مخفياً</h3>'+
+  el.innerHTML='<h3 style="margin:0 0 8px;font-size:20px">🏠 مساعد المنزل الدائم — يعمل مخفياً</h3>'+'<p style="margin:0 0 10px;font-weight:900;color:#6ee7b7">📍 أنت في المكان الصحيح: هذا الزر أعلى صفحة «إدارة الأجهزة».</p>'+
    '<p style="margin:0 0 10px;line-height:1.9;font-size:13px">بعد تثبيته مرة واحدة يعمل في الخلفية دون نافذة، ويبدأ تلقائياً مع ويندوز، ويرسل نبضة كل 20 ثانية ويستقبل أوامر المنصة ويرجع بنتيجة ودليل. لا كلمة مرور مودم ولا محتوى تصفح.</p>'+
    '<p id="homeAgentDaemonStatus" style="margin:0 0 12px;font-weight:800">الحالة: جارٍ التحقق…</p>'+
    '<div style="display:flex;gap:8px;flex-wrap:wrap">'+
-   '<button id="homeAgentInstallBtn" type="button" style="background:#059669;color:white;border:0;border-radius:12px;padding:10px 16px;font-weight:900;cursor:pointer">⬇️ تثبيت مساعد المنزل المخفي</button>'+
+   '<button id="homeAgentInstallBtn" type="button" style="background:#059669;color:white;border:0;border-radius:12px;padding:14px 22px;font-size:16px;font-weight:900;cursor:pointer;box-shadow:0 0 0 3px rgba(110,231,183,.35)">⬇️ تثبيت مساعد المنزل المخفي</button>'+
    '<button id="homeAgentStopBtn" type="button" style="background:#e11d48;color:white;border:0;border-radius:12px;padding:10px 16px;font-weight:900;cursor:pointer">⏹ إيقاف مساعد المنزل</button></div>'+
    '<p style="margin:10px 0 0;font-size:12px;line-height:1.8;opacity:.9">الإيقاف من هنا يطلب من المساعد حذف تشغيله التلقائي والخروج خلال نبضة واحدة (نحو 20 ثانية). لإعادة تشغيله بعد الإيقاف ثبّته مجدداً من الزر الأخضر.</p>';
-  var host=KIND==='hisn'?document.getElementById('tab-gateway'):null;
+  var host=KIND==='hisn'?document.getElementById('tab-devices'):null;
   if(host)host.insertBefore(el,host.firstChild);
   else{
     var main=document.querySelector('main')||document.body;
     main.insertBefore(el,main.firstChild);
   }
   document.getElementById('homeAgentInstallBtn').addEventListener('click',install);
+  var sc=document.getElementById('homeAgentShortcutBtn');if(sc&&!sc.dataset.bound){sc.dataset.bound='1';sc.addEventListener('click',function(){var nav=document.querySelector('.nav-item[data-tab="devices"]');if(nav)nav.click();setTimeout(function(){panel().scrollIntoView({behavior:'smooth',block:'start'});var b=document.getElementById('homeAgentInstallBtn');if(b)b.focus()},150)});}
   document.getElementById('homeAgentStopBtn').addEventListener('click',stopAgent);
   return el;
 }
@@ -14622,7 +14624,7 @@ async function install(){
   try{
     var id=randomId();
     await db().collection('homeAgents').doc(id).set({uid:u.uid,email:u.email,status:'pending',desiredState:'running',consent:true,commandsJson:'[]',resultsJson:'[]',createdAt:firebase.firestore.FieldValue.serverTimestamp()});
-    var resp=await fetch('assistant/home-agent.bat?v=2.1.21', {cache:'no-store'});
+    var resp=await fetch('assistant/home-agent.bat?v=2.1.22', {cache:'no-store'});
     if(!resp.ok)throw new Error('download-template');
     var tpl=await resp.text();
     var apiKey='';try{apiKey=firebase.app().options.apiKey||''}catch(e){}
