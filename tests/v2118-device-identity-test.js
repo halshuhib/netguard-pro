@@ -1,0 +1,15 @@
+const fs=require('fs'),assert=require('assert');
+const html=fs.readFileSync(__dirname+'/../index.html','utf8');
+const bat=fs.readFileSync(__dirname+'/../assistant/hisn-assistant.bat','utf8');
+assert(html.includes("APP_VERSION='2.1.18'"));
+const m=html.match(/\/\*DEVICE_IDENTITY_START\*\/([\s\S]*?)\/\*DEVICE_IDENTITY_END\*\//);assert(m);
+eval(m[1]);
+let a=deviceIdentity({mac:'CE:1A:88:D6:B3:52',ip:'192.168.1.73',name:'192.168.1.73'});
+assert.strictEqual(a.hostname,'');assert.strictEqual(a.manufacturer,'');assert(a.randomizedMac);assert(a.identityNote.includes('خاصاً'));
+let b=deviceIdentity({mac:'3C:15:C2:11:22:33',name:'Hussein-iPhone.local'});
+assert.strictEqual(b.hostname,'Hussein-iPhone');assert.strictEqual(b.manufacturer,'Apple');assert.strictEqual(b.deviceType,'آيفون');
+let c=deviceIdentity({mac:'50:C7:BF:11:22:33',role:'gateway'});
+assert.strictEqual(c.manufacturer,'TP-Link');assert(c.deviceType.includes('مودم'));
+for(const k of ['nbtstat -A','239.255.255.250','friendlyName','randomizedMac','nameSource','deviceType'])assert(bat.includes(k),k);
+assert(!bat.split('\r\n').some(l=>l.includes('\n')));
+console.log('v2118 device identity OK');
