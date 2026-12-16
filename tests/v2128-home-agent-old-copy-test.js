@@ -1,8 +1,8 @@
 const fs=require('fs'),assert=require('assert');
 const bat=fs.readFileSync(__dirname+'/../assistant/home-agent.bat','utf8');
 const idx=fs.readFileSync(__dirname+'/../index.html','utf8');
-assert(idx.includes("APP_VERSION='2.1.32'"));
-assert(idx.includes('assistant/home-agent.bat?v=2.1.32'));
+assert(idx.includes("APP_VERSION='2.1.33'"));
+assert(idx.includes('assistant/home-agent.bat?v=2.1.33'));
 // Installer stops the old hidden copy before copying/starting the new one
 assert(bat.includes('function Stop-OldAgent'));
 assert(bat.includes("Get-CimInstance Win32_Process"));
