@@ -1387,6 +1387,28 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
           </div>
         </div>
 
+        <!-- v2.1.11 حماية الأسرة: وضع الابن المقفل + طلبات ربط + أجهزة بانتظار الاعتماد -->
+        <div id="ng2111ChildBanner" class="hidden glass-card rounded-2xl p-4 border-2 border-rose-500/50 space-y-1">
+          <h3 class="text-sm font-bold text-white">👨‍👩‍👧 حساب ابن تابع لأسرة — بلا أي صلاحية إدارة</h3>
+          <p class="text-xs text-slate-300 leading-relaxed">ترى حالتك ومعلومات عامة ودليل المستخدم فقط. إدارة الشبكة والأجهزة والأبناء والباقات والمالية بيد مالك الأسرة وحده، وأي محاولة تعديل ستُرفض بلطف.</p>
+        </div>
+        <div id="ng2111LinkReqCard" class="hidden glass-card rounded-2xl p-4 border-2 border-amber-500/50 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-bold text-white">🔗 طلبات ربط شبكتك</h3>
+            <span id="ng2111LinkReqCount" class="px-2.5 py-1 rounded-full bg-amber-500 text-slate-950 text-xs font-black">0</span>
+          </div>
+          <p class="text-xs text-slate-400 leading-relaxed">حاول حساب آخر ربط شبكتك المسجلة باسمك، فمنعناه وأنشأنا طلباً لك. لن تُدار شبكتك إلا باعتمادك، والاعتماد ينقل إدارتها لصاحب الطلب.</p>
+          <div id="ng2111LinkReqBody" class="space-y-3"></div>
+        </div>
+        <div id="ng2111PendingDevCard" class="hidden glass-card rounded-2xl p-4 border-2 border-amber-500/50 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-bold text-white">🆕 أجهزة جديدة بانتظار اعتمادك</h3>
+            <span id="ng2111PendingDevCount" class="px-2.5 py-1 rounded-full bg-amber-500 text-slate-950 text-xs font-black">0</span>
+          </div>
+          <p class="text-xs text-slate-400 leading-relaxed">اكتشف المساعد أجهزة بمعرّفات جديدة لم تُرَ من قبل. لا تُعد موثوقة ولا تدخل عدّادات الأجهزة الموثوقة حتى تعتمدها بنفسك، والرفض يؤرشفها دون حذف.</p>
+          <div id="ng2111PendingDevBody" class="space-y-3"></div>
+        </div>
+
         <!-- KPI Row -->
         <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
           <div class="glass-card rounded-2xl p-4">
@@ -1807,6 +1829,38 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         </div>
 
         <div id="parentalContent" class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <!-- v2.1.11 أبناء الأسرة: ملفات فقط بلا حساب ولا دور إدارة -->
+          <div class="glass-card rounded-2xl p-5 space-y-4 lg:col-span-2 border border-rose-500/30">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-bold text-white flex items-center gap-2">
+                <span>👨‍👩‍👧</span><span>أبناء الأسرة — ملفات فقط، بلا أي صلاحية</span>
+              </h3>
+              <span id="ng2111ChildrenCount" class="px-2.5 py-1 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 text-xs font-black">0</span>
+            </div>
+            <p class="text-sm text-slate-300 leading-relaxed"><strong class="text-rose-300">الأبناء بلا أي صلاحية إطلاقاً:</strong> ملفات داخل حسابك أنت فقط، لا حساب إدارة ولا دور في المنصة. البريد اختياري؛ وإن أضفت بريد ابن وسجّل دخوله به فسيجد حسابه مقفلاً يرى حالته ومعلومات عامة فقط، ولا يستطيع تعديل الشبكة أو الأجهزة أو الباقات أو المالية. حساب أسرة واحد يدير الشبكة: حسابك أنت.</p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs text-slate-400 mb-1" for="ng2111ChildName">اسم الابن / الابنة</label>
+                <input id="ng2111ChildName" type="text" placeholder="مثال: عبدالعزيز" autocomplete="off" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs text-slate-400 mb-1" for="ng2111ChildRelation">الصلة</label>
+                <select id="ng2111ChildRelation" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm">
+                  <option value="ابن">ابن</option>
+                  <option value="ابنة">ابنة</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs text-slate-400 mb-1" for="ng2111ChildEmail">بريد الابن (اختياري — دخوله به مقفل بلا صلاحية)</label>
+                <input id="ng2111ChildEmail" type="email" placeholder="name@example.com" autocomplete="off" dir="ltr" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm" />
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" id="ng2111ChildSaveBtn" class="px-5 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-sm">حفظ الابن بلا أي صلاحية</button>
+              <button type="button" id="ng2111ChildCancelBtn" class="hidden px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 font-bold text-sm">إلغاء التعديل</button>
+            </div>
+            <div id="ng2111ChildrenBody" class="space-y-3"></div>
+          </div>
           <!-- Kids Profiles -->
           <div class="glass-card rounded-2xl p-5 space-y-4">
             <div class="flex items-center justify-between">
@@ -3748,6 +3802,15 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
               <input id="newModemIp" type="text" placeholder="مثال: 192.168.8.1 — أو اتركه فارغاً" autocomplete="off" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm font-mono" />
             </div>
             <div>
+              <label class="block text-xs text-slate-400 mb-1">اسم شبكتك (SSID كما يظهر في الواي فاي — اختياري)</label>
+              <input id="newModemSsid" type="text" placeholder="مثال: HomeWiFi — أو اتركه فارغاً" autocomplete="off" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">معرّف MAC المودم من ملصقه (اختياري — يمنع تكرار اشتراك شبكتك)</label>
+              <input id="newModemMac" type="text" placeholder="مثال: AA:BB:CC:DD:EE:FF — أو اتركه فارغاً" autocomplete="off" dir="ltr" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm font-mono" />
+              <p class="text-[11px] text-slate-400 mt-1 leading-relaxed">بصدق: MAC المودم بصمة قوية لمنع حساب آخر من إدارة شبكتك، لكنه قابل للتزوير أو التغيير تقنياً، وبعض المودمات لا يُقرأ MAC بوابتها من المتصفح. عند تعذّره نستخدم اسم الشبكة وعنوان البوابة بصمة بديلة أضعف، لأن أسماء الشبكات المتشابهة شائعة. مساعد ويندوز يقرأ MAC البوابة من جدول ARP تلقائياً عند الربط به.</p>
+            </div>
+            <div>
               <label class="block text-xs text-slate-400 mb-1">كيف تريد إدارة شبكتك؟</label>
               <select id="newModemMode" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm">
                 <option value="hybrid">الأفضل لمعظم الناس: مساعد المنزل + حماية تصفح دائمة</option>
@@ -4002,6 +4065,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         phase: 'phase1'
       },
       financeTransactions: [],
+      familyChildren: [], // v2.1.11 أبناء الأسرة: ملفات فقط بلا أي صلاحية
       seenNotices: []
     };
 
@@ -4174,7 +4238,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
       if(!m){m={id:id};st.modems.unshift(m);}
       m.id=id; m.source='assistant';
       m.label=ssid||('بوابة الشبكة '+gw);
-      m.ssid=ssid; m.ip=gw;
+      m.ssid=ssid; m.ip=gw; m.gatewayMac=String(dn.gatewayMac||'').trim();
       m.model=[brand,model].filter(Boolean).join(' ')||'لم يتعرف المساعد على الطراز بعد';
       m.status='linked'; m.mode='assistant';
       m.signal=String(dn.signal||'').trim();
@@ -4471,6 +4535,9 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         if(!Number(d.scanCount))d.scanCount=d.lastSeenAt?1:0;
         if(!(typeof d.usedGb==='number'&&d.usedGb>0))d.usedGb=null;
         if(!(typeof d.limitMbps==='number'&&d.limitMbps>0))d.limitMbps=null;
+        // v2.1.11: المعروف سابقاً أو المضاف يدوياً من المالك معتمد ضمنياً؛
+        // الجديد من فحص المساعد وحده يدخل pending في mergeScan
+        if(d.approvalStatus!=='pending'&&d.approvalStatus!=='approved'){d.approvalStatus='approved';d.trusted=true;}
         return d;
       });
       // اكتشافات تجريبية قديمة بلا مصدر حقيقي
@@ -4546,6 +4613,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
           if(merged.taxConfig.crNumber==='2050123456')merged.taxConfig.crNumber='';
           merged.appearance = Object.assign(structuredClone(DEFAULT_STATE.appearance), parsed.appearance || {});
           merged.appliedPromoCode=''; merged.appliedPromoByTier={}; // v1.7.9 بلا خصم افتراضياً ولكل باقة كودها
+          merged.billingCycle='monthly'; // v2.1.10 الفتح الجديد شهري دائماً كما يظهر المبدل؛ لا تُستعاد دورة جلسة سابقة فتنفصل البطاقات عن المبدل
           // v1.7.0: الافتراضي بلا خصم دائماً — لا اختيار تلقائي لأي كود
           const lp=merged.userProfile||{};
           if(String(lp.email||'').toLowerCase()===window.NG_OWNER_EMAIL && lp.mobile==='0500000000')
@@ -4609,7 +4677,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         if(doc.exists&&doc.data().state){ const cloud=JSON.parse(doc.data().state);
           // استبدال كامل لا دمج: ما غاب من السحابة المصفّرة لا يبقى من الجهاز
           Object.keys(state).forEach(k=>delete state[k]);
-          Object.assign(state,structuredClone(DEFAULT_STATE),cloud); state.appliedPromoCode=''; state.appliedPromoByTier={}; // v1.7.0: بلا خصم افتراضياً عند كل دخول state.promoCodes=(state.promoCodes||[]).map(c=>['TECH20','SARA15','KHALID25','RAMADAN20','SAUDI96'].includes(c.code)?Object.assign({},c,{uses:0,revenue:0}):c); ngSanitizeGateway(state); ngSanitizeDevices(state); state.userProfile=ngSanitizeProfile(cloud.userProfile,u);
+          Object.assign(state,structuredClone(DEFAULT_STATE),cloud); state.billingCycle='monthly'; state.appliedPromoCode=''; state.appliedPromoByTier={}; // v1.7.0: بلا خصم افتراضياً عند كل دخول state.promoCodes=(state.promoCodes||[]).map(c=>['TECH20','SARA15','KHALID25','RAMADAN20','SAUDI96'].includes(c.code)?Object.assign({},c,{uses:0,revenue:0}):c); ngSanitizeGateway(state); ngSanitizeDevices(state); state.userProfile=ngSanitizeProfile(cloud.userProfile,u);
           ngEnsureHouseBanners(state);
           state.subscribers=(state.subscribers||[]).filter(x=>String(x.email||'').toLowerCase()!==window.NG_OWNER_EMAIL&&!x.locked);
           state.financeTransactions=(state.financeTransactions||[]).filter(t=>!(t.source==='payment'&&String(t.desc||'').includes(window.NG_OWNER_EMAIL)));
@@ -5353,13 +5421,15 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         renderGatewayPanel();
         return;
       }
-      const online = state.devices.filter(d => d.status === 'online').length;
-      const intruders = state.devices.filter(d => d.group === 'intruder' && d.status === 'online').length;
+      const trustedDevs = state.devices.filter(d => d.approvalStatus !== 'pending' && !d.archived);
+      const pendingDevs = state.devices.filter(d => d.approvalStatus === 'pending' && !d.archived);
+      const online = trustedDevs.filter(d => d.status === 'online').length;
+      const intruders = trustedDevs.filter(d => d.group === 'intruder' && d.status === 'online').length;
       const measured = state.devices.filter(d => typeof d.usedGb === 'number' && d.usedGb > 0);
       const totalGb = measured.reduce((acc, d) => acc + d.usedGb, 0);
       const pct = Math.min(100, Math.round((totalGb / state.monthlyQuotaGb) * 1000) / 10);
 
-      document.getElementById('navDeviceCount').textContent = state.devices.length;
+      document.getElementById('navDeviceCount').textContent = trustedDevs.length;
       document.getElementById('kpiActiveDevices').textContent = online;
       document.getElementById('kpiIntruderHint').textContent = intruders > 0
         ? `تنبيه: ${intruders} جهاز غير معروف متصل الآن`
@@ -5383,7 +5453,8 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
       const alerts = [];
       if (intruders > 0) alerts.push({ color: 'rose', text: `رصد المساعد ${intruders} جهازاً غير مصنّف على شبكتك — راجعه من إدارة الأجهزة.` });
       if (state.kidsPaused) alerts.push({ color: 'amber', text: 'طلب إيقاف إنترنت الأبناء مسجّل — بانتظار مساعد المنزل لتنفيذه على المودم.' });
-      if (state.discoveredNetwork && state.discoveredNetwork.ssid) alerts.push({ color: 'emerald', text: `شبكتك المرتبطة: «${state.discoveredNetwork.ssid}» — ${state.devices.length} جهازاً حقيقياً من آخر فحص.` });
+      if (state.discoveredNetwork && state.discoveredNetwork.ssid) alerts.push({ color: 'emerald', text: `شبكتك المرتبطة: «${state.discoveredNetwork.ssid}» — ${trustedDevs.length} جهازاً معتمداً من آخر فحص.` });
+      if (pendingDevs.length) alerts.push({ color: 'amber', text: `🆕 ${pendingDevs.length} جهاز جديد بانتظار اعتمادك — لا يُعد موثوقاً حتى تعتمده من بطاقة «أجهزة جديدة بانتظار اعتمادك».` });
       alerts.push({ color: 'cyan', text: `وضع أولوية السرعة (QoS) مضبوط على: ${state.qosMode}` });
 
       document.getElementById('dashboardAlertsList').innerHTML = alerts.map(a => `
@@ -5531,7 +5602,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
       const grp = document.getElementById('deviceGroupFilter').value;
       const st = document.getElementById('deviceStatusFilter').value;
 
-      const filtered = state.devices.filter(d => {
+      const filtered = state.devices.filter(d => !d.archived).filter(d => {
         const matchQ = !q || d.name.toLowerCase().includes(q) || (d.personName || '').toLowerCase().includes(q) || d.ip.includes(q) || d.mac.toLowerCase().includes(q);
         const matchG = grp === 'all' || d.group === grp;
         const matchS = st === 'all' || d.status === st;
@@ -5543,7 +5614,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
 
       const container = document.getElementById('devicesList');
       if (filtered.length === 0) {
-        container.innerHTML = state.devices.length === 0
+        container.innerHTML = state.devices.filter(d=>!d.archived).length === 0
           ? `<div class="col-span-full glass-card rounded-2xl p-8 text-center space-y-3">
                <p class="text-3xl">🌿</p>
                <p class="font-bold text-white">لا أجهزة حقيقية بعد — وهذا طبيعي قبل الربط</p>
@@ -5570,8 +5641,11 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
                 <p class="text-xs text-slate-400 mt-0.5 font-mono">IP: ${d.ip || '--'} • MAC: ${d.mac || '--'}</p>
                 <p class="text-[11px] text-cyan-300 mt-0.5">✓ اكتشفه المساعد • ${ngDeviceConn(d).status}</p>
               </div>
-              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-${c}-500/20 text-${c}-300 border border-${c}-500/30">
-                ${groupLabels[d.group]}
+              <span class="flex flex-col items-end gap-1">
+                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-${c}-500/20 text-${c}-300 border border-${c}-500/30">
+                  ${groupLabels[d.group]}
+                </span>
+                ${d.approvalStatus==='pending'?'<span class="text-[11px] font-black px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/50">⏳ بانتظار الاعتماد</span>':''}
               </span>
             </div>
 
@@ -6372,7 +6446,26 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         ngCardCouponChanged(inp.getAttribute('data-card-coupon-input'),inp,inp.getAttribute('data-coupon-ctx')||'card');
       });
     }
+    // v2.1.10: المبدلان (الرئيسية واللوحة) يُزامَنان مع دورة الحالة عند كل
+    // إعادة عرض، فلا تنفصل البطاقات عن الزر المظلَّل عند الفتح أو وصول الأسعار
+    function ngSyncCycleButtons(){
+      if(!['weekly','monthly','yearly'].includes(state.billingCycle))state.billingCycle='monthly';
+      document.querySelectorAll('.pub-cycle-btn').forEach(b=>{
+        const active=b.dataset.pubCycle===state.billingCycle;
+        b.className=active
+          ?'pub-cycle-btn px-4 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-cyan-500 text-slate-950'
+          :'pub-cycle-btn px-4 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-slate-300';
+      });
+      document.querySelectorAll('.cycle-btn').forEach(b=>{
+        const active=b.dataset.cycle===state.billingCycle;
+        b.className=active
+          ?'cycle-btn px-4 py-2 rounded-xl text-sm font-bold bg-cyan-500 text-slate-950 transition flex items-center gap-1.5'
+          :'cycle-btn px-4 py-2 rounded-xl text-sm font-bold text-slate-300 transition flex items-center gap-1.5';
+      });
+    }
+    window.ngSyncCycleButtons=ngSyncCycleButtons;
     function renderPricingCards() {
+      ngSyncCycleButtons();
       const cycle = state.billingCycle;
       const activeTier = getEffectiveTier();
       const isProvider = state.currentAccount === 'provider';
@@ -7430,6 +7523,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
     }
 
     function renderPublicLanding() {
+      ngSyncCycleButtons();
       syncPublicAdBanner();
       // Sync top ad banner
       const activeAds = ngActiveBanners();
@@ -9006,12 +9100,34 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         document.getElementById('addModemModal').classList.add('hidden');
       });
       document.getElementById('upgradeModemQuotaBtn').addEventListener('click', () => switchTab('pricing'));
-      document.getElementById('addModemForm').addEventListener('submit', e => {
+      document.getElementById('addModemForm').addEventListener('submit', async e => {
         e.preventDefault();
+        if(window.ngFamily2111&&window.ngFamily2111.isChildMode()){
+          showToast('حسابك تابع لأسرة ولا صلاحية إدارة له 🌿 ربط المودمات لمالك الأسرة فقط.','وضع الابن المقفل');
+          return;
+        }
         const maxModems = getMaxModemsForTier();
         if (state.modems.length >= maxModems) {
           showToast(`باقتك الحالية تسمح بـ${maxModems} مودم 🌿`,'باقتك الحالية');
           return;
+        }
+        // v2.1.11 حماية الأسرة: بصمة MAC المودم (أو SSID+بوابة) قبل الحفظ؛
+        // شبكة مالك آخر تُمنع ويُنشأ طلب ربط، ولا يُضاف المودم.
+        const ngSsid=(document.getElementById('newModemSsid')?.value||'').trim();
+        const ngMacRaw=(document.getElementById('newModemMac')?.value||'').trim();
+        const ngIp=document.getElementById('newModemIp').value.trim();
+        let ngClaim=null;
+        if(ngMacRaw&&!(window.ngFamily2111&&window.ngFamily2111.normMac(ngMacRaw))){
+          showToast('صيغة MAC المودم غير صحيحة 🌿 اكتبه كما على الملصق مثل AA:BB:CC:DD:EE:FF أو اتركه فارغاً وسنستخدم اسم الشبكة والبوابة بصمة بديلة.','لحظة من فضلك');
+          return;
+        }
+        if(ngSsid||ngIp||ngMacRaw){
+          if(!(window.ngFamily2111&&window.ngFamily2111.claimNetwork)){
+            showToast('تعذر التحقق من ملكية الشبكة الآن 🌿 لم نضف المودم حتى لا تُدار شبكة مالك آخر. حدّث الصفحة وأعد المحاولة.','لحظة من فضلك');
+            return;
+          }
+          ngClaim=await window.ngFamily2111.claimNetwork({ssid:ngSsid,gatewayIp:ngIp,gatewayMac:ngMacRaw});
+          if(!ngClaim.ok)return;
         }
         const code = 'NG-' + Math.floor(1000 + Math.random() * 9000) + '-SA';
         const dnsOctet = Math.floor(100 + Math.random() * 140);
@@ -9020,6 +9136,9 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
           label: document.getElementById('newModemLabel').value.trim(),
           model: document.getElementById('newModemModel').value,
           ip: document.getElementById('newModemIp').value.trim(),
+          ssid: ngSsid,
+          gatewayMac: ngClaim?(ngClaim.gatewayMac||''):'',
+          fingerprintSource: ngClaim?(ngClaim.source||''):'',
           mode: document.getElementById('newModemMode').value,
           status: 'pending',
           pairingCode: code,
@@ -9282,7 +9401,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         showToast(`تم إرسال الحملة الدعائية «${title}» بنجاح إلى ${matched.length} مشترك عبر (${channel}).`, 'تم إرسال الحملة');
       });
 
-      window.APP_VERSION='2.1.9';
+      window.APP_VERSION='2.1.11';
       document.querySelectorAll('[data-app-version]').forEach(el=>{el.textContent='v'+window.APP_VERSION;});
       // حقل كود الخصم فارغ دائماً رغم ملء المتصفح التلقائي
       (function(){ var touched=new WeakSet();
@@ -12858,7 +12977,8 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         'إيقاف نقطة الاتصال أو معرفة من اتصل بها أو حظره يكون من إعدادات جوالك فقط؛ صفحة الويب لا تستطيع ذلك.',
         'إن أردت تحكماً أكمل بأبنائك وضيوفك لاحقاً، فمودم منزلي مدعوم هو الطريق — ابحث عن طرازه في تبويب الأجهزة المدعومة.']],
       ['👨‍👩‍👧','الأبناء وحدود الاستخدام','أوقات وحدود بلطف، دون تجسس على المحتوى.',
-       ['من تبويب «إدارة الأبناء» أضف أبناءك وأجهزتهم وحدد أوقات الاستخدام ووقت النوم الرقمي.',
+       ['من تبويب «إدارة الأبناء» أضف أبناءك وأجهزتهم وحدد أوقات الاستخدام ووقت النوم الرقمي. الأبناء ملفات فقط بلا أي صلاحية: لا حساب إدارة لهم، وإن دخل ابن ببريده المسجل وجد حسابه مقفلاً على حالته فقط.',
+        'شبكتك مسجلة لحساب أسرتك وحده ببصمة MAC مودمك؛ إن حاول حساب آخر ربطها مُنع ووصلك طلب ربط تعتمده أو ترفضه، والأجهزة الجديدة لا تُعد موثوقة حتى تعتمدها.',
         'وضع التركيز والامتحانات يساعد على تقليل المشتتات في أوقات الدراسة.',
         'نحن لا نجمع محتوى تصفح أبنائك ولا رسائلهم؛ الحدود على الوقت والمواقع المحجوبة فقط.',
         'تنفيذ الحظر فعلياً على الشبكة يحتاج مودماً مدعوماً ومساعد منزل بتصريحك؛ دون ذلك تبقى الإعدادات جاهزة للتفعيل.']],
@@ -12927,35 +13047,54 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
     // code for this account; running it scans and sends technical data to
     // assistantLinks/{code}; this page listens and merges it into place.
     // No platform password in the assistant, no manual import needed.
-    function mergeScan(data){
+    async function mergeScan(data){
+      // v2.1.11 حماية الأسرة: فحص ملكية الشبكة قبل أي استيراد؛ شبكة مالك
+      // آخر لا تُستورد أجهزتها ولا تُحفظ، ويُنشأ طلب ربط لمالكها.
+      var gwDevice=(data.devices||[]).find(function(d){return d&&d.role==='gateway'&&d.mac;});
+      var gwMac=data.gatewayMac||(gwDevice?gwDevice.mac:'')||'';
+      if(window.ngFamily2111&&window.ngFamily2111.claimNetwork){
+        var claim=await window.ngFamily2111.claimNetwork({
+          ssid:data.ssid||'',gatewayIp:data.gatewayIp||data.gateway||'',gatewayMac:gwMac});
+        if(!claim.ok)return {added:0,updated:0,pending:0,blocked:true,claim:claim};
+        data.gatewayMac=claim.gatewayMac||gwMac;
+        data.fingerprintSource=claim.source||'';
+        if(claim.upgraded)showToast('رقّينا تسجيل شبكتك إلى بصمة MAC المودم الأقوى ✓ وأُرشف السجل البديل السابق دون حذف.','حماية الأسرة');
+      }else{
+        showToast('تعذر التحقق من ملكية الشبكة الآن 🌿 لم نستورد الأجهزة حتى لا تُدار شبكة مالك آخر. حدّث الصفحة وأعد المحاولة.','لحظة من فضلك');
+        return {added:0,updated:0,pending:0,blocked:true};
+      }
       const prevNet=state.discoveredNetwork||{};
       data.firstLinkedAt=(prevNet.ssid&&data.ssid&&prevNet.ssid===data.ssid&&prevNet.firstLinkedAt)?prevNet.firstLinkedAt:(data.firstLinkedAt||data.scannedAt||'');
       state.discoveredNetwork=data;
-      var added=0,updated=0;
+      var added=0,updated=0,pendingNew=0;
       (data.devices||[]).forEach(function(d){
         if(!d||!d.mac)return;
         var mac=String(d.mac).toUpperCase().replace(/-/g,':');
         if(!Array.isArray(state.devices))state.devices=[];
         var found=state.devices.find(function(x){return String(x.mac||'').toUpperCase().replace(/-/g,':')===mac;});
-        if(found){found.ip=d.ip||found.ip;found.status='online';found.source='assistant';found.firstSeenAt=found.firstSeenAt||found.lastSeenAt||data.scannedAt||'';found.lastSeenAt=data.scannedAt||found.lastSeenAt||'';found.scanCount=(Number(found.scanCount)||0)+1;found.connectionType=d.connectionType||d.interfaceType||d.radio||found.connectionType||'';found.signal=d.signal||d.signalStrength||found.signal||'';found.role=d.role||found.role||'';if(!(typeof found.usedGb==='number'&&found.usedGb>0))found.usedGb=null;if(!(typeof found.limitMbps==='number'&&found.limitMbps>0))found.limitMbps=null;if(d.name&&!found.name)found.name=d.name;updated++;}
-        else{state.devices.push({id:'dev_'+mac.replace(/:/g,''),name:d.name||('جهاز '+(d.ip||'')),personName:'',ip:d.ip||'',mac:mac,group:d.role==='gateway'?'home':'family',status:'online',limitMbps:null,usedGb:null,source:'assistant',firstSeenAt:data.scannedAt||'',lastSeenAt:data.scannedAt||'',scanCount:1,connectionType:d.connectionType||d.interfaceType||d.radio||'',signal:d.signal||d.signalStrength||'',role:d.role||''});added++;}
+        if(found){if(!found.approvalStatus){found.approvalStatus='approved';found.trusted=true;}found.ip=d.ip||found.ip;found.status='online';found.source='assistant';found.firstSeenAt=found.firstSeenAt||found.lastSeenAt||data.scannedAt||'';found.lastSeenAt=data.scannedAt||found.lastSeenAt||'';found.scanCount=(Number(found.scanCount)||0)+1;found.connectionType=d.connectionType||d.interfaceType||d.radio||found.connectionType||'';found.signal=d.signal||d.signalStrength||found.signal||'';found.role=d.role||found.role||'';if(!(typeof found.usedGb==='number'&&found.usedGb>0))found.usedGb=null;if(!(typeof found.limitMbps==='number'&&found.limitMbps>0))found.limitMbps=null;if(d.name&&!found.name)found.name=d.name;updated++;}
+        else{var isGw=d.role==='gateway';state.devices.push({id:'dev_'+mac.replace(/:/g,''),name:d.name||('جهاز '+(d.ip||'')),personName:'',ip:d.ip||'',mac:mac,group:isGw?'home':'family',status:'online',limitMbps:null,usedGb:null,source:'assistant',firstSeenAt:data.scannedAt||'',lastSeenAt:data.scannedAt||'',scanCount:1,connectionType:d.connectionType||d.interfaceType||d.radio||'',signal:d.signal||d.signalStrength||'',role:d.role||'',approvalStatus:isGw?'approved':'pending',trusted:isGw});added++;if(!isGw)pendingNew++;}
       });
       if(typeof ngEnsureAssistantModem==='function')ngEnsureAssistantModem(state);
       saveState();if(typeof renderDevices==='function')renderDevices();
       if(typeof renderModems==='function')renderModems();
-      return {added:added,updated:updated};
+      if(typeof renderDashboardKPIs==='function')renderDashboardKPIs();
+      if(window.ngFamily2111)window.ngFamily2111.renderPendingDevices();
+      return {added:added,updated:updated,pending:pendingNew};
     }
+    window.ngMergeScan=mergeScan; /* v2.1.11 للاختبار والاستيراد الموحد */
     function wireImport() {
       var inp=document.getElementById('ngAssistantImport');
       if(!inp||inp.dataset.wired)return;inp.dataset.wired='1';
       inp.addEventListener('change',function(){
         var f=inp.files&&inp.files[0];inp.value='';if(!f)return;
-        f.text().then(function(txt){
+        f.text().then(async function(txt){
           var data;try{data=JSON.parse(txt);}catch(e){showToast('هذا الملف لا يبدو نتيجة مساعد 🌿 اختر ملف hisn-network.json من سطح مكتبك.','لحظة من فضلك');return;}
           if(!data||data.format!=='hisn-assistant'||!Array.isArray(data.devices)){
             showToast('هذا الملف لا يبدو نتيجة مساعد حِصن الشبكة 🌿 شغّل المساعد أولاً ثم استورد ملفه.','لحظة من فضلك');return;}
-          var r=mergeScan(data);
-          showToast('أحسنت 🌿 استوردنا شبكتك «'+(data.ssid||'')+'»: '+r.added+' جهاز جديد و'+r.updated+' محدّث. تجدها في تبويب إدارة الأجهزة.','تم الاستيراد ✓');
+          var r=await mergeScan(data);
+          if(r.blocked)return;
+          showToast('أحسنت 🌿 استوردنا شبكتك «'+(data.ssid||'')+'»: '+r.added+' جهاز جديد و'+r.updated+' محدّث.'+(r.pending?' منها '+r.pending+' بانتظار اعتمادك في لوحتك قبل أن تُعد موثوقة.':'')+' تجدها في تبويب إدارة الأجهزة.','تم الاستيراد ✓');
         }).catch(function(){showToast('تعذرت قراءة الملف — جرّب مجدداً 🌿','لحظة من فضلك');});
       });
     }
@@ -12981,13 +13120,15 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         if(d.status==='done'&&d.scan){
           var data;try{data=JSON.parse(d.scan);}catch(e){data=null;}
           if(data&&data.format==='hisn-assistant'&&Array.isArray(data.devices)){
-            var r=mergeScan(data);
+            mergeScan(data).then(function(r){
+            if(r.blocked){if(ngLinkUnsub){try{ngLinkUnsub();}catch(e){}ngLinkUnsub=null;}return;}
             try{localStorage.removeItem('ngAssistantLink');}catch(e){}
             ref.update({status:'consumed'}).catch(function(){});
             ngLinkStatus('✅ <strong>وصلت شبكتك «'+String(data.ssid||'').replace(/[<>&"]/g,'')+'» إلى حسابك تلقائياً 🌿</strong><br>'+r.added+' جهاز جديد و'+r.updated+' محدّث — تجدها الآن في تبويب إدارة الأجهزة.');
-            showToast('وصلت شبكتك «'+(data.ssid||'')+'» إلى حسابك تلقائياً 🌿 أجهزتك الآن في تبويب إدارة الأجهزة.','تم الربط ✓');
+            showToast('وصلت شبكتك «'+(data.ssid||'')+'» إلى حسابك تلقائياً 🌿'+(r.pending?' '+r.pending+' جهاز جديد بانتظار اعتمادك في لوحتك.':'')+' أجهزتك الآن في تبويب إدارة الأجهزة.','تم الربط ✓');
+            if(ngLinkUnsub){try{ngLinkUnsub();}catch(e){}ngLinkUnsub=null;}
+            });
           }
-          if(ngLinkUnsub){try{ngLinkUnsub();}catch(e){}ngLinkUnsub=null;}
         }else if(d.status==='pending'){
           var exp=d.expiresAt&&d.expiresAt.toDate?d.expiresAt.toDate():null;
           if(exp&&exp.getTime()<Date.now()){
@@ -13021,9 +13162,11 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
       ngScanMerged=true;
       var data=ngPendingScan;ngPendingScan=null;
       try{sessionStorage.removeItem('ngPendingScan');}catch(e){}
-      var r=mergeScan(data);
-      ngLinkStatus('✅ <strong>وصلت شبكتك «'+String(data.ssid||'').replace(/[<>&"]/g,'')+'» إلى حسابك تلقائياً 🌿</strong><br>'+r.added+' جهاز جديد و'+r.updated+' محدّث — تجدها الآن في تبويب إدارة الأجهزة.');
-      showToast('وصلت شبكتك «'+(data.ssid||'')+'» إلى حسابك تلقائياً 🌿 أجهزتك الآن في تبويب إدارة الأجهزة.','تم الربط ✓');
+      mergeScan(data).then(function(r){
+        if(r.blocked)return;
+        ngLinkStatus('✅ <strong>وصلت شبكتك «'+String(data.ssid||'').replace(/[<>&"]/g,'')+'» إلى حسابك تلقائياً 🌿</strong><br>'+r.added+' جهاز جديد و'+r.updated+' محدّث'+(r.pending?' — منها '+r.pending+' بانتظار اعتمادك':'')+' — تجدها الآن في تبويب إدارة الأجهزة.');
+        showToast('وصلت شبكتك «'+(data.ssid||'')+'» إلى حسابك تلقائياً 🌿'+(r.pending?' '+r.pending+' جهاز جديد بانتظار اعتمادك في لوحتك.':'')+' أجهزتك الآن في تبويب إدارة الأجهزة.','تم الربط ✓');
+      });
     }
     function ngCaptureFragmentScan(){
       var m=(location.hash||'').match(/[#&]scan=([A-Za-z0-9_-]+)/);
@@ -13079,7 +13222,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
             createdAt:firebase.firestore.FieldValue.serverTimestamp(),
             expiresAt:firebase.firestore.Timestamp.fromDate(expires)
           });
-          var resp=await fetch('assistant/hisn-assistant.bat?v=164',{cache:'no-store'});
+          var resp=await fetch('assistant/hisn-assistant.bat?v=2111',{cache:'no-store'});
           if(!resp.ok)throw new Error('download-template');
           var tpl=await resp.text();
           if(tpl.indexOf('__HISN_LINK_CODE__')<0)throw new Error('download-template');
@@ -15183,6 +15326,683 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
       checkCompatibility:checkCompatibility,sanitizeRouterRequest:sanitizeRouterRequest,
       sessionCalc:sessionCalc,simCalc:simCalc,renderHealth:renderHealth,
       loadOwnerRouterRequests:loadOwnerRouterRequests};
+  })();
+  </script>
+
+  <!-- v2.1.11 حماية الأسرة: حساب أسرة واحد لكل شبكة ببصمة MAC المودم،
+       طلبات ربط باعتماد المالك، أبناء بلا أي صلاحية، وأجهزة جديدة
+       باعتماد المالك. لا تغيير في التصميم العام ولا المالية/الباقات. -->
+  <script>
+  (function(){
+    'use strict';
+    var childMode=false, childInfo=null, linkRequests=[], editingChildId='';
+    var lastChildToast=0;
+    function $(id){return document.getElementById(id);}
+    function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+    function toast(m,t){if(window.showToast)window.showToast(m,t||'حماية الأسرة');}
+    function user(){try{return firebase.auth().currentUser;}catch(e){return null;}}
+    function db(){return firebase.firestore();}
+    function state(){return window.ngGetState?window.ngGetState():null;}
+    function fmtDate(v){
+      var t=0;
+      if(v&&v.toDate)t=v.toDate().getTime();
+      else if(typeof v==='number')t=v;
+      else if(v)t=new Date(v).getTime();
+      return t&&!isNaN(t)?new Date(t).toLocaleString('ar-SA'):'--';
+    }
+    // ---- بصمة الشبكة: MAC المودم/البوابة أولاً، والبديل SSID+بوابة ----
+    function normMac(v){
+      var h=String(v||'').replace(/[^0-9a-fA-F]/g,'').toUpperCase();
+      if(h.length!==12||h==='000000000000'||h==='FFFFFFFFFFFF')return '';
+      return h.match(/.{2}/g).join(':');
+    }
+    function sha256Sync(ascii){
+      function rr(v,a){return (v>>>a)|(v<<(32-a));}
+      var maxWord=Math.pow(2,32),result='',words=[],asciiBitLength=ascii.length*8;
+      var hash=sha256Sync.h=sha256Sync.h||[],k=sha256Sync.k=sha256Sync.k||[];
+      var primeCounter=k.length,isComposite={};
+      for(var candidate=2;primeCounter<64;candidate++){
+        if(!isComposite[candidate]){
+          for(var i=0;i<313;i+=candidate)isComposite[i]=candidate;
+          hash[primeCounter]=(Math.pow(candidate,.5)*maxWord)|0;
+          k[primeCounter++]=(Math.pow(candidate,1/3)*maxWord)|0;
+        }
+      }
+      ascii+='\x80';
+      while(ascii.length%64-56)ascii+='\x00';
+      for(var i2=0;i2<ascii.length;i2++){
+        var j=ascii.charCodeAt(i2);if(j>>8)return '';
+        words[i2>>2]|=j<<((3-i2)%4)*8;
+      }
+      words[words.length]=(asciiBitLength/maxWord)|0;
+      words[words.length]=asciiBitLength;
+      for(var j2=0;j2<words.length;){
+        var w=words.slice(j2,j2+=16),oldHash=hash;
+        hash=hash.slice(0,8);
+        for(var i3=0;i3<64;i3++){
+          var w15=w[i3-15],w2=w[i3-2];
+          var a=hash[0],e=hash[4];
+          var temp1=hash[7]
+            +(rr(e,6)^rr(e,11)^rr(e,25))
+            +((e&hash[5])^((~e)&hash[6]))
+            +k[i3]
+            +(w[i3]=(i3<16)?w[i3]:(w[i3-16]
+              +(rr(w15,7)^rr(w15,18)^(w15>>>3))
+              +w[i3-7]
+              +(rr(w2,17)^rr(w2,19)^(w2>>>10)))|0);
+          var temp2=(rr(a,2)^rr(a,13)^rr(a,22))
+            +((a&hash[1])^(a&hash[2])^(hash[1]&hash[2]));
+          hash=[(temp1+temp2)|0].concat(hash);
+          hash[4]=(hash[4]+temp1)|0;
+        }
+        for(var i4=0;i4<8;i4++)hash[i4]=(hash[i4]+oldHash[i4])|0;
+      }
+      for(var i5=0;i5<8;i5++){
+        for(var j3=3;j3+1;j3--){
+          var b=(hash[i5]>>(j3*8))&255;
+          result+=(b<16?'0':'')+b.toString(16);
+        }
+      }
+      return result;
+    }
+    async function sha256Hex(text){
+      try{
+        if(window.crypto&&crypto.subtle&&crypto.subtle.digest){
+          var buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));
+          return Array.from(new Uint8Array(buf)).map(function(b){return b.toString(16).padStart(2,'0');}).join('');
+        }
+      }catch(e){}
+      return sha256Sync(unescape(encodeURIComponent(text)));
+    }
+    async function fingerprints(info){
+      info=info||{};
+      var mac=normMac(info.gatewayMac);
+      var ssid=String(info.ssid||'').trim().slice(0,64);
+      var gw=String(info.gatewayIp||'').trim().slice(0,45);
+      var out={gatewayMac:mac,ssid:ssid,gatewayIp:gw,primary:null,alt:null};
+      if(mac)out.primary={fingerprint:await sha256Hex(mac),source:'modem-mac'};
+      if(ssid||gw)out.alt={fingerprint:await sha256Hex(ssid.toLowerCase()+'|'+gw),source:'ssid-gateway'};
+      if(!out.primary&&out.alt){out.primary=out.alt;out.alt=null;}
+      return out;
+    }
+    function registryDoc(fp,u,info){
+      return {ownerUid:u.uid,ssid:info.ssid,gatewayIp:info.gatewayIp,
+        gatewayMac:info.gatewayMac,fingerprintSource:fp.source,status:'active',
+        createdAt:firebase.firestore.FieldValue.serverTimestamp(),
+        updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+    }
+    async function createDoc(ref,data){
+      if(ref.create)return ref.create(data);
+      return ref.set(data);
+    }
+    async function blockedByOther(fp,info,ownerUid,u){
+      var created=false;
+      try{
+        var q=await db().collection('networkLinkRequests').where('fingerprint','==',fp.fingerprint).get();
+        var dup=false;
+        q.forEach(function(doc){var d=doc.data()||{};
+          if(d.requesterUid===u.uid&&d.status==='pending')dup=true;});
+        if(!dup){
+          await db().collection('networkLinkRequests').add({
+            fingerprint:fp.fingerprint,ssid:info.ssid,requesterUid:u.uid,
+            requesterEmail:String(u.email||'').toLowerCase(),ownerUid:ownerUid,
+            status:'pending',
+            createdAt:firebase.firestore.FieldValue.serverTimestamp(),decidedAt:null});
+          created=true;
+        }
+      }catch(e){/* المنبثق أدناه يشرح المنع حتى لو تعذر إنشاء الطلب */}
+      toast('هذه الشبكة مسجلة بحساب مالك آخر، ولا يمكن إدارتها إلا بموافقته 🌿 '
+        +(created?'أنشأنا طلب ربط لمالك الشبكة، وسيصله تنبيه في لوحته ليعتمده أو يرفضه. لم نستورد أي جهاز ولم نحفظ الشبكة في حسابك.'
+                 :'طلب ربطك السابق ما يزال بانتظار قرار مالك الشبكة. لم نستورد أي جهاز ولم نحفظ الشبكة في حسابك.'),
+        'الشبكة مسجلة لمالك آخر');
+      return {ok:false,blocked:true,reason:'other-owner',fingerprint:fp.fingerprint,
+        source:fp.source,gatewayMac:info.gatewayMac,requestCreated:created};
+    }
+    // حجز/فحص ملكية الشبكة قبل أي استيراد أو ربط يدوي. فشل التحقق = منع
+    // (لا إدارة لشبكة لا نعرف مالكها)، مع شرح عربي لا صمت.
+    async function claimNetwork(info){
+      if(childMode){
+        toast('حسابك تابع لأسرة ولا صلاحية إدارة له 🌿 ربط الشبكات وإدارتها لمالك الأسرة فقط.','وضع الابن المقفل');
+        return {ok:false,blocked:true,reason:'child'};
+      }
+      var u=user();
+      if(!u){
+        toast('سجّل دخولك أولاً 🌿 حتى تُحجز الشبكة لحسابك أنت ولا يديرها غيرك.','خطوة واحدة أولاً');
+        return {ok:false,blocked:true,reason:'signed-out'};
+      }
+      var fps=await fingerprints(info);
+      if(!fps.primary)return {ok:true,skipped:true,gatewayMac:fps.gatewayMac,source:''};
+      var reg=db().collection('networkRegistry');
+      try{
+        var altDoc=null;
+        if(fps.alt){
+          var altSnap=await reg.doc(fps.alt.fingerprint).get();
+          if(altSnap.exists){
+            altDoc=altSnap.data()||{};
+            if(altDoc.ownerUid!==u.uid&&altDoc.status!=='archived')
+              return blockedByOther(fps.alt,fps,altDoc.ownerUid,u);
+            if(altDoc.ownerUid!==u.uid&&altDoc.status==='archived')
+              return blockedByOther(fps.alt,fps,altDoc.ownerUid,u);
+          }
+        }
+        var snap=await reg.doc(fps.primary.fingerprint).get();
+        if(snap.exists){
+          var d=snap.data()||{};
+          if(d.ownerUid!==u.uid)return blockedByOther(fps.primary,fps,d.ownerUid,u);
+          await reg.doc(fps.primary.fingerprint).update({
+            ssid:fps.ssid,gatewayIp:fps.gatewayIp,gatewayMac:fps.gatewayMac,
+            fingerprintSource:fps.primary.source,status:'active',
+            updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+        }else{
+          try{await createDoc(reg.doc(fps.primary.fingerprint),registryDoc(fps.primary,u,fps));}
+          catch(e){
+            if(e&&e.code==='already-exists'){
+              var again=await reg.doc(fps.primary.fingerprint).get();
+              var d2=again.exists?(again.data()||{}):{};
+              if(d2.ownerUid&&d2.ownerUid!==u.uid)
+                return blockedByOther(fps.primary,fps,d2.ownerUid,u);
+            }else throw e;
+          }
+        }
+        var upgraded=false;
+        if(fps.alt&&altDoc&&altDoc.ownerUid===u.uid&&altDoc.status!=='archived'){
+          // ترقية: شبكة محجوزة ببصمة بديلة صارت لها بصمة MAC مودم أقوى؛
+          // يُؤرشف السجل البديل (لا حذف) ويبقى سجل MAC هو المرجع.
+          await reg.doc(fps.alt.fingerprint).update({status:'archived',
+            updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+          upgraded=true;
+        }
+        return {ok:true,fingerprint:fps.primary.fingerprint,source:fps.primary.source,
+          gatewayMac:fps.gatewayMac,upgraded:upgraded};
+      }catch(e){
+        toast('تعذر التحقق من ملكية الشبكة الآن ('+(window.ngErr?window.ngErr(e):'خطأ غير متوقع')
+          +') 🌿 لم نستورد الأجهزة ولم نحفظ الشبكة حتى لا تُدار شبكة مالك آخر. أعد المحاولة بعد لحظات، وإن استمرت فتواصل مع مالك المنصة.',
+          'لحظة من فضلك');
+        return {ok:false,blocked:true,reason:'verify-failed',error:e&&e.code};
+      }
+    }
+    // ---- طلبات ربط شبكتك (للمالك) ----
+    function renderLinkRequests(){
+      var card=$('ng2111LinkReqCard'),body=$('ng2111LinkReqBody'),count=$('ng2111LinkReqCount');
+      if(!card||!body)return;
+      var pending=linkRequests.filter(function(r){return r.status==='pending';});
+      if(count)count.textContent=String(pending.length);
+      card.classList.toggle('hidden',!pending.length||childMode);
+      if(!pending.length){body.innerHTML='';return;}
+      body.innerHTML=pending.map(function(r){
+        return '<div class="p-3 rounded-xl bg-slate-900/80 border border-amber-500/40 space-y-2">'
+          +'<p class="text-sm text-slate-100">طلب ربط شبكتك «<strong>'+esc(r.ssid||'--')+'</strong>» من '
+          +'<strong dir="ltr">'+esc(r.requesterEmail||'--')+'</strong></p>'
+          +'<p class="text-xs text-slate-400">تاريخ الطلب: '+esc(fmtDate(r.createdAt))
+          +' — الاعتماد ينقل إدارة الشبكة لهذا الحساب، والرفض يبقيها لك.</p>'
+          +'<div class="flex flex-wrap gap-2">'
+          +'<button type="button" data-ng2111-approve-req="'+esc(r.id)+'" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-black">اعتماد ونقل الإدارة</button>'
+          +'<button type="button" data-ng2111-reject-req="'+esc(r.id)+'" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-rose-300 border border-rose-500/40 text-xs font-black">رفض الطلب</button>'
+          +'</div></div>';
+      }).join('');
+    }
+    async function loadLinkRequests(notify){
+      var u=user();
+      if(!u||childMode){linkRequests=[];renderLinkRequests();return linkRequests;}
+      try{
+        var q=await db().collection('networkLinkRequests').where('ownerUid','==',u.uid).get();
+        linkRequests=[];
+        q.forEach(function(doc){var d=doc.data()||{};d.id=doc.id;linkRequests.push(d);});
+        linkRequests.sort(function(a,b){
+          var ta=a.createdAt&&a.createdAt.toDate?a.createdAt.toDate().getTime():(Number(a.createdAt)||0);
+          var tb=b.createdAt&&b.createdAt.toDate?b.createdAt.toDate().getTime():(Number(b.createdAt)||0);
+          return tb-ta;});
+      }catch(e){linkRequests=[];}
+      renderLinkRequests();
+      var pending=linkRequests.filter(function(r){return r.status==='pending';});
+      if(notify&&pending.length){
+        var key='ng2111LinkReqNotified:'+u.uid;
+        var seen=false;
+        try{seen=!!sessionStorage.getItem(key);if(!seen)sessionStorage.setItem(key,'1');}catch(e){}
+        if(!seen)toast('عندك '+pending.length+' طلب ربط لشبكتك بانتظار قرارك 🌿 تجده في بطاقة «طلبات ربط شبكتك» في لوحتك، ولن تُدار شبكتك من حساب آخر إلا باعتمادك.',
+          'طلب ربط شبكة');
+      }
+      return linkRequests;
+    }
+    async function decideLinkRequest(id,approve){
+      var r=linkRequests.find(function(x){return x.id===id;});
+      var u=user();
+      if(!r||!u)return;
+      var who=r.requesterEmail||'صاحب الطلب';
+      if(window.ngConfirmAction){
+        var ok=await window.ngConfirmAction(
+          approve?'⚠️ اعتماد طلب ربط ونقل إدارة الشبكة':'⚠️ رفض طلب ربط الشبكة',
+          approve?('سيُنقل تسجيل شبكتك «'+(r.ssid||'')+'» إلى حساب '+who+' ويصبح هو مالك إدارتها في المنصة، ولن تستطيع إدارتها من حسابك بعدها إلا بطلب جديد يعتمده هو. هل تعتمد النقل؟')
+                 :('سيُرفض طلب '+who+' لربط شبكتك «'+(r.ssid||'')+'» وتبقى إدارتها لك وحدك، ويستطيع صاحب الطلب إرسال طلب جديد لاحقاً. هل ترفض؟'),
+          approve?'نعم، اعتمد وانقل الإدارة':'نعم، ارفض الطلب','لا، أبقِ الطلب معلقاً');
+        if(!ok)return;
+      }
+      try{
+        if(approve){
+          var ref=db().collection('networkRegistry').doc(r.fingerprint);
+          var snap=await ref.get();
+          var d=snap.exists?(snap.data()||{}):{};
+          if(d.ownerUid===u.uid){
+            await ref.update({ownerUid:r.requesterUid,status:'active',
+              updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+          }else if(d.ownerUid!==r.requesterUid){
+            toast('تغيّرت ملكية هذه الشبكة قبل قرارك، فلم ننقل شيئاً 🌿 حدّث الصفحة وراجع الطلبات من جديد.','لحظة من فضلك');
+            await loadLinkRequests(false);return;
+          }
+        }
+        await db().collection('networkLinkRequests').doc(id).update({
+          status:approve?'approved':'rejected',
+          decidedAt:firebase.firestore.FieldValue.serverTimestamp()});
+        toast(approve?('اعتُمد طلب '+who+' وانتقلت إدارة الشبكة لحسابه ✓')
+                     :('رُفض طلب '+who+' وبقيت إدارة الشبكة لك ✓'),'طلبات ربط شبكتك');
+      }catch(e){
+        toast('تعذر تنفيذ قرارك الآن ('+(window.ngErr?window.ngErr(e):'خطأ غير متوقع')+') 🌿 لم يتغير شيء، أعد المحاولة.','لحظة من فضلك');
+      }
+      await loadLinkRequests(false);
+    }
+    // ---- أجهزة جديدة بانتظار اعتماد المالك ----
+    function pendingDevices(){
+      var s=state();if(!s||!Array.isArray(s.devices))return [];
+      return s.devices.filter(function(d){return d&&d.approvalStatus==='pending'&&!d.archived;});
+    }
+    function archivedPendingDevices(){
+      var s=state();if(!s||!Array.isArray(s.devices))return [];
+      return s.devices.filter(function(d){return d&&d.approvalStatus==='pending'&&d.archived;});
+    }
+    function renderPendingDevices(){
+      var card=$('ng2111PendingDevCard'),body=$('ng2111PendingDevBody'),count=$('ng2111PendingDevCount');
+      if(!card||!body)return;
+      var pending=pendingDevices(),archived=archivedPendingDevices();
+      if(count)count.textContent=String(pending.length);
+      card.classList.toggle('hidden',(!pending.length&&!archived.length)||childMode);
+      var html='';
+      if(pending.length>1)
+        html+='<button type="button" data-ng2111-approve-all-dev="1" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-black">اعتماد كل الأجهزة الجديدة ('+pending.length+')</button>';
+      html+=pending.map(function(d){
+        return '<div class="p-3 rounded-xl bg-slate-900/80 border border-amber-500/40 space-y-2">'
+          +'<p class="text-sm text-slate-100"><strong>'+esc(d.name||'جهاز جديد')+'</strong> '
+          +'<span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[11px] font-black">⏳ بانتظار الاعتماد</span></p>'
+          +'<p class="text-xs text-slate-400 font-mono" dir="ltr">IP: '+esc(d.ip||'--')+' • MAC: '+esc(d.mac||'--')+'</p>'
+          +'<p class="text-xs text-slate-400">أول ظهور: '+esc(fmtDate(d.firstSeenAt))+' — لا يُعد موثوقاً ولا يدخل عدّادات الأجهزة الموثوقة حتى تعتمده.</p>'
+          +'<div class="flex flex-wrap gap-2">'
+          +'<button type="button" data-ng2111-approve-dev="'+esc(d.id)+'" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-black">اعتماد الجهاز</button>'
+          +'<button type="button" data-ng2111-reject-dev="'+esc(d.id)+'" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-rose-300 border border-rose-500/40 text-xs font-black">رفض وأرشفة</button>'
+          +'</div></div>';
+      }).join('');
+      if(archived.length)
+        html+='<p class="text-xs text-slate-400">أجهزة مرفوضة مؤرشفة ('+archived.length+') — محفوظة دون حذف:</p>'
+          +archived.map(function(d){
+            return '<div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-900/60 border border-slate-700">'
+              +'<span class="text-xs text-slate-300">'+esc(d.name||'جهاز')+' <span class="font-mono" dir="ltr">'+esc(d.mac||'')+'</span> — مؤرشف</span>'
+              +'<button type="button" data-ng2111-restore-dev="'+esc(d.id)+'" class="px-3 py-1.5 rounded-lg bg-slate-800 text-cyan-300 border border-cyan-500/40 text-xs font-bold">استعادة لانتظار الاعتماد</button></div>';
+          }).join('');
+      body.innerHTML=html;
+    }
+    function refreshDeviceViews(){
+      if(window.renderDevices)try{renderDevices();}catch(e){}
+      if(window.renderDashboardKPIs)try{renderDashboardKPIs();}catch(e){}
+      renderPendingDevices();
+    }
+    async function decideDevice(id,approve){
+      var s=state();if(!s)return;
+      var d=(s.devices||[]).find(function(x){return x.id===id;});
+      if(!d)return;
+      if(window.ngConfirmAction){
+        var ok=await window.ngConfirmAction(
+          approve?'⚠️ اعتماد جهاز جديد':'⚠️ رفض جهاز جديد وأرشفته',
+          approve?('سيصبح «'+(d.name||'الجهاز')+'» ('+(d.mac||'')+') جهازاً موثوقاً في شبكتك ويدخل عدّادات الأجهزة المعتمدة. هل تعتمده؟')
+                 :('سيُؤرشف «'+(d.name||'الجهاز')+'» ('+(d.mac||'')+') دون حذف، ولن يُعد موثوقاً ولا يظهر في أجهزتك النشطة، وتستطيع استعادته لاحقاً من بطاقة الأجهزة الجديدة. هل ترفضه؟'),
+          approve?'نعم، اعتمد الجهاز':'نعم، ارفض وأرشف','لا، أبقِه بانتظار الاعتماد');
+        if(!ok)return;
+      }
+      if(approve){d.approvalStatus='approved';d.trusted=true;d.archived=false;}
+      else{d.archived=true;d.trusted=false;}
+      if(window.saveState)saveState();
+      refreshDeviceViews();
+      toast(approve?('اعتُمد «'+(d.name||'الجهاز')+'» وصار موثوقاً ✓')
+                   :('أُرشف «'+(d.name||'الجهاز')+'» دون حذف ✓'),'أجهزة جديدة');
+    }
+    async function approveAllDevices(){
+      var pending=pendingDevices();
+      if(!pending.length)return;
+      if(window.ngConfirmAction){
+        var ok=await window.ngConfirmAction('⚠️ اعتماد كل الأجهزة الجديدة',
+          'ستُعتمد '+pending.length+' أجهزة جديدة دفعة واحدة وتصبح موثوقة في شبكتك. راجع أسماءها ومعرّفاتها في البطاقة أولاً إن لم تكن متأكداً. هل تعتمدها كلها؟',
+          'نعم، اعتمدها كلها','لا، سأراجعها واحداً واحداً');
+        if(!ok)return;
+      }
+      pending.forEach(function(d){d.approvalStatus='approved';d.trusted=true;d.archived=false;});
+      if(window.saveState)saveState();
+      refreshDeviceViews();
+      toast('اعتُمدت '+pending.length+' أجهزة وصارت موثوقة ✓','أجهزة جديدة');
+    }
+    async function restoreDevice(id){
+      var s=state();if(!s)return;
+      var d=(s.devices||[]).find(function(x){return x.id===id;});
+      if(!d)return;
+      if(window.ngConfirmAction){
+        var ok=await window.ngConfirmAction('⚠️ استعادة جهاز مؤرشف',
+          'سيعود «'+(d.name||'الجهاز')+'» ('+(d.mac||'')+') إلى قائمة بانتظار الاعتماد، ولن يصبح موثوقاً حتى تعتمده صراحة. هل تستعيده؟',
+          'نعم، استعده','لا، أبقِه مؤرشفاً');
+        if(!ok)return;
+      }
+      d.archived=false;
+      if(window.saveState)saveState();
+      refreshDeviceViews();
+      toast('استُعيد «'+(d.name||'الجهاز')+'» إلى بانتظار الاعتماد ✓','أجهزة جديدة');
+    }
+    // ---- أبناء الأسرة: ملفات فقط بلا أي صلاحية ----
+    function children(){
+      var s=state();if(!s)return [];
+      if(!Array.isArray(s.familyChildren))s.familyChildren=[];
+      return s.familyChildren;
+    }
+    function renderChildren(){
+      var body=$('ng2111ChildrenBody'),count=$('ng2111ChildrenCount');
+      if(!body)return;
+      var list=children();
+      var active=list.filter(function(c){return !c.archived;});
+      if(count)count.textContent=String(active.length);
+      if(!list.length){
+        body.innerHTML='<p class="text-sm text-slate-400">لا أبناء مسجلين بعد 🌿 أضف اسم ابنك أو ابنتك، والبريد اختياري — وإن أضفته صار حسابه مقفلاً بلا أي صلاحية إدارة.</p>';
+        return;
+      }
+      body.innerHTML=list.map(function(c){
+        return '<div class="p-3 rounded-xl bg-slate-900/80 border '+(c.archived?'border-slate-700 opacity-70':'border-slate-700')+' space-y-2">'
+          +'<p class="text-sm text-slate-100"><strong>'+esc(c.name||'--')+'</strong> '
+          +'<span class="text-xs text-slate-400">('+esc(c.relation||'ابن')+')</span> '
+          +'<span class="px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/40 text-[11px] font-black">بلا أي صلاحية إدارة</span>'
+          +(c.archived?' <span class="px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-600 text-[11px] font-bold">مؤرشف</span>':'')
+          +'</p>'
+          +'<p class="text-xs text-slate-400">'+(c.email?('البريد: <span dir="ltr">'+esc(c.email)+'</span> — دخوله بهذا البريد مقفل على حالته فقط.')
+                                                      :'بلا بريد — ملف داخل حسابك فقط، لا حساب له في المنصة.')+'</p>'
+          +'<div class="flex flex-wrap gap-2">'
+          +'<button type="button" data-ng2111-edit-child="'+esc(c.id)+'" class="px-3 py-1.5 rounded-lg bg-cyan-500/15 text-cyan-300 border border-cyan-500/40 text-xs font-bold">تعديل</button>'
+          +(c.archived
+            ?'<button type="button" data-ng2111-restore-child="'+esc(c.id)+'" class="px-3 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 text-xs font-bold">استعادة</button>'
+            :'<button type="button" data-ng2111-archive-child="'+esc(c.id)+'" class="px-3 py-1.5 rounded-lg bg-slate-800 text-rose-300 border border-rose-500/40 text-xs font-bold">أرشفة</button>')
+          +'</div></div>';
+      }).join('');
+    }
+    async function writeFamilyMember(child,status){
+      var email=String(child.email||'').trim().toLowerCase();
+      if(!email)return true;
+      var u=user();if(!u)throw {code:'unauthenticated'};
+      await db().collection('familyMembers').doc(email).set({
+        ownerUid:u.uid,memberId:child.id,role:'child',permissions:'none',
+        status:status,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+      return true;
+    }
+    function resetChildForm(){
+      editingChildId='';
+      ['ng2111ChildName','ng2111ChildEmail'].forEach(function(id){var el=$(id);if(el)el.value='';});
+      var rel=$('ng2111ChildRelation');if(rel)rel.value='ابن';
+      var save=$('ng2111ChildSaveBtn');if(save)save.textContent='حفظ الابن بلا أي صلاحية';
+      var cancel=$('ng2111ChildCancelBtn');if(cancel)cancel.classList.add('hidden');
+    }
+    async function saveChild(){
+      if(childMode){toast('حسابك تابع لأسرة ولا صلاحية إدارة له 🌿','وضع الابن المقفل');return;}
+      var u=user();
+      if(!u){toast('سجّل دخولك أولاً 🌿 حتى يُحفظ أبناؤك في حسابك.','خطوة واحدة أولاً');return;}
+      var name=String(($('ng2111ChildName')||{}).value||'').trim();
+      var email=String(($('ng2111ChildEmail')||{}).value||'').trim().toLowerCase();
+      var relation=String(($('ng2111ChildRelation')||{}).value||'ابن');
+      if(!name){toast('اكتب اسم الابن أو الابنة أولاً 🌿','لحظة من فضلك');return;}
+      if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+        toast('صيغة البريد غير صحيحة 🌿 صحّحها أو اترك الحقل فارغاً، فالبريد اختياري.','لحظة من فضلك');return;}
+      if(email&&(email===String(u.email||'').toLowerCase()||email===window.NG_OWNER_EMAIL)){
+        toast('هذا بريد مالك لا بريد ابن 🌿 اكتب بريد الابن نفسه أو اترك الحقل فارغاً.','لحظة من فضلك');return;}
+      var list=children();
+      var existing=editingChildId?list.find(function(c){return c.id===editingChildId;}):null;
+      var dupEmail=email&&list.find(function(c){return !c.archived&&String(c.email||'').toLowerCase()===email&&(!existing||c.id!==existing.id);});
+      if(dupEmail){toast('هذا البريد مسجل لابن آخر في أسرتك («'+(dupEmail.name||'')+'») 🌿 لكل ابن بريده الخاص.','لحظة من فضلك');return;}
+      if(window.ngConfirmAction){
+        var ok=await window.ngConfirmAction('⚠️ حفظ ابن بلا أي صلاحية',
+          'سيُحفظ «'+name+'» ملفاً في أسرتك بلا حساب إدارة ولا أي صلاحية.'
+          +(email?(' وإن سجّل دخوله ببريده '+email+' فسيجد حسابه مقفلاً: يرى حالته ومعلومات عامة فقط، ولا يستطيع تعديل الشبكة أو الأجهزة أو الباقات أو المالية.')
+                 :' وبلا بريد لن يكون له حساب في المنصة أصلاً.')
+          +' هل تحفظه؟',
+          'نعم، احفظه بلا صلاحية','لا، تراجع');
+        if(!ok)return;
+      }
+      var child=existing||{id:'child_'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),
+        createdAt:new Date().toISOString(),archived:false};
+      var oldEmail=String(child.email||'').toLowerCase();
+      child.name=name;child.email=email;child.relation=relation;
+      child.updatedAt=new Date().toISOString();
+      try{
+        if(email)await writeFamilyMember(child,child.archived?'archived':'active');
+        if(oldEmail&&oldEmail!==email)
+          await writeFamilyMember({id:child.id,email:oldEmail},'archived');
+      }catch(e){
+        toast('تعذر ربط بريد الابن الآن ('+(window.ngErr?window.ngErr(e):'خطأ غير متوقع')
+          +') 🌿 لم يُحفظ التغيير. إن كان البريد مرتبطاً بأسرة أخرى فلن يُنقل إلا بأرشفته منها أولاً.',
+          'لحظة من فضلك');
+        return;
+      }
+      if(!existing)list.push(child);
+      if(window.saveState)saveState();
+      resetChildForm();renderChildren();
+      toast('حُفظ «'+name+'» في أسرتك بلا أي صلاحية إدارة ✓','حماية الأسرة');
+    }
+    async function archiveChild(id,restore){
+      var list=children();
+      var c=list.find(function(x){return x.id===id;});
+      if(!c)return;
+      if(window.ngConfirmAction){
+        var ok=await window.ngConfirmAction(
+          restore?'⚠️ استعادة ابن من الأرشيف':'⚠️ أرشفة ابن',
+          restore?('سيعود «'+(c.name||'')+'» نشطاً في أسرتك بلا أي صلاحية'+(c.email?('، ويعود حساب بريده '+c.email+' مقفلاً على حالته فقط.'):'')+' هل تستعيده؟')
+                 :('سيُؤرشف «'+(c.name||'')+'» دون حذف'+(c.email?(' ويُؤرشف سجل بريده '+c.email+' فلا يعود حسابه مقفلاً بصفته ابناً في أسرتك.'):'')+' هل تؤرشفه؟'),
+          restore?'نعم، استعده':'نعم، أرشفه','لا، أبقِه كما هو');
+        if(!ok)return;
+      }
+      try{
+        if(c.email)await writeFamilyMember(c,restore?'active':'archived');
+      }catch(e){
+        toast('تعذر تحديث سجل بريد الابن الآن ('+(window.ngErr?window.ngErr(e):'خطأ غير متوقع')+') 🌿 لم يتغير شيء، أعد المحاولة.','لحظة من فضلك');
+        return;
+      }
+      c.archived=!restore;c.updatedAt=new Date().toISOString();
+      if(window.saveState)saveState();
+      renderChildren();
+      toast(restore?('استُعيد «'+(c.name||'')+'» ✓'):('أُرشف «'+(c.name||'')+'» دون حذف ✓'),'حماية الأسرة');
+    }
+    function editChild(id){
+      var c=children().find(function(x){return x.id===id;});
+      if(!c)return;
+      editingChildId=id;
+      if($('ng2111ChildName'))$('ng2111ChildName').value=c.name||'';
+      if($('ng2111ChildEmail'))$('ng2111ChildEmail').value=c.email||'';
+      if($('ng2111ChildRelation'))$('ng2111ChildRelation').value=c.relation||'ابن';
+      var save=$('ng2111ChildSaveBtn');if(save)save.textContent='حفظ تعديل الابن';
+      var cancel=$('ng2111ChildCancelBtn');if(cancel)cancel.classList.remove('hidden');
+      var nameEl=$('ng2111ChildName');if(nameEl)nameEl.focus();
+    }
+    // ---- وضع الابن المقفل ----
+    var CHILD_HIDDEN_TABS=['modems','gateway','devices','parental','guests','filtering',
+      'speedtest','datausage','expert','appearance','pricing','notifications','mail',
+      'admin','subscriptions','requests','monitoring','manage-plans','promos','finance',
+      'accounting','notify-admin','documents'];
+    var CHILD_ALLOWED_TABS=['dashboard','guide','supported'];
+    function applyChildHiding(){
+      CHILD_HIDDEN_TABS.forEach(function(tab){
+        document.querySelectorAll('.nav-item[data-tab="'+tab+'"]').forEach(function(btn){
+          btn.classList.add('hidden');});
+      });
+      document.querySelectorAll('.ng-admin-group').forEach(function(g){g.classList.add('hidden');});
+      var banner=$('ng2111ChildBanner');
+      if(banner)banner.classList.remove('hidden');
+      var plan=$('planBadgeText');if(plan)plan.textContent='حساب ابن — بلا صلاحية إدارة';
+      var tag=$('planStatusTag');if(tag)tag.textContent='مقفل';
+      renderLinkRequests();renderPendingDevices();
+    }
+    function clearChildHiding(){
+      CHILD_HIDDEN_TABS.forEach(function(tab){
+        document.querySelectorAll('.nav-item[data-tab="'+tab+'"]').forEach(function(btn){
+          btn.classList.remove('hidden');});
+      });
+      document.querySelectorAll('.ng-admin-group').forEach(function(g){g.classList.remove('hidden');});
+      var banner=$('ng2111ChildBanner');
+      if(banner)banner.classList.add('hidden');
+    }
+    function childToast(){
+      var now=Date.now();
+      if(now-lastChildToast<2000)return;
+      lastChildToast=now;
+      toast('حسابك تابع لأسرة ولا صلاحية إدارة له 🌿 ترى حالتك ومعلومات عامة فقط، وإدارة الشبكة والأجهزة والباقات والمالية لمالك الأسرة وحده.',
+        'وضع الابن المقفل');
+    }
+    async function checkChildMode(u){
+      if(!u||String(u.email||'').toLowerCase()===window.NG_OWNER_EMAIL){
+        childMode=false;childInfo=null;window.__ngChildMode=false;
+        if(!u)clearChildHiding();
+        return false;
+      }
+      try{
+        var snap=await db().collection('familyMembers')
+          .doc(String(u.email||'').toLowerCase()).get();
+        var d=snap.exists?(snap.data()||{}):null;
+        if(d&&d.role==='child'&&d.permissions==='none'&&d.status==='active'&&d.ownerUid!==u.uid){
+          childMode=true;childInfo=d;window.__ngChildMode=true;
+          if(window.ngCancelStateSync)window.ngCancelStateSync();
+          applyChildHiding();
+          var key='ng2111ChildNotified:'+u.uid,seen=false;
+          try{seen=!!sessionStorage.getItem(key);if(!seen)sessionStorage.setItem(key,'1');}catch(e){}
+          if(!seen)toast('أهلاً بك 🌿 حسابك تابع لأسرة، ولا صلاحية إدارة له: ترى حالتك ومعلومات عامة فقط، وكل إعدادات الشبكة بيد مالك الأسرة.',
+            'حساب ابن — بلا صلاحية');
+          if(window.switchTab)try{switchTab('dashboard');}catch(e){}
+          return true;
+        }
+      }catch(e){/* قواعد familyMembers قبل نشرها: لا قفل ولا إزعاج لكل مستخدم */}
+      childMode=false;childInfo=null;window.__ngChildMode=false;
+      return false;
+    }
+    // حارس مركزي: ضغط/إرسال/تنقل/حفظ — الابن لا يعدّل شيئاً فعلياً
+    document.addEventListener('click',function(e){
+      if(!childMode)return;
+      var t=e.target;
+      var el=t&&t.closest?t.closest('button,a,input,select,textarea,[data-tab],[data-bento],[data-scene],[data-jump]'):null;
+      if(!el)return;
+      if(el.closest&&el.closest('#systemPopupOverlay'))return;
+      if(['logoutBtn','pubLogoutBtn','closeSystemPopupBtn','closeSystemPopupX'].includes(el.id))return;
+      if(el.dataset&&CHILD_ALLOWED_TABS.includes(el.dataset.tab))return;
+      if(el.dataset&&CHILD_ALLOWED_TABS.includes(el.dataset.jump))return;
+      e.preventDefault();e.stopPropagation();childToast();
+    },true);
+    document.addEventListener('submit',function(e){
+      if(!childMode)return;
+      e.preventDefault();e.stopPropagation();childToast();
+    },true);
+    function patchGuards(){
+      if(window.switchTab&&!window.switchTab.__ng2111){
+        var origSwitch=window.switchTab;
+        var patchedSwitch=function(tabId,navKey){
+          if(childMode&&!CHILD_ALLOWED_TABS.includes(tabId)){
+            childToast();return origSwitch('dashboard');
+          }
+          var r=origSwitch(tabId,navKey);
+          if(tabId==='dashboard'){renderPendingDevices();loadLinkRequests(false);}
+          if(tabId==='parental')renderChildren();
+          if(tabId==='devices')renderPendingDevices();
+          return r;
+        };
+        patchedSwitch.__ng2111=true;
+        window.switchTab=patchedSwitch;
+      }
+      if(window.saveState&&!window.saveState.__ng2111){
+        var origSave=window.saveState;
+        var patchedSave=function(){
+          if(childMode){if(window.ngCancelStateSync)window.ngCancelStateSync();return;} /* لا حفظ ولا مزامنة من حساب ابن */
+          return origSave.apply(this,arguments);
+        };
+        patchedSave.__ng2111=true;
+        window.saveState=patchedSave;
+      }
+      if(window.applyAccountUI&&!window.applyAccountUI.__ng2111){
+        var origApply=window.applyAccountUI;
+        var patchedApply=function(){
+          var r=origApply.apply(this,arguments);
+          if(childMode)applyChildHiding();
+          return r;
+        };
+        patchedApply.__ng2111=true;
+        window.applyAccountUI=patchedApply;
+      }
+    }
+    function wire(){
+      patchGuards();
+      var linkCard=$('ng2111LinkReqCard');
+      if(linkCard&&!linkCard.dataset.wired){
+        linkCard.dataset.wired='1';
+        linkCard.addEventListener('click',function(e){
+          var a=e.target.closest('[data-ng2111-approve-req]');
+          var r=e.target.closest('[data-ng2111-reject-req]');
+          if(a)decideLinkRequest(a.dataset.ng2111ApproveReq,true);
+          else if(r)decideLinkRequest(r.dataset.ng2111RejectReq,false);
+        });
+      }
+      var devCard=$('ng2111PendingDevCard');
+      if(devCard&&!devCard.dataset.wired){
+        devCard.dataset.wired='1';
+        devCard.addEventListener('click',function(e){
+          var all=e.target.closest('[data-ng2111-approve-all-dev]');
+          var a=e.target.closest('[data-ng2111-approve-dev]');
+          var r=e.target.closest('[data-ng2111-reject-dev]');
+          var s=e.target.closest('[data-ng2111-restore-dev]');
+          if(all)approveAllDevices();
+          else if(a)decideDevice(a.dataset.ng2111ApproveDev,true);
+          else if(r)decideDevice(r.dataset.ng2111RejectDev,false);
+          else if(s)restoreDevice(s.dataset.ng2111RestoreDev);
+        });
+      }
+      var saveBtn=$('ng2111ChildSaveBtn');
+      if(saveBtn&&!saveBtn.dataset.wired){
+        saveBtn.dataset.wired='1';
+        saveBtn.addEventListener('click',saveChild);
+      }
+      var cancelBtn=$('ng2111ChildCancelBtn');
+      if(cancelBtn&&!cancelBtn.dataset.wired){
+        cancelBtn.dataset.wired='1';
+        cancelBtn.addEventListener('click',resetChildForm);
+      }
+      var childrenBody=$('ng2111ChildrenBody');
+      if(childrenBody&&!childrenBody.dataset.wired){
+        childrenBody.dataset.wired='1';
+        childrenBody.addEventListener('click',function(e){
+          var ed=e.target.closest('[data-ng2111-edit-child]');
+          var ar=e.target.closest('[data-ng2111-archive-child]');
+          var rs=e.target.closest('[data-ng2111-restore-child]');
+          if(ed)editChild(ed.dataset.ng2111EditChild);
+          else if(ar)archiveChild(ar.dataset.ng2111ArchiveChild,false);
+          else if(rs)archiveChild(rs.dataset.ng2111RestoreChild,true);
+        });
+      }
+      renderChildren();renderPendingDevices();renderLinkRequests();
+      try{
+        firebase.auth().onAuthStateChanged(async function(u){
+          patchGuards();
+          if(u){
+            await checkChildMode(u);
+            if(!childMode)await loadLinkRequests(true);
+            renderChildren();renderPendingDevices();
+          }else{
+            childMode=false;childInfo=null;window.__ngChildMode=false;
+            linkRequests=[];clearChildHiding();
+            renderLinkRequests();renderPendingDevices();renderChildren();
+          }
+        });
+      }catch(e){}
+    }
+    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',wire);else wire();
+    window.ngFamily2111={
+      claimNetwork:claimNetwork,normMac:normMac,fingerprints:fingerprints,
+      sha256Hex:sha256Hex,loadLinkRequests:loadLinkRequests,
+      renderLinkRequests:renderLinkRequests,renderPendingDevices:renderPendingDevices,
+      renderChildren:renderChildren,checkChildMode:checkChildMode,
+      isChildMode:function(){return childMode;},
+      pendingDevices:pendingDevices
+    };
   })();
   </script>
 

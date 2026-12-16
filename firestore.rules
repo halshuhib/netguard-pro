@@ -643,6 +643,96 @@ service cloud.firestore {
         && request.resource.data.archived is bool;
       allow delete: if false;
     }
+    // v2.1.11 حماية الأسرة (1): سجل ملكية الشبكة — حساب أسرة واحد لكل
+    // شبكة. المعرّف بصمة SHA-256 (64 حرفاً ست عشرياً) من MAC المودم/
+    // البوابة المطبّع وحده إن قُرئ (fingerprintSource='modem-mac')،
+    // وإلا من SSID بحروف صغيرة + '|' + عنوان البوابة ('ssid-gateway'
+    // بصمة بديلة أضعف). الإنشاء لصاحبه فقط، والقراءة لمسجل دخول للفحص
+    // قبل الربط، والتحديث للمالك الحالي فقط (وبه يتم نقل الملكية عند
+    // اعتماد طلب ربط من حساب المالك نفسه)، والحذف ممنوع (أرشفة فقط).
+    match /networkRegistry/{fingerprint} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && fingerprint.matches('^[0-9a-f]{64}$')
+        && request.resource.data.keys().hasOnly(['ownerUid','ssid','gatewayIp','gatewayMac','fingerprintSource','status','createdAt','updatedAt'])
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.ssid is string && request.resource.data.ssid.size() <= 64
+        && request.resource.data.gatewayIp is string && request.resource.data.gatewayIp.size() <= 45
+        && request.resource.data.gatewayMac is string && request.resource.data.gatewayMac.size() <= 17
+        && request.resource.data.fingerprintSource in ['modem-mac','ssid-gateway']
+        && request.resource.data.status == 'active'
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+      allow update: if signedIn()
+        && resource.data.ownerUid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['ownerUid','ssid','gatewayIp','gatewayMac','fingerprintSource','status','createdAt','updatedAt'])
+        && request.resource.data.ownerUid is string
+        && request.resource.data.ownerUid.size() >= 1 && request.resource.data.ownerUid.size() <= 128
+        && request.resource.data.ssid is string && request.resource.data.ssid.size() <= 64
+        && request.resource.data.gatewayIp is string && request.resource.data.gatewayIp.size() <= 45
+        && request.resource.data.gatewayMac is string && request.resource.data.gatewayMac.size() <= 17
+        && request.resource.data.fingerprintSource in ['modem-mac','ssid-gateway']
+        && request.resource.data.status in ['active','archived']
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if false;
+    }
+    // v2.1.11 حماية الأسرة (2): طلب ربط شبكة مسجلة لمالك آخر — يُنشئه
+    // الطالب لنفسه معلقاً، يقرأه الطالب أو المالك، ويقرره المالك وحده
+    // (اعتماد/رفض) دون تغيير أي حقل آخر. لا حذف.
+    match /networkLinkRequests/{id} {
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['fingerprint','ssid','requesterUid','requesterEmail','ownerUid','status','createdAt','decidedAt'])
+        && request.resource.data.fingerprint is string
+        && request.resource.data.fingerprint.matches('^[0-9a-f]{64}$')
+        && request.resource.data.ssid is string && request.resource.data.ssid.size() <= 64
+        && request.resource.data.requesterUid == request.auth.uid
+        && request.resource.data.requesterEmail == request.auth.token.email
+        && request.resource.data.ownerUid is string
+        && request.resource.data.ownerUid.size() >= 1 && request.resource.data.ownerUid.size() <= 128
+        && request.resource.data.ownerUid != request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.decidedAt == null;
+      allow read: if signedIn()
+        && (resource.data.requesterUid == request.auth.uid
+            || resource.data.ownerUid == request.auth.uid);
+      allow update: if signedIn()
+        && resource.data.ownerUid == request.auth.uid
+        && resource.data.status == 'pending'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','decidedAt'])
+        && request.resource.data.status in ['approved','rejected']
+        && request.resource.data.decidedAt == request.time;
+      allow delete: if false;
+    }
+    // v2.1.11 حماية الأسرة (3): أبناء بلا أي صلاحية — مستند ببريد الابن
+    // بحروف صغيرة يكتبه مالك الأسرة وحده (إنشاءً وتحديثاً، فلا يختطف
+    // حساب آخر بريد ابن مسجل)، ويقرأه مالك الأسرة أو صاحب البريد نفسه
+    // ليعرف أن حسابه مقفل. الدور والصلاحيات ثابتان: child / none.
+    match /familyMembers/{email} {
+      allow read: if signedIn()
+        && (resource.data.ownerUid == request.auth.uid
+            || request.auth.token.email.lower() == email);
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['ownerUid','memberId','role','permissions','status','updatedAt'])
+        && request.resource.data.ownerUid == request.auth.uid
+        && email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$') && email.size() <= 254
+        && request.resource.data.memberId is string && request.resource.data.memberId.size() <= 80
+        && request.resource.data.role == 'child'
+        && request.resource.data.permissions == 'none'
+        && request.resource.data.status in ['active','archived']
+        && request.resource.data.updatedAt == request.time;
+      allow update: if signedIn()
+        && resource.data.ownerUid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['ownerUid','memberId','role','permissions','status','updatedAt'])
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.memberId is string && request.resource.data.memberId.size() <= 80
+        && request.resource.data.role == 'child'
+        && request.resource.data.permissions == 'none'
+        && request.resource.data.status in ['active','archived']
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if false;
+    }
     match /{document=**} { allow read, write: if false; }
   }
 }
