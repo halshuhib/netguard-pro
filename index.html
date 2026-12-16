@@ -856,7 +856,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
           <div class="inline-flex items-center p-1 rounded-2xl bg-slate-900 border border-slate-700">
             <button data-pub-cycle="weekly" class="pub-cycle-btn px-4 py-1.5 rounded-xl text-xs font-bold text-slate-300">أسبوعي</button>
             <button data-pub-cycle="monthly" class="pub-cycle-btn px-4 py-1.5 rounded-xl text-xs font-bold bg-cyan-500 text-slate-950">شهري</button>
-            <button data-pub-cycle="yearly" class="pub-cycle-btn px-4 py-1.5 rounded-xl text-xs font-bold text-slate-300">سنوي (خصم <span id="pubAnnualPct">25</span>%)</button>
+            <button data-pub-cycle="yearly" class="pub-cycle-btn px-4 py-1.5 rounded-xl text-xs font-bold text-slate-300">سنوي</button>
           </div>
         </div>
 
@@ -2208,10 +2208,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
           <div class="inline-flex items-center p-1 rounded-2xl bg-slate-900 border border-slate-700 mt-3">
             <button data-cycle="weekly" class="cycle-btn px-4 py-2 rounded-xl text-sm font-bold text-slate-300 transition">أسبوعي</button>
             <button data-cycle="monthly" class="cycle-btn px-4 py-2 rounded-xl text-sm font-bold bg-cyan-500 text-slate-950 transition">شهري</button>
-            <button data-cycle="yearly" class="cycle-btn px-4 py-2 rounded-xl text-sm font-bold text-slate-300 transition flex items-center gap-1.5">
-              <span>سنوي</span>
-              <span id="annualDiscountPill" class="px-2 py-0.5 rounded-full text-[11px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">خصم 25%</span>
-            </button>
+            <button data-cycle="yearly" class="cycle-btn px-4 py-2 rounded-xl text-sm font-bold text-slate-300 transition">سنوي</button>
           </div>
         </div>
 
@@ -4089,7 +4086,6 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
     function ngSyncPricingUI(){
       const set=(id,v)=>{const el=document.getElementById(id);if(el&&document.activeElement!==el)el.value=v;};
       set('plansAnnualDiscountInput',state.annualDiscountPct);
-      const pub=document.getElementById('pubAnnualPct');if(pub)pub.textContent=state.annualDiscountPct;
       // لا نعيد رسم محرر الباقات أثناء كتابة المالك فيه حتى لا يفقد إدخاله
       const ae=document.activeElement;
       const editing=ae&&ae.closest&&ae.closest('#managePlansWorkspace');
@@ -6070,7 +6066,6 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
       });
     }
     function renderPricingCards() {
-      document.getElementById('annualDiscountPill').textContent = `خصم ${state.annualDiscountPct}%`;
       const cycle = state.billingCycle;
       const activeTier = getEffectiveTier();
       const isProvider = state.currentAccount === 'provider';
@@ -7141,7 +7136,6 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         if (imgEl){if(ad.image){imgEl.src=ad.image;imgEl.classList.remove('hidden');}else{imgEl.removeAttribute('src');imgEl.classList.add('hidden');}}
       }
 
-      document.getElementById('pubAnnualPct').textContent = state.annualDiscountPct;
       const cycle = state.billingCycle;
       const keys = ['free', 'basic', 'silver', 'gold'];
 
@@ -8980,7 +8974,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         showToast(`تم إرسال الحملة الدعائية «${title}» بنجاح إلى ${matched.length} مشترك عبر (${channel}).`, 'تم إرسال الحملة');
       });
 
-      window.APP_VERSION='2.1.5';
+      window.APP_VERSION='2.1.6';
       document.querySelectorAll('[data-app-version]').forEach(el=>{el.textContent='v'+window.APP_VERSION;});
       // حقل كود الخصم فارغ دائماً رغم ملء المتصفح التلقائي
       (function(){ var touched=new WeakSet();
