@@ -4240,7 +4240,8 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
       m.label=ssid||('بوابة الشبكة '+gw);
       m.ssid=ssid; m.ip=gw; m.gatewayMac=String(dn.gatewayMac||'').trim();
       m.model=[brand,model].filter(Boolean).join(' ')||'لم يتعرف المساعد على الطراز بعد';
-      m.status='linked'; m.mode='assistant';
+      m.status='linked'; m.mode='assistant'; m.verificationStatus='verified'; m.verifiedAt=String(dn.scannedAt||'');
+      st.modems.forEach(x=>{if(x&&x!==m&&x.gatewayMac&&m.gatewayMac&&String(x.gatewayMac).toUpperCase()===String(m.gatewayMac).toUpperCase()){x.status='online';x.verificationStatus='verified';x.verifiedAt=m.verifiedAt;}});
       m.signal=String(dn.signal||'').trim();
       m.deviceCount=count;
       m.lastScanAt=String(dn.scannedAt||'');
@@ -8040,11 +8041,12 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
                 <p class="text-xs text-slate-400 mt-0.5">${m.model} • <span class="font-mono text-cyan-400">${m.ip}</span></p>
               </div>
               <span class="text-[11px] font-bold px-2.5 py-1 rounded-xl bg-slate-900 border border-slate-700 text-slate-200">
-                ${overQuota ? 'يتجاوز حد الباقة' : (m.status === 'online' ? 'متصل عن بُعد' : 'بانتظار الربط')}
+                ${overQuota ? 'يتجاوز حد الباقة' : (m.status === 'online' ? 'متحقق ومتصل ✓' : 'بانتظار تحقق الاتصال بالمساعد ⏳')}
               </span>
             </div>
 
             <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 space-y-2 text-xs">
+              ${m.status!=='online'?'<p class="text-amber-300">الاسم وحده لا يثبت أن هذا مودمك أو أنه متصل. التأكيد فقط بعد فحص مساعد المنزل من داخل الشبكة ووصول بصمة MAC المودم.</p>':''}
               <div class="flex items-center justify-between">
                 <span class="text-slate-400">طريقة الربط:</span>
                 <strong class="text-emerald-300">${modeLabels[m.mode] || m.mode}</strong>
@@ -8096,6 +8098,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         btn.addEventListener('click', () => {
           const target = state.modems.find(x => x.id === btn.dataset.activateModem);
           if (!target) return;
+          if (target.status !== 'online' && target.source !== 'assistant') { showToast('هذا المودم بانتظار التحقق بعد 🌿 شغّل مساعد المنزل من داخل شبكته حتى يصل فحص فعلي وبصمة MAC، ثم يصبح قابلاً للتفعيل.','بانتظار التحقق ⏳'); return; }
           state.modems.forEach(x => { x.active = (x.id === target.id); });
           if (state.gateway) {
             state.gateway.modemBrand = '';
@@ -8112,11 +8115,9 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         btn.addEventListener('click', () => {
           const target = state.modems.find(x => x.id === btn.dataset.testModem);
           if (!target) return;
-          target.status = 'online';
           dispatchGatewayCommand('discover_router', { modemId: target.id, ip: target.ip, model: target.model }, 'discover');
-          saveState();
           renderModems();
-          showToast(`تم إرسال فحص اتصال عن بُعد إلى ${target.label}`);
+          showToast(`سُجل طلب فحص «${target.label}» وبقي بانتظار التحقق 🌿 المتصفح لا يستطيع إثبات اتصال المودم؛ التأكيد يأتي من مساعد المنزل داخل الشبكة مع بصمة MAC.`,'بانتظار التحقق ⏳');
         });
       });
       grid.querySelectorAll('[data-del-modem]').forEach(btn => {
@@ -9140,17 +9141,16 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
           gatewayMac: ngClaim?(ngClaim.gatewayMac||''):'',
           fingerprintSource: ngClaim?(ngClaim.source||''):'',
           mode: document.getElementById('newModemMode').value,
-          status: 'pending',
+          status: 'pending_verification',
+          verificationStatus: 'pending',
+          verifiedAt: null,
           pairingCode: code,
           dnsServer: `45.90.28.${dnsOctet}`,
           connectedDevices: 0,
-          active: state.modems.length === 0
+          active: false
         };
         state.modems.unshift(newModem);
-        if (state.modems.length === 1) {
-          state.devices.forEach(d => { if (d.group !== 'intruder') d.status = 'online'; });
-          if (state.gateway) { state.gateway.connected = false; state.gateway.modemModel = newModem.model; state.gateway.modemIp = newModem.ip; state.gateway.lastSync = 'بانتظار البوابة المحلية'; }
-        }
+        if (state.gateway) { state.gateway.connected = false; state.gateway.lastSync = 'بانتظار تحقق المساعد من المودم'; }
         saveState();
         renderModems();
         renderDevices();
@@ -9159,7 +9159,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         dispatchGatewayCommand('discover_router', { modemId: newModem.id, pairingCode: code, ip: newModem.ip }, 'discover');
         document.getElementById('addModemModal').classList.add('hidden');
         document.getElementById('addModemForm').reset();
-        showToast(`أحسنت 🌿 أضفنا مودمك، ورمز ربطه ${code} — احتفظ به. خطوتك التالية متى شئت: شغّل مساعد المنزل داخل شبكتك وأدخل الرمز فيه ليكتمل الربط الفعلي. وحتى ذلك الحين مزايا المنصة متاحة لك.`,'تمت الإضافة ✓');
+        showToast(`حُفظ طلب ربط «${newModem.label}» فقط، ولم نتحقق بعد أنه مودمك أو أنه متصل 🌿 رمز الربط ${code}. شغّل مساعد المنزل على كمبيوتر مشبوك بشبكة هذا المودم وأدخل الرمز؛ لن يصبح المودم مؤكداً أو نشطاً إلا بعد وصول فحص فعلي منه وبصمة MAC المودم.`,'بانتظار التحقق ⏳');
       });
 
       renderModems();
@@ -9401,7 +9401,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         showToast(`تم إرسال الحملة الدعائية «${title}» بنجاح إلى ${matched.length} مشترك عبر (${channel}).`, 'تم إرسال الحملة');
       });
 
-      window.APP_VERSION='2.1.11';
+      window.APP_VERSION='2.1.12';
       document.querySelectorAll('[data-app-version]').forEach(el=>{el.textContent='v'+window.APP_VERSION;});
       // حقل كود الخصم فارغ دائماً رغم ملء المتصفح التلقائي
       (function(){ var touched=new WeakSet();
