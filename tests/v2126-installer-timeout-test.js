@@ -1,0 +1,16 @@
+const fs=require('fs'),assert=require('assert');
+const bat=fs.readFileSync(__dirname+'/../assistant/home-agent.bat','utf8');
+const idx=fs.readFileSync(__dirname+'/../index.html','utf8');
+assert(idx.includes("APP_VERSION='2.1.26'"));
+assert(idx.includes('assistant/home-agent.bat?v=2.1.26'));
+assert(!bat.includes('-TimeoutSec 20'),'no 20s network timeout remains');
+assert(bat.includes('function Get-Agent([int]$TimeoutSec=8)'));
+assert(bat.includes('function Patch-Agent($fields,[int]$TimeoutSec=8)'));
+assert(bat.includes('$waitDeadline=(Get-Date).AddSeconds(25)'),'strict 25s overall deadline');
+assert(bat.includes('Get-Agent 3'),'installer check uses 3s reads');
+assert(bat.includes('Checking connection...'),'visible countdown');
+assert(!bat.includes('foreach($try in 1..15)'),'old unbounded-feeling loop removed');
+const loop=bat.slice(bat.indexOf('while($true){'));
+assert(loop.indexOf("agentStatus=(FsStr 'running')")<loop.indexOf('$doc=Get-Agent 5'),'heartbeat sent before first read');
+assert(!/(^|[^\r])\n/.test(bat),'CRLF only');
+console.log('v2126 installer timeout OK');

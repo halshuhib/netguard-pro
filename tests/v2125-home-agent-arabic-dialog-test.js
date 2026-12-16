@@ -1,9 +1,9 @@
-// v2.1.25: Arabic result in an RTL Windows dialog, never reversed in the black console.
+// v2.1.26: Arabic result in an RTL Windows dialog, never reversed in the black console.
 // node tests/v2125-home-agent-arabic-dialog-test.js
 const fs=require('fs'),assert=require('assert'),path=require('path');
 const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
-assert(html.includes("window.APP_VERSION='2.1.25'"),'version 2.1.25');
-assert(html.includes("assistant/home-agent.bat?v=2.1.25"),'fresh bat download url');
+assert(html.includes("window.APP_VERSION='2.1.26'"),'version 2.1.26');
+assert(html.includes("assistant/home-agent.bat?v=2.1.26"),'fresh bat download url');
 const raw=fs.readFileSync(path.join(__dirname,'..','assistant','home-agent.bat'));
 assert(raw.every((b,i)=>b!==0x0a||raw[i-1]===0x0d),'CRLF line endings only');
 const bat=raw.toString('utf8');
