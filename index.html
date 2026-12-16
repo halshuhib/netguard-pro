@@ -1107,35 +1107,21 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
           <p class="text-xs text-slate-300 mt-1" id="planUserDisplay">زائر</p>
         </div>
 
-        <div class="ng-nav-label">الرئيسية</div>
+        <div class="ng-nav-label">ابدأ هنا</div>
         <button data-tab="dashboard" class="nav-item active w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-300 hover:bg-slate-800/70 transition">
           <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
           <span>لوحة التحكم</span>
         </button>
-        <button data-tab="modems" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-300 hover:bg-slate-800/70 transition">
-          <i data-lucide="hard-drive" class="w-4 h-4 text-cyan-400"></i>
-          <span>أجهزة المودم</span>
-          <span id="navModemCount" class="mr-auto text-xs px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 font-bold">0</span>
-        </button>
-        <button data-tab="supported" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-300 hover:bg-slate-800/70 transition">
-          <span>🌍</span>
-          <span>الأجهزة المدعومة عالمياً</span>
+        <button data-tab="home" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-300 hover:bg-slate-800/70 transition">
+          <span>🏠</span>
+          <span>شبكتي وأجهزتي</span>
+          <span id="navHomeBadge" class="mr-auto text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 font-bold">غير مربوطة بعد</span>
         </button>
         <button data-tab="guide" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-300 hover:bg-slate-800/70 transition">
           <span>📖</span>
           <span>دليل المستخدم</span>
         </button>
-        <button data-tab="gateway" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-300 hover:bg-slate-800/70 transition">
-          <i data-lucide="router" class="w-4 h-4 text-emerald-400"></i>
-          <span>مساعد المنزل</span>
-          <span id="navGatewayBadge" class="mr-auto text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 font-bold">غير مربوط</span>
-        </button>
-        <div class="ng-nav-label">الشبكة والأسرة</div>
-        <button data-tab="devices" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-300 hover:bg-slate-800/70 transition">
-          <i data-lucide="laptop" class="w-4 h-4"></i>
-          <span>إدارة الأجهزة</span>
-          <span id="navDeviceCount" class="mr-auto text-xs px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300">0</span>
-        </button>
+        <div class="ng-nav-label">أسرتي وشبكتي</div>
         <button data-tab="parental" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-300 hover:bg-slate-800/70 transition">
           <i data-lucide="baby" class="w-4 h-4"></i>
           <span>إدارة الأبناء</span>
@@ -1160,11 +1146,31 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
           <i data-lucide="sparkles" class="w-4 h-4 text-amber-400"></i>
           <span>خدمات الخبير والربط</span>
         </button>
-        <div class="ng-nav-label">الحساب والمظهر</div>
-        <button data-tab="appearance" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-300 hover:bg-slate-800/70 transition">
-          <i data-lucide="palette" class="w-4 h-4 text-pink-400"></i>
-          <span>المظهر والثيمات</span>
+        <details id="ngExtraNav" class="rounded-xl">
+          <summary class="cursor-pointer px-3 py-2 text-sm font-bold text-slate-400 hover:text-slate-200">خيارات إضافية (لمن يحتاجها)</summary>
+          <div class="space-y-1.5 pt-1">
+        <button data-tab="modems" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-300 hover:bg-slate-800/70 transition">
+          <i data-lucide="hard-drive" class="w-4 h-4 text-cyan-400"></i>
+          <span>أجهزة المودم</span>
+          <span id="navModemCount" class="mr-auto text-xs px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 font-bold">0</span>
         </button>
+        <button data-tab="supported" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-300 hover:bg-slate-800/70 transition">
+          <span>🌍</span>
+          <span>الأجهزة المدعومة عالمياً</span>
+        </button>
+        <button data-tab="gateway" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-300 hover:bg-slate-800/70 transition">
+          <i data-lucide="router" class="w-4 h-4 text-emerald-400"></i>
+          <span>مساعد المنزل</span>
+          <span id="navGatewayBadge" class="mr-auto text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 font-bold">غير مربوط</span>
+        </button>
+        <button data-tab="devices" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-300 hover:bg-slate-800/70 transition">
+          <i data-lucide="laptop" class="w-4 h-4"></i>
+          <span>إدارة الأجهزة</span>
+          <span id="navDeviceCount" class="mr-auto text-xs px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300">0</span>
+        </button>
+          </div>
+        </details>
+        <div class="ng-nav-label">حسابي</div>
         <button data-tab="pricing" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-300 hover:bg-slate-800/70 transition">
           <i data-lucide="credit-card" class="w-4 h-4 text-emerald-400"></i>
           <span>الباقات والاشتراكات</span>
@@ -1177,6 +1183,10 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         <button data-tab="mail" id="mailNavBtn" class="nav-item hidden w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-300 hover:bg-slate-800/70 transition">
           <span>✉️</span><span>البريد الداخلي</span>
           <span id="mailNavBadge" class="hidden mr-auto px-2 py-0.5 rounded-full bg-rose-500 text-white text-xs font-black"></span>
+        </button>
+        <button data-tab="appearance" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold text-slate-300 hover:bg-slate-800/70 transition">
+          <i data-lucide="palette" class="w-4 h-4 text-pink-400"></i>
+          <span>المظهر والثيمات</span>
         </button>
         <div class="ng-admin-group pt-2 mt-2 border-t border-slate-800 space-y-1">
           <div class="ng-nav-label">إدارة المنصة 👑</div>
@@ -1537,6 +1547,49 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
       </section>
 
       <!-- TAB: MODEMS & ROUTERS MANAGEMENT (Tier-Limited) -->
+      <!-- TAB: HOME SIMPLE (v2.1.24) one page: link + devices + approval + block + events -->
+      <section id="tab-home" class="tab-panel hidden space-y-5">
+        <div>
+          <h2 class="text-xl font-bold text-white">🏠 شبكتي وأجهزتي</h2>
+          <p class="text-sm text-slate-400">كل ما تحتاجه هنا في صفحة واحدة، بلا تنقّل بين التبويبات 🌿</p>
+        </div>
+        <div class="glass-card rounded-2xl p-5 border border-emerald-500/40 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <p id="ngHomeStatus" class="text-lg font-black text-white">غير مربوطة بعد</p>
+            <span id="ngHomeStatusBadge" class="text-[11px] px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 font-bold">غير مربوطة بعد</span>
+          </div>
+          <p id="ngHomeStatusSub" class="text-sm text-slate-300 leading-7">اربط شبكتك مرة واحدة وستظهر أجهزتك هنا تلقائياً.</p>
+          <ol class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-center text-xs list-none">
+            <li class="p-3 rounded-xl bg-slate-900 border border-slate-700"><strong class="text-white block text-sm">1 — اضغط الزر الأخضر</strong><span class="text-slate-400">ينزّل ملفاً صغيراً مهيأً لحسابك</span></li>
+            <li class="p-3 rounded-xl bg-slate-900 border border-slate-700"><strong class="text-white block text-sm">2 — افتح الملف المنزّل بنقرتين</strong><span class="text-slate-400">على كمبيوتر ويندوز متصل بشبكة البيت</span></li>
+            <li class="p-3 rounded-xl bg-slate-900 border border-slate-700"><strong class="text-white block text-sm">3 — أجهزتك تظهر هنا</strong><span class="text-slate-400">واعتمد ما تعرفه من بطاقة كل جهاز</span></li>
+          </ol>
+          <button type="button" id="ngHomeNextBtn" data-state="unlinked" class="w-full py-4 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-base font-black transition">🟢 اربط شبكتي تلقائياً</button>
+          <div id="ngHomeLinkStatus" class="hidden p-3 rounded-xl bg-slate-900 border border-emerald-500/40 text-xs text-slate-200 leading-relaxed"></div>
+          <p id="ngHomeAgentNote" class="hidden text-[11px] text-amber-300 leading-6">لتنفيذ الحظر فعلياً على المودم شغّل «مساعد المنزل» الدائم من «خيارات إضافية» أسفل هذه الصفحة؛ بدونه يبقى طلب الحظر مسجلاً بانتظار التنفيذ ولن ندّعي أنه نُفّذ.</p>
+        </div>
+        <div id="ngHomeDiscoveredSlot"></div>
+        <div id="ngHomeSummarySlot"></div>
+        <div id="ngHomeEventsSlot"></div>
+        <div>
+          <h3 class="text-base font-bold text-white mb-3">📱 أجهزتي — الاعتماد والحظر من بطاقة كل جهاز</h3>
+          <div id="ngHomeDevicesSlot"></div>
+        </div>
+        <details id="ngHomeExtra" class="glass-card rounded-2xl p-4 border border-slate-700">
+          <summary class="cursor-pointer text-sm font-bold text-slate-300">خيارات إضافية</summary>
+          <div class="space-y-3 pt-3">
+            <p class="text-xs text-slate-400 leading-6">مساعد المنزل الدائم يعمل مخفياً على كمبيوترك لينفّذ أوامرك (كالحظر) على المودم، وتستطيع إيقافه من هنا متى شئت. وبقية الصفحات التفصيلية موجودة هنا إن احتجتها، دون أن تزحمك في القائمة الرئيسية.</p>
+            <div id="ngHomeAgentSlot"></div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" data-ng-home-goto="modems" class="px-3 py-2 rounded-xl bg-slate-800 border border-slate-600 text-slate-200 text-xs font-bold">أجهزة المودم</button>
+              <button type="button" data-ng-home-goto="supported" class="px-3 py-2 rounded-xl bg-slate-800 border border-slate-600 text-slate-200 text-xs font-bold">الأجهزة المدعومة عالمياً</button>
+              <button type="button" data-ng-home-goto="gateway" class="px-3 py-2 rounded-xl bg-slate-800 border border-slate-600 text-slate-200 text-xs font-bold">مساعد المنزل — التفاصيل</button>
+              <button type="button" data-ng-home-goto="devices" class="px-3 py-2 rounded-xl bg-slate-800 border border-slate-600 text-slate-200 text-xs font-bold">إدارة الأجهزة — البحث والتصفية</button>
+            </div>
+          </div>
+        </details>
+      </section>
+
       <section id="tab-modems" class="tab-panel hidden space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -5704,11 +5757,11 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
                <p class="text-3xl">🌿</p>
                <p class="font-bold text-white">لا أجهزة حقيقية بعد — وهذا طبيعي قبل الربط</p>
                <p class="text-sm text-slate-400 leading-relaxed">هنا تظهر فقط الأجهزة التي يكتشفها مساعد ويندوز على شبكتك فعلاً، بعناوينها ومعرّفاتها الحقيقية. اربط شبكتك مرة واحدة وستصل أجهزتك هنا تلقائياً.</p>
-               <button id="emptyDevicesLinkBtn" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-bold">🔗 اربط شبكتي تلقائياً</button>
+               <button id="emptyDevicesLinkBtn" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-bold">⬆️ ابدأ من الزر الأخضر أعلى الصفحة</button>
              </div>`
           : `<div class="col-span-full glass-card rounded-2xl p-8 text-center text-slate-400">لا توجد أجهزة مطابقة لخيارات البحث.</div>`;
         const linkBtn = document.getElementById('emptyDevicesLinkBtn');
-        if (linkBtn) linkBtn.addEventListener('click', () => switchTab('supported'));
+        if (linkBtn) linkBtn.addEventListener('click', () => switchTab('home'));
         return;
       }
 
@@ -8181,7 +8234,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         btn.addEventListener('click', () => switchTab('devices'));
       });
       grid.querySelectorAll('[data-assistant-rescan]').forEach(btn => {
-        btn.addEventListener('click', () => switchTab('supported'));
+        btn.addEventListener('click', () => switchTab('home'));
       });
       grid.querySelectorAll('[data-copy-pair]').forEach(btn => {
         btn.addEventListener('click', () => copyTextSafe(`python بوابة حِصن الشبكة المحلية --pair ${btn.dataset.copyPair}`, 'أمر ورمز الربط'));
@@ -8495,7 +8548,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         e.preventDefault();
         // v1.6.3: لا جهاز يدوي بمعرّف مختلق — الحقيقي يأتي من فحص المساعد
         document.getElementById('addDeviceModal').classList.add('hidden');
-        switchTab('supported');
+        switchTab('home');
         showToast('حتى لا نعرض جهازاً غير حقيقي 🌿 اربط شبكتك بالمساعد من الزر الأخضر، وستظهر أجهزتك الفعلية بعناوينها ومعرّفاتها، ثم سمّها وصنّفها كما تحب.','أجهزة حقيقية فقط');
       });
 
@@ -9136,8 +9189,8 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
       // Discover connected devices button
       document.getElementById('discoverDevicesBtn').addEventListener('click', () => {
         // v1.6.3: لا اكتشاف وهمي من المتصفح — الأجهزة الحقيقية تأتي من المساعد
-        switchTab('supported');
-        showToast('المتصفح لا يرى أجهزة شبكتك 🌿 من هنا اضغط الزر الأخضر «اربط شبكتي تلقائياً» وشغّل المساعد، وستصل أجهزتك الحقيقية إلى إدارة الأجهزة وحدها.','نربط شبكتك معاً');
+        switchTab('home');
+        showToast('المتصفح لا يرى أجهزة شبكتك 🌿 من هنا اضغط الزر الأخضر «اربط شبكتي تلقائياً» وشغّل المساعد، وستصل أجهزتك الحقيقية إلى «🏠 شبكتي وأجهزتي» وحدها.','نربط شبكتك معاً');
       });
       document.getElementById('closeDiscoveredPanelBtn').addEventListener('click', () => {
         state.discoveredDevices = [];
@@ -9527,7 +9580,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         showToast(`تم إرسال الحملة الدعائية «${title}» بنجاح إلى ${matched.length} مشترك عبر (${channel}).`, 'تم إرسال الحملة');
       });
 
-      window.APP_VERSION='2.1.23';
+      window.APP_VERSION='2.1.24';
       document.querySelectorAll('[data-app-version]').forEach(el=>{el.textContent='v'+window.APP_VERSION;});
       // حقل كود الخصم فارغ دائماً رغم ملء المتصفح التلقائي
       (function(){ var touched=new WeakSet();
@@ -13232,7 +13285,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
             showToast('هذا الملف لا يبدو نتيجة مساعد حِصن الشبكة 🌿 شغّل المساعد أولاً ثم استورد ملفه.','لحظة من فضلك');return;}
           var r=await mergeScan(data);
           if(r.blocked)return;
-          showToast('أحسنت 🌿 استوردنا شبكتك «'+(data.ssid||'')+'»: '+r.added+' جهاز جديد و'+r.updated+' محدّث.'+(r.pending?' منها '+r.pending+' بانتظار اعتمادك في لوحتك قبل أن تُعد موثوقة.':'')+' تجدها في تبويب إدارة الأجهزة.','تم الاستيراد ✓');
+          showToast('أحسنت 🌿 استوردنا شبكتك «'+(data.ssid||'')+'»: '+r.added+' جهاز جديد و'+r.updated+' محدّث.'+(r.pending?' منها '+r.pending+' بانتظار اعتمادك في لوحتك قبل أن تُعد موثوقة.':'')+' تجدها في صفحة «🏠 شبكتي وأجهزتي».','تم الاستيراد ✓');
         }).catch(function(){showToast('تعذرت قراءة الملف — جرّب مجدداً 🌿','لحظة من فضلك');});
       });
     }
@@ -13269,8 +13322,8 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
             if(r.blocked){if(ngLinkUnsub){try{ngLinkUnsub();}catch(e){}ngLinkUnsub=null;}return;}
             try{localStorage.removeItem('ngAssistantLink');}catch(e){}
             ref.update({status:'consumed'}).catch(function(){});
-            ngLinkStatus('✅ <strong>وصلت شبكتك «'+String(data.ssid||'').replace(/[<>&"]/g,'')+'» إلى حسابك تلقائياً 🌿</strong><br>'+r.added+' جهاز جديد و'+r.updated+' محدّث — تجدها الآن في تبويب إدارة الأجهزة.');
-            showToast('وصلت شبكتك «'+(data.ssid||'')+'» إلى حسابك تلقائياً 🌿'+(r.pending?' '+r.pending+' جهاز جديد بانتظار اعتمادك في لوحتك.':'')+' أجهزتك الآن في تبويب إدارة الأجهزة.','تم الربط ✓');
+            ngLinkStatus('✅ <strong>وصلت شبكتك «'+String(data.ssid||'').replace(/[<>&"]/g,'')+'» إلى حسابك تلقائياً 🌿</strong><br>'+r.added+' جهاز جديد و'+r.updated+' محدّث — تجدها الآن في صفحة «🏠 شبكتي وأجهزتي».');
+            showToast('وصلت شبكتك «'+(data.ssid||'')+'» إلى حسابك تلقائياً 🌿'+(r.pending?' '+r.pending+' جهاز جديد بانتظار اعتمادك في لوحتك.':'')+' أجهزتك الآن في صفحة «🏠 شبكتي وأجهزتي».','تم الربط ✓');
             if(ngLinkUnsub){try{ngLinkUnsub();}catch(e){}ngLinkUnsub=null;}
             });
           }
@@ -13309,8 +13362,8 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
       try{sessionStorage.removeItem('ngPendingScan');}catch(e){}
       mergeScan(data).then(function(r){
         if(r.blocked)return;
-        ngLinkStatus('✅ <strong>وصلت شبكتك «'+String(data.ssid||'').replace(/[<>&"]/g,'')+'» إلى حسابك تلقائياً 🌿</strong><br>'+r.added+' جهاز جديد و'+r.updated+' محدّث'+(r.pending?' — منها '+r.pending+' بانتظار اعتمادك':'')+' — تجدها الآن في تبويب إدارة الأجهزة.');
-        showToast('وصلت شبكتك «'+(data.ssid||'')+'» إلى حسابك تلقائياً 🌿'+(r.pending?' '+r.pending+' جهاز جديد بانتظار اعتمادك في لوحتك.':'')+' أجهزتك الآن في تبويب إدارة الأجهزة.','تم الربط ✓');
+        ngLinkStatus('✅ <strong>وصلت شبكتك «'+String(data.ssid||'').replace(/[<>&"]/g,'')+'» إلى حسابك تلقائياً 🌿</strong><br>'+r.added+' جهاز جديد و'+r.updated+' محدّث'+(r.pending?' — منها '+r.pending+' بانتظار اعتمادك':'')+' — تجدها الآن في صفحة «🏠 شبكتي وأجهزتي».');
+        showToast('وصلت شبكتك «'+(data.ssid||'')+'» إلى حسابك تلقائياً 🌿'+(r.pending?' '+r.pending+' جهاز جديد بانتظار اعتمادك في لوحتك.':'')+' أجهزتك الآن في صفحة «🏠 شبكتي وأجهزتي».','تم الربط ✓');
       });
     }
     function ngCaptureFragmentScan(){
@@ -14543,169 +14596,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         +'<p class="meta">حِصن الشبكة (NetGuard Pro) — شبكتك… تحت سيطرتك • إصدار المنصة v'+esc(ver)+' • تاريخ الإصدار '+esc(date)+' • وثيقة داخلية لمالك المنصة</p></header>'
         +body+'<footer>حِصن الشبكة — وثيقة داخلية، تُحدَّث مع كل إصدار مؤثر في المنصة.</footer>'
         +'<script>window.onload=function(){setTimeout(function(){window.print();},350);};<\/script>'
-        +'
-<script>
-/* HOME_AGENT_DAEMON_START v2.1.23 hidden background agent + platform stop */
-(function(){
-'use strict';
-var KIND='hisn', APP='حِصن الشبكة', PROJECT='netguard-pro-5e206', PORTAL='https://halshuhib.github.io/netguard-pro/', INSTALL='HisnAlShabaka', FORMAT='hisn-assistant';
-var agent=null, unsub=null, mirrored='', appliedScans={};
-function user(){try{return firebase.auth().currentUser}catch(e){return null}}
-function db(){return firebase.firestore()}
-function toast(m,t){try{if(KIND==='hisn')showToast(m,t||'مساعد المنزل');else notify(m)}catch(e){alert(m)}}
-function commands(){
-  try{return KIND==='hisn'?((state.gateway&&state.gateway.commands)||[]):(S.commands||[])}catch(e){return[]}
-}
-function save(){
-  try{if(KIND==='hisn'){saveState();if(typeof renderGatewayPanel==='function')renderGatewayPanel()}
-  else{persist('commands');persist('homes');render()}}catch(e){}
-}
-function ts(v){if(!v)return 0;if(v.toDate)return v.toDate().getTime();var t=new Date(v).getTime();return isNaN(t)?0:t}
-function panel(){
-  var el=document.getElementById('homeAgentDaemonPanel');
-  if(el){var h0=document.getElementById('tab-devices');if(h0&&el.parentNode!==h0)h0.insertBefore(el,h0.firstChild);return el;}
-  el=document.createElement('section');el.id='homeAgentDaemonPanel';
-  el.setAttribute('style','border:1px solid #155e75;background:#082f3a;color:#ecfeff;border-radius:18px;padding:16px;margin:14px 0;font-family:inherit');
-  el.innerHTML='<h3 style="margin:0 0 6px;font-size:20px">🏠 مساعد المنزل</h3>'+
-   '<p style="margin:0 0 12px;font-size:15px;line-height:1.8">خطوة واحدة: اضغط الزر، ثم افتح الملف الذي ينزّل. بعدها يعمل وحده مخفياً.</p>'+
-   '<p id="homeAgentDaemonStatus" style="margin:0 0 12px;font-weight:800">الحالة: جارٍ التحقق…</p>'+
-   '<button id="homeAgentInstallBtn" type="button" style="background:#059669;color:white;border:0;border-radius:14px;padding:16px 28px;font-size:18px;font-weight:900;cursor:pointer;width:100%">▶️ تشغيل مساعد المنزل</button>'+
-   '<button id="homeAgentStopBtn" type="button" style="display:none;background:transparent;color:#fda4af;border:0;padding:10px;font-weight:800;cursor:pointer;width:100%">إيقاف المساعد</button>';
-  var host=KIND==='hisn'?document.getElementById('tab-devices'):null;
-  if(host)host.insertBefore(el,host.firstChild);
-  else{
-    var main=document.querySelector('main')||document.body;
-    main.insertBefore(el,main.firstChild);
-  }
-  document.getElementById('homeAgentInstallBtn').addEventListener('click',install);
-  var sc=document.getElementById('homeAgentShortcutBtn');if(sc&&!sc.dataset.bound){sc.dataset.bound='1';sc.addEventListener('click',install);}
-  document.getElementById('homeAgentStopBtn').addEventListener('click',stopAgent);
-  return el;
-}
-function setStatus(){
-  panel();
-  var el=document.getElementById('homeAgentDaemonStatus');if(!el)return;
-  var stop=document.getElementById('homeAgentStopBtn');
-  if(!user()){el.textContent='سجّل دخولك أولاً.';if(stop)stop.disabled=true;return}
-  if(!agent){el.textContent='غير مشغّل بعد.';if(stop)stop.disabled=true;return}
-  var age=Date.now()-ts(agent.lastSeenAt||agent.heartbeatAt);
-  var online=agent.agentStatus==='running'&&age<70000&&agent.desiredState!=='stopped';
-  if(agent.desiredState==='stopped'||agent.agentStatus==='stopped')
-    el.textContent='⏹ متوقف. اضغط الزر لتشغيله.';
-  else if(online)
-    el.textContent='✅ يعمل الآن'+(agent.ssid?' على شبكة «'+agent.ssid+'»':'')+'.';
-  else
-    el.textContent='⏳ لا يرد الآن — تأكد أن الكمبيوتر مشغّل.';
-  if(stop){stop.disabled=!(agent.desiredState!=='stopped'&&agent.agentStatus!=='stopped');stop.style.display=stop.disabled?'none':'block'}
-  try{
-    if(KIND==='hisn'&&state.gateway){state.gateway.connected=online;state.gateway.lastSync=online?'مساعد المنزل المخفي يعمل — آخر نبضة '+new Date(ts(agent.lastSeenAt)).toLocaleTimeString('ar-SA'):'مساعد المنزل لا نبضة حديثة منه';}
-    if(KIND==='home'&&S.homes&&S.homes[0]){S.homes[0].gatewayStatus=online?'online':'offline';S.homes[0].gatewayLastSeen=agent.lastSeenAt&&agent.lastSeenAt.toDate?agent.lastSeenAt.toDate().toISOString():agent.lastSeenAt;}
-  }catch(e){}
-}
-async function confirmMsg(title,msg){
-  try{
-    if(KIND==='hisn'&&window.ngConfirmAction)return await window.ngConfirmAction(title,msg,'نعم، تابع','لا، إلغاء');
-    if(KIND==='home'&&typeof confirmAsync==='function')return await confirmAsync(msg);
-  }catch(e){}
-  return confirm(msg);
-}
-function randomId(){
-  var b=new Uint8Array(24);crypto.getRandomValues(b);
-  return Array.from(b).map(function(x){return x.toString(16).padStart(2,'0')}).join('');
-}
-async function install(){
-  var u=user();if(!u){toast('سجّل دخولك أولاً حتى يرتبط مساعد المنزل بحسابك.','خطوة واحدة');return}
-  var btn=document.getElementById('homeAgentInstallBtn');btn.disabled=true;btn.textContent='⏳ لحظة…';
-  try{
-    var id=randomId();
-    await db().collection('homeAgents').doc(id).set({uid:u.uid,email:u.email,status:'pending',desiredState:'running',consent:true,commandsJson:'[]',resultsJson:'[]',createdAt:firebase.firestore.FieldValue.serverTimestamp()});
-    var resp=await fetch('assistant/home-agent.bat?v=2.1.23', {cache:'no-store'});
-    if(!resp.ok)throw new Error('download-template');
-    var tpl=await resp.text();
-    var apiKey='';try{apiKey=firebase.app().options.apiKey||''}catch(e){}
-    tpl=tpl.split('__AGENT_ID__').join(id).split('netguard-pro-5e206').join(PROJECT)
-      .split('__API_KEY__').join(apiKey).split('https://halshuhib.github.io/netguard-pro/').join(PORTAL)
-      .split('__APP_NAME__').join(APP).split('__INSTALL_NAME__').join(INSTALL)
-      .split('hisn-assistant').join(FORMAT).replace(/\r\n/g,'\n').replace(/\n/g,'\r\n');
-    var blob=new Blob([tpl],{type:'application/octet-stream'}),a=document.createElement('a');
-    a.href=URL.createObjectURL(blob);a.download='home-agent.bat';document.body.appendChild(a);a.click();a.remove();
-    setTimeout(function(){URL.revokeObjectURL(a.href)},4000);
-    try{localStorage.setItem('homeAgentId:'+KIND,id)}catch(e){}
-    toast('افتح ملف home-agent.bat الذي نزّل الآن بنقرتين. بعدها يعمل وحده مخفياً.','خطوة واحدة');
-  }catch(e){toast('تعذر تجهيز مساعد المنزل: '+(e.message||e)+' — تأكد أن قواعد Firestore الجديدة منشورة ثم أعد المحاولة.','لم يكتمل')}
-  finally{btn.disabled=false;btn.textContent='▶️ تشغيل مساعد المنزل'}
-}
-async function stopAgent(){
-  if(!agent||!agent.id){toast('لا يوجد مساعد منزل مثبّت لإيقافه.','مساعد المنزل');return}
-  var ok=await confirmMsg('⚠️ إيقاف مساعد المنزل',
-    'سيتوقف مساعد المنزل المخفي خلال نحو 20 ثانية، وسيحذف تشغيله التلقائي مع ويندوز، ولن تُنفذ أوامر جديدة حتى تثبّته مجدداً. هل تريد إيقافه الآن؟');
-  if(!ok)return;
-  try{
-    await db().collection('homeAgents').doc(agent.id).update({desiredState:'stopped',status:'stopping'});
-    toast('طلبنا إيقاف مساعد المنزل. سيؤكد الإيقاف خلال نبضة واحدة (نحو 20 ثانية) وتتحدث الحالة هنا.','⏹ جارٍ الإيقاف');
-  }catch(e){toast('تعذر طلب الإيقاف: '+(e.message||e),'لم يكتمل')}
-}
-async function mirrorCommands(){
-  if(!agent||!agent.id||agent.desiredState==='stopped')return;
-  var pending=commands().filter(function(c){return c&&c.status==='pending'&&!c.archived});
-  if(!pending.length)return;
-  var existing=[];try{existing=JSON.parse(agent.commandsJson||'[]')}catch(e){}
-  var by={};existing.forEach(function(c){by[c.id]=c});
-  var changed=false;
-  pending.forEach(function(c){
-    if(!by[c.id]){by[c.id]={id:c.id,type:c.type,payload:c.payload||{},label:c.label||c.type,createdAt:c.createdAt||Date.now()};changed=true}
-  });
-  var list=Object.keys(by).map(function(k){return by[k]}).slice(-30);
-  var json=JSON.stringify(list);
-  if(changed&&json!==mirrored){
-    mirrored=json;
-    try{await db().collection('homeAgents').doc(agent.id).update({commandsJson:json,status:'running'})}catch(e){}
-  }
-}
-async function applyResults(){
-  if(!agent)return;
-  var results=[];try{results=JSON.parse(agent.resultsJson||'[]')}catch(e){}
-  var changed=false;
-  for(var i=0;i<results.length;i++){
-    var r=results[i],cmd=commands().find(function(c){return c.id===r.id});
-    if(cmd&&cmd.status==='pending'){
-      cmd.status=(r.status==='succeeded'||r.status==='done')?(KIND==='home'?'done':'succeeded'):'failed';
-      cmd.result=r.result||cmd.result;cmd.evidence=r.evidence||'';
-      cmd.finishedAt=r.finishedAt||new Date().toISOString();cmd.executedAt=cmd.finishedAt;
-      changed=true;
-      toast(cmd.result+(cmd.evidence?' الدليل: '+cmd.evidence:''),cmd.status==='failed'?'❌ لم يُنفَّذ':'✅ تم التنفيذ');
-    }
-    if(r.scan&&!appliedScans[r.id]){
-      appliedScans[r.id]=1;
-      try{var scan=JSON.parse(r.scan);
-        if(KIND==='hisn'&&window.ngMergeScan)await window.ngMergeScan(scan);
-        if(KIND==='home'&&typeof mergeScan==='function')await mergeScan(scan);
-      }catch(e){}
-    }
-  }
-  if(changed)save();
-}
-function watch(){
-  var u=user();panel();setStatus();
-  if(!u){if(unsub){unsub();unsub=null}agent=null;return}
-  if(unsub)return;
-  unsub=db().collection('homeAgents').where('uid','==',u.uid).onSnapshot(function(snap){
-    var docs=snap.docs.map(function(d){var x=d.data()||{};x.id=d.id;return x})
-      .filter(function(x){return x.status!=='revoked'})
-      .sort(function(a,b){return ts(b.createdAt)-ts(a.createdAt)});
-    agent=docs[0]||null;setStatus();applyResults();mirrorCommands();
-  },function(){setStatus()});
-}
-setInterval(function(){panel();watch();setStatus();mirrorCommands()},3000);
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){panel();watch()});
-else{panel();watch()}
-try{firebase.auth().onAuthStateChanged(function(){if(unsub){unsub();unsub=null}agent=null;watch()})}catch(e){}
-window.__homeAgentDaemon={install:install,stop:stopAgent,status:function(){return agent}};
-})();
-/* HOME_AGENT_DAEMON_END */
-</script>
-
-</body></html>';
+        +'</body></html>';
     }
     function preview(d){
       var host=$('ngDocPreview');if(!host)return;
@@ -16127,7 +16018,7 @@ window.__homeAgentDaemon={install:install,stop:stopAgent,status:function(){retur
       var nameEl=$('ng2111ChildName');if(nameEl)nameEl.focus();
     }
     // ---- وضع الابن المقفل ----
-    var CHILD_HIDDEN_TABS=['modems','gateway','devices','parental','guests','filtering',
+    var CHILD_HIDDEN_TABS=['home','modems','gateway','devices','parental','guests','filtering',
       'speedtest','datausage','expert','appearance','pricing','notifications','mail',
       'admin','subscriptions','requests','monitoring','manage-plans','promos','finance',
       'accounting','notify-admin','documents'];
@@ -16311,6 +16202,301 @@ window.__homeAgentDaemon={install:install,stop:stopAgent,status:function(){retur
       pendingDevices:pendingDevices
     };
   })();
+  </script>
+
+  <script>
+/* HOME_AGENT_DAEMON_START v2.1.24 hidden background agent + platform stop */
+(function(){
+'use strict';
+var KIND='hisn', APP='حِصن الشبكة', PROJECT='netguard-pro-5e206', PORTAL='https://halshuhib.github.io/netguard-pro/', INSTALL='HisnAlShabaka', FORMAT='hisn-assistant';
+var agent=null, unsub=null, mirrored='', appliedScans={};
+function user(){try{return firebase.auth().currentUser}catch(e){return null}}
+function db(){return firebase.firestore()}
+function toast(m,t){try{if(KIND==='hisn')showToast(m,t||'مساعد المنزل');else notify(m)}catch(e){alert(m)}}
+function commands(){
+  try{return KIND==='hisn'?((state.gateway&&state.gateway.commands)||[]):(S.commands||[])}catch(e){return[]}
+}
+function save(){
+  try{if(KIND==='hisn'){saveState();if(typeof renderGatewayPanel==='function')renderGatewayPanel()}
+  else{persist('commands');persist('homes');render()}}catch(e){}
+}
+function ts(v){if(!v)return 0;if(v.toDate)return v.toDate().getTime();var t=new Date(v).getTime();return isNaN(t)?0:t}
+function panel(){
+  var el=document.getElementById('homeAgentDaemonPanel');
+  if(el){var h0=document.getElementById('ngHomeAgentSlot')||document.getElementById('tab-devices');if(h0&&el.parentNode!==h0)h0.appendChild(el);return el;}
+  el=document.createElement('section');el.id='homeAgentDaemonPanel';
+  el.setAttribute('style','border:1px solid #155e75;background:#082f3a;color:#ecfeff;border-radius:18px;padding:16px;margin:14px 0;font-family:inherit');
+  el.innerHTML='<h3 style="margin:0 0 6px;font-size:20px">🏠 مساعد المنزل</h3>'+
+   '<p style="margin:0 0 12px;font-size:15px;line-height:1.8">خطوة واحدة: اضغط الزر، ثم افتح الملف الذي ينزّل. بعدها يعمل وحده مخفياً.</p>'+
+   '<p id="homeAgentDaemonStatus" style="margin:0 0 12px;font-weight:800">الحالة: جارٍ التحقق…</p>'+
+   '<button id="homeAgentInstallBtn" type="button" style="background:#059669;color:white;border:0;border-radius:14px;padding:16px 28px;font-size:18px;font-weight:900;cursor:pointer;width:100%">▶️ تشغيل مساعد المنزل</button>'+
+   '<button id="homeAgentStopBtn" type="button" style="display:none;background:transparent;color:#fda4af;border:0;padding:10px;font-weight:800;cursor:pointer;width:100%">إيقاف المساعد</button>';
+  var host=KIND==='hisn'?(document.getElementById('ngHomeAgentSlot')||document.getElementById('tab-devices')):null;
+  if(host)host.appendChild(el);
+  else{
+    var main=document.querySelector('main')||document.body;
+    main.insertBefore(el,main.firstChild);
+  }
+  document.getElementById('homeAgentInstallBtn').addEventListener('click',install);
+  var sc=document.getElementById('homeAgentShortcutBtn');if(sc&&!sc.dataset.bound){sc.dataset.bound='1';sc.addEventListener('click',install);}
+  document.getElementById('homeAgentStopBtn').addEventListener('click',stopAgent);
+  return el;
+}
+function setStatus(){
+  panel();
+  var el=document.getElementById('homeAgentDaemonStatus');if(!el)return;
+  var stop=document.getElementById('homeAgentStopBtn');
+  if(!user()){el.textContent='سجّل دخولك أولاً.';if(stop)stop.disabled=true;return}
+  if(!agent){el.textContent='غير مشغّل بعد.';if(stop)stop.disabled=true;return}
+  var age=Date.now()-ts(agent.lastSeenAt||agent.heartbeatAt);
+  var online=agent.agentStatus==='running'&&age<70000&&agent.desiredState!=='stopped';
+  if(agent.desiredState==='stopped'||agent.agentStatus==='stopped')
+    el.textContent='⏹ متوقف. اضغط الزر لتشغيله.';
+  else if(online)
+    el.textContent='✅ يعمل الآن'+(agent.ssid?' على شبكة «'+agent.ssid+'»':'')+'.';
+  else
+    el.textContent='⏳ لا يرد الآن — تأكد أن الكمبيوتر مشغّل.';
+  if(stop){stop.disabled=!(agent.desiredState!=='stopped'&&agent.agentStatus!=='stopped');stop.style.display=stop.disabled?'none':'block'}
+  try{
+    if(KIND==='hisn'&&state.gateway){state.gateway.connected=online;state.gateway.lastSync=online?'مساعد المنزل المخفي يعمل — آخر نبضة '+new Date(ts(agent.lastSeenAt)).toLocaleTimeString('ar-SA'):'مساعد المنزل لا نبضة حديثة منه';}
+    if(KIND==='home'&&S.homes&&S.homes[0]){S.homes[0].gatewayStatus=online?'online':'offline';S.homes[0].gatewayLastSeen=agent.lastSeenAt&&agent.lastSeenAt.toDate?agent.lastSeenAt.toDate().toISOString():agent.lastSeenAt;}
+  }catch(e){}
+}
+async function confirmMsg(title,msg){
+  try{
+    if(KIND==='hisn'&&window.ngConfirmAction)return await window.ngConfirmAction(title,msg,'نعم، تابع','لا، إلغاء');
+    if(KIND==='home'&&typeof confirmAsync==='function')return await confirmAsync(msg);
+  }catch(e){}
+  return confirm(msg);
+}
+function randomId(){
+  var b=new Uint8Array(24);crypto.getRandomValues(b);
+  return Array.from(b).map(function(x){return x.toString(16).padStart(2,'0')}).join('');
+}
+async function install(){
+  var u=user();if(!u){toast('سجّل دخولك أولاً حتى يرتبط مساعد المنزل بحسابك.','خطوة واحدة');return}
+  var btn=document.getElementById('homeAgentInstallBtn');btn.disabled=true;btn.textContent='⏳ لحظة…';
+  try{
+    var id=randomId();
+    await db().collection('homeAgents').doc(id).set({uid:u.uid,email:u.email,status:'pending',desiredState:'running',consent:true,commandsJson:'[]',resultsJson:'[]',createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+    var resp=await fetch('assistant/home-agent.bat?v=2.1.24', {cache:'no-store'});
+    if(!resp.ok)throw new Error('download-template');
+    var tpl=await resp.text();
+    var apiKey='';try{apiKey=firebase.app().options.apiKey||''}catch(e){}
+    tpl=tpl.split('__AGENT_ID__').join(id).split('netguard-pro-5e206').join(PROJECT)
+      .split('__API_KEY__').join(apiKey).split('https://halshuhib.github.io/netguard-pro/').join(PORTAL)
+      .split('__APP_NAME__').join(APP).split('__INSTALL_NAME__').join(INSTALL)
+      .split('hisn-assistant').join(FORMAT).replace(/\r\n/g,'\n').replace(/\n/g,'\r\n');
+    var blob=new Blob([tpl],{type:'application/octet-stream'}),a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);a.download='home-agent.bat';document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(a.href)},4000);
+    try{localStorage.setItem('homeAgentId:'+KIND,id)}catch(e){}
+    toast('افتح ملف home-agent.bat الذي نزّل الآن بنقرتين. بعدها يعمل وحده مخفياً.','خطوة واحدة');
+  }catch(e){toast('تعذر تجهيز مساعد المنزل: '+(e.message||e)+' — تأكد أن قواعد Firestore الجديدة منشورة ثم أعد المحاولة.','لم يكتمل')}
+  finally{btn.disabled=false;btn.textContent='▶️ تشغيل مساعد المنزل'}
+}
+async function stopAgent(){
+  if(!agent||!agent.id){toast('لا يوجد مساعد منزل مثبّت لإيقافه.','مساعد المنزل');return}
+  var ok=await confirmMsg('⚠️ إيقاف مساعد المنزل',
+    'سيتوقف مساعد المنزل المخفي خلال نحو 20 ثانية، وسيحذف تشغيله التلقائي مع ويندوز، ولن تُنفذ أوامر جديدة حتى تثبّته مجدداً. هل تريد إيقافه الآن؟');
+  if(!ok)return;
+  try{
+    await db().collection('homeAgents').doc(agent.id).update({desiredState:'stopped',status:'stopping'});
+    toast('طلبنا إيقاف مساعد المنزل. سيؤكد الإيقاف خلال نبضة واحدة (نحو 20 ثانية) وتتحدث الحالة هنا.','⏹ جارٍ الإيقاف');
+  }catch(e){toast('تعذر طلب الإيقاف: '+(e.message||e),'لم يكتمل')}
+}
+async function mirrorCommands(){
+  if(!agent||!agent.id||agent.desiredState==='stopped')return;
+  var pending=commands().filter(function(c){return c&&c.status==='pending'&&!c.archived});
+  if(!pending.length)return;
+  var existing=[];try{existing=JSON.parse(agent.commandsJson||'[]')}catch(e){}
+  var by={};existing.forEach(function(c){by[c.id]=c});
+  var changed=false;
+  pending.forEach(function(c){
+    if(!by[c.id]){by[c.id]={id:c.id,type:c.type,payload:c.payload||{},label:c.label||c.type,createdAt:c.createdAt||Date.now()};changed=true}
+  });
+  var list=Object.keys(by).map(function(k){return by[k]}).slice(-30);
+  var json=JSON.stringify(list);
+  if(changed&&json!==mirrored){
+    mirrored=json;
+    try{await db().collection('homeAgents').doc(agent.id).update({commandsJson:json,status:'running'})}catch(e){}
+  }
+}
+async function applyResults(){
+  if(!agent)return;
+  var results=[];try{results=JSON.parse(agent.resultsJson||'[]')}catch(e){}
+  var changed=false;
+  for(var i=0;i<results.length;i++){
+    var r=results[i],cmd=commands().find(function(c){return c.id===r.id});
+    if(cmd&&cmd.status==='pending'){
+      cmd.status=(r.status==='succeeded'||r.status==='done')?(KIND==='home'?'done':'succeeded'):'failed';
+      cmd.result=r.result||cmd.result;cmd.evidence=r.evidence||'';
+      cmd.finishedAt=r.finishedAt||new Date().toISOString();cmd.executedAt=cmd.finishedAt;
+      changed=true;
+      toast(cmd.result+(cmd.evidence?' الدليل: '+cmd.evidence:''),cmd.status==='failed'?'❌ لم يُنفَّذ':'✅ تم التنفيذ');
+    }
+    if(r.scan&&!appliedScans[r.id]){
+      appliedScans[r.id]=1;
+      try{var scan=JSON.parse(r.scan);
+        if(KIND==='hisn'&&window.ngMergeScan)await window.ngMergeScan(scan);
+        if(KIND==='home'&&typeof mergeScan==='function')await mergeScan(scan);
+      }catch(e){}
+    }
+  }
+  if(changed)save();
+}
+function watch(){
+  var u=user();panel();setStatus();
+  if(!u){if(unsub){unsub();unsub=null}agent=null;return}
+  if(unsub)return;
+  unsub=db().collection('homeAgents').where('uid','==',u.uid).onSnapshot(function(snap){
+    var docs=snap.docs.map(function(d){var x=d.data()||{};x.id=d.id;return x})
+      .filter(function(x){return x.status!=='revoked'})
+      .sort(function(a,b){return ts(b.createdAt)-ts(a.createdAt)});
+    agent=docs[0]||null;setStatus();applyResults();mirrorCommands();
+  },function(){setStatus()});
+}
+setInterval(function(){panel();watch();setStatus();mirrorCommands()},3000);
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){panel();watch()});
+else{panel();watch()}
+try{firebase.auth().onAuthStateChanged(function(){if(unsub){unsub();unsub=null}agent=null;watch()})}catch(e){}
+window.__homeAgentDaemon={install:install,stop:stopAgent,status:function(){return agent}};
+})();
+/* HOME_AGENT_DAEMON_END */
+  </script>
+  <script>
+  /* NG_HOME_SIMPLE_START v2.1.24 one page: status + 3 steps + one next button;
+     devices/approval/block/events nodes are relocated, never duplicated. */
+  (function(){
+    'use strict';
+    function $(id){return document.getElementById(id);}
+    /*NG_HOME_STATE_START*/
+    function ngHomeState(i){
+      i=i||{};
+      if(i.devices>0||i.modemOnline||i.gatewayConnected||i.agentOnline)return 'linked';
+      if(i.linkPending)return 'linking';
+      return 'unlinked';
+    }
+    /*NG_HOME_STATE_END*/
+    function linkPending(){
+      try{
+        var sv=JSON.parse(localStorage.getItem('ngAssistantLink')||'null');
+        var u=(window.firebase&&firebase.auth)?firebase.auth().currentUser:null;
+        return !!(sv&&sv.code&&u&&sv.uid===u.uid&&(!sv.expiresMs||sv.expiresMs>Date.now()));
+      }catch(e){return false;}
+    }
+    function snapshot(){
+      var devs=0,pending=0,modemOnline=false,gw=false,agentOnline=false;
+      try{var ds=(state.devices||[]).filter(function(d){return !d.archived;});devs=ds.length;
+        pending=ds.filter(function(d){return d.approvalStatus==='pending';}).length;}catch(e){}
+      try{modemOnline=(state.modems||[]).some(function(m){return m.status==='online';});}catch(e){}
+      try{gw=!!(state.gateway&&state.gateway.connected);}catch(e){}
+      try{var a=window.__homeAgentDaemon&&window.__homeAgentDaemon.status();
+        var seen=a?((a.lastSeenAt&&a.lastSeenAt.toDate)?a.lastSeenAt.toDate().getTime():new Date(a.lastSeenAt||0).getTime()):0;
+        agentOnline=!!(a&&a.agentStatus==='running'&&a.desiredState!=='stopped'&&(Date.now()-seen)<70000);}catch(e){}
+      return {devices:devs,pending:pending,modemOnline:modemOnline,gatewayConnected:gw,
+        agentOnline:agentOnline,linkPending:linkPending()};
+    }
+    var MOVED=[['discoveredDevicesPanel','ngHomeDiscoveredSlot'],
+      ['deviceConnectionSummary','ngHomeSummarySlot'],
+      ['deviceEventsPanel','ngHomeEventsSlot'],
+      ['devicesList','ngHomeDevicesSlot']];
+    var homeOrig={};
+    MOVED.forEach(function(x){var el=$(x[0]);
+      if(el)homeOrig[x[0]]={parent:el.parentNode,next:el.nextSibling};});
+    function placeNodes(toHome){
+      MOVED.forEach(function(x){
+        var el=$(x[0]);if(!el)return;
+        if(toHome){var host=$(x[1]);if(host&&el.parentNode!==host)host.appendChild(el);}
+        else{var o=homeOrig[x[0]];
+          if(o&&o.parent&&el.parentNode!==o.parent){
+            if(o.next&&o.next.parentNode===o.parent)o.parent.insertBefore(el,o.next);
+            else o.parent.appendChild(el);}}
+      });
+    }
+    var lastKey='';
+    function render(){
+      var snap=snapshot(),st=ngHomeState(snap);
+      var status=$('ngHomeStatus'),sub=$('ngHomeStatusSub'),btn=$('ngHomeNextBtn'),
+          badge=$('ngHomeStatusBadge'),nav=$('navHomeBadge'),note=$('ngHomeAgentNote');
+      if(!status||!btn)return st;
+      var label,subText,btnText;
+      if(st==='linked'){
+        label='✅ مربوطة';
+        subText=snap.pending>0
+          ? snap.pending+' جهاز جديد بانتظار اعتمادك — اعتمد ما تعرفه من بطاقته أسفل هذه الصفحة، وارفض ما لا تعرفه.'
+          : 'شبكتك مربوطة'+(snap.devices>0?' وفيها '+snap.devices+' جهاز':'')+'. الاعتماد والحظر من بطاقة كل جهاز أسفل هذه الصفحة.';
+        btnText=snap.pending>0?'👀 راجع الأجهزة واعتمد ما تعرفه':'👀 راجع أجهزتي';
+      }else if(st==='linking'){
+        label='جارٍ الربط…';
+        subText='نزّلنا لك الملف ونحن نستمع الآن. افتحه بنقرتين على كمبيوتر ويندوز متصل بشبكة البيت، وستظهر أجهزتك هنا تلقائياً دون أي خطوة أخرى. رمز الربط صالح 30 دقيقة.';
+        btnText='⏳ افتح الملف المنزّل بنقرتين — نحن نستمع';
+      }else{
+        label='غير مربوطة بعد';
+        subText='اربط شبكتك مرة واحدة بالخطوات الثلاث، وستظهر أجهزتك هنا تلقائياً. لا كلمة مرور مودم ولا محتوى تصفح أبداً.';
+        btnText='🟢 اربط شبكتي تلقائياً';
+      }
+      status.textContent=label;
+      if(sub)sub.textContent=subText;
+      btn.textContent=btnText;btn.dataset.state=st;
+      if(badge)badge.textContent=label;
+      if(nav)nav.textContent=label;
+      if(note)note.classList.toggle('hidden',!(st==='linked'&&!snap.agentOnline));
+      var src=$('ngAssistantLinkStatus'),dst=$('ngHomeLinkStatus');
+      if(src&&dst){
+        if(src.innerHTML&&!src.classList.contains('hidden')){
+          if(dst.innerHTML!==src.innerHTML)dst.innerHTML=src.innerHTML;
+          dst.classList.remove('hidden');
+        }else dst.classList.add('hidden');
+      }
+      var key=st+':'+snap.devices+':'+snap.pending;
+      var panel=$('tab-home');
+      if(panel&&!panel.classList.contains('hidden')&&key!==lastKey){
+        lastKey=key;
+        if(window.renderDevices)try{renderDevices();}catch(e){}
+      }
+      return st;
+    }
+    function wire(){
+      var btn=$('ngHomeNextBtn');
+      if(btn&&!btn.dataset.wired){btn.dataset.wired='1';
+        btn.addEventListener('click',function(){
+          var st=btn.dataset.state||render();
+          if(st==='unlinked'){
+            var green=$('ngAssistantLinkBtn');
+            if(green)green.click();
+            setTimeout(render,600);setTimeout(render,2500);
+          }else if(st==='linking'){
+            if(window.showToast)window.showToast('افتح ملف hisn-assistant.bat من تنزيلاتك بنقرتين على كمبيوتر ويندوز متصل بشبكة البيت 🌿 نحن نستمع وستظهر أجهزتك هنا تلقائياً. إن لم يصلك الملف فهو في «الأجهزة المدعومة» داخل خيارات إضافية لتنزيل جديد.','جارٍ الربط…');
+            var ls=$('ngHomeLinkStatus');if(ls)ls.scrollIntoView({behavior:'smooth',block:'center'});
+          }else{
+            var slot=$('ngHomeDevicesSlot');
+            if(slot)slot.scrollIntoView({behavior:'smooth',block:'start'});
+          }
+        });}
+      document.querySelectorAll('[data-ng-home-goto]').forEach(function(b){
+        if(b.dataset.wired)return;b.dataset.wired='1';
+        b.addEventListener('click',function(){if(window.switchTab)switchTab(b.dataset.ngHomeGoto);});
+      });
+      if(window.switchTab&&!window.switchTab.__ngHome){
+        var orig=window.switchTab;
+        var wrapped=function(tabId,navKey){
+          var r=orig(tabId,navKey);
+          if(tabId==='home'){placeNodes(true);lastKey='';render();
+            if(window.renderDevices)try{renderDevices();}catch(e){}render();}
+          else if(tabId==='devices'){placeNodes(false);
+            if(window.renderDevices)try{renderDevices();}catch(e){}}
+          return r;
+        };
+        wrapped.__ngHome=true;window.switchTab=wrapped;
+      }
+      render();
+      setInterval(render,2000);
+    }
+    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',wire);else wire();
+    window.ngHomeSimple={state:ngHomeState,render:render,snapshot:snapshot,placeNodes:placeNodes};
+  })();
+  /* NG_HOME_SIMPLE_END */
   </script>
 
 </body>
