@@ -624,6 +624,25 @@ service cloud.firestore {
         && request.resource.data.decidedBy == request.auth.token.email);
       allow delete: if false;
     }
+    // v2.1.9 سجل «راوترات مطلوبة»: زائر بموافقة صريحة، بيانات تقنية فقط
+    // (شركة/طراز/مزود/إصدار)، لا اسم ولا بريد ولا محتوى. قراءة وأرشفة للمالك، لا حذف.
+    match /routerRequests/{id} {
+      allow create: if request.resource.data.consent == true
+        && request.resource.data.archived == false
+        && request.resource.data.source == 'visitor-compat'
+        && request.resource.data.keys().hasOnly(['brand','model','isp','firmware','consent','archived','source','createdAt'])
+        && request.resource.data.brand is string && request.resource.data.brand.size() <= 60
+        && request.resource.data.model is string && request.resource.data.model.size() <= 80
+        && request.resource.data.isp is string && request.resource.data.isp.size() <= 60
+        && request.resource.data.firmware is string && request.resource.data.firmware.size() <= 40
+        && (request.resource.data.brand.size() > 0 || request.resource.data.model.size() > 0)
+        && request.resource.data.createdAt == request.time;
+      allow read: if isOwner();
+      allow update: if isOwner()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['archived'])
+        && request.resource.data.archived is bool;
+      allow delete: if false;
+    }
     match /{document=**} { allow read, write: if false; }
   }
 }
