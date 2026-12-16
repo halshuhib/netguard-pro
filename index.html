@@ -9580,7 +9580,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         showToast(`تم إرسال الحملة الدعائية «${title}» بنجاح إلى ${matched.length} مشترك عبر (${channel}).`, 'تم إرسال الحملة');
       });
 
-      window.APP_VERSION='2.1.30';
+      window.APP_VERSION='2.1.31';
       document.querySelectorAll('[data-app-version]').forEach(el=>{el.textContent='v'+window.APP_VERSION;});
       // حقل كود الخصم فارغ دائماً رغم ملء المتصفح التلقائي
       (function(){ var touched=new WeakSet();
@@ -16205,7 +16205,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
   </script>
 
   <script>
-/* HOME_AGENT_DAEMON_START v2.1.30 hidden background agent + platform stop */
+/* HOME_AGENT_DAEMON_START v2.1.31 hidden background agent + platform stop */
 (function(){
 'use strict';
 var KIND='hisn', APP='حِصن الشبكة', PROJECT='netguard-pro-5e206', PORTAL='https://halshuhib.github.io/netguard-pro/', INSTALL='HisnAlShabaka', FORMAT='hisn-assistant';
@@ -16291,7 +16291,7 @@ async function install(){
   try{
     var id=randomId();
     await db().collection('homeAgents').doc(id).set({uid:u.uid,email:u.email,status:'pending',desiredState:'running',consent:true,commandsJson:'[]',resultsJson:'[]',createdAt:firebase.firestore.FieldValue.serverTimestamp()});
-    var resp=await fetch('assistant/home-agent.bat?v=2.1.30', {cache:'no-store'});
+    var resp=await fetch('assistant/home-agent.bat?v=2.1.31', {cache:'no-store'});
     if(!resp.ok)throw new Error('download-template');
     var tpl=await resp.text();
     var apiKey='';try{apiKey=firebase.app().options.apiKey||''}catch(e){}
@@ -16335,6 +16335,7 @@ async function mirrorCommands(){
     try{await db().collection('homeAgents').doc(agent.id).update({commandsJson:json,status:'running'})}catch(e){}
   }
 }
+function cleanAgentText(s,fallback){s=String(s||'');return /\?{3,}/.test(s)?fallback:s;}
 async function applyResults(){
   if(!agent)return;
   var results=[];try{results=JSON.parse(agent.resultsJson||'[]')}catch(e){}
@@ -16343,7 +16344,7 @@ async function applyResults(){
     var r=results[i],cmd=commands().find(function(c){return c.id===r.id});
     if(cmd&&cmd.status==='pending'){
       cmd.status=(r.status==='succeeded'||r.status==='done')?(KIND==='home'?'done':'succeeded'):'failed';
-      cmd.result=r.result||cmd.result;cmd.evidence=r.evidence||'';
+      cmd.result=cleanAgentText(r.result||cmd.result,cmd.status==='failed'?'وصل رد مساعد المنزل لكن نصه وصل بترميز تالف من نسخة قديمة، فلم يُنفَّذ هذا الأمر تأكيداً. حدّث مساعد المنزل من الزر الأخضر ثم أعد المحاولة.':'تم التنفيذ بدليل مساعد المنزل.');cmd.evidence=cleanAgentText(r.evidence||'','');
       cmd.finishedAt=r.finishedAt||new Date().toISOString();cmd.executedAt=cmd.finishedAt;
       changed=true;
       toast(cmd.result+(cmd.evidence?' الدليل: '+cmd.evidence:''),cmd.status==='failed'?'❌ لم يُنفَّذ':'✅ تم التنفيذ');
