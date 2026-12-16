@@ -1,0 +1,11 @@
+const fs=require('fs'),assert=require('assert');
+const h=fs.readFileSync(__dirname+'/../index.html','utf8');
+assert(h.includes("APP_VERSION='2.1.30'"));
+assert(h.includes('state.gateway.consentGranted=true'),'online agent grants consent');
+assert(h.includes('state.gateway.scopes.block=true'));
+assert(h.includes("docs.find(function(x){return x.agentStatus==='running'"),'prefer online agent');
+assert(h.includes("typeof c.createdAt==='number'"),'ISO createdAt accepted');
+assert(!h.includes("Date.now().toString().slice(-4)"),'unique cmd id');
+const bat=fs.readFileSync(__dirname+'/../assistant/home-agent.bat','utf8');
+assert(bat.includes('Prompt-ModemCred | Out-Null')&&!bat.includes('if(-not (Get-ModemCred)){ Prompt-ModemCred'));
+console.log('v2130 block consent OK');
