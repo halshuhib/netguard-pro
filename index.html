@@ -1547,7 +1547,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
       </section>
 
       <!-- TAB: MODEMS & ROUTERS MANAGEMENT (Tier-Limited) -->
-      <!-- TAB: HOME SIMPLE (v2.1.27) one page: link + devices + approval + block + events -->
+      <!-- TAB: HOME SIMPLE (v2.1.28) one page: link + devices + approval + block + events -->
       <section id="tab-home" class="tab-panel hidden space-y-5">
         <div>
           <h2 class="text-xl font-bold text-white">🏠 شبكتي وأجهزتي</h2>
@@ -9580,7 +9580,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         showToast(`تم إرسال الحملة الدعائية «${title}» بنجاح إلى ${matched.length} مشترك عبر (${channel}).`, 'تم إرسال الحملة');
       });
 
-      window.APP_VERSION='2.1.27';
+      window.APP_VERSION='2.1.28';
       document.querySelectorAll('[data-app-version]').forEach(el=>{el.textContent='v'+window.APP_VERSION;});
       // حقل كود الخصم فارغ دائماً رغم ملء المتصفح التلقائي
       (function(){ var touched=new WeakSet();
@@ -16205,7 +16205,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
   </script>
 
   <script>
-/* HOME_AGENT_DAEMON_START v2.1.27 hidden background agent + platform stop */
+/* HOME_AGENT_DAEMON_START v2.1.28 hidden background agent + platform stop */
 (function(){
 'use strict';
 var KIND='hisn', APP='حِصن الشبكة', PROJECT='netguard-pro-5e206', PORTAL='https://halshuhib.github.io/netguard-pro/', INSTALL='HisnAlShabaka', FORMAT='hisn-assistant';
@@ -16291,7 +16291,7 @@ async function install(){
   try{
     var id=randomId();
     await db().collection('homeAgents').doc(id).set({uid:u.uid,email:u.email,status:'pending',desiredState:'running',consent:true,commandsJson:'[]',resultsJson:'[]',createdAt:firebase.firestore.FieldValue.serverTimestamp()});
-    var resp=await fetch('assistant/home-agent.bat?v=2.1.27', {cache:'no-store'});
+    var resp=await fetch('assistant/home-agent.bat?v=2.1.28', {cache:'no-store'});
     if(!resp.ok)throw new Error('download-template');
     var tpl=await resp.text();
     var apiKey='';try{apiKey=firebase.app().options.apiKey||''}catch(e){}
@@ -16378,7 +16378,7 @@ window.__homeAgentDaemon={install:install,stop:stopAgent,status:function(){retur
 /* HOME_AGENT_DAEMON_END */
   </script>
   <script>
-  /* NG_HOME_SIMPLE_START v2.1.27 one page: status + 3 steps + one next button;
+  /* NG_HOME_SIMPLE_START v2.1.28 one page: status + 3 steps + one next button;
      devices/approval/block/events nodes are relocated, never duplicated. */
   (function(){
     'use strict';
