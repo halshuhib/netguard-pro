@@ -503,6 +503,26 @@ service cloud.firestore {
         && request.resource.data.annualDiscountPct >= 0
         && request.resource.data.annualDiscountPct <= 70;
     }
+    // v2.1.8 بيانات التواصل العامة والروابط: قراءة عامة للزائر، كتابة مالك فقط
+    // بحقول بيضاء وتحقق صيغة جوال دولية وبريد وروابط https فقط (الفارغ مخفي)
+    match /platform/contact {
+      allow read: if true;
+      allow write: if isOwner()
+        && request.resource.data.keys().hasOnly(['mobile','email','facebook','instagram','tiktok','snapchat','updatedAt'])
+        && request.resource.data.mobile is string
+        && request.resource.data.mobile.matches('[+][1-9][0-9]{7,14}')
+        && request.resource.data.email is string
+        && request.resource.data.email.size() <= 120
+        && request.resource.data.email.matches('[^@ ]+@[^@ ]+[.][^@ ]+')
+        && request.resource.data.facebook is string && request.resource.data.facebook.size() <= 300
+        && (request.resource.data.facebook == '' || request.resource.data.facebook.matches('https://[^ ]+'))
+        && request.resource.data.instagram is string && request.resource.data.instagram.size() <= 300
+        && (request.resource.data.instagram == '' || request.resource.data.instagram.matches('https://[^ ]+'))
+        && request.resource.data.tiktok is string && request.resource.data.tiktok.size() <= 300
+        && (request.resource.data.tiktok == '' || request.resource.data.tiktok.matches('https://[^ ]+'))
+        && request.resource.data.snapchat is string && request.resource.data.snapchat.size() <= 300
+        && (request.resource.data.snapchat == '' || request.resource.data.snapchat.matches('https://[^ ]+'));
+    }
     match /platform/coupons {
       allow read: if true;
       allow write: if isOwner()
