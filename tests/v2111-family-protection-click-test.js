@@ -56,7 +56,7 @@ function makeDom(user){
      Timestamp:{fromMillis:x=>({seconds:x/1000,toMillis:()=>x,toDate:()=>new Date(x)}),
                 fromDate:d=>({seconds:d.getTime()/1000,toMillis:()=>d.getTime(),toDate:()=>d})},
      GeoPoint:function(lat,lng){this.latitude=lat;this.longitude=lng;}})};
-  w.fetch=async()=>({ok:true,status:200,text:async()=>"APP_VERSION='2.1.11'"});
+  w.fetch=async()=>({ok:true,status:200,text:async()=>"APP_VERSION='2.1.20'"});
   w.scrollTo=()=>{};w.HTMLElement.prototype.scrollIntoView=function(){};
   w.print=()=>{};w.URL.createObjectURL=()=>'blob:test';w.URL.revokeObjectURL=()=>{};
   w.open=()=>({});w.confirm=()=>true;
@@ -84,7 +84,7 @@ const scan1={format:'hisn-assistant',ssid:'HomeNet',gatewayIp:'192.168.1.1',gate
  // ---------- الأب: حجز شبكة + جهاز جديد pending + معروف يبقى approved ----------
  let dom=makeDom({uid:'parentA',email:'a@family.test',getIdToken:async()=>'t'});
  let w=dom.window;await tick(4200);let d=w.document;
- assert(w.APP_VERSION==='2.1.18','version '+w.APP_VERSION);
+ assert(w.APP_VERSION==='2.1.20','version '+w.APP_VERSION);
  const F=w.ngFamily2111;assert(F,'ngFamily2111 exported');
  assert(await F.sha256Hex('abc')==='ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad','sha256 vector');
  assert(F.normMac('aa-bb-cc-dd-ee-ff')==='AA:BB:CC:DD:EE:FF','normMac dashes');

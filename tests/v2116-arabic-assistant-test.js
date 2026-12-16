@@ -8,7 +8,7 @@ const batBuf=fs.readFileSync(root+'assistant/hisn-assistant.bat');
 const bat=batBuf.toString('utf8');
 const a=(x,m)=>{if(!x)throw new Error(m)};
 // Version + fresh assistant fetch.
-a(idx.includes("APP_VERSION='2.1.18'"),'version 2.1.18');
+a(idx.includes("APP_VERSION='2.1.20'"),'version 2.1.18');
 a(idx.includes("hisn-assistant.bat?v=2118"),'fresh assistant fetch v2118');
 a(bat.includes('الإصدار 2.1.18'),'assistant shows 2.1.18');
 a(bat.includes('assistantVersion="2.1.18"'),'payload assistantVersion');

@@ -1,7 +1,7 @@
 const fs=require('fs'),assert=require('assert');
 const html=fs.readFileSync(__dirname+'/../index.html','utf8');
 const bat=fs.readFileSync(__dirname+'/../assistant/hisn-assistant.bat','utf8');
-assert(html.includes("APP_VERSION='2.1.18'"));
+assert(html.includes("APP_VERSION='2.1.20'"));
 const m=html.match(/\/\*DEVICE_IDENTITY_START\*\/([\s\S]*?)\/\*DEVICE_IDENTITY_END\*\//);assert(m);
 eval(m[1]);
 let a=deviceIdentity({mac:'CE:1A:88:D6:B3:52',ip:'192.168.1.73',name:'192.168.1.73'});

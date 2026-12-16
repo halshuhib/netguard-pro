@@ -2,7 +2,7 @@ const fs=require('fs');
 const idx=fs.readFileSync(process.env.HOME+'/workspace/projects/netguard-pro/index.html','utf8');
 const bat=fs.readFileSync(process.env.HOME+'/workspace/projects/netguard-pro/assistant/hisn-assistant.bat','utf8');
 const a=(x,m)=>{if(!x)throw new Error(m)};
-a(idx.includes("APP_VERSION='2.1.18'"),'version');
+a(idx.includes("APP_VERSION='2.1.20'"),'version');
 a(idx.includes("hisn-assistant.bat?v=2118"),'fresh assistant fetch');
 // Downloaded .bat must be CRLF or cmd.exe can flash-close it.
 a(idx.includes(".replace(/\\r\\n/g,'\\n').replace(/\\n/g,'\\r\\n')"),'CRLF normalization on download');

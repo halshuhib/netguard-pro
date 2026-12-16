@@ -1,0 +1,14 @@
+const fs=require('fs'),assert=require('assert');
+const html=fs.readFileSync(__dirname+'/../index.html','utf8');
+assert(html.includes("APP_VERSION='2.1.20'"));
+for(const k of ['ngGroupDeviceEvents','آخر 5 أحداث فقط، مجمعة حسب الجهاز','من آخر الأحداث'])assert(html.includes(k),k);
+assert(!html.includes('commands)||[]).slice(0,8)'),'no 8-event panel');
+const m=html.match(/\/\*EVENTS_GROUP_START\*\/([\s\S]*?)\/\*EVENTS_GROUP_END\*\//);assert(m);
+const groupFn=eval(m[1]+';ngGroupDeviceEvents');
+const cmds=Array.from({length:9},(_,i)=>({type:i%2?'unblock_device':'block_device',payload:{name:i<6?'ايفون حسين':'تلفاز',mac:i<6?'AA':'BB'}}));
+const g=groupFn(cmds);
+assert.strictEqual(g.reduce((s,x)=>s+x.events.length,0),5,'last 5 only');
+assert.strictEqual(g.length,1);assert.strictEqual(g[0].device,'ايفون حسين');assert.strictEqual(g[0].events.length,5);
+const g2=groupFn([{payload:{name:'أ',mac:'1'}},{payload:{}},{payload:{name:'أ',mac:'1'}},{payload:{name:'ب',mac:'2'}}]);
+assert.deepStrictEqual(g2.map(x=>[x.device,x.events.length]),[['أ',2],['أحداث الشبكة العامة',1],['ب',1]]);
+console.log('v2120 events grouped by device, last 5 OK');
