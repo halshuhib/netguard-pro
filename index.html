@@ -2301,7 +2301,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
               <i data-lucide="crown" class="w-6 h-6"></i>
               <span>لوحة مزود الخدمة</span>
             </h2>
-            <p class="text-sm text-slate-400">تحكم كامل بالبنر الإعلاني المدفوع، أسعار الباقات، نسبة الخصم السنوي، وحسابات المشتركين.</p>
+            <p class="text-sm text-slate-400">تحكم كامل بالبنر الإعلاني المدفوع وحسابات المشتركين. أسعار الباقات من «إدارة الباقات» وحدها.</p>
           </div>
           <span class="px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-xs font-bold">
             👑 مالك المنصة — وصول كامل، لا اشتراك عميل ولا يُحسب ضمن العملاء أو الإيرادات
@@ -2311,7 +2311,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         <div id="adminLockedNotice" class="hidden glass-card rounded-2xl p-8 text-center space-y-3 border-amber-500/40">
           <i data-lucide="lock" class="w-10 h-10 text-amber-400 mx-auto"></i>
           <h3 class="text-lg font-bold text-white">هذه اللوحة حصرية لمزود الخدمة</h3>
-          <p class="text-sm text-slate-400">سجّل الدخول بحساب مالك النظام للوصول إلى إدارة الإعلانات والأسعار والمشتركين.</p>
+          <p class="text-sm text-slate-400">سجّل الدخول بحساب مالك النظام للوصول إلى إدارة الإعلانات والمشتركين.</p>
           <button id="switchToProviderBtn" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm">
             تسجيل الدخول كمالك النظام
           </button>
@@ -2445,13 +2445,6 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
 
             <!-- Active Ads List -->
             <div id="adminAdsList" class="space-y-2.5"></div>
-          </div>
-
-          <!-- v2.1.2: الأسعار من جهة واحدة فقط — إدارة الباقات -->
-          <div class="glass-card rounded-2xl p-5 space-y-3 border-emerald-500/40">
-            <h3 class="font-bold text-white flex items-center gap-2"><i data-lucide="lock" class="w-5 h-5 text-emerald-400"></i><span>أسعار الباقات مقفلة هنا</span></h3>
-            <p class="text-sm text-slate-400">التحكم بالأسعار من جهة واحدة فقط: «إدارة الباقات». تدخل الاشتراك الشهري، ويُحسب الأسبوعي والسنوي تلقائياً مع الخصم العام للسنوي، ويعم التحديث النظام كاملاً.</p>
-            <button type="button" data-ng-goto="manage-plans" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm">فتح إدارة الباقات — محرر الأسعار الوحيد</button>
           </div>
 
           <!-- Subscribers Management Table -->
@@ -8676,7 +8669,6 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
       };
       document.getElementById('managePlansWorkspace').addEventListener('input',ngPricingPreview);
       document.getElementById('plansAnnualDiscountInput').addEventListener('input',ngPricingPreview);
-      document.querySelector('[data-ng-goto="manage-plans"]').addEventListener('click',()=>switchTab('manage-plans'));
 
       renderManagePlansPage();
             startLiveClock();
@@ -8974,7 +8966,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         showToast(`تم إرسال الحملة الدعائية «${title}» بنجاح إلى ${matched.length} مشترك عبر (${channel}).`, 'تم إرسال الحملة');
       });
 
-      window.APP_VERSION='2.1.6';
+      window.APP_VERSION='2.1.7';
       document.querySelectorAll('[data-app-version]').forEach(el=>{el.textContent='v'+window.APP_VERSION;});
       // حقل كود الخصم فارغ دائماً رغم ملء المتصفح التلقائي
       (function(){ var touched=new WeakSet();
