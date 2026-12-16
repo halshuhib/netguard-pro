@@ -8142,15 +8142,34 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
       drawRealQrToCanvas(canvasId, payload);
     }
 
+    const DISCOVER_TIMEOUT_MS = 90000;
+    function expireDiscoverCommands(announce) {
+      if (!state.gateway || !Array.isArray(state.gateway.commands)) return false;
+      let changed=false; const now=Date.now();
+      state.gateway.commands.forEach(c=>{
+        if(c.type==='discover_router' && c.status==='pending' && c.deadlineAt && now>c.deadlineAt){
+          c.status='failed'; c.finishedAt=new Date(now).toISOString();
+          c.result='انتهت مهلة 90 ثانية دون أي دليل تنفيذ: لم تصل نبضة بوابة/مساعد ولم تصل نتيجة فحص. لم يبدأ الاكتشاف فعلياً. الخطوة التالية: شغّل مساعد المنزل/البوابة على كمبيوتر متصل بشبكة المودم ثم أعد المحاولة.';
+          changed=true;
+          if(announce) showToast(c.result,'لم يصل رد من البوابة ⏳');
+        }
+      });
+      if(changed){saveState();}
+      return changed;
+    }
+    window.ngExpireDiscoverCommands=expireDiscoverCommands;
     function dispatchGatewayCommand(type, payload, requiredScope) {
-      if (!state.gateway) return;
+      if (!state.gateway) return null;
       const nowTime = new Date().toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
       const cmd = {
         id: 'cmd_' + Date.now().toString().slice(-4),
         type,
         payload,
         status: 'pending',
-        result: 'في انتظار التقاط البوابة المحلية (بوابة حِصن الشبكة المحلية)...',
+        result: type==='discover_router' ? 'سُجل طلب الاكتشاف فقط ولم يبدأ الفحص بعد. ننتظر دليلاً فعلياً (نبضة بوابة/مساعد أو نتيجة فحص) خلال 90 ثانية؛ إن لم يصل شيء سنعلنه فشلاً صريحاً.' : 'في انتظار التقاط البوابة المحلية (بوابة حِصن الشبكة المحلية)...',
+        createdAt: Date.now(),
+        deadlineAt: type==='discover_router' ? Date.now()+DISCOVER_TIMEOUT_MS : null,
+        evidence: '',
         time: nowTime
       };
       state.gateway.commands.unshift(cmd);
@@ -8178,9 +8197,14 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
       }
       saveState();
       renderGatewayPanel();
+      if(type==='discover_router' && cmd.status==='pending'){
+        setTimeout(()=>{ if(expireDiscoverCommands(true)) renderGatewayPanel(); }, DISCOVER_TIMEOUT_MS+250);
+      }
+      return cmd;
     }
 
     function renderGatewayPanel() {
+      expireDiscoverCommands(false);
       const gw = state.gateway;
       if (!gw) return;
       const badge = document.getElementById('navGatewayBadge');
@@ -8250,7 +8274,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
                   <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-${stColor}-500/20 text-${stColor}-300">${stLabel}</span>
                 </div>
               </div>
-              <p class="text-slate-300">${c.result}</p>
+              <p class="text-slate-300">${c.result}${c.type==='discover_router'&&c.status==='pending'&&c.deadlineAt?` <strong class="text-amber-300">المهلة المتبقية: ${Math.max(0,Math.ceil((c.deadlineAt-Date.now())/1000))} ثانية.</strong>`:''}${c.evidence?` <span class="text-emerald-300">الدليل: ${c.evidence}</span>`:''}</p>
             </div>
           `;
         }).join('');
@@ -9401,7 +9425,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         showToast(`تم إرسال الحملة الدعائية «${title}» بنجاح إلى ${matched.length} مشترك عبر (${channel}).`, 'تم إرسال الحملة');
       });
 
-      window.APP_VERSION='2.1.12';
+      window.APP_VERSION='2.1.13';
       document.querySelectorAll('[data-app-version]').forEach(el=>{el.textContent='v'+window.APP_VERSION;});
       // حقل كود الخصم فارغ دائماً رغم ملء المتصفح التلقائي
       (function(){ var touched=new WeakSet();
@@ -9873,8 +9897,10 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
 
       // Gateway panel actions
       document.getElementById('cmdDiscoverRouterBtn').addEventListener('click', () => {
-        dispatchGatewayCommand('discover_router', { target: 'auto' }, 'discover');
-        showToast('تم إرسال أمر اكتشاف الراوتر والأجهزة إلى البوابة المحلية');
+        const cmd=dispatchGatewayCommand('discover_router', { target: 'auto' }, 'discover');
+        if(!cmd) showToast('تعذر تسجيل طلب الاكتشاف 🌿 حدّث الصفحة وسجل دخولك ثم حاول مجدداً.','لحظة من فضلك');
+        else if(cmd.status==='failed') showToast(cmd.result+' الخطوة التالية: فعّل التصريح ونطاق الاكتشاف، ثم شغّل مساعد المنزل داخل شبكتك.','لم يبدأ الاكتشاف');
+        else showToast('سُجل طلب الاكتشاف فقط، ولم يبدأ الفحص بعد 🌿 ننتظر دليل تنفيذ فعلياً من مساعد المنزل/البوابة خلال 90 ثانية. شغّل المساعد الآن على كمبيوتر متصل بشبكة المودم؛ إن لم يصل رد سنخبرك بالفشل وخطوتك التالية.','بانتظار دليل التنفيذ ⏳');
       });
       document.getElementById('cmdRevokeConsentBtn').addEventListener('click', () => {
         document.getElementById('revokeModal').classList.remove('hidden');
@@ -13076,6 +13102,16 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         else{var isGw=d.role==='gateway';state.devices.push({id:'dev_'+mac.replace(/:/g,''),name:d.name||('جهاز '+(d.ip||'')),personName:'',ip:d.ip||'',mac:mac,group:isGw?'home':'family',status:'online',limitMbps:null,usedGb:null,source:'assistant',firstSeenAt:data.scannedAt||'',lastSeenAt:data.scannedAt||'',scanCount:1,connectionType:d.connectionType||d.interfaceType||d.radio||'',signal:d.signal||d.signalStrength||'',role:d.role||'',approvalStatus:isGw?'approved':'pending',trusted:isGw});added++;if(!isGw)pendingNew++;}
       });
       if(typeof ngEnsureAssistantModem==='function')ngEnsureAssistantModem(state);
+      if(state.gateway&&Array.isArray(state.gateway.commands)){
+        state.gateway.commands.forEach(function(c){
+          if(c.type==='discover_router'&&c.status==='pending'){
+            c.status='succeeded';c.finishedAt=new Date().toISOString();
+            c.evidence='وصل فحص فعلي: شبكة «'+(data.ssid||'--')+'»، '+(data.devices||[]).length+' جهازاً، وقت الفحص '+(data.scannedAt||'--')+'.';
+            c.result='اكتمل اكتشاف الراوتر والأجهزة بدليل فحص فعلي من مساعد المنزل.';
+          }
+        });
+        state.gateway.connected=true;state.gateway.lastSync='آخر فحص فعلي: '+(data.scannedAt||new Date().toISOString());
+      }
       saveState();if(typeof renderDevices==='function')renderDevices();
       if(typeof renderModems==='function')renderModems();
       if(typeof renderDashboardKPIs==='function')renderDashboardKPIs();
