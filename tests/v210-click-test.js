@@ -43,7 +43,7 @@ const dom=new JSDOM(html,{url:'https://halshuhib.github.io/netguard-pro/?v=210',
  w.firebase={initializeApp(){},apps:[],auth:()=>({get currentUser(){return user},onAuthStateChanged:fn=>setTimeout(()=>fn(user),800),signOut:async()=>{}}),
   firestore:Object.assign(()=>({collection:coll,batch}),{FieldValue:{serverTimestamp:()=>Date.now(),delete:()=>DEL,arrayUnion:x=>x},
    Timestamp:{fromMillis:x=>({seconds:x/1000,toMillis:()=>x,toDate:()=>new Date(x)})},GeoPoint:function(lat,lng){this.latitude=lat;this.longitude=lng;}})};
- w.fetch=async()=>({ok:true,status:200,text:async()=>"APP_VERSION='2.1.0'"});
+ w.fetch=async()=>({ok:true,status:200,text:async()=>"APP_VERSION='2.1.20'"});
  w.scrollTo=()=>{};w.HTMLElement.prototype.scrollIntoView=function(){};
  w.print=()=>{};w.URL.createObjectURL=()=>'blob:test';w.URL.revokeObjectURL=()=>{};w.open=()=>({});w.confirm=()=>true;
  try{Object.defineProperty(w,'crypto',{value:require('crypto').webcrypto,configurable:true});}catch(e){}
@@ -52,7 +52,7 @@ const w=dom.window,tick=ms=>new Promise(r=>setTimeout(r,ms||200));
 function assert(x,m){if(!x)throw new Error(m)}
 (async()=>{
  await tick(4500);const d=w.document;
- assert(w.APP_VERSION==='2.1.0','version '+w.APP_VERSION);
+ assert(w.APP_VERSION==='2.1.20','version '+w.APP_VERSION);
  // تجربة نشطة: ذهبية كاملة الخصائص ومتبقي يوم
  assert(w.__ngTrial&&w.__ngTrial.active,'trial active');
  assert(w.__ngTrial.daysLeft===1,'trial daysLeft=1 got '+(w.__ngTrial&&w.__ngTrial.daysLeft));

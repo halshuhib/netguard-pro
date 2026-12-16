@@ -1,11 +1,11 @@
-// v2.1.19 أزرار اعتماد/رفض ظاهرة داخل بطاقة كل جهاز بانتظار الاعتماد
+// v2.1.20 أزرار اعتماد/رفض ظاهرة داخل بطاقة كل جهاز بانتظار الاعتماد
 // في تبويب إدارة الأجهزة نفسه (لا في بطاقة لوحة التحكم فقط)، مع تحذير
 // قبل القرار ونتيجة بعده، وتفويض نقر على مستوى المستند.
 const fs=require('fs');
 const root=process.env.HOME+'/workspace/projects/netguard-pro/';
 const idx=fs.readFileSync(root+'index.html','utf8');
 const a=(x,m)=>{if(!x)throw new Error(m)};
-a(idx.includes("APP_VERSION='2.1.19'"),'version 2.1.19');
+a(idx.includes("APP_VERSION='2.1.20'"),'version 2.1.20');
 // Buttons inside renderDevices card template, gated on pending.
 const rd=idx.slice(idx.indexOf('function renderDevices()'),idx.indexOf('function renderTopDataDevices()'));
 a(rd.includes("d.approvalStatus==='pending'"),'pending gate in device card');

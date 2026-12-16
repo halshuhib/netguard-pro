@@ -5642,24 +5642,43 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
       const cmds=(state.gateway&&state.gateway.commands)||[];
       return cmds.find(c=>c.status==='pending'&&(c.type==='block_device'||c.type==='unblock_device')&&c.payload&&((d.mac&&c.payload.mac===d.mac)||c.payload.name===d.name))||null;
     }
+    /*EVENTS_GROUP_START*/
+    function ngGroupDeviceEvents(cmds){
+      const latest=(Array.isArray(cmds)?cmds:[]).slice(0,5);
+      const groups=[];const byKey={};
+      latest.forEach(c=>{
+        const p=(c&&c.payload)||{};
+        const device=p.name||p.deviceName||'';
+        const key=device?('dev:'+(p.mac||device)):'general';
+        if(!byKey[key]){byKey[key]={key,device:device||'أحداث الشبكة العامة',events:[]};groups.push(byKey[key]);}
+        byKey[key].events.push(c);
+      });
+      return groups;
+    }
+    /*EVENTS_GROUP_END*/
     function renderDeviceEvents(){
       const box=document.getElementById('deviceEventsPanel');if(!box)return;
       if(typeof expireDiscoverCommands==='function')expireDiscoverCommands(false);
-      const cmds=((state.gateway&&state.gateway.commands)||[]).slice(0,8);
-      const pending=cmds.filter(c=>c.status==='pending').length;
+      const all=((state.gateway&&state.gateway.commands)||[]);
+      const groups=ngGroupDeviceEvents(all);
+      const pending=all.filter(c=>c.status==='pending').length;
       box.innerHTML=`<div class="flex flex-wrap items-center justify-between gap-2">
           <h3 class="font-bold text-white">🧾 سجل الأحداث — ماذا يجري الآن؟</h3>
           <span class="text-[11px] px-2.5 py-1 rounded-full ${pending?'bg-amber-500/20 border border-amber-500/50 text-amber-300':'bg-emerald-500/15 border border-emerald-500/30 text-emerald-300'} font-bold">${pending?pending+' طلب بانتظار التنفيذ':'لا طلبات معلقة'}</span>
         </div>
-        <p class="text-[11px] text-slate-400 leading-6">كل ضغطة زر تظهر هنا بخطواتها: ١) سجلنا الطلب ٢) ننتظر مساعد المنزل ٣) تم التنفيذ بدليل أو لم يُنفَّذ مع السبب. لا شيء يحدث بصمت.</p>`+
-        (cmds.length?cmds.map(c=>{const st=ngCmdState(c);const name=c.payload&&(c.payload.name||c.payload.ssid||'');return `<div class="rounded-xl bg-slate-950/70 border border-slate-800 p-3 space-y-1">
-          <div class="flex flex-wrap items-center justify-between gap-2"><strong class="text-sm text-white">${ngEsc(NG_CMD_LABEL[c.type]||c.type)}${name?' — '+ngEsc(name):''}</strong>
-          <span class="text-[11px] font-black px-2.5 py-0.5 rounded-full bg-${st.cls}-500/20 text-${st.cls}-300 border border-${st.cls}-500/40">${st.label}</span></div>
-          <p class="text-[11px] text-slate-400">${ngEsc(c.time||'')} ${c.status==='pending'&&c.deadlineAt?'• نعلنه غير منفذ بعد '+Math.max(0,Math.ceil((c.deadlineAt-Date.now())/1000))+' ثانية إن لم يصل تأكيد':''}</p>
-          <p class="text-xs text-slate-300 leading-6">${ngEsc(st.explain)}${c.evidence?' الدليل: '+ngEsc(c.evidence):''}</p></div>`;}).join('')
+        <p class="text-[11px] text-slate-400 leading-6">نعرض آخر 5 أحداث فقط، مجمعة حسب الجهاز حتى لا تحدث زحمة. كل طلب يظهر بحالته: بانتظار التنفيذ، أو تم التنفيذ بدليل، أو لم يُنفَّذ مع السبب.</p>`+
+        (groups.length?groups.map(g=>`<div class="rounded-xl bg-slate-950/70 border border-slate-800 p-3 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2"><strong class="text-sm text-cyan-300">📱 ${ngEsc(g.device)}</strong>
+          <span class="text-[11px] text-slate-400 font-bold">${g.events.length} من آخر الأحداث</span></div>`+
+          g.events.map(c=>{const st=ngCmdState(c);return `<div class="rounded-lg bg-slate-900/80 border border-slate-800 p-2.5 space-y-1">
+            <div class="flex flex-wrap items-center justify-between gap-2"><strong class="text-xs text-white">${ngEsc(NG_CMD_LABEL[c.type]||c.type)}</strong>
+            <span class="text-[11px] font-black px-2.5 py-0.5 rounded-full bg-${st.cls}-500/20 text-${st.cls}-300 border border-${st.cls}-500/40">${st.label}</span></div>
+            <p class="text-[11px] text-slate-400">${ngEsc(c.time||'')} ${c.status==='pending'&&c.deadlineAt?'• نعلنه غير منفذ بعد '+Math.max(0,Math.ceil((c.deadlineAt-Date.now())/1000))+' ثانية إن لم يصل تأكيد':''}</p>
+            <p class="text-xs text-slate-300 leading-6">${ngEsc(st.explain)}${c.evidence?' الدليل: '+ngEsc(c.evidence):''}</p></div>`;}).join('')+
+        `</div>`).join('')
         :'<p class="text-sm text-slate-400">لا أحداث بعد. اضغط «حظر الجهاز» أو «فحص الشبكة» وسيظهر الطلب هنا فوراً بحالته.</p>');
     }
-    window.renderDeviceEvents=renderDeviceEvents;window.ngCmdState=ngCmdState;
+    window.renderDeviceEvents=renderDeviceEvents;window.ngCmdState=ngCmdState;window.ngGroupDeviceEvents=ngGroupDeviceEvents;
     function renderDevices() {
       renderDeviceConnectionSummary();
       renderDeviceEvents();
@@ -8340,13 +8359,13 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
       if (!gw.commands.length) {
         logEl.innerHTML = `<div class="p-4 text-center text-slate-500">لا توجد أوامر مسجلة حالياً.</div>`;
       } else {
-        logEl.innerHTML = gw.commands.map(c => {
+        logEl.innerHTML = ngGroupDeviceEvents(gw.commands).map(g => `<div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 space-y-2"><div class="flex items-center justify-between"><strong class="text-cyan-300">📱 ${ngEsc(g.device)}</strong><span class="text-slate-500">${g.events.length} من آخر 5 أحداث</span></div>` + g.events.map(c => {
           const stColor = c.status === 'succeeded' ? 'emerald' : (c.status === 'failed' ? 'rose' : 'amber');
           const stLabel = c.status === 'succeeded' ? '✅ تم التنفيذ' : (c.status === 'failed' ? '❌ لم يُنفَّذ' : '⏳ بانتظار التنفيذ');
           return `
             <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 space-y-1">
               <div class="flex items-center justify-between">
-                <span class="font-bold text-cyan-300">${NG_CMD_LABEL[c.type]||c.type}${c.payload&&c.payload.name?' — '+ngEsc(c.payload.name):''}</span>
+                <span class="font-bold text-cyan-300">${NG_CMD_LABEL[c.type]||c.type}</span>
                 <div class="flex items-center gap-2">
                   <span class="text-slate-500">${c.time}</span>
                   <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-${stColor}-500/20 text-${stColor}-300">${stLabel}</span>
@@ -8355,7 +8374,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
               <p class="text-slate-300">${c.result}${c.status==='pending'&&c.deadlineAt?` <strong class="text-amber-300">المهلة المتبقية: ${Math.max(0,Math.ceil((c.deadlineAt-Date.now())/1000))} ثانية.</strong>`:''}${c.evidence?` <span class="text-emerald-300">الدليل: ${c.evidence}</span>`:''}</p>
             </div>
           `;
-        }).join('');
+        }).join('') + `</div>`).join('');
       }
     }
 
@@ -9507,7 +9526,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         showToast(`تم إرسال الحملة الدعائية «${title}» بنجاح إلى ${matched.length} مشترك عبر (${channel}).`, 'تم إرسال الحملة');
       });
 
-      window.APP_VERSION='2.1.19';
+      window.APP_VERSION='2.1.20';
       document.querySelectorAll('[data-app-version]').forEach(el=>{el.textContent='v'+window.APP_VERSION;});
       // حقل كود الخصم فارغ دائماً رغم ملء المتصفح التلقائي
       (function(){ var touched=new WeakSet();
