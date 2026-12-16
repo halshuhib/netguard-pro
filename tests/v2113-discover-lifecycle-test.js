@@ -1,6 +1,6 @@
 const fs=require('fs');const s=fs.readFileSync(process.env.HOME+'/workspace/projects/netguard-pro/index.html','utf8');
 const a=(x,m)=>{if(!x)throw new Error(m)};
-a(s.includes("APP_VERSION='2.1.13'"),'version');
+a(s.includes("APP_VERSION='2.1.14'"),'version');
 a(!s.includes('تم إرسال أمر اكتشاف الراوتر'),'no sent claim');
 a(s.includes('سُجل طلب الاكتشاف فقط، ولم يبدأ الفحص بعد'),'waiting msg');
 a(s.includes('DISCOVER_TIMEOUT_MS = 90000')&&s.includes('deadlineAt'),'deadline');

@@ -6145,6 +6145,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
       return [colo,place].filter(Boolean).join(' — ')||'Cloudflare';
     }
     const ngSleep=ms=>new Promise(r=>setTimeout(r,ms));
+    async function ngFetchTimeout(url,opts,ms){const c=new AbortController();const t=setTimeout(()=>c.abort(),ms||8000);try{return await fetch(url,Object.assign({},opts||{},{signal:c.signal}));}finally{clearTimeout(t);}}
     async function ngTimedPhase(startWorkers,onTick){
       const counter={bytes:0};
       const stop=startWorkers(counter);
@@ -6205,18 +6206,19 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
     window.ngSpeedServerText=ngSpeedServerText;
     async function ngRealSpeed(onPhase){
       const streams=4; let server=null;
-      try{const m=await (await fetch('https://speed.cloudflare.com/meta',{cache:'no-store'})).json();
+      try{const m=await (await ngFetchTimeout('https://speed.cloudflare.com/meta',{cache:'no-store'},8000)).json();
         if(m)server={colo:ngSpeedText(m.colo),city:ngSpeedText(m.city),country:ngSpeedText(m.country)};}catch(e){}
       if(onPhase)onPhase('⏳ إحماء الاتصال قبل القياس...',5);
-      try{await (await fetch('https://speed.cloudflare.com/__down?bytes=1000000',{cache:'no-store'})).arrayBuffer();}catch(e){}
+      try{await (await ngFetchTimeout('https://speed.cloudflare.com/__down?bytes=1000000',{cache:'no-store'},10000)).arrayBuffer();}catch(e){}
       const pings=[];
       for(let i=0;i<5;i++){const t0=performance.now();
-        try{await fetch('https://speed.cloudflare.com/__down?bytes=0',{cache:'no-store'});}catch(e){}
+        try{await ngFetchTimeout('https://speed.cloudflare.com/__down?bytes=0',{cache:'no-store'},8000);}catch(e){}
         pings.push(Math.max(1,Math.round(performance.now()-t0)));}
       pings.sort((a,b)=>a-b);
       const ping=pings[2], jitter=Math.max(0,Math.round((pings[3]-pings[1])/2));
       if(onPhase)onPhase('⏳ قياس التحميل — 4 اتصالات متوازية...',20);
       const down=await ngTimedPhase(c=>ngDownloadWorkers(c,streams),f=>{if(onPhase)onPhase('⏳ قياس التحميل — 4 اتصالات متوازية...',20+35*f);});
+      if(!down.totalBytes||!(down.avg>0))throw new Error('speed-no-evidence');
       if(onPhase)onPhase('⏳ قياس الرفع — 4 اتصالات متوازية...',60);
       let up=null; try{up=await ngTimedPhase(c=>ngUploadWorkers(c,streams),f=>{if(onPhase)onPhase('⏳ قياس الرفع — 4 اتصالات متوازية...',60+35*f);});}catch(e){}
       if(onPhase)onPhase('اكتمل القياس ✓',100);
@@ -8147,9 +8149,10 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
       if (!state.gateway || !Array.isArray(state.gateway.commands)) return false;
       let changed=false; const now=Date.now();
       state.gateway.commands.forEach(c=>{
-        if(c.type==='discover_router' && c.status==='pending' && c.deadlineAt && now>c.deadlineAt){
+        if(c.status==='pending' && !c.deadlineAt && c.createdAt)c.deadlineAt=c.createdAt+DISCOVER_TIMEOUT_MS;
+        if(c.status==='pending' && c.deadlineAt && now>c.deadlineAt){
           c.status='failed'; c.finishedAt=new Date(now).toISOString();
-          c.result='انتهت مهلة 90 ثانية دون أي دليل تنفيذ: لم تصل نبضة بوابة/مساعد ولم تصل نتيجة فحص. لم يبدأ الاكتشاف فعلياً. الخطوة التالية: شغّل مساعد المنزل/البوابة على كمبيوتر متصل بشبكة المودم ثم أعد المحاولة.';
+          c.result='انتهت مهلة 90 ثانية دون أي دليل تنفيذ من البوابة/مساعد المنزل، فلم يُنفَّذ هذا الأمر على مودمك ولم ندّعِ نجاحه. الخطوة التالية: شغّل مساعد المنزل/البوابة على كمبيوتر متصل بشبكة المودم ثم أعد المحاولة.';
           changed=true;
           if(announce) showToast(c.result,'لم يصل رد من البوابة ⏳');
         }
@@ -8166,9 +8169,9 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         type,
         payload,
         status: 'pending',
-        result: type==='discover_router' ? 'سُجل طلب الاكتشاف فقط ولم يبدأ الفحص بعد. ننتظر دليلاً فعلياً (نبضة بوابة/مساعد أو نتيجة فحص) خلال 90 ثانية؛ إن لم يصل شيء سنعلنه فشلاً صريحاً.' : 'في انتظار التقاط البوابة المحلية (بوابة حِصن الشبكة المحلية)...',
+        result: type==='discover_router' ? 'سُجل طلب الاكتشاف فقط ولم يبدأ الفحص بعد. ننتظر دليلاً فعلياً (نبضة بوابة/مساعد أو نتيجة فحص) خلال 90 ثانية؛ إن لم يصل شيء سنعلنه فشلاً صريحاً.' : 'سُجل الطلب فقط ولم يُنفَّذ على المودم بعد. ننتظر دليل تنفيذ فعلياً من البوابة/مساعد المنزل خلال 90 ثانية؛ إن لم يصل سنعلنه فشلاً صريحاً.',
         createdAt: Date.now(),
-        deadlineAt: type==='discover_router' ? Date.now()+DISCOVER_TIMEOUT_MS : null,
+        deadlineAt: Date.now()+DISCOVER_TIMEOUT_MS,
         evidence: '',
         time: nowTime
       };
@@ -8193,11 +8196,13 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
       } else if (type === 'revoke_consent') {
         state.gateway.consentGranted = false;
         state.gateway.connected = false;
-        cmd.result = 'أُلغي التصريح في المنصة؛ حذف بيانات المودم المشفرة على جهاز البوابة يتم عند اتصالها القادم.';
+        cmd.status='succeeded'; cmd.finishedAt=new Date().toISOString();
+        cmd.evidence='أُلغي التصريح في المنصة الآن؛ حذف بيانات المودم على جهاز البوابة غير مؤكد حتى تتصل.';
+        cmd.result = 'أُلغي التصريح في المنصة؛ حذف بيانات المودم المشفرة على جهاز البوابة يتم عند اتصالها القادم ولم نؤكده بعد.';
       }
       saveState();
       renderGatewayPanel();
-      if(type==='discover_router' && cmd.status==='pending'){
+      if(cmd.status==='pending'){
         setTimeout(()=>{ if(expireDiscoverCommands(true)) renderGatewayPanel(); }, DISCOVER_TIMEOUT_MS+250);
       }
       return cmd;
@@ -8274,7 +8279,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
                   <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-${stColor}-500/20 text-${stColor}-300">${stLabel}</span>
                 </div>
               </div>
-              <p class="text-slate-300">${c.result}${c.type==='discover_router'&&c.status==='pending'&&c.deadlineAt?` <strong class="text-amber-300">المهلة المتبقية: ${Math.max(0,Math.ceil((c.deadlineAt-Date.now())/1000))} ثانية.</strong>`:''}${c.evidence?` <span class="text-emerald-300">الدليل: ${c.evidence}</span>`:''}</p>
+              <p class="text-slate-300">${c.result}${c.status==='pending'&&c.deadlineAt?` <strong class="text-amber-300">المهلة المتبقية: ${Math.max(0,Math.ceil((c.deadlineAt-Date.now())/1000))} ثانية.</strong>`:''}${c.evidence?` <span class="text-emerald-300">الدليل: ${c.evidence}</span>`:''}</p>
             </div>
           `;
         }).join('');
@@ -9244,7 +9249,11 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
           <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800"><span class="text-slate-400 block">مساعد المنزل</span><strong class="text-amber-300">${state.gateway?.connected ? 'يعمل ✓' : 'لم يُشغَّل بعد — سنرشدك عند الحاجة'}</strong></div>
         `;
         card.classList.remove('hidden');
-        showToast('أهلاً بك 🌿 هذه لمحة سريعة عن اتصالك كما يراه متصفحك. المتصفح لا يعرف اسم شبكتك، فلا يستطيع الجزم إن كنت على نقطة اتصال جوال أم مودم منزلي — وهذا طبيعي تماماً. خطوتك التالية بسيطة: افتح تبويب «🌍 الأجهزة المدعومة عالمياً» واختر نوع اتصالك بضغطة واحدة، وسنرشدك من هناك.', 'نوع اتصالك 🌿');
+        card.scrollIntoView({behavior:'smooth',block:'center'});
+        const at=new Date().toLocaleTimeString('ar-SA',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+        if(!isOnline)showToast('النتيجة الآن ('+at+'): جهازك غير متصل بالإنترنت كما يراه المتصفح. خطوتك التالية: اتصل بشبكة بيتك أو نقطة اتصالك ثم أعد الفحص 🌿','نتيجة فحص اتصالك');
+        else if(!conn)showToast('النتيجة الآن ('+at+'): أنت متصل بالإنترنت، لكن متصفحك لم يعطنا نوع الاتصال أو سرعته التقريبية — هذه حدود المتصفح لا فشل منك. لمعرفة شبكتك وأجهزتك فعلياً اختر نوع اتصالك من تبويب «🌍 الأجهزة المدعومة عالمياً» وشغّل مساعد المنزل 🌿','نتيجة فحص اتصالك');
+        else showToast('النتيجة الآن ('+at+'): متصل بالإنترنت • النوع كما يراه المتصفح: '+netType+' • سرعة تقريبية '+downlink+' • استجابة '+rtt+'. المتصفح لا يعرف اسم شبكتك، فلا يجزم بين نقطة اتصال ومودم؛ الدليل الفعلي من مساعد المنزل 🌿','نتيجة فحص اتصالك ✓');
       });
 
       // Account Modal Sub-Tabs + Change Password + Recovery + Eye toggles
@@ -9425,7 +9434,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         showToast(`تم إرسال الحملة الدعائية «${title}» بنجاح إلى ${matched.length} مشترك عبر (${channel}).`, 'تم إرسال الحملة');
       });
 
-      window.APP_VERSION='2.1.13';
+      window.APP_VERSION='2.1.14';
       document.querySelectorAll('[data-app-version]').forEach(el=>{el.textContent='v'+window.APP_VERSION;});
       // حقل كود الخصم فارغ دائماً رغم ملء المتصفح التلقائي
       (function(){ var touched=new WeakSet();
@@ -13134,7 +13143,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         }).catch(function(){showToast('تعذرت قراءة الملف — جرّب مجدداً 🌿','لحظة من فضلك');});
       });
     }
-    var ngLinkUnsub=null;
+    var ngLinkUnsub=null,ngLinkTimer=null;
     function ngLinkStatus(html){
       var box=document.getElementById('ngAssistantLinkStatus');if(!box)return;
       box.classList.remove('hidden');box.textContent='';
@@ -13146,8 +13155,15 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
       for(var i=0;i<12;i++)out+=chars[buf[i]%chars.length];
       return out;
     }
-    function ngWatchLink(code,uid){
+    function ngWatchLink(code,uid,expiresMs){
       if(ngLinkUnsub){try{ngLinkUnsub();}catch(e){}ngLinkUnsub=null;}
+      if(ngLinkTimer){clearTimeout(ngLinkTimer);ngLinkTimer=null;}
+      if(expiresMs&&expiresMs>Date.now())ngLinkTimer=setTimeout(function(){
+        ngLinkStatus('⏳ انتهت مهلة 30 دقيقة دون وصول نتيجة المساعد، فلم يكتمل الربط. لا بأس 🌿 اضغط «اربط شبكتي تلقائياً» مجدداً من كمبيوتر ويندوز متصل بشبكتك وسنجهز رمزاً جديداً.');
+        showToast('انتهت مهلة رمز الربط دون نتيجة من المساعد، فلم يكتمل الربط. ولّد رمزاً جديداً من اللابتوب 🌿','لم يصل رد من المساعد');
+        try{localStorage.removeItem('ngAssistantLink');}catch(e){}
+        if(ngLinkUnsub){try{ngLinkUnsub();}catch(e){}ngLinkUnsub=null;}
+      },Math.min(expiresMs-Date.now(),2147483647));
       var ref=firebase.firestore().collection('assistantLinks').doc(code);
       ngLinkUnsub=ref.onSnapshot(function(snap){
         if(!snap.exists)return;
@@ -13235,7 +13251,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         var u0=(window.firebase&&firebase.auth)?firebase.auth().currentUser:null;
         if(saved&&saved.code&&u0&&saved.uid===u0.uid){
           ngLinkStatus('⏳ ما زلنا بانتظار تشغيل المساعد على كمبيوترك… رمز ربطك <strong dir="ltr">'+saved.code+'</strong> — شغّل الملف الذي نزّلته وستظهر شبكتك هنا تلقائياً.');
-          ngWatchLink(saved.code,saved.uid);
+          ngWatchLink(saved.code,saved.uid,saved.expiresMs||null);
         }
       }catch(e){}
       btn.addEventListener('click',async function(){
@@ -13268,10 +13284,10 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
           a.href=URL.createObjectURL(blob);a.download='hisn-assistant.bat';
           document.body.appendChild(a);a.click();a.remove();
           setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
-          try{localStorage.setItem('ngAssistantLink',JSON.stringify({code:code,uid:u.uid}));}catch(e){}
+          try{localStorage.setItem('ngAssistantLink',JSON.stringify({code:code,uid:u.uid,expiresMs:expires.getTime()}));}catch(e){}
           ngLinkStatus('⬇️ <strong>نُزّل مساعدك المهيأ لحسابك 🌿</strong><br>افتح ملف <span dir="ltr">hisn-assistant.bat</span> من تنزيلاتك وشغّله بنقرتين على كمبيوتر ويندوز المتصل بشبكتك. رمز ربطك <strong dir="ltr">'+code+'</strong> صالح 30 دقيقة ولمرة واحدة. نحن نستمع الآن… وستظهر شبكتك هنا تلقائياً فور انتهاء الفحص، دون أي خطوة أخرى منك. سيفتح المساعد تقريرك والمنصة تلقائياً، وإن تعذر فتحهما ستبقى نافذته مفتوحة تخبرك بالسبب وبالرابط الاحتياطي.');
           showToast('نُزّل مساعدك المهيأ لحسابك 🌿 شغّله بنقرتين وستظهر شبكتك هنا تلقائياً.','خطوة أخيرة واحدة');
-          ngWatchLink(code,u.uid);
+          ngWatchLink(code,u.uid,expires.getTime());
         }catch(e){
           showToast('تعذر تجهيز المساعد الآن: '+ngErr(e)+' — جرّب مجدداً بعد لحظات 🌿','لحظة من فضلك');
         }finally{btn.disabled=false;btn.textContent=oldLabel;}
@@ -13362,7 +13378,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
       var u=user();row('جلسة الدخول',u?('مسجل: '+u.email):'زائر',true);
       var dbRow=h('div','flex items-center justify-between rounded-xl bg-slate-950 border border-slate-800 px-3 py-2');
       dbRow.appendChild(h('span','text-sm text-slate-200','قاعدة البيانات'));var dbState=h('span','text-sm font-bold text-slate-400','جارٍ الفحص…');dbRow.appendChild(dbState);list.appendChild(dbRow);
-      fetch('https://firestore.googleapis.com/v1/projects/netguard-pro-5e206/databases/(default)/documents/tenants')
+      fetch('https://firestore.googleapis.com/v1/projects/netguard-pro-5e206/databases/(default)/documents/tenants',{signal:AbortSignal.timeout?AbortSignal.timeout(8000):undefined})
         .then(function(r){dbState.textContent=(r.status===403||r.ok)?'تعمل ✓':'رد غير متوقع ('+r.status+')';dbState.className='text-sm font-bold '+((r.status===403||r.ok)?'text-emerald-300':'text-amber-300');})
         .catch(function(){dbState.textContent='تعذر الوصول — تحقق من اتصالك';dbState.className='text-sm font-bold text-amber-300';});
       b.appendChild(h('p','text-xs text-slate-500','آخر فحص: '+new Date().toLocaleString('ar-SA')+' — إن واجهت مشكلة افتح تذكرة دعم وسنرد عليك داخل المنصة.'));
@@ -14796,11 +14812,11 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
           if(role==='مشترك'&&MATRIX[role].finance)fails.push(role);});
         var live=[];
         try{
-          var r1=await fetch('https://firestore.googleapis.com/v1/projects/netguard-pro-5e206/databases/(default)/documents/tenants',{cache:'no-store'});
+          var r1=await fetch('https://firestore.googleapis.com/v1/projects/netguard-pro-5e206/databases/(default)/documents/tenants',{cache:'no-store',signal:AbortSignal.timeout?AbortSignal.timeout(8000):undefined});
           live.push('قراءة مشتركين دون دخول: '+r1.status+(r1.status===403?' ✓ محمية':' ⚠️ غير متوقع'));
         }catch(e){live.push('قراءة مشتركين دون دخول: تعذر الاتصال ⚠️');}
         try{
-          var r2=await fetch('https://firestore.googleapis.com/v1/projects/netguard-pro-5e206/databases/(default)/documents/platform/taxSettings',{cache:'no-store'});
+          var r2=await fetch('https://firestore.googleapis.com/v1/projects/netguard-pro-5e206/databases/(default)/documents/platform/taxSettings',{cache:'no-store',signal:AbortSignal.timeout?AbortSignal.timeout(8000):undefined});
           live.push('إعدادات ضريبة عامة القراءة: '+r2.status+((r2.status===200||r2.status===404)?' ✓':' ⚠️'));
         }catch(e){live.push('إعدادات ضريبة: تعذر الاتصال ⚠️');}
         out.textContent=(fails.length?'⚠️ خلل صلاحيات: '+fails.join('، '):'✅ مصفوفة الأدوار سليمة: مالك ومشترك ومحاسب ومساعد إداري ودعم ومشرف')
