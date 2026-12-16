@@ -767,6 +767,108 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
       </section>
 
       <!-- v1.9.8 شبكة خدمات ثلاثية مرقمة -->
+      <!-- v2.1.9 توحيد البوابتين: خدمات شبكتي المنزلية بتصميم الحِصن -->
+      <section id="pub-unify219" class="space-y-4">
+        <div class="glass-card rounded-3xl p-4 border border-cyan-500/30 flex flex-wrap items-center justify-between gap-3">
+          <div class="text-sm"><span id="ng219Clock" class="font-bold text-white">--:--:--</span>
+            <span id="ng219Dates" class="text-slate-300 block text-xs mt-1">--</span></div>
+          <div class="text-sm"><span id="ng219Prayer" class="font-bold text-emerald-300">🕌 أقرب صلاة: --</span>
+            <span class="block text-[11px] text-slate-400 mt-1">حساب محلي تقريبي بطريقة أم القرى، دون إرسال موقعك لأي خادم.</span></div>
+          <button type="button" id="ng219GeoBtn" class="px-4 py-2 rounded-xl bg-slate-800 border border-cyan-500/50 text-cyan-200 text-xs font-bold">📍 استخدم موقعي لمواقيت أدق</button>
+        </div>
+        <div class="ng-sec-head" style="margin-bottom:1.2rem">
+          <span class="ng-sec-badge">خدمات مجانية للزوار — دون تسجيل</span>
+          <h2>رفيق نقطة اتصالك وأدوات بيتك</h2>
+          <p>كلها تعمل محلياً في متصفحك ولا تُرسل بياناتك، إلا سجل «راوترات مطلوبة» وبموافقتك الصريحة فقط.</p>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="glass-card rounded-3xl p-5 border border-slate-800 space-y-3">
+            <h3 class="font-bold text-white">🌿 رفيق نقطة الاتصال — شاركها بباركود أنيق</h3>
+            <p class="text-xs text-slate-400 leading-relaxed">تشارك إنترنت جوالك؟ ولّد كلمة قوية محلياً وشارك شبكتك بباركود دون نطق كلمات مرور. بصدق: تشغيل نقطة الاتصال وإيقافها من إعدادات جوالك نفسه.</p>
+            <label class="block text-xs text-slate-300 font-bold">اسم الشبكة (SSID)<input id="ng219HsSsid" type="text" value="" placeholder="مثال: MyHotspot" autocomplete="off" class="mt-1 w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm" /></label>
+            <label class="block text-xs text-slate-300 font-bold">كلمة المرور (لا تغادر جهازك)<input id="ng219HsPass" type="text" value="" placeholder="ولّد كلمة قوية أو اكتب كلمتك" autocomplete="off" class="mt-1 w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm font-mono" /></label>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" id="ng219HsGen" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black">ولّد كلمة قوية</button>
+              <button type="button" id="ng219HsQr" class="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-black">أنشئ الباركود</button>
+              <button type="button" id="ng219HsDl" class="px-4 py-2 rounded-xl bg-slate-800 border border-slate-600 text-slate-100 text-xs font-bold">تنزيل صورة QR</button>
+              <button type="button" id="ng219HsSpeed" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-black">📶 قِس سرعة اتصالي</button>
+            </div>
+            <div class="flex justify-center"><canvas id="ng219HsCanvas" width="180" height="180" class="rounded-2xl bg-white p-1"></canvas></div>
+            <p id="ng219HsMsg" class="text-xs text-slate-300 leading-relaxed">اجعل اسم شبكة جوالك وكلمتها مطابقين لما هنا، ثم يمسح صاحبك الباركود فيتصل.</p>
+          </div>
+          <div class="glass-card rounded-3xl p-5 border border-slate-800 space-y-3">
+            <h3 class="font-bold text-white">🧮 حاسبة جلسة واستهلاك — باقتك في أمان؟</h3>
+            <div class="grid grid-cols-2 gap-2 text-xs font-bold text-slate-300">
+              <label>باقتك المتبقية GB<input id="ng219SesQuota" type="number" min="0" value="" placeholder="مثال: 20" autocomplete="off" class="mt-1 w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white" /></label>
+              <label>عدد المتصلين<input id="ng219SesPersons" type="number" min="1" value="3" autocomplete="off" class="mt-1 w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white" /></label>
+              <label>مدة الجلسة بالساعات<input id="ng219SesHours" type="number" min="0" step="0.5" value="2" autocomplete="off" class="mt-1 w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white" /></label>
+              <label>نوع الاستخدام<select id="ng219SesQuality" class="mt-1 w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white"><option value="light">تواصل وتصفح</option><option value="video" selected>فيديو وبث</option><option value="hd">فيديو عالي الجودة</option><option value="gaming">ألعاب</option></select></label>
+            </div>
+            <button type="button" id="ng219SesCalc" class="px-5 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-sm font-black">احسب بهدوء</button>
+            <p id="ng219SesResult" class="text-xs text-slate-300 leading-relaxed">تقدير بأساس معلن: تواصل 0.15 وفيديو 0.7 وعالي الجودة 1.5 وألعاب 0.4 GB للشخص في الساعة تقريباً.</p>
+            <hr class="border-slate-800" />
+            <h3 class="font-bold text-white">🧮 حاسبة باقة الشريحة</h3>
+            <div class="grid grid-cols-2 gap-2 text-xs font-bold text-slate-300">
+              <label>حجم الباقة GB<input id="ng219SimQuota" type="number" min="0" value="" placeholder="مثال: 100" autocomplete="off" class="mt-1 w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white" /></label>
+              <label>عدد الأشخاص<input id="ng219SimPersons" type="number" min="1" value="4" autocomplete="off" class="mt-1 w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white" /></label>
+              <label>فيديو ساعات/يوم لكل شخص<input id="ng219SimVideo" type="number" min="0" step="0.5" value="2" autocomplete="off" class="mt-1 w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white" /></label>
+              <label>تواصل ساعات/يوم<input id="ng219SimSocial" type="number" min="0" step="0.5" value="3" autocomplete="off" class="mt-1 w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white" /></label>
+            </div>
+            <button type="button" id="ng219SimCalc" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-black">احسب كفاية الباقة</button>
+            <p id="ng219SimResult" class="text-xs text-slate-300 leading-relaxed">أدخل حجم باقتك لنحسب كم يوماً تكفيك غالباً.</p>
+          </div>
+          <div class="glass-card rounded-3xl p-5 border border-slate-800 space-y-3">
+            <h3 class="font-bold text-white">🔍 اختبار توافق راوترك</h3>
+            <p class="text-xs text-slate-400 leading-relaxed">اكتب الشركة والطراز كما على ملصق الجهاز؛ الفحص محلي في متصفحك ولا يُرسل شيء. بصدق: صفحة الويب لا تقرأ مودمك ولا تتحكم به؛ التحكم عبر مساعد المنزل بتصريحك.</p>
+            <div class="grid grid-cols-2 gap-2 text-xs font-bold text-slate-300">
+              <label>الشركة<input id="ng219CpBrand" type="text" value="" placeholder="مثال: هواوي / Huawei" autocomplete="off" class="mt-1 w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white" /></label>
+              <label>الطراز<input id="ng219CpModel" type="text" value="" placeholder="مثال: H155-381" autocomplete="off" class="mt-1 w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white" /></label>
+              <label>مزود الخدمة (اختياري)<input id="ng219CpIsp" type="text" value="" placeholder="مثال: زين / STC / موبايلي" autocomplete="off" class="mt-1 w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white" /></label>
+              <label>إصدار البرمجية (اختياري)<input id="ng219CpFw" type="text" value="" placeholder="إن عرفته" autocomplete="off" class="mt-1 w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white" /></label>
+            </div>
+            <button type="button" id="ng219CpCheck" class="px-5 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-sm font-black">افحص التوافق</button>
+            <div id="ng219CpResult" class="text-xs text-slate-300 leading-relaxed space-y-2"></div>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="glass-card rounded-3xl p-5 border border-slate-800 space-y-3">
+            <h3 class="font-bold text-white">🔑 فحص قوة كلمة مرور شبكتك</h3>
+            <p class="text-xs text-slate-400">الفحص محلي في متصفحك فقط؛ كلمتك لا تُرسل ولا تُحفظ، وهذا الحقل ليس حقل دخول.</p>
+            <input id="ng219PwInput" type="text" value="" placeholder="كلمة شبكتك الحالية (للفحص المحلي فقط)" autocomplete="off" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm font-mono" />
+            <div class="flex flex-wrap gap-2">
+              <button type="button" id="ng219PwCheck" class="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-black">افحص القوة</button>
+              <button type="button" id="ng219PwGen" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black">ولّد كلمة قوية</button>
+            </div>
+            <p id="ng219PwResult" class="text-xs text-slate-300 leading-relaxed">--</p>
+          </div>
+          <div class="glass-card rounded-3xl p-5 border border-slate-800 space-y-3">
+            <h3 class="font-bold text-white">🗺️ خريطة تغطية بيتك</h3>
+            <p class="text-xs text-slate-400">امشِ بجهازك إلى كل غرفة وقِس السرعة فيها؛ تعرف أين الإشارة قوية وأين تحتاج مقوياً. القياسات محفوظة في جهازك فقط.</p>
+            <div class="flex flex-wrap gap-2">
+              <input id="ng219CovRoom" type="text" value="" placeholder="اسم الغرفة — مثال: المجلس" autocomplete="off" class="flex-1 min-w-[140px] px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm" />
+              <button type="button" id="ng219CovMeasure" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-black">قِس سرعة هذه الغرفة</button>
+              <button type="button" id="ng219CovClear" class="px-4 py-2 rounded-xl bg-slate-800 border border-slate-600 text-slate-100 text-xs font-bold">مسح القياسات</button>
+            </div>
+            <p id="ng219CovMsg" class="text-xs text-slate-300">لا قياسات غرف بعد — أول قياس سيظهر هنا.</p>
+            <div id="ng219CovGrid" class="grid grid-cols-2 gap-2"></div>
+          </div>
+          <div class="glass-card rounded-3xl p-5 border border-slate-800 space-y-3 text-xs text-slate-300 leading-relaxed">
+            <h3 class="font-bold text-white text-base">🛜 دليل شبكة ضيوف آمنة + نصائح أمان</h3>
+            <ol class="list-decimal pr-5 space-y-1">
+              <li>فعّل شبكة الضيوف من إعدادات راوترك وسمِّها اسماً مختلفاً عن الرئيسية.</li>
+              <li>فعّل «عزل الضيوف / AP Isolation» إن وُجد حتى لا يصل الضيوف لأجهزتك.</li>
+              <li>كلمة مؤقتة قوية مختلفة عن الرئيسية، وغيّرها بعد كل زيارة، وشاركها بباركود.</li>
+              <li>أوقف شبكة الضيوف بعد مغادرتهم؛ وفي الحِصن تُدار بQR وإيقاف فوري.</li>
+            </ol>
+            <ul class="list-disc pr-5 space-y-1">
+              <li>غيّر كلمة إدارة الراوتر الافتراضية، وحدّث برمجيته من الشركة.</li>
+              <li>استخدم WPA2 أو WPA3 وأوقف WPS إن أمكن، وراجع الأجهزة المتصلة شهرياً.</li>
+              <li>رقابة فورية عبر DNS: غيّر DNS الراوتر لخدمة رقابة مثل NextDNS أو AdGuard DNS فتعمل على كل أجهزة البيت؛ بصدق: DNS يحجب المواقع ولا يوقف جهازاً بعينه.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
       <section id="pub-bento">
         <div class="ng-sec-head">
           <span class="ng-sec-badge">بوابات الحماية</span>
@@ -1264,6 +1366,24 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
                 <span class="block text-[11px] text-slate-400">إعادة كل الأجهزة للعمل</span><span class="scene-state">اضغط للتشغيل</span>
               </span>
             </button>
+          </div>
+        </div>
+
+        <!-- v2.1.9 درجة صحة الشبكة وتوقع نفاد الحصة من بيانات حقيقية -->
+        <div class="glass-card rounded-2xl p-4 border border-emerald-500/30 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-bold text-white">💚 درجة صحة شبكتك</h3>
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <span id="ng219ClockDash" class="font-bold text-white">--:--:--</span>
+              <span id="ng219PrayerDash" class="font-bold text-emerald-300">🕌 أقرب صلاة: --</span>
+              <button type="button" id="ng219HealthRefresh" class="px-3 py-1.5 rounded-lg bg-emerald-500 text-slate-950 font-black">حدّث الدرجة</button>
+            </div>
+          </div>
+          <p id="ng219DatesDash" class="text-[11px] text-slate-400">--</p>
+          <div id="ng219HealthBody"><span class="text-4xl font-black text-slate-400">--</span><span class="text-slate-400 font-bold"> /100 — بانتظار بيانات حقيقية</span></div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="ng219OccasionToggle" class="px-3 py-1.5 rounded-lg bg-slate-800 border border-amber-500/50 text-amber-200 text-xs font-bold">ثيم المناسبات التلقائي</button>
+            <span class="text-[11px] text-slate-400">يعمل وحده في رمضان والعيدين واليوم الوطني بشريط تهنئة دون تغيير هوية الحِصن، ويتوقف وحده بعد المناسبة.</span>
           </div>
         </div>
 
@@ -2563,6 +2683,14 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
               <span>طلبات دعم الراوترات غير المدعومة (لتطوير النظام)</span>
             </h3>
             <div id="unsupportedModemsAdminList" class="space-y-2 text-xs"></div>
+            <!-- v2.1.9 سجل راوترات مطلوبة من الزوار بموافقة صريحة -->
+            <div class="border-t border-slate-800 pt-3 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h4 class="font-bold text-white text-sm">📡 راوترات مطلوبة — الأكثر تكراراً أولاً</h4>
+                <button type="button" id="ng219OwnerRoutersBtn" class="px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 text-xs font-black">تحميل السجل</button>
+              </div>
+              <div id="ng219OwnerRouters" class="space-y-2 text-xs"><p class="text-slate-400">اضغط «تحميل السجل» لعرض طلبات الزوار المرسلة بموافقتهم (بيانات تقنية فقط). الحفظ يعمل بعد نشر قواعد routerRequests.</p></div>
+            </div>
           </div>
         </div>
       </section>
@@ -3878,6 +4006,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
     };
 
     let state = loadState(); state.currentAccount='free';
+    window.ngGetState=function(){return state;}; /* v2.1.9: قراءة حالة حقيقية لدرجة صحة الشبكة */
     async function ngLoadPaymentSettings(u){
       let ps; try{ ps=await firebase.firestore().collection('platform').doc('paymentSettings').get({source:'server'}); }catch(e){ ps=await firebase.firestore().collection('platform').doc('paymentSettings').get(); }
       const d=ps.exists?ps.data():{};
@@ -6024,6 +6153,8 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         usedMB:Math.max(1,Math.round((1000000+down.totalBytes+(up?up.totalBytes:0))/1e6))};
     }
     window.ngRealSpeed=ngRealSpeed;
+    window.showToast=showToast; /* v2.1.9 */
+    window.ngDrawWifiQr=function(canvasId,ssid,pass){drawRealQrToCanvas(canvasId,buildWifiQrPayload(ssid,pass));};
     function ngSpeedDetailsHtml(res){
       const srv=ngSpeedServerText(res.server);
       const conn=res.connection&&res.connection.type?('<p>📱 نوع اتصال هذا الجهاز كما يراه المتصفح: '+res.connection.type+'</p>'):'';
@@ -9151,7 +9282,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         showToast(`تم إرسال الحملة الدعائية «${title}» بنجاح إلى ${matched.length} مشترك عبر (${channel}).`, 'تم إرسال الحملة');
       });
 
-      window.APP_VERSION='2.1.8';
+      window.APP_VERSION='2.1.9';
       document.querySelectorAll('[data-app-version]').forEach(el=>{el.textContent='v'+window.APP_VERSION;});
       // حقل كود الخصم فارغ دائماً رغم ملء المتصفح التلقائي
       (function(){ var touched=new WeakSet();
@@ -13019,12 +13150,15 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         'نجمع أقل قدر لازم لتشغيل حسابك: الاسم والبريد والجوال وبيانات شبكتك التقنية التي توافق على إرسالها من المساعد.',
         'لا نجمع محتوى تصفحك، ولا نبيع بياناتك، ولا نشاركها مع طرف ثالث إلا بما يلزم تشغيل المنصة (Firebase من Google كمستضيف قاعدة البيانات).',
         'بيانات دخول مودمك لا تُحفظ في السحابة؛ تبقى على جهازك أو جهاز البوابة بتصريحك.',
-        'رسائل الترويج تصلك فقط إن وافقت عليها عند التسجيل، ويمكنك إيقافها من إعدادات حسابك في أي وقت.',
+        'رسائل الترويج تصلك فقط إن وافقت عليها عند التسجيل، ويُستبعد غير الموافقين على الترويج من كل الحملات، ويمكنك إيقافها من إعدادات حسابك في أي وقت.',
+        'سجل «راوترات مطلوبة» اختياري وبموافقة صريحة، ويحفظ بيانات تقنية فقط (الشركة والطراز والمزود والإصدار) دون اسم أو بريد أو محتوى.',
+        'لا حذف لبياناتك: الأرشفة دون حذف هي الأصل، وبياناتك محفوظة وقابلة للاستعادة.',
         'لك طلب أرشفة حسابك وبياناتك، ونحتفظ بسجلات الدفع والتدقيق للمدة اللازمة محاسبياً.',
         'قد تصل رسائل الاستعادة إلى البريد غير المرغوب فيه؛ راجعها هناك إن لم تجدها في الوارد.'
       ]:[
         'حِصن الشبكة منصة إدارة شبكة منزلية باشتراكات؛ الباقة المجانية دائمة، والمدفوعة تُفعَّل بعد تأكد مالك المنصة من استلام التحويل.',
-        'الدفع تحويل بنكي أو محفظة برقم الجوال، وإرفاق إثبات التحويل اختياري؛ يكفي التواصل على واتساب المنصة أو وصول إشعار التحويل.',
+        'الدفع تحويل بنكي أو محفظة برقم الجوال، وإرفاق إثبات التحويل اختياري؛ يكفي التواصل على واتساب المنصة أو وصول إشعار التحويل، ويتم التفعيل خلال 24 ساعة حداً أقصى بعد تأكيد الاستلام.',
+        'ننبّهك قبل انتهاء اشتراكك، وإن انتهى ترجع للباقة المجانية دون فقد بياناتك.',
         'لا ضريبة قيمة مضافة على فواتير المنصة حالياً، والمبالغ المعروضة هي النهائية.',
         'الاسترداد والتعويض والإلغاء وفق سياسة المنصة داخل لوحتك: الاسترداد بعد مراجعة المالك، والتعويض بتمديد، والإلغاء يبقي الوصول لنهاية المدة المدفوعة.',
         'التحكم الفعلي بالمودم يحتاج مساعداً يعمل داخل منزلك وبتصريحك؛ صفحة الويب وحدها لا تصل إلى مودمك.',
@@ -14593,6 +14727,462 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
     window.ngModemVault202={save:saveVault,open:openVault,render:render,
       has:function(){return !!localStorage.getItem(KEY);},
       wipe:function(){localStorage.removeItem(KEY);}};
+  })();
+  </script>
+
+  <script>
+  /* v2.1.9 توحيد البوابتين: خدمات «شبكتي المنزلية» بتصميم الحِصن وماليته كما هي.
+     صحة شبكة + توقع نفاد + رفيق نقطة اتصال + توافق راوتر وسجل مطلوبة بموافقة +
+     ثيمات مناسبات مجدولة + ساعة/صلاة + قوة كلمة + حاسبة شريحة + خريطة تغطية. */
+  (function(){
+    'use strict';
+    function $(id){return document.getElementById(id);}
+    function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+    function toast(m,t){if(window.showToast)showToast(m,t||'حِصن الشبكة 🌿');}
+    function state(){try{return window.ngGetState?window.ngGetState():null;}catch(e){return null;}}
+
+    /* ---------- كلمة قوية محلية وقوة كلمة ---------- */
+    function genStrongPassword(len){
+      var chars='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%&*?';
+      var out='';var buf=new Uint32Array(len||16);
+      if(window.crypto&&crypto.getRandomValues)crypto.getRandomValues(buf);
+      else for(var i=0;i<buf.length;i++)buf[i]=Math.floor(Math.random()*4294967296);
+      for(var j=0;j<buf.length;j++)out+=chars[buf[j]%chars.length];
+      return out;
+    }
+    function passwordStrength(pw){
+      pw=String(pw||'');var score=0,tips=[];
+      if(pw.length>=8)score++;else tips.push('اجعلها 8 أحرف على الأقل، والأفضل 14 فأكثر.');
+      if(pw.length>=14)score++;
+      if(/[a-z]/.test(pw)&&/[A-Z]/.test(pw))score++;else tips.push('امزج أحرفاً صغيرة وكبيرة.');
+      if(/\d/.test(pw))score++;else tips.push('أضف أرقاماً.');
+      if(/[^A-Za-z0-9]/.test(pw))score++;else tips.push('أضف رمزاً مثل ! أو #.');
+      if(/^(.)\1+$/.test(pw)||/1234|abcd|password|admin/i.test(pw)){score=Math.max(0,score-2);tips.push('تجنب الكلمات المتوقعة والتسلسلات.');}
+      var label=score>=5?'قوية جداً 💪':score>=4?'قوية':score>=3?'متوسطة':'ضعيفة — غيّرها قريباً';
+      return {score:score,max:5,label:label,tips:tips};
+    }
+
+    /* ---------- درجة صحة الشبكة من بيانات حقيقية ---------- */
+    function networkHealth(x){
+      x=x||{};var hasData=!!(x.mbps>0||x.devicesKnown||x.guestsKnown||x.childrenKnown||x.quotaPct!=null);
+      if(!hasData)return {known:false,score:null,label:'--',tips:['اربط شبكتك أو قِس سرعتك أولاً، وستظهر درجتك الحقيقية هنا — لا أرقام وهمية عندنا 🌿']};
+      var score=100,tips=[];
+      if(!(x.mbps>0)){score-=10;tips.push('قس سرعة اتصالك لتعرف حال شبكتك الحقيقية.');}
+      else if(x.mbps<5){score-=30;tips.push('سرعتك ضعيفة: قرّب من الراوتر أو نقطة الاتصال وقلّل المتصلين.');}
+      else if(x.mbps<15){score-=15;tips.push('سرعتك متوسطة: راجع مكان الراوتر والازدحام وقت الذروة.');}
+      if(x.unknownDevices>0){score-=Math.min(25,x.unknownDevices*8);
+        tips.push('عندك '+x.unknownDevices+' جهاز غريب غير مصنّف: راجعه وسمِّه أو احظره من إدارة الأجهزة.');}
+      if(x.guestsActive&&!x.guestIsolated){score-=10;tips.push('شبكة الضيوف مفعّلة ولم نؤكد عزلها: فعّل «عزل الضيوف» في راوترك حتى لا يصل ضيوفك لأجهزتك.');}
+      if(x.childrenWithoutLimits>0){score-=Math.min(20,x.childrenWithoutLimits*7);
+        tips.push('أجهزة أبناء بلا حدود مفعّلة في الجدول الأسبوعي: اضبط حدودهم وموعد النوم من تبويب الأبناء.');}
+      if(x.quotaPct!=null&&x.quotaPct>=90){score-=15;tips.push('استهلاكك المقاس قارب حصة الشهر: خفّف البث عالي الجودة أو راجع باقتك.');}
+      else if(x.quotaPct!=null&&x.quotaPct>=75){score-=7;tips.push('استهلكت معظم حصتك المقاسة؛ راقب الاستهلاك هذا الأسبوع.');}
+      score=Math.max(0,Math.min(100,Math.round(score)));
+      var label=score>=85?'ممتازة':score>=70?'جيدة':score>=50?'تحتاج عناية':'تحتاج تدخلاً';
+      if(!tips.length)tips.push('شبكتك في حال طيبة؛ واصل قياس السرعة أسبوعياً ومراجعة الأجهزة الجديدة.');
+      return {known:true,score:score,label:label,tips:tips};
+    }
+    function quotaForecast(usedGB,quotaGB,dayOfMonth,daysInMonth){
+      var used=Number(usedGB)||0,quota=Number(quotaGB)||0;
+      if(!quota||!(used>0))return {known:false};
+      var day=Math.max(1,Number(dayOfMonth)||1),dim=Math.max(day,Number(daysInMonth)||30);
+      var daily=used/day,projected=Math.round(daily*dim*10)/10;
+      return {known:true,dailyGB:Math.round(daily*100)/100,projectedGB:projected,
+        willExceed:projected>quota,daysLeft:daily>0?Math.floor((quota-used)/daily):null,
+        pct:Math.round(used/quota*100)};
+    }
+    function renderHealth(){
+      var el=$('ng219HealthBody');if(!el)return;
+      var st=state()||{};
+      var hist=st.speedHistory||[];var last=hist.length?hist[hist.length-1]:null;
+      var devices=st.devices||[];
+      var unknown=devices.filter(function(d){return d.group==='intruder'&&d.status!=='blocked';}).length
+        +(st.discoveredDevices||[]).length;
+      var kids=devices.filter(function(d){return d.group==='son'||d.group==='daughter'||d.group==='kids';});
+      var sched=st.kidsWeeklySchedule||[];
+      var limitsOn=sched.some(function(r){return r.enabled&&Number(r.hours)>0;});
+      var measured=devices.filter(function(d){return typeof d.usedGb==='number'&&d.usedGb>0;});
+      var used=measured.reduce(function(a,d){return a+d.usedGb;},0);
+      var quota=Number(st.monthlyQuotaGb)||0;
+      var h=networkHealth({mbps:last?Number(last.down)||0:0,unknownDevices:unknown,
+        devicesKnown:devices.length>0||(st.discoveredDevices||[]).length>0,
+        guestsActive:!!st.guestEnabled,guestsKnown:devices.length>0,guestIsolated:!!st.guestIsolated,
+        childrenWithoutLimits:(kids.length&&!limitsOn)?kids.length:0,childrenKnown:kids.length>0,
+        quotaPct:(measured.length&&quota)?Math.round(used/quota*100):null});
+      var now=new Date();
+      var f=quotaForecast(measured.length?used:0,quota,now.getDate(),
+        new Date(now.getFullYear(),now.getMonth()+1,0).getDate());
+      var scoreHtml=h.known
+        ? '<span class="text-4xl font-black text-emerald-300">'+h.score+'</span><span class="text-slate-400 font-bold"> /100 — '+esc(h.label)+'</span>'
+        : '<span class="text-4xl font-black text-slate-400">--</span><span class="text-slate-400 font-bold"> /100 — بانتظار بيانات حقيقية</span>';
+      el.innerHTML='<div class="flex flex-wrap items-center gap-4"><div>'+scoreHtml+'</div>'
+        +'<ol class="list-decimal pr-5 text-xs text-slate-200 leading-relaxed flex-1 min-w-[220px]">'
+        +h.tips.map(function(t){return '<li>'+esc(t)+'</li>';}).join('')+'</ol></div>'
+        +(f.known?'<p class="text-xs text-slate-300 mt-3">🔮 توقع نفاد الحصة: استهلكت <strong>'+used.toFixed(1)+' GB</strong> من <strong>'+quota+' GB</strong> ('+f.pct+'%) بمعدل '+f.dailyGB+' GB يومياً؛ المتوقع نهاية الشهر <strong>'+f.projectedGB+' GB</strong>.'
+          +(f.willExceed?' <span class="text-amber-300 font-bold">انتبه: بهذا المعدل تنفد حصتك قبل نهاية الشهر'+(f.daysLeft!=null?' بنحو '+f.daysLeft+' يوم':'')+'؛ خفّف البث عالي الجودة.</span>':' باقتك تكفيك هذا الشهر بهذا المعدل غالباً.')+'</p>'
+          :'<p class="text-xs text-slate-400 mt-3">🔮 توقع نفاد الحصة: -- (يظهر بعد قياس استهلاك حقيقي من أجهزتك).</p>');
+    }
+
+    /* ---------- ساعة ميلادية/هجرية وأقرب صلاة (أم القرى، محلي) ---------- */
+    function prayerTimes(date,lat,lng,tzOffsetHours){
+      var rad=Math.PI/180;
+      var start=new Date(date.getFullYear(),0,0);
+      var doy=Math.floor((date-start)/86400000);
+      var decl=-23.44*Math.cos(rad*(360/365)*(doy+10));
+      var B=rad*(360/365)*(doy-81);
+      var eot=9.87*Math.sin(2*B)-7.53*Math.cos(B)-1.5*Math.sin(B);
+      var noon=12+(tzOffsetHours*15-lng)/15-eot/60;
+      function hourAngle(alt){
+        var c=(Math.sin(rad*alt)-Math.sin(rad*lat)*Math.sin(rad*decl))/
+                (Math.cos(rad*lat)*Math.cos(rad*decl));
+        return Math.acos(Math.max(-1,Math.min(1,c)))/rad/15;}
+      var asrAlt=Math.atan(1/(1+Math.tan(rad*Math.abs(lat-decl))))/rad;
+      var t={'الفجر':noon-hourAngle(-18.5),'الشروق':noon-hourAngle(-0.833),
+        'الظهر':noon,'العصر':noon+hourAngle(asrAlt),'المغرب':noon+hourAngle(-0.833)};
+      t['العشاء']=t['المغرب']+1.5; /* أم القرى: 90 دقيقة بعد المغرب */
+      return t;
+    }
+    function nextPrayerInfo(now,lat,lng,tz){
+      var t=prayerTimes(now,lat,lng,tz);
+      var cur=now.getHours()+now.getMinutes()/60+now.getSeconds()/3600;
+      var names=Object.keys(t);
+      for(var i=0;i<names.length;i++){if(t[names[i]]>cur)return{name:names[i],at:t[names[i]],inHours:t[names[i]]-cur};}
+      var fajr=prayerTimes(new Date(now.getTime()+86400000),lat,lng,tz)['الفجر'];
+      return{name:'الفجر',at:fajr,inHours:(24-cur)+fajr};
+    }
+    function fmtPrayerTime(h){
+      var hh=Math.floor(h)%24,mm=Math.floor((h%1)*60);
+      return (hh%12||12)+':'+String(mm).padStart(2,'0')+' '+(hh<12?'صباحاً':'مساءً');
+    }
+    var prayerCoords=null;
+    try{prayerCoords=JSON.parse(localStorage.getItem('ng219_prayer_coords')||'null');}catch(e){}
+    function tickClockPrayer(){
+      var now=new Date();
+      var time=now.toLocaleTimeString('ar-SA',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+      var greg=now.toLocaleDateString('ar-SA-u-ca-gregory',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+      var hijri='';try{hijri=now.toLocaleDateString('ar-SA-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'});}catch(e){hijri='--';}
+      [['ng219Clock',time],['ng219ClockDash',time]].forEach(function(p){var e=$(p[0]);if(e)e.textContent='🕐 '+p[1];});
+      [['ng219Dates',greg+' • '+hijri],['ng219DatesDash',greg+' • '+hijri]].forEach(function(p){var e=$(p[0]);if(e)e.textContent=p[1];});
+      var c=prayerCoords||{lat:21.4225,lng:39.8262};
+      var n=nextPrayerInfo(now,c.lat,c.lng,-now.getTimezoneOffset()/60);
+      var mins=Math.max(0,Math.round(n.inHours*60));
+      var remain=mins>=60?Math.floor(mins/60)+' س و'+(mins%60)+' د':mins+' دقيقة';
+      var txt='🕌 '+n.name+' '+fmtPrayerTime(n.at)+' · بعد '+remain+(prayerCoords?'':' (مكة)');
+      ['ng219Prayer','ng219PrayerDash'].forEach(function(id){var e=$(id);if(e)e.textContent=txt;});
+    }
+
+    /* ---------- ثيمات مناسبات مجدولة تلقائياً دون كسر الهوية ---------- */
+    function hijriParts(date){
+      try{
+        var parts=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{day:'numeric',month:'numeric',year:'numeric'}).formatToParts(date||new Date());
+        var o={};parts.forEach(function(p){o[p.type]=Number(p.value);});
+        return {day:o.day,month:o.month,year:o.year};
+      }catch(e){return null;}
+    }
+    function occasionFor(date){
+      date=date||new Date();
+      if(date.getMonth()===8&&date.getDate()===23)
+        return {id:'national_day',label:'اليوم الوطني',banner:'🇸🇦 دام عزّك يا وطن — اليوم الوطني السعودي المجيد 🇸🇦',
+          bg:'linear-gradient(90deg, #14532d, #16a34a, #14532d)'};
+      var h=hijriParts(date);if(!h)return null;
+      if(h.month===9)return {id:'ramadan',label:'رمضان',banner:'🌙 رمضان كريم — مبارك عليكم الشهر الفضيل • تقبّل الله صيامكم وقيامكم 🌙',
+        bg:'linear-gradient(90deg, #31105f, #b45309, #31105f)'};
+      if(h.month===10&&h.day<=3)return {id:'eid_fitr',label:'عيد الفطر',banner:'🎉 عيد فطر مبارك — كل عام وأنتم وعائلاتكم بخير وسعادة 🎉',
+        bg:'linear-gradient(90deg, #0f766e, #d97706, #0f766e)'};
+      if(h.month===12&&h.day>=9&&h.day<=13)return {id:'eid_adha',label:'عيد الأضحى',banner:'🕌 عيد أضحى مبارك — تقبّل الله طاعتكم وأعاده عليكم باليمن والبركات 🕌',
+        bg:'linear-gradient(90deg, #065f46, #b45309, #065f46)'};
+      return null;
+    }
+    function applyScheduledOccasion(){
+      var occ=occasionFor(new Date());
+      var off=false;try{off=localStorage.getItem('ng219_occasion_off')==='1';}catch(e){}
+      var bar=$('occasionBanner'),txt=$('occasionBannerText');
+      var btn=$('ng219OccasionToggle');
+      if(occ&&!off&&bar&&txt){
+        txt.textContent=occ.banner;bar.style.background=occ.bg;bar.classList.remove('hidden');
+        bar.setAttribute('data-ng219-occasion',occ.id);
+      }else if(bar&&bar.getAttribute('data-ng219-occasion')){
+        bar.classList.add('hidden');bar.removeAttribute('data-ng219-occasion');
+      }
+      if(btn){
+        btn.textContent=occ?(off?'▶ استئناف ثيم المناسبة التلقائي ('+occ.label+')':'⏹ إيقاف ثيم المناسبة التلقائي ('+occ.label+') — يعمل الآن')
+          :'ثيم المناسبات التلقائي: لا مناسبة اليوم — سيعمل وحده في رمضان والعيدين واليوم الوطني';
+        btn.disabled=!occ;
+      }
+      return occ;
+    }
+
+    /* ---------- توافق الراوتر وسجل المطلوبة ---------- */
+    function norm(v){return String(v==null?'':v).toLowerCase().trim()
+      .replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[\s_\-./]+/g,'');}
+    function checkCompatibility(brand,model){
+      var list=window.ngSupportedDevices||[];
+      var q=norm((brand||'')+' '+(model||'')),qm=norm(model||''),qb=norm(brand||'');
+      var exact=list.filter(function(d){return qm&&(norm(d[2])===qm||norm(d[0]+d[2])===q||norm(d[1]+d[2])===q);});
+      var found=exact.length?exact:list.filter(function(d){
+        var hay=norm(d[0]+' '+d[1]+' '+d[2]);
+        return (qm&&hay.indexOf(qm)>=0)||(qb&&norm(d[0])===qb)||(qb&&norm(d[1])===qb);});
+      if(!found.length)return {level:'unsupported',label:'غير مدعوم بعد',matched:'',
+        note:'لم نجد جهازك في قائمتنا الحالية؛ هذا لا يعني استحالة دعمه — سجّله في «راوترات مطلوبة» بموافقتك وسنطوّر دعم الأكثر طلباً أولاً.'};
+      var best=found[0];
+      var lvl=best[4];
+      return {level:lvl,matched:best[1]+' — '+best[2],
+        label:lvl==='full'?'مدعوم كلياً ✓':lvl==='partial'?'مدعوم جزئياً':'غير مدعوم بعد',
+        note:best[5]+'. ما سيعمل: إدارة وتنظيم وتنبيهات وتقارير من المنصة، والتحكم الفعلي بالمودم عبر مساعد المنزل بتصريحك لا من المتصفح وحده.'};
+    }
+    function sanitizeRouterRequest(x){
+      x=x||{};
+      function clean(v,n){return String(v||'').replace(/[<>"']/g,'').trim().slice(0,n);}
+      return {brand:clean(x.brand,60),model:clean(x.model,80),isp:clean(x.isp,60),
+        firmware:clean(x.firmware,40),consent:x.consent===true,archived:false,source:'visitor-compat'};
+    }
+    var lastCompat=null;
+    function runCompat(){
+      var brand=($('ng219CpBrand')||{}).value||'',model=($('ng219CpModel')||{}).value||'';
+      var box=$('ng219CpResult');if(!box)return;
+      if(!brand.trim()&&!model.trim()){
+        box.innerHTML='<p>🌿 خطوة صغيرة أولاً: اكتب شركة الراوتر أو طرازه كما على ملصق الجهاز، مثال: هواوي أو H155-381.</p>';return;}
+      var r=checkCompatibility(brand,model);lastCompat=r;
+      var html='<p><strong>النتيجة: '+esc(r.label)+'</strong>'+(r.matched?' — طابق: '+esc(r.matched):'')+'<br>'+esc(r.note)+'</p>';
+      if(r.level!=='full'){
+        html+='<div class="rounded-2xl bg-slate-900 border border-amber-500/40 p-3 space-y-2">'
+          +'<p><strong>ساعدنا ندعم راوترك مستقبلاً (اختياري)</strong><br>بموافقتك نحفظ بيانات تقنية فقط: الشركة والطراز ومزود الخدمة وإصدار البرمجية إن كتبته. لا اسم ولا بريد ولا كلمة مرور ولا محتوى تصفح.</p>'
+          +'<label class="flex items-start gap-2 font-bold text-slate-200"><input type="checkbox" id="ng219RrConsent" class="mt-1 w-4 h-4 accent-amber-500" /> أقرّ وأوافق على إرسال بيانات جهازي التقنية فقط إلى سجل «راوترات مطلوبة» لتطوير دعم طرازي، وأعلم أنه دون هذا الإقرار لن يُرسل شيء.</label>'
+          +'<button type="button" id="ng219RrSubmit" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black">إرسال بإقراري</button>'
+          +'<p id="ng219RrResult"></p></div>';
+      }
+      box.innerHTML=html;
+      var btn=$('ng219RrSubmit');if(btn)btn.addEventListener('click',submitRouterRequest);
+    }
+    async function submitRouterRequest(){
+      var out=$('ng219RrResult');
+      var consentEl=$('ng219RrConsent');
+      if(!consentEl||!consentEl.checked){
+        if(out)out.textContent='🌿 يلزم إقرارك الصريح أولاً بتأشير مربع الموافقة؛ دون إقرارك لا يُرسل شيء ولا يُحفظ.';return;}
+      var data=sanitizeRouterRequest({brand:($('ng219CpBrand')||{}).value,model:($('ng219CpModel')||{}).value,
+        isp:($('ng219CpIsp')||{}).value,firmware:($('ng219CpFw')||{}).value,consent:true});
+      if(!data.brand&&!data.model){if(out)out.textContent='🌿 أدخل الشركة أو الطراز أولاً.';return;}
+      if(window.ngConfirmAction){
+        var ok=await window.ngConfirmAction('⚠️ تأكيد إرسال بيانات تقنية',
+          'سيُرسل الآن إلى سجل «راوترات مطلوبة» فقط: الشركة «'+(data.brand||'—')+'»، الطراز «'+(data.model||'—')+'»'
+          +(data.isp?'، المزود «'+data.isp+'»':'')+(data.firmware?'، الإصدار «'+data.firmware+'»':'')
+          +' — دون بريد أو كلمة مرور أو محتوى. متابعة الإرسال؟','نعم، أرسل بإقراري');
+        if(!ok){if(out)out.textContent='أُلغي الإرسال، ولم يُحفظ شيء 🌿';return;}
+      }
+      var btn=$('ng219RrSubmit');if(btn){btn.disabled=true;btn.textContent='⏳ جارٍ الإرسال…';}
+      try{
+        data.createdAt=firebase.firestore.FieldValue.serverTimestamp();
+        await firebase.firestore().collection('routerRequests').add(data);
+        if(out)out.textContent='شكراً لك 🌿 سُجّل طرازك في «راوترات مطلوبة»، وسنطوّر دعم الأكثر تكراراً أولاً.';
+        toast('سُجّل راوترك في قائمة المطلوبة ✓','شكراً لك');
+      }catch(e){
+        if(out)out.textContent='تعذر الحفظ الآن 🌿 قد تكون قواعد السجل لم تُنشر بعد من إدارة المنصة؛ لم يُحفظ شيء، وحاول لاحقاً أو أخبرنا بطرازك عبر واتساب المنصة.';
+      }finally{if(btn){btn.disabled=false;btn.textContent='إرسال بإقراري';}}
+    }
+    async function loadOwnerRouterRequests(){
+      var box=$('ng219OwnerRouters');if(!box)return;
+      box.innerHTML='<p class="text-slate-400">⏳ جارٍ تحميل سجل «راوترات مطلوبة»…</p>';
+      try{
+        var snap=await firebase.firestore().collection('routerRequests').get();
+        var rows=[];snap.forEach(function(d){var x=d.data()||{};x.id=d.id;rows.push(x);});
+        var active=rows.filter(function(r){return !r.archived;});
+        if(!active.length){box.innerHTML='<p class="text-slate-400">لا طلبات راوترات نشطة حالياً 🌿</p>';return;}
+        var agg={};
+        active.forEach(function(r){var k=(r.brand||'—')+' '+(r.model||'—');
+          if(!agg[k])agg[k]={key:k,count:0,isps:{},ids:[]};
+          agg[k].count++;if(r.isp)agg[k].isps[r.isp]=1;agg[k].ids.push(r.id);});
+        var list=Object.keys(agg).map(function(k){return agg[k];}).sort(function(a,b){return b.count-a.count;});
+        box.innerHTML='<p class="text-slate-300 font-bold">الأكثر تكراراً أولاً ('+active.length+' طلب نشط):</p>'
+          +list.map(function(g,i){
+            return '<div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-900/90 border border-amber-500/30">'
+              +'<span class="font-bold text-white">'+esc(g.key)+'</span>'
+              +'<span class="text-slate-400">'+g.count+' مرة'+(Object.keys(g.isps).length?' • '+esc(Object.keys(g.isps).join('، ')):'')+'</span>'
+              +'<button type="button" data-ng219-archive="'+i+'" class="px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-600 text-slate-100 font-bold">أرشفة الطلبات</button></div>';
+          }).join('');
+        box.querySelectorAll('[data-ng219-archive]').forEach(function(btn){
+          btn.addEventListener('click',async function(){
+            var g=list[Number(btn.getAttribute('data-ng219-archive'))];
+            if(window.ngConfirmAction&&!await window.ngConfirmAction('⚠️ أرشفة طلبات راوتر',
+              'ستُؤرشف طلبات «'+g.key+'» ('+g.count+') دون حذف، وتختفي من القائمة النشطة.','نعم، أرشف'))return;
+            btn.disabled=true;btn.textContent='⏳ جارٍ الأرشفة…';
+            try{
+              for(var j=0;j<g.ids.length;j++)
+                await firebase.firestore().collection('routerRequests').doc(g.ids[j]).update({archived:true});
+              toast('أُرشفت طلبات «'+g.key+'» دون حذف ✓','راوترات مطلوبة');
+              loadOwnerRouterRequests();
+            }catch(e){btn.disabled=false;btn.textContent='أرشفة الطلبات';
+              toast('تعذرت الأرشفة الآن؛ قد تكون القواعد لم تُنشر بعد 🌿','لحظة من فضلك');}
+          });
+        });
+      }catch(e){
+        box.innerHTML='<p class="text-amber-300">تعذر تحميل السجل الآن 🌿 إن كانت قواعد «routerRequests» لم تُنشر بعد في Firebase فلن يظهر شيء حتى نشرها.</p>';
+      }
+    }
+
+    /* ---------- حاسبات وخريطة تغطية ---------- */
+    function sessionCalc(x){
+      var rates={light:0.15,video:0.7,hd:1.5,gaming:0.4};
+      var gb=Math.round((rates[x.quality]||0.7)*(Number(x.persons)||1)*(Number(x.hours)||0)*10)/10;
+      var quota=Number(x.quota)||0;
+      return {gb:gb,pct:quota?Math.round(gb/quota*100):null};
+    }
+    function simCalc(x){
+      var persons=Math.max(1,Number(x.persons)||1);
+      var daily=Math.round(persons*((Number(x.video)||0)*0.7+(Number(x.social)||0)*0.15)*100)/100;
+      var quota=Number(x.quota)||0;
+      return {dailyGB:daily,monthlyGB:Math.round(daily*30*10)/10,
+        days:(quota&&daily>0)?Math.floor(quota/daily):null};
+    }
+    function coverageRooms(){
+      try{return JSON.parse(localStorage.getItem('ng219_coverage')||'[]');}catch(e){return[];}
+    }
+    function renderCoverage(){
+      var grid=$('ng219CovGrid'),msg=$('ng219CovMsg');if(!grid)return;
+      var rooms=coverageRooms();
+      if(!rooms.length){grid.innerHTML='';if(msg)msg.textContent='لا قياسات غرف بعد — أول قياس سيظهر هنا.';return;}
+      grid.innerHTML=rooms.map(function(r){
+        var cls=r.mbps>=40?'border-emerald-500/60':r.mbps>=15?'border-amber-500/60':'border-rose-500/60';
+        return '<div class="rounded-2xl bg-slate-900 border '+cls+' p-3 text-center"><strong class="text-white text-sm block">'+esc(r.room)+'</strong>'
+          +'<span class="text-2xl font-black text-cyan-300">'+esc(r.mbps)+'</span> <span class="text-[11px] text-slate-400">Mbps</span>'
+          +'<span class="block text-[11px] text-slate-400">'+esc(r.at)+'</span></div>';
+      }).join('');
+      if(msg)msg.textContent=rooms.some(function(r){return r.mbps<15;})
+        ?'أضعف غرفة تحتاج مقوي إشارة أو تقريب الراوتر منها.'
+        :'تغطيتك جيدة في كل الغرف المقاسة 🌿';
+    }
+    async function measureRoom(){
+      var room=(($('ng219CovRoom')||{}).value||'').trim();
+      var msg=$('ng219CovMsg'),btn=$('ng219CovMeasure');
+      if(!room){if(msg)msg.textContent='🌿 اكتب اسم الغرفة أولاً، مثال: المجلس.';return;}
+      if(btn){btn.disabled=true;btn.textContent='⏳ جارٍ القياس…';}
+      if(msg)msg.textContent='⏳ جارٍ قياس سرعة «'+room+'» عبر Cloudflare…';
+      try{
+        var res=await window.ngRealSpeed(function(){});
+        var rooms=coverageRooms().filter(function(r){return r.room!==room;});
+        rooms.push({room:room,mbps:res.down,at:new Date().toLocaleDateString('ar-SA')});
+        try{localStorage.setItem('ng219_coverage',JSON.stringify(rooms.slice(0,20)));}catch(e){}
+        renderCoverage();
+        toast('سرعة «'+room+'»: '+res.down+' Mbps ✓','خريطة التغطية');
+      }catch(e){if(msg)msg.textContent='تعذر القياس في هذه الغرفة 🌿 تحقق من الاتصال وأعد المحاولة.';}
+      finally{if(btn){btn.disabled=false;btn.textContent='قِس سرعة هذه الغرفة';}}
+    }
+
+    /* ---------- ربط الواجهة ---------- */
+    function drawHotspotQr(){
+      var ssid=(($('ng219HsSsid')||{}).value||'').trim();
+      var pass=($('ng219HsPass')||{}).value||'';
+      var msg=$('ng219HsMsg');
+      if(!ssid){if(msg)msg.textContent='🌿 اكتب اسم شبكة نقطة الاتصال أولاً كما هو في جوالك.';return false;}
+      if(!pass){if(msg)msg.textContent='🌿 ولّد كلمة قوية أولاً أو اكتب كلمة شبكتك، ثم أنشئ الباركود.';return false;}
+      if(window.ngDrawWifiQr)window.ngDrawWifiQr('ng219HsCanvas',ssid,pass);
+      if(msg)msg.textContent='الباركود جاهز 🌿 اجعل اسم شبكة جوالك وكلمتها مطابقين لما هنا، ثم يمسحه صاحبك فيتصل. الكلمة لم تُرسل لأي مكان.';
+      return true;
+    }
+    function init(){
+      tickClockPrayer();setInterval(tickClockPrayer,1000);
+      applyScheduledOccasion();setInterval(applyScheduledOccasion,3600000);
+      renderHealth();setInterval(renderHealth,15000);
+      renderCoverage();
+      var geo=$('ng219GeoBtn');
+      if(geo)geo.addEventListener('click',function(){
+        if(!navigator.geolocation){toast('متصفحك لا يدعم الموقع؛ سنبقى على توقيت مكة 🌿','أقرب صلاة');return;}
+        geo.disabled=true;geo.textContent='⏳ جارٍ تحديد موقعك بإذنك…';
+        navigator.geolocation.getCurrentPosition(function(pos){
+          prayerCoords={lat:pos.coords.latitude,lng:pos.coords.longitude};
+          try{localStorage.setItem('ng219_prayer_coords',JSON.stringify(prayerCoords));}catch(e){}
+          tickClockPrayer();geo.disabled=false;geo.textContent='📍 موقعك مفعّل لمواقيت أدق';
+          toast('حُسبت المواقيت من موقعك محلياً، ولم يُرسل لأي خادم ✓','أقرب صلاة');
+        },function(){
+          geo.disabled=false;geo.textContent='📍 استخدم موقعي لمواقيت أدق';
+          toast('لم يُمنح إذن الموقع؛ سنبقى على توقيت مكة مع توضيحه 🌿','أقرب صلاة');
+        },{timeout:6000});
+      });
+      var occBtn=$('ng219OccasionToggle');
+      if(occBtn)occBtn.addEventListener('click',function(){
+        var off=false;try{off=localStorage.getItem('ng219_occasion_off')==='1';}catch(e){}
+        try{localStorage.setItem('ng219_occasion_off',off?'0':'1');}catch(e){}
+        applyScheduledOccasion();
+        toast(off?'استُؤنف ثيم المناسبة التلقائي ✓':'أُوقف ثيم المناسبة التلقائي، وستبقى هوية الحِصن كما هي 🌿','المناسبات');
+      });
+      var gen=$('ng219HsGen');
+      if(gen)gen.addEventListener('click',function(){
+        $('ng219HsPass').value=genStrongPassword(14);
+        if(($('ng219HsSsid').value||'').trim())drawHotspotQr();
+        else $('ng219HsMsg').textContent='وُلّدت كلمة قوية محلياً 🌿 اكتب اسم شبكتك ثم اضغط «أنشئ الباركود»، واجعل كلمة نقطة اتصال جوالك مطابقة لها.';
+      });
+      var qr=$('ng219HsQr');if(qr)qr.addEventListener('click',drawHotspotQr);
+      var dl=$('ng219HsDl');
+      if(dl)dl.addEventListener('click',function(){
+        if(!drawHotspotQr())return;
+        var a=document.createElement('a');
+        a.href=$('ng219HsCanvas').toDataURL('image/png');a.download='hisn-hotspot-qr.png';a.click();
+        toast('نُزّلت صورة الباركود ✓','رفيق نقطة الاتصال');
+      });
+      var hsSpeed=$('ng219HsSpeed');
+      if(hsSpeed)hsSpeed.addEventListener('click',async function(){
+        hsSpeed.disabled=true;hsSpeed.textContent='⏳ جارٍ قياس سرعتك…';
+        try{
+          var res=await window.ngRealSpeed(function(ph){hsSpeed.textContent='⏳ '+ph;});
+          $('ng219HsMsg').textContent='سرعة اتصالك الآن: تحميل '+res.down+' Mbps'+(res.up==null?'':' • رفع '+res.up+' Mbps')+' • استجابة '+res.ping+' ms 🌿 قياس حقيقي عبر Cloudflare، وقارن على الجهاز والشبكة نفسيهما.';
+        }catch(e){$('ng219HsMsg').textContent='تعذر قياس السرعة 🌿 تحقق من اتصالك وأعد المحاولة.';}
+        finally{hsSpeed.disabled=false;hsSpeed.textContent='📶 قِس سرعة اتصالي';}
+      });
+      var ses=$('ng219SesCalc');
+      if(ses)ses.addEventListener('click',function(){
+        var r=sessionCalc({quota:$('ng219SesQuota').value,persons:$('ng219SesPersons').value,
+          hours:$('ng219SesHours').value,quality:$('ng219SesQuality').value});
+        $('ng219SesResult').innerHTML='جلستك قد تستهلك نحو <strong>'+r.gb+' GB</strong>'
+          +(r.pct!=null?' — أي <strong>'+r.pct+'%</strong> من باقتك المتبقية':'')
+          +'. '+(r.pct!=null&&r.pct>=50?'انتبه: هذه جلسة ثقيلة على باقتك.':'باقتك في أمان مع هذه الجلسة غالباً 🌿')
+          +' <span class="text-slate-500">(تقدير بأساس معلن، ليس قياساً)</span>';
+      });
+      var sim=$('ng219SimCalc');
+      if(sim)sim.addEventListener('click',function(){
+        if(!(Number($('ng219SimQuota').value)>0)){
+          $('ng219SimResult').textContent='🌿 أدخل حجم باقتك بالجيجابايت أولاً، مثال: 100.';return;}
+        var r=simCalc({quota:$('ng219SimQuota').value,persons:$('ng219SimPersons').value,
+          video:$('ng219SimVideo').value,social:$('ng219SimSocial').value});
+        $('ng219SimResult').innerHTML='استهلاكك التقديري: <strong>'+r.dailyGB+' GB يومياً</strong>، نحو <strong>'
+          +r.monthlyGB+' GB شهرياً</strong>'+(r.days!=null?'، وباقتك تكفي نحو <strong>'+r.days+' يوماً</strong>':'')
+          +'. <span class="text-slate-500">(تقدير: فيديو 0.7 وتواصل 0.15 GB للساعة للشخص)</span>';
+      });
+      var cp=$('ng219CpCheck');if(cp)cp.addEventListener('click',runCompat);
+      var pwc=$('ng219PwCheck');
+      if(pwc)pwc.addEventListener('click',function(){
+        var v=$('ng219PwInput').value;
+        if(!v){$('ng219PwResult').textContent='🌿 اكتب كلمة شبكتك أولاً للفحص المحلي، أو ولّد كلمة قوية.';return;}
+        var r=passwordStrength(v);
+        $('ng219PwResult').innerHTML='<strong>القوة: '+esc(r.label)+'</strong> ('+r.score+'/'+r.max+')'
+          +(r.tips.length?'<br>'+r.tips.map(esc).join('<br>'):' — كلمة ممتازة 🌿')
+          +'<br><span class="text-slate-500">فُحصت محلياً في متصفحك ولم تُرسل لأي مكان.</span>';
+      });
+      var pwg=$('ng219PwGen');
+      if(pwg)pwg.addEventListener('click',function(){
+        $('ng219PwInput').value=genStrongPassword(16);
+        pwc.click();
+        toast('وُلّدت كلمة قوية محلياً؛ انسخها واجعلها كلمة شبكتك من إعدادات الراوتر 🌿','كلمة قوية');
+      });
+      var cov=$('ng219CovMeasure');if(cov)cov.addEventListener('click',measureRoom);
+      var covClear=$('ng219CovClear');
+      if(covClear)covClear.addEventListener('click',async function(){
+        if(window.ngConfirmAction&&!await window.ngConfirmAction('⚠️ مسح قياسات الغرف',
+          'ستُمسح قياسات خريطة التغطية المحفوظة في هذا الجهاز فقط.','نعم، امسح'))return;
+        try{localStorage.removeItem('ng219_coverage');}catch(e){}
+        renderCoverage();toast('مُسحت قياسات الغرف من هذا الجهاز ✓','خريطة التغطية');
+      });
+      var ownerBtn=$('ng219OwnerRoutersBtn');
+      if(ownerBtn)ownerBtn.addEventListener('click',loadOwnerRouterRequests);
+      var healthBtn=$('ng219HealthRefresh');
+      if(healthBtn)healthBtn.addEventListener('click',function(){
+        renderHealth();toast('حُدّثت درجة صحة شبكتك من أحدث بياناتك الحقيقية ✓','صحة الشبكة');});
+    }
+    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+    window.ngUnify219={networkHealth:networkHealth,quotaForecast:quotaForecast,
+      passwordStrength:passwordStrength,genStrongPassword:genStrongPassword,
+      prayerTimes:prayerTimes,nextPrayerInfo:nextPrayerInfo,occasionFor:occasionFor,
+      checkCompatibility:checkCompatibility,sanitizeRouterRequest:sanitizeRouterRequest,
+      sessionCalc:sessionCalc,simCalc:simCalc,renderHealth:renderHealth,
+      loadOwnerRouterRequests:loadOwnerRouterRequests};
   })();
   </script>
 
