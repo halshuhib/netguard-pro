@@ -43,11 +43,13 @@
 ## 5. قاعدة البيانات (Firestore)
 المجموعات: `tenants/{uid}`, `payments`, `refundRequests`, `financeAudit`, `feedback`,
 `notifications`, `messages`, `assistantLinks/{code}`, `referralCodes/{code}`,
-`referrals/{inviteeUid}`, `platform/coupons|banners|paymentSettings|taxSettings`,
+`referrals/{inviteeUid}`, `platform/pricing|coupons|banners|paymentSettings|taxSettings`,
 `supportTickets`, `teamMembers/{email}`, `financeApprovals`. ما عداها محظور بقاعدة إغلاق.
 مبادئ القواعد: حقول بيضاء `hasOnly`، حذف ممنوع في كل مكان (أرشفة فقط)،
-أسعار خادمية ثابتة (شهري 29/59/99، أسبوعي 9/19/32، سنوي 261/531/891 —
-تغيير الأسعار يلزم تعديل القواعد والكود معاً)، مبلغ كوبون بين 10% وسعر القائمة
+مصدر أسعار واحد `platform/pricing` (v2.1.1) يكتبه المالك من أي محرر
+أسعار وتقرأه الواجهة ببث حي والقواعد في `listPrice` معاً؛ أسبوعي
+round(شهري×0.32) وسنوي شهري×12 بخصم `annualDiscountPct` من المصدر نفسه،
+فأي تحديث يعم الرئيسية واللوحة والباقات والفاتورة والدفع دون نشر قواعد، مبلغ كوبون بين 10% وسعر القائمة
 شاملاً الضريبة إن فُعّلت، لا هدية ذاتية، اعتماد ثنائي لا يعتمده المنشئ.
 نشر القواعد يدوياً من Firebase Console ← Firestore ← Rules ← لصق الملف كاملاً ← Publish،
 ثم تحقق تاريخ النسخة وعدد الأسطر ووجود `referralAfter` و`platform/coupons`

@@ -12,13 +12,44 @@ service cloud.firestore {
         ? get(/databases/$(database)/documents/teamMembers/$(request.auth.token.email)).data.role : '';
     }
     function isTeam(roles) { return isOwner() || teamRole() in roles; }
-    // جدول أسعار المنصة الرسمي (v1.5.0): شهري 29/59/99، أسبوعي round(شهري*0.32)،
-    // سنوي شهري*12 بخصم 25%. أي تغيير أسعار يلزم تحديث هذه الدالة ونشر القواعد.
+    // مصدر أسعار واحد (v2.1.1): platform/pricing يكتبه المالك وتقرأه
+    // الواجهة والقواعد معاً، فأي تحديث سعر يعم النظام كله دون نشر قواعد.
+    // أسبوعي round(شهري*0.32)، سنوي شهري*12 بخصم annualDiscountPct من
+    // المصدر نفسه. قبل زرع المستند تسري الافتراضيات 29/59/99 وخصم 25%.
+    function pricingDoc() {
+      return get(/databases/$(database)/documents/platform/pricing).data;
+    }
+    function monthlyPrice(tier) {
+      return exists(/databases/$(database)/documents/platform/pricing)
+             && tier in pricingDoc().tiers
+             && pricingDoc().tiers[tier].monthly is number
+        ? pricingDoc().tiers[tier].monthly
+        : (tier == 'basic' ? 29 : tier == 'silver' ? 59 : tier == 'gold' ? 99 : 0);
+    }
+    function annualDiscountPct() {
+      return exists(/databases/$(database)/documents/platform/pricing)
+             && pricingDoc().annualDiscountPct is number
+        ? pricingDoc().annualDiscountPct : 25;
+    }
     function listPrice(tier, cycle) {
-      return tier == 'basic'  ? (cycle == 'weekly' ? 9  : cycle == 'yearly' ? 261 : 29)
-           : tier == 'silver' ? (cycle == 'weekly' ? 19 : cycle == 'yearly' ? 531 : 59)
-           : tier == 'gold'   ? (cycle == 'weekly' ? 32 : cycle == 'yearly' ? 891 : 99)
-           : 0;
+      let monthly = monthlyPrice(tier);
+      return cycle == 'weekly' ? math.round(monthly * 0.32)
+           : cycle == 'yearly' ? math.round(monthly * 12 * (100 - annualDiscountPct()) / 100)
+           : monthly;
+    }
+    function pricingTierOk(t, paid) {
+      return t is map
+        && t.keys().hasOnly(['name','desc','monthly','maxDevices','maxModems','features'])
+        && t.name is string && t.name.size() >= 1 && t.name.size() <= 60
+        && t.desc is string && t.desc.size() <= 200
+        && t.monthly is number && t.monthly >= (paid ? 1 : 0) && t.monthly <= 100000
+        && t.maxDevices is number && t.maxDevices >= 1 && t.maxDevices <= 999
+        && t.maxModems is number && t.maxModems >= 1 && t.maxModems <= 999
+        && t.features is map
+        && t.features.keys().hasOnly(['guestWifi','parental','dnsFilter','qos','intruderAlert','unlimitedSpeed'])
+        && t.features.guestWifi is bool && t.features.parental is bool
+        && t.features.dnsFilter is bool && t.features.qos is bool
+        && t.features.intruderAlert is bool && t.features.unlimitedSpeed is bool;
     }
     function tierRank(tier) {
       return tier == 'gold' ? 3 : tier == 'silver' ? 2 : tier == 'basic' ? 1 : 0;
@@ -449,6 +480,22 @@ service cloud.firestore {
             || (request.resource.data.status == 'limit_reached'
               && request.resource.data.rewardDays == 0));
       allow delete: if false;
+    }
+    // v2.1.1 مصدر الأسعار الواحد: قراءة عامة للزائر، وكتابة مالك فقط
+    match /platform/pricing {
+      allow read: if true;
+      allow write: if isOwner()
+        && request.resource.data.keys().hasOnly(['tiers','annualDiscountPct','updatedAt'])
+        && request.resource.data.tiers is map
+        && request.resource.data.tiers.keys().hasOnly(['free','basic','silver','gold'])
+        && pricingTierOk(request.resource.data.tiers.free, false)
+        && request.resource.data.tiers.free.monthly == 0
+        && pricingTierOk(request.resource.data.tiers.basic, true)
+        && pricingTierOk(request.resource.data.tiers.silver, true)
+        && pricingTierOk(request.resource.data.tiers.gold, true)
+        && request.resource.data.annualDiscountPct is number
+        && request.resource.data.annualDiscountPct >= 0
+        && request.resource.data.annualDiscountPct <= 70;
     }
     match /platform/coupons {
       allow read: if true;
