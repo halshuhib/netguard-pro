@@ -1,6 +1,6 @@
 const fs=require('fs'),assert=require('assert');
 const h=fs.readFileSync(__dirname+'/../index.html','utf8');
-assert(h.includes("APP_VERSION='2.1.31'"));
+assert(h.includes("APP_VERSION='2.1.32'"));
 assert(h.includes('prevStatus'),'prior state captured');
 assert(h.includes('ngRevertFailedBlockCommand(cmd)'),'refusal/timeout revert wired');
 assert(h.includes('window.ngRevertFailedBlockCommand(cmd)'),'agent failure revert wired');

@@ -1,6 +1,6 @@
 const fs=require('fs'),assert=require('assert');
 const h=fs.readFileSync(__dirname+'/../index.html','utf8');
-assert(h.includes("APP_VERSION='2.1.31'"));
+assert(h.includes("APP_VERSION='2.1.32'"));
 assert(h.includes('state.gateway.consentGranted=true'),'online agent grants consent');
 assert(h.includes('state.gateway.scopes.block=true'));
 assert(h.includes("docs.find(function(x){return x.agentStatus==='running'"),'prefer online agent');
