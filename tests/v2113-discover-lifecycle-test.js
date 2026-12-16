@@ -1,0 +1,10 @@
+const fs=require('fs');const s=fs.readFileSync(process.env.HOME+'/workspace/projects/netguard-pro/index.html','utf8');
+const a=(x,m)=>{if(!x)throw new Error(m)};
+a(s.includes("APP_VERSION='2.1.13'"),'version');
+a(!s.includes('تم إرسال أمر اكتشاف الراوتر'),'no sent claim');
+a(s.includes('سُجل طلب الاكتشاف فقط، ولم يبدأ الفحص بعد'),'waiting msg');
+a(s.includes('DISCOVER_TIMEOUT_MS = 90000')&&s.includes('deadlineAt'),'deadline');
+a(s.includes('انتهت مهلة 90 ثانية دون أي دليل تنفيذ'),'timeout failure');
+a(s.includes('الخطوة التالية: شغّل مساعد المنزل'),'next step');
+a(s.includes("c.status='succeeded'")&&s.includes('وصل فحص فعلي'),'evidence success');
+console.log('v2113 discover lifecycle OK');
