@@ -3770,7 +3770,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
           <p class="text-sm font-bold text-white">الخطوة 3 من 3 — ما شركة مودمك وطرازه؟</p>
           <select id="newModemModel" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm">
             <option value="Brovi / Huawei 5G (H155-381 / H158-381 / CPE Pro 5)">هواوي / بروفي 5G — مثل H155-381</option>
-            <option value="Huawei Fiber ONT (OptiXstar LG8245X6 / HG8245Q2)">هواوي ألياف</option>
+            <option value="Huawei Fiber ONT (OptiXstar LG8245X6-10 / HG8245Q2)">هواوي ألياف — مثل OptiXstar LG8245X6-10 (دعم جزئي: قراءة وربط)</option>
             <option value="Nokia Fiber ONT (G-2425G-A / Beacon)">نوكيا ألياف</option>
             <option value="ZTE 5G CPE (MC888 / MC801A / G5 Pro)">ZTE — مثل MC888</option>
             <option value="TP-Link (Deco Mesh / Archer AX / NX510v)">TP-Link — مثل Deco أو Archer</option>
@@ -9434,7 +9434,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         showToast(`تم إرسال الحملة الدعائية «${title}» بنجاح إلى ${matched.length} مشترك عبر (${channel}).`, 'تم إرسال الحملة');
       });
 
-      window.APP_VERSION='2.1.15';
+      window.APP_VERSION='2.1.16';
       document.querySelectorAll('[data-app-version]').forEach(el=>{el.textContent='v'+window.APP_VERSION;});
       // حقل كود الخصم فارغ دائماً رغم ملء المتصفح التلقائي
       (function(){ var touched=new WeakSet();
@@ -12848,7 +12848,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
     ['Huawei','هواوي','B535-235','5g','partial','4G CPE — بحسب واجهته'],
     ['Huawei','هواوي','B618s-22d','5g','partial','4G CPE — بحسب واجهته'],
     ['Huawei','هواوي','OptiXstar HG8245Q2','fiber','partial','جهاز ألياف — غالباً مقيد من شركة الاتصالات'],
-    ['Huawei','هواوي','OptiXstar LG8245X6','fiber','partial','جهاز ألياف — غالباً مقيد من شركة الاتصالات'],
+    ['Huawei','هواوي','OptiXstar LG8245X6-10','fiber','partial','دعم جزئي صريح: قراءة وربط الشبكة والأجهزة بمساعد ويندوز، دون وعد بالتحكم بالمودم — جهاز ألياف غالباً مقيد من شركة الاتصالات'],
     ['Huawei','هواوي','E5576','hotspot','partial','MiFi محمول — إعداد ومشاركة دون تحكم ويب'],
     ['ZTE','زد تي إي','MC888','5g','partial','5G CPE — بحسب واجهته'],
     ['ZTE','زد تي إي','MC801A','5g','partial','5G CPE — بحسب واجهته'],
@@ -13274,7 +13274,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
             createdAt:firebase.firestore.FieldValue.serverTimestamp(),
             expiresAt:firebase.firestore.Timestamp.fromDate(expires)
           });
-          var resp=await fetch('assistant/hisn-assistant.bat?v=2115',{cache:'no-store'});
+          var resp=await fetch('assistant/hisn-assistant.bat?v=2116',{cache:'no-store'});
           if(!resp.ok)throw new Error('download-template');
           var tpl=await resp.text();
           if(tpl.indexOf('__HISN_LINK_CODE__')<0)throw new Error('download-template');
@@ -13285,7 +13285,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
           document.body.appendChild(a);a.click();a.remove();
           setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
           try{localStorage.setItem('ngAssistantLink',JSON.stringify({code:code,uid:u.uid,expiresMs:expires.getTime()}));}catch(e){}
-          ngLinkStatus('⬇️ <strong>نُزّل مساعدك المهيأ لحسابك 🌿</strong><br>افتح ملف <span dir="ltr">hisn-assistant.bat</span> من تنزيلاتك وشغّله بنقرتين على كمبيوتر ويندوز المتصل بشبكتك. رمز ربطك <strong dir="ltr">'+code+'</strong> صالح 30 دقيقة ولمرة واحدة. نحن نستمع الآن… وستظهر شبكتك هنا تلقائياً فور انتهاء الفحص، دون أي خطوة أخرى منك. ستبقى نافذة المساعد مفتوحة في النهاية بنتيجة واضحة نجاحاً أو فشلاً مع السبب والخطوة التالية، ولن تغلق إلا بضغطك مفتاحاً.');
+          ngLinkStatus('⬇️ <strong>نُزّل مساعدك المهيأ لحسابك 🌿</strong><br>افتح ملف <span dir="ltr">hisn-assistant.bat</span> من تنزيلاتك وشغّله بنقرتين على كمبيوتر ويندوز المتصل بشبكتك. رمز ربطك <strong dir="ltr">'+code+'</strong> صالح 30 دقيقة ولمرة واحدة. نحن نستمع الآن… وستظهر شبكتك هنا تلقائياً فور انتهاء الفحص، دون أي خطوة أخرى منك. المساعد عربي وبأربع خطوات مرقمة: التأكد من اتصال الكمبيوتر بشبكة البيت، ثم البحث عن الأجهزة، ثم التعرف على المودم، ثم إرسال النتيجة — ولن يسألك عن كلمة مرور المودم. ستبقى نافذته مفتوحة في النهاية بنتيجة عربية واضحة نجاحاً أو لم يكتمل مع السبب والخطوة التالية، ولن تغلق إلا بضغطك مفتاحاً.');
           showToast('نُزّل مساعدك المهيأ لحسابك 🌿 شغّله بنقرتين وستظهر شبكتك هنا تلقائياً.','خطوة أخيرة واحدة');
           ngWatchLink(code,u.uid,expires.getTime());
         }catch(e){
@@ -13842,7 +13842,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
       }));
       /* modem guides */
       var s7=section(b,'📚 مكتبة أدلة المودمات');
-      var guides=[['Huawei (هواوي)','العنوان الشائع 192.168.8.1 أو 192.168.3.1 — بيانات الدخول على ملصق الجهاز. لتغيير كلمة الواي فاي: الإعدادات ← Wi-Fi ← كلمة المرور.'],
+      var guides=[['Huawei (هواوي)','العنوان الشائع 192.168.8.1 أو 192.168.3.1، ولألياف OptiXstar مثل LG8245X6-10 غالباً 192.168.1.1 أو 192.168.100.1 كما على الملصق. LG8245X6-10 مدعوم جزئياً عندنا: قراءة وربط الشبكة والأجهزة بمساعد ويندوز، دون وعد بالتحكم بالمودم. بيانات الدخول على ملصق الجهاز. لتغيير كلمة الواي فاي: الإعدادات ← Wi-Fi ← كلمة المرور.'],
         ['ZTE','العنوان الشائع 192.168.0.1 — الإعدادات ← الشبكة اللاسلكية. أعد التشغيل من الإدارة ← إعادة التشغيل.'],
         ['Nokia (نوكيا)','العنوان الشائع 192.168.1.1 — الشبكة ← Wi-Fi. فعّل شبكة الضيوف من قسم الضيوف إن توفر.'],
         ['TP-Link','العنوان الشائع 192.168.0.1 أو tplinkwifi.net — اللاسلكي ← الإعدادات. حدّث البرنامج الثابت من أدوات النظام.'],
@@ -14427,7 +14427,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
     /* توسعة تقنية للوثائق القائمة */
     function ext(id,secs){var d=DOCS.filter(function(x){return x.id===id;})[0];if(d)secs.forEach(function(x){d.sections.push(x);});}
     ext('arch',[['7. طبقات الكود','index.html طبقات متتابعة: هيكل HTML وتبويبات، سكربت رئيسي للحالة والتنقل والدفع، ثم سكربتات ميزات مستقلة مغلقة IIFE لكل دفعة (مؤسسي، بنرات، سرعة، ألياف، ذكاء، وثائق) تعرض دوال على window مثل ngOwnerDocs وngReloadRequests. innerHTML كله يمر بتنقية DOMPurify مغلقة عند غيابها.'],
-      ['8. مساعد ويندوز','assistant/hisn-assistant.bat ملف واحد بنقرتين دون تثبيت: PowerShell مضمن يفحص SSID والإشارة والبوابة وARP والأجهزة، يكتب تقريراً عربياً وhisn-network.json، ويرسل بموافقة تقنية فقط عبر رمز ربط أو رابط نتيجة مضغوط. لا يتحكم بالمودم ولا يرسل كلمة مروره.'],
+      ['8. مساعد ويندوز','assistant/hisn-assistant.bat ملف واحد بنقرتين دون تثبيت، عربي بأربع خطوات مرقمة (اتصال شبكة البيت، بحث الأجهزة، التعرف على المودم، إرسال النتيجة) وسؤال Enter واحد عند الحاجة فقط، دون سؤال حفظ بيانات دخول المودم في المسار الأساسي، ونتيجة نهائية عربية نجاح/لم يكتمل مع السبب والخطوة التالية ونافذة تبقى مفتوحة وCRLF. PowerShell مضمن يفحص SSID والإشارة والبوابة وARP والأجهزة ويتعرف على المودم قراءة فقط (Huawei OptiXstar LG8245X6-10 دعم جزئي قراءة وربط دون وعد تحكم)، يكتب تقريراً عربياً وhisn-network.json، ويرسل بموافقة تقنية فقط عبر رمز ربط أو رابط نتيجة مضغوط. لا يتحكم بالمودم ولا يطلب كلمة مروره.'],
       ['9. قياس السرعة','Cloudflare: إحماء مستبعد و4 اتصالات متوازية تنزيلاً ورفعاً واستبعاد أول 1.5 ثانية و3 نوافذ بمتوسط وأعلى وخادم نصي. المقارنة العادلة مع Speedtest على الجهاز والشبكة نفسيهما مباشرة.']]);
     ext('security',[['7. فحص أمني دوري','زائر دون دخول: لا بيانات مالك ولا لوحة. قراءة tenants وmessages وnotifications دون دخول 403. تجربة هدية ذاتية وكوبون باقة أخرى ودفع مكرر واعتماد منشئ يجب أن تُرفض. مراجعة قيود مفتاح API والنطاقات المعتمدة في Auth كل تغيير نطاق.'],
       ['8. أسرار','لا أسرار في المستودع: مفتاح Firebase ويب عام مقيد، كلمات مرور لا تُحفظ ولا تُرسل، بيانات مودم لا تُرفع سحابة، وروابط استعادة لا تُعاد استخدامها. أي كلمة ظهرت في لقطة أو محادثة يجب تغييرها من صاحبها.']]);
