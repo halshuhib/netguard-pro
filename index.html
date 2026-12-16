@@ -3427,6 +3427,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
       </div>
 
       <div id="zatcaInvCancelledBanner" class="hidden relative z-10 bg-rose-600 text-white rounded-xl px-4 py-3 text-center font-black text-base shadow">⛔ هذه الفاتورة ملغية — مرتجعة ولا تصلح للإثبات أو الاستخدام<span id="zatcaInvCancelReason" class="block text-xs font-bold mt-1"></span></div>
+      <div id="zatcaInvPendingBanner" class="hidden relative z-10 bg-amber-100 text-amber-900 border border-amber-300 rounded-xl px-4 py-3 text-center font-black text-sm">⏳ طلبك قيد المراجعة — سيتم التفعيل خلال 24 ساعة حداً أقصى بعد تأكيد التحويل 🌿</div>
       <div id="zatcaInvHeader" class="text-xs space-y-1 bg-slate-50 p-3 rounded-xl border border-slate-200"></div>
 
       <table class="w-full text-right text-xs border border-slate-200 rounded-lg overflow-hidden">
@@ -3482,7 +3483,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
           <button type="button" id="copyIbanBtn" class="px-2 py-1 rounded-lg bg-cyan-500/20 text-cyan-300 text-xs font-bold">نسخ</button></p>
         <div id="payWallets" class="space-y-1"></div>
         <p id="payWhatsappRow" class="hidden">💬 واتساب المنصة: <b id="payWhatsappNum" dir="ltr" class="font-mono">—</b></p>
-        <p class="text-slate-400 text-xs">أو حوّل لأي محفظة رقمية أعلاه برقم الجوال. اكتب رقم الفاتورة في ملاحظة التحويل. إرفاق صورة الوصل اختياري: يكفي إرسال إثبات التحويل لواتساب المنصة، أو سيصلنا إشعار التحويل. يُفعَّل اشتراكك بعد تأكدنا من استلام المبلغ.</p>
+        <p class="text-slate-400 text-xs">أو حوّل لأي محفظة رقمية أعلاه برقم الجوال. اكتب رقم الفاتورة في ملاحظة التحويل. إرفاق صورة الوصل اختياري: يكفي إرسال إثبات التحويل لواتساب المنصة، أو سيصلنا إشعار التحويل. الدفع ليس مباشراً: سيتم التفعيل خلال 24 ساعة حداً أقصى بعد تأكيد التحويل 🌿</p>
       </div>
       <div>
         <label class="block text-xs text-slate-400 font-bold mb-1">صورة تأكيد التحويل (اختيارية — أو أرسلها واتساب المنصة)</label>
@@ -3495,7 +3496,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
       <button id="confirmCheckoutBtn" type="button" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm">
         إرسال الطلب للمراجعة
       </button>
-      <p class="text-xs text-slate-400 text-center">حالة طلبك ستظهر «قيد المراجعة» حتى اعتماد التفعيل، وتصلك ملاحظة عند الرفض لتصحيحها.</p>
+      <p class="text-xs text-slate-400 text-center">بعد إرسال الطلب ستظهر حالته «قيد المراجعة»، وسيتم التفعيل خلال 24 ساعة حداً أقصى بعد تأكيد التحويل، وتصلك ملاحظة عند الرفض لتصحيحها 🌿</p>
     </div>
   </div>
 
@@ -6456,6 +6457,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
               <p class="font-bold text-white">${inv.tierName} <span class="text-cyan-400">(${inv.cycle})</span> <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${st[1]}">${st[0]}</span></p>
               <p class="text-[11px] text-slate-400">${inv.id} • ${inv.date} • ${inv.method}${ret?' • مرتجع لا يُحتسب إيراداً':''}</p>
               ${inv.note?`<p class="text-[11px] text-slate-500">${String(inv.note).replace(/[<>&]/g,'')}</p>`:''}
+              ${inv.status==='pending'?`<p class="text-[11px] text-amber-300 font-bold">⏳ سيتم التفعيل خلال 24 ساعة حداً أقصى بعد تأكيد التحويل 🌿</p>`:''}
             </div>
             <div class="text-left shrink-0 flex items-center gap-2">
               <strong class="${ret?'text-rose-300 line-through':'text-emerald-400'}">${ret?'−':''}${inv.amount} ر.س</strong>
@@ -6601,6 +6603,9 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
       document.getElementById('zatcaInvWatermark').classList.toggle('hidden', !invCancelled);
       document.getElementById('zatcaInvWatermark').classList.toggle('flex', invCancelled);
       document.getElementById('zatcaInvCancelledBanner').classList.toggle('hidden', !invCancelled);
+      // v2.1.4: الدفع بالتحويل ليس مباشراً — رسالة مدة التفعيل على الفاتورة المعلقة
+      const invPending = !invCancelled && inv.status==='pending';
+      document.getElementById('zatcaInvPendingBanner').classList.toggle('hidden', !invPending);
       document.getElementById('zatcaInvCancelReason').textContent = invCancelled ? ('سبب الإلغاء: ' + cancelReason) : '';
       document.getElementById('zatcaQrCancelled').classList.toggle('hidden', !invCancelled);
       document.getElementById('zatcaQrCancelled').classList.toggle('flex', invCancelled);
@@ -6616,7 +6621,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         <div class="flex justify-between"><span>السجل التجاري (CR):</span><strong class="font-mono">${tax.crNumber || '—'}</strong></div>
         <div class="flex justify-between"><span>العنوان الوطني:</span><span>${tax.address || '—'}</span></div>
         <div class="flex justify-between"><span>رقم الفاتورة والتاريخ:</span><strong class="font-mono">${inv.id} • ${isoTime}</strong></div>
-        <div class="flex justify-between"><span>حالة الفاتورة:</span><strong class="${invCancelled?'text-rose-600':'text-emerald-700'}">${invCancelled?'⛔ ملغية — مرتجعة':'فاعلة'}</strong></div>
+        <div class="flex justify-between"><span>حالة الفاتورة:</span><strong class="${invCancelled?'text-rose-600':'text-emerald-700'}">${invCancelled?'⛔ ملغية — مرتجعة':(inv.status==='pending'?'⏳ قيد المراجعة — سيتم التفعيل خلال 24 ساعة حداً أقصى بعد تأكيد التحويل':'فاعلة')}</strong></div>
         <div class="flex justify-between"><span>رقم الاشتراك:</span><strong class="font-mono" dir="ltr">${inv.subscriptionNo || (firebase.auth().currentUser ? ngSubscriptionNo(firebase.auth().currentUser.uid) : '—')}</strong></div>
       `;
 
@@ -8122,7 +8127,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
           if(ex.length){
             ex.sort((a,b)=>((b.createdAt&&b.createdAt.toMillis)?b.createdAt.toMillis():0)-((a.createdAt&&a.createdAt.toMillis)?a.createdAt.toMillis():0));
             const e0=ex[0];
-            showToast('لديك طلب معلق قائم لنفس الباقة ونفس الفترة لدى مالك المنصة بانتظار تأكيد الاستلام: '+(e0.tierName||e0.tier||'')+' • '+Number(e0.amount||0)+' ر.س • فاتورة '+(e0.invoiceId||'')+' • رقم اشتراكك '+(e0.subscriptionNo||ngSubscriptionNo(u.uid))+' — لم يُنشأ طلب جديد حتى لا يتكرر، وسيُفعَّل عند اعتماد الطلب المعلق 🌿','طلب ترقية معلق موجود'); return; } }
+            showToast('لديك طلب معلق قائم لنفس الباقة ونفس الفترة لدى مالك المنصة بانتظار تأكيد الاستلام: '+(e0.tierName||e0.tier||'')+' • '+Number(e0.amount||0)+' ر.س • فاتورة '+(e0.invoiceId||'')+' • رقم اشتراكك '+(e0.subscriptionNo||ngSubscriptionNo(u.uid))+' — لم يُنشأ طلب جديد حتى لا يتكرر، وسيتم التفعيل خلال 24 ساعة حداً أقصى بعد تأكيد التحويل 🌿','طلب ترقية معلق موجود'); return; } }
         catch(e){ showToast('تعذر التحقق من طلباتك السابقة: '+ngErr(e),'لحظة من فضلك'); return; }
         const quote=ngUpgradeQuote(pendingCheckoutTier);
         const p=quote?{price:quote.amount}:calcTierPrice(pendingCheckoutTier,state.billingCycle);
@@ -8150,12 +8155,12 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
           if(!Array.isArray(state.invoices)) state.invoices=[];
           state.invoices.unshift({id:invId,date:new Date().toISOString().slice(0,10),
             tierName:state.pricing[pendingCheckoutTier].name,cycle:effCycle,
-            method:'تحويل بنكي',amount:finalAmount,subtotal:subtotalNow,vatRate:vatRateNow,vatAmount:vatAmountNow,status:'pending',returned:false,note:quote?('ترقية نسبية من '+quote.fromTierName+' — '+quote.remainingDays+' يوم متبقٍ — الانتهاء كما هو — قيد المراجعة'):'قيد المراجعة — بانتظار تأكيد الاستلام'});
+            method:'تحويل بنكي',amount:finalAmount,subtotal:subtotalNow,vatRate:vatRateNow,vatAmount:vatAmountNow,status:'pending',returned:false,note:quote?('ترقية نسبية من '+quote.fromTierName+' — '+quote.remainingDays+' يوم متبقٍ — الانتهاء كما هو — قيد المراجعة — سيتم التفعيل خلال 24 ساعة حداً أقصى بعد تأكيد التحويل'):'قيد المراجعة — بانتظار تأكيد الاستلام — سيتم التفعيل خلال 24 ساعة حداً أقصى بعد تأكيد التحويل'});
           if(typeof ngAudit==='function') ngAudit(quote?'upgrade_proration_submitted':'payment_submitted',invId,finalAmount);
           saveState(); renderPromoAndInvoices();
           const cm=document.getElementById('checkoutModal'); cm.classList.add('hidden'); cm.classList.remove('flex');
           window.__ngNoReceiptConfirmed=false; window.__ngPendingInvoiceId=null;
-          showToast((ngReceiptData?'وصلنا تأكيد تحويلك':'وصلنا طلبك دون صورة وصل')+' برقم فاتورة '+invId+' ورقم اشتراكك '+ngSubscriptionNo(u.uid)+'، وسيُفعَّل اشتراكك فور تأكدنا من استلام المبلغ'+(ngReceiptData?'':' — أرسل إثبات التحويل لواتساب المنصة أو انتظر وصول إشعار التحويل إلينا')+' 🌿','طلبك قيد المراجعة');
+          showToast((ngReceiptData?'وصلنا تأكيد تحويلك':'وصلنا طلبك دون صورة وصل')+' برقم فاتورة '+invId+' ورقم اشتراكك '+ngSubscriptionNo(u.uid)+'، والدفع ليس مباشراً: سيتم التفعيل خلال 24 ساعة حداً أقصى بعد تأكيد التحويل'+(ngReceiptData?'':' — أرسل إثبات التحويل لواتساب المنصة أو انتظر وصول إشعار التحويل إلينا')+' 🌿','طلبك قيد المراجعة');
         }catch(err){ showToast('تعذر إرسال الطلب: '+ngErr(err),'لحظة من فضلك'); }
       });
       // عند فتح الدفع: جلب بيانات حساب المالك
@@ -8959,7 +8964,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         showToast(`تم إرسال الحملة الدعائية «${title}» بنجاح إلى ${matched.length} مشترك عبر (${channel}).`, 'تم إرسال الحملة');
       });
 
-      window.APP_VERSION='2.1.3';
+      window.APP_VERSION='2.1.4';
       document.querySelectorAll('[data-app-version]').forEach(el=>{el.textContent='v'+window.APP_VERSION;});
       // حقل كود الخصم فارغ دائماً رغم ملء المتصفح التلقائي
       (function(){ var touched=new WeakSet();
