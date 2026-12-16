@@ -85,9 +85,13 @@ service cloud.firestore {
     function taxed(expected) {
       return math.round(expected * (100 + taxRate())) / 100;
     }
-    function amountOk(amount, expected, promoCode) {
-      return promoCode == '' ? (amount == expected || amount == taxed(expected))
-        : (amount >= math.ceil(expected * 0.1) && amount <= taxed(expected));
+    // v2.1.5: إن الخصم السنوي فاعل فأكواد الخصم خارج العرض على السنوي
+    // لوجود الخصم الأساسي على الباقة — لا كود ولا مبلغ مخفض على السنوي.
+    function amountOk(amount, expected, promoCode, cycle) {
+      return (cycle == 'yearly' && annualDiscountPct() > 0)
+        ? (promoCode == '' && (amount == expected || amount == taxed(expected)))
+        : (promoCode == '' ? (amount == expected || amount == taxed(expected))
+          : (amount >= math.ceil(expected * 0.1) && amount <= taxed(expected)));
     }
     // فرق الترقية النسبية بحد أدنى ريال واحد. لغة قواعد Firestore لا
     // توفر دالة قيمة عظمى (تحذير المترجم 2026-12-15)، فالحد بشرط ثلاثي.
@@ -192,7 +196,8 @@ service cloud.firestore {
           ((!('kind' in request.resource.data) || request.resource.data.kind == 'subscription')
             && amountOk(request.resource.data.amount,
                         listPrice(request.resource.data.tier, request.resource.data.cycle),
-                        request.resource.data.promoCode))
+                        request.resource.data.promoCode,
+                        request.resource.data.cycle))
           ||
           // ترقية نسبية: أسعار الحالية والأعلى من الجدول، والفرق محسوب خادمياً
           (request.resource.data.kind == 'upgrade_proration'
@@ -209,7 +214,8 @@ service cloud.firestore {
                           request.resource.data.currentPrice,
                           request.resource.data.remainingDays,
                           request.resource.data.cycleDays),
-                        request.resource.data.promoCode))
+                        request.resource.data.promoCode,
+                        request.resource.data.cycle))
         );
       allow read: if signedIn() && (resource.data.uid == request.auth.uid || isTeam(['accountant','supervisor']));
       allow update: if isOwner();
