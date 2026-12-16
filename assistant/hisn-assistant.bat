@@ -31,7 +31,7 @@ function Open-Page($target,$label){
   return $false
 }
 Write-Host ""
-Write-Host "  Welcome to Hisn Al-Shabaka Assistant (v2.0.2)" -ForegroundColor Cyan
+Write-Host "  Welcome to Hisn Al-Shabaka Assistant (v2.1.11)" -ForegroundColor Cyan
 Write-Host "  We read your real network from this PC: network name and connected devices."
 Write-Host "  No install. No browsing content. Nothing is sent without your OK."
 Write-Host ""
@@ -81,6 +81,21 @@ if ($myIp -match '^(\d+\.\d+\.\d+)\.') {
   }
 }
 $devices=@($devices | Sort-Object { [version]$_.ip })
+# v2.1.11: modem/gateway MAC from the ARP entry of the gateway IP itself.
+# This is the network fingerprint that stops another account managing your
+# network. Empty when ARP has no gateway entry (some modems/hotspots).
+$gatewayMac=""
+$gwDevice=$devices | Where-Object { $_.role -eq "gateway" } | Select-Object -First 1
+if ($gwDevice) { $gatewayMac=([string]$gwDevice.mac).ToUpper() }
+elseif ($gateway) {
+  foreach ($line in (arp -a)) {
+    if ($line -match ('^\s*' + [regex]::Escape($gateway) + '\s+([0-9a-fA-F-]{17})\s+')) {
+      $gatewayMac=($Matches[1].ToUpper() -replace '-',':'); break
+    }
+  }
+}
+if ($gatewayMac -eq "FF:FF:FF:FF:FF:FF" -or $gatewayMac -eq "00:00:00:00:00:00") { $gatewayMac="" }
+Write-Host "  Modem MAC      : $(if($gatewayMac){$gatewayMac}else{'(not readable - platform uses network name + gateway instead)'})"
 Write-Host ""
 Write-Host "  Found $($devices.Count) connected device(s):" -ForegroundColor Green
 foreach ($d in $devices) {
@@ -129,7 +144,7 @@ table{width:100%;border-collapse:collapse}td,th{padding:10px;border-bottom:1px s
 .big{font-size:1.6rem;font-weight:800;color:#14d8d8}.muted{color:#9db8c8}</style>
 <div class=card><div class=big>🌿 شبكتك الحقيقية الآن</div>
 <p>أنت متصل بشبكة: <strong>$(Esc $ssid)</strong> $(if($signal){"· الإشارة $(Esc $signal)"})<br>
-عنوان جهازك: <span dir=ltr>$(Esc $myIp)</span> · بوابة الشبكة: <span dir=ltr>$(Esc $gateway)</span>
+عنوان جهازك: <span dir=ltr>$(Esc $myIp)</span> · بوابة الشبكة: <span dir=ltr>$(Esc $gateway)</span>$(if($gatewayMac){"<br>معرّف MAC المودم (بصمة شبكتك): <span dir=ltr>$(Esc $gatewayMac)</span>"})
 $(if($modemModel -or $modemBrand){"<br>مودمك كما تعرفنا عليه: <strong>$(Esc $modemBrand) $(Esc $modemModel)</strong>"})<br>
 <span class=muted>فحص محلي على جهازك بتاريخ $now — لم يُجمع أي محتوى تصفح، ولم يُرسل شيء دون موافقتك.</span></p></div>
 <div class=card><h3>الأجهزة المتصلة معك ($($devices.Count))</h3>
@@ -178,7 +193,7 @@ Write-Host "  Modem page     : $(if($modemHttpStatus){"reachable (HTTP $modemHtt
 $payload=@{
   format="hisn-assistant"; version=2; scannedAt=$nowIso
   diagnostics=@{ gatewayPingMs=$gatewayPingMs; modemHttpStatus=$modemHttpStatus; dnsServers=$dns; controlClaim="read-only" }
-  ssid=$ssid; signal=$signal; radio=$radio; gatewayIp=$gateway; myIp=$myIp
+  ssid=$ssid; signal=$signal; radio=$radio; gatewayIp=$gateway; gatewayMac=$gatewayMac; myIp=$myIp
   modemBrand=$modemBrand; modemModel=$modemModel
   devices=@($devices | ForEach-Object { @{ ip=$_.ip; mac=$_.mac; name=$_.name; role=$_.role } })
 }
@@ -223,7 +238,7 @@ Write-Host ""
 Write-Host "  [Step 4 of 4] Opening your report and the Hisn platform..."
 $openedReport=Open-Page $report "your Arabic report"
 Start-Sleep -Milliseconds 800
-$platformUrl="https://halshuhib.github.io/netguard-pro/?v=202"
+$platformUrl="https://halshuhib.github.io/netguard-pro/?v=2111"
 try {
   $scanBytes=[Text.Encoding]::UTF8.GetBytes(($payload | ConvertTo-Json -Depth 6 -Compress))
   $ms=New-Object IO.MemoryStream
