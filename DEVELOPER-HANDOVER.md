@@ -149,3 +149,14 @@ App Check غير منفذ؛ يحتاج مفتاح reCAPTCHA Enterprise ومرا�
 - منافذ جديدة: `window.ngGetState` (قراءة حالة)، `window.ngDrawWifiQr`، `window.showToast`.
 - المالية والتصميم وبيانات التواصل (v2.1.8) دون تغيير. اختبار: `tests/v219-unify-portals-click-test.js`.
 - مؤجل بصراحة: تثبيت PWA (manifest/service worker) حتى لا تعلق نسخة قديمة عند المستخدم.
+
+## تحديث v2.1.10 (2026-12-16) — اتساق دورة الفوترة عند الفتح الأول
+- الخلل: دورة «سنوي» محفوظة من جلسة سابقة (localStorage/حالة سحابة) كانت تُعاد
+  للبطاقات عند الفتح بينما زر «شهري» الثابت مظلَّل، فانفصل المبدل عن الأسعار
+  حتى أول ضغطة.
+- الإصلاح: `loadState` وتحميل حالة السحابة يبدآن دائماً بـ`billingCycle='monthly'`،
+  و`ngSyncCycleButtons()` يزامن مبدلي الرئيسية واللوحة مع الحالة عند كل إعادة
+  عرض (`renderPublicLanding`/`renderPricingCards`) بما فيها وصول `platform/pricing`.
+- لا تغيير أسعار أو مالية أو تصميم أو قواعد Firestore. اختبار:
+  `tests/v2110-initial-cycle-click-test.js` (فتح أول بدورة سنوية محفوظة وأسعار
+  لقطة حسين، وصول أسعار حية، وتبديل في الاتجاهين).

@@ -4546,6 +4546,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
           if(merged.taxConfig.crNumber==='2050123456')merged.taxConfig.crNumber='';
           merged.appearance = Object.assign(structuredClone(DEFAULT_STATE.appearance), parsed.appearance || {});
           merged.appliedPromoCode=''; merged.appliedPromoByTier={}; // v1.7.9 بلا خصم افتراضياً ولكل باقة كودها
+          merged.billingCycle='monthly'; // v2.1.10 الفتح الجديد شهري دائماً كما يظهر المبدل؛ لا تُستعاد دورة جلسة سابقة فتنفصل البطاقات عن المبدل
           // v1.7.0: الافتراضي بلا خصم دائماً — لا اختيار تلقائي لأي كود
           const lp=merged.userProfile||{};
           if(String(lp.email||'').toLowerCase()===window.NG_OWNER_EMAIL && lp.mobile==='0500000000')
@@ -4609,7 +4610,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         if(doc.exists&&doc.data().state){ const cloud=JSON.parse(doc.data().state);
           // استبدال كامل لا دمج: ما غاب من السحابة المصفّرة لا يبقى من الجهاز
           Object.keys(state).forEach(k=>delete state[k]);
-          Object.assign(state,structuredClone(DEFAULT_STATE),cloud); state.appliedPromoCode=''; state.appliedPromoByTier={}; // v1.7.0: بلا خصم افتراضياً عند كل دخول state.promoCodes=(state.promoCodes||[]).map(c=>['TECH20','SARA15','KHALID25','RAMADAN20','SAUDI96'].includes(c.code)?Object.assign({},c,{uses:0,revenue:0}):c); ngSanitizeGateway(state); ngSanitizeDevices(state); state.userProfile=ngSanitizeProfile(cloud.userProfile,u);
+          Object.assign(state,structuredClone(DEFAULT_STATE),cloud); state.billingCycle='monthly'; state.appliedPromoCode=''; state.appliedPromoByTier={}; // v1.7.0: بلا خصم افتراضياً عند كل دخول state.promoCodes=(state.promoCodes||[]).map(c=>['TECH20','SARA15','KHALID25','RAMADAN20','SAUDI96'].includes(c.code)?Object.assign({},c,{uses:0,revenue:0}):c); ngSanitizeGateway(state); ngSanitizeDevices(state); state.userProfile=ngSanitizeProfile(cloud.userProfile,u);
           ngEnsureHouseBanners(state);
           state.subscribers=(state.subscribers||[]).filter(x=>String(x.email||'').toLowerCase()!==window.NG_OWNER_EMAIL&&!x.locked);
           state.financeTransactions=(state.financeTransactions||[]).filter(t=>!(t.source==='payment'&&String(t.desc||'').includes(window.NG_OWNER_EMAIL)));
@@ -6372,7 +6373,26 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         ngCardCouponChanged(inp.getAttribute('data-card-coupon-input'),inp,inp.getAttribute('data-coupon-ctx')||'card');
       });
     }
+    // v2.1.10: المبدلان (الرئيسية واللوحة) يُزامَنان مع دورة الحالة عند كل
+    // إعادة عرض، فلا تنفصل البطاقات عن الزر المظلَّل عند الفتح أو وصول الأسعار
+    function ngSyncCycleButtons(){
+      if(!['weekly','monthly','yearly'].includes(state.billingCycle))state.billingCycle='monthly';
+      document.querySelectorAll('.pub-cycle-btn').forEach(b=>{
+        const active=b.dataset.pubCycle===state.billingCycle;
+        b.className=active
+          ?'pub-cycle-btn px-4 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-cyan-500 text-slate-950'
+          :'pub-cycle-btn px-4 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-slate-300';
+      });
+      document.querySelectorAll('.cycle-btn').forEach(b=>{
+        const active=b.dataset.cycle===state.billingCycle;
+        b.className=active
+          ?'cycle-btn px-4 py-2 rounded-xl text-sm font-bold bg-cyan-500 text-slate-950 transition flex items-center gap-1.5'
+          :'cycle-btn px-4 py-2 rounded-xl text-sm font-bold text-slate-300 transition flex items-center gap-1.5';
+      });
+    }
+    window.ngSyncCycleButtons=ngSyncCycleButtons;
     function renderPricingCards() {
+      ngSyncCycleButtons();
       const cycle = state.billingCycle;
       const activeTier = getEffectiveTier();
       const isProvider = state.currentAccount === 'provider';
@@ -7430,6 +7450,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
     }
 
     function renderPublicLanding() {
+      ngSyncCycleButtons();
       syncPublicAdBanner();
       // Sync top ad banner
       const activeAds = ngActiveBanners();
@@ -9282,7 +9303,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         showToast(`تم إرسال الحملة الدعائية «${title}» بنجاح إلى ${matched.length} مشترك عبر (${channel}).`, 'تم إرسال الحملة');
       });
 
-      window.APP_VERSION='2.1.9';
+      window.APP_VERSION='2.1.10';
       document.querySelectorAll('[data-app-version]').forEach(el=>{el.textContent='v'+window.APP_VERSION;});
       // حقل كود الخصم فارغ دائماً رغم ملء المتصفح التلقائي
       (function(){ var touched=new WeakSet();
