@@ -2273,10 +2273,10 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
               <i data-lucide="layers" class="w-6 h-6"></i>
               <span>صفحة إدارة الباقات وخصائص كل باقة</span>
             </h2>
-            <p class="text-sm text-slate-400">تحكم كامل في اسم كل باقة، أسعارها، عدد المودمات والأجهزة، وتفعيل أو تعطيل خصائصها الفنية مباشرة.</p>
+            <p class="text-sm text-slate-400">الجهة الوحيدة للتحكم بالأسعار: أدخل الاشتراك الشهري فقط، ويُحسب الأسبوعي والسنوي تلقائياً، مع خصم عام للاشتراك السنوي. أي حفظ يعم النظام كاملاً.</p>
           </div>
           <div class="flex items-center gap-2">
-            <span class="text-xs text-slate-400">خصم الاشتراك السنوي (%):</span>
+            <span class="text-xs text-emerald-300 font-bold">الخصم العام للاشتراك السنوي (%):</span>
             <input id="plansAnnualDiscountInput" type="number" min="0" max="70" value="25" class="w-20 px-2.5 py-1.5 rounded-xl bg-slate-900 border border-emerald-500/50 text-emerald-300 font-bold text-center text-sm" />
             <button id="saveAllPlansBtn" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition">
               حفظ وتعميم الباقات
@@ -2450,33 +2450,11 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
             <div id="adminAdsList" class="space-y-2.5"></div>
           </div>
 
-          <!-- Pricing & Annual Discount Config -->
-          <div class="glass-card rounded-2xl p-5 space-y-4">
-            <h3 class="font-bold text-white flex items-center gap-2">
-              <i data-lucide="percent" class="w-5 h-5 text-emerald-400"></i>
-              <span>تعديل أسعار الباقات ونسبة الخصم السنوي (ر.س)</span>
-            </h3>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-              <div>
-                <label class="block text-xs text-slate-400 mb-1">الأساسية (شهري ر.س)</label>
-                <input id="cfgBasicPrice" type="number" min="1" value="29" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white font-bold" />
-              </div>
-              <div>
-                <label class="block text-xs text-slate-400 mb-1">الفضية (شهري ر.س)</label>
-                <input id="cfgSilverPrice" type="number" min="1" value="59" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white font-bold" />
-              </div>
-              <div>
-                <label class="block text-xs text-slate-400 mb-1">الذهبية (شهري ر.س)</label>
-                <input id="cfgGoldPrice" type="number" min="1" value="99" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white font-bold" />
-              </div>
-              <div>
-                <label class="block text-xs text-emerald-400 mb-1">نسبة الخصم السنوي (%)</label>
-                <input id="cfgAnnualDiscount" type="number" min="0" max="70" value="25" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-emerald-500/50 text-emerald-300 font-bold" />
-              </div>
-            </div>
-            <button id="savePricingConfigBtn" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm">
-              حفظ وتحديث الأسعار مباشرة
-            </button>
+          <!-- v2.1.2: الأسعار من جهة واحدة فقط — إدارة الباقات -->
+          <div class="glass-card rounded-2xl p-5 space-y-3 border-emerald-500/40">
+            <h3 class="font-bold text-white flex items-center gap-2"><i data-lucide="lock" class="w-5 h-5 text-emerald-400"></i><span>أسعار الباقات مقفلة هنا</span></h3>
+            <p class="text-sm text-slate-400">التحكم بالأسعار من جهة واحدة فقط: «إدارة الباقات». تدخل الاشتراك الشهري، ويُحسب الأسبوعي والسنوي تلقائياً مع الخصم العام للسنوي، ويعم التحديث النظام كاملاً.</p>
+            <button type="button" data-ng-goto="manage-plans" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm">فتح إدارة الباقات — محرر الأسعار الوحيد</button>
           </div>
 
           <!-- Subscribers Management Table -->
@@ -4109,8 +4087,6 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
     window.ngPricingPayload=ngPricingPayload;
     function ngSyncPricingUI(){
       const set=(id,v)=>{const el=document.getElementById(id);if(el&&document.activeElement!==el)el.value=v;};
-      set('cfgBasicPrice',state.pricing.basic.monthly);set('cfgSilverPrice',state.pricing.silver.monthly);
-      set('cfgGoldPrice',state.pricing.gold.monthly);set('cfgAnnualDiscount',state.annualDiscountPct);
       set('plansAnnualDiscountInput',state.annualDiscountPct);
       const pub=document.getElementById('pubAnnualPct');if(pub)pub.textContent=state.annualDiscountPct;
       // لا نعيد رسم محرر الباقات أثناء كتابة المالك فيه حتى لا يفقد إدخاله
@@ -7290,13 +7266,13 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
           <div class="glass-card rounded-2xl p-5 space-y-4 border ${k === 'gold' ? 'border-amber-500/50' : 'border-slate-800'}">
             <div class="flex items-center justify-between gap-2">
               <input type="text" data-plan-name="${k}" value="${p.name}" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 font-bold text-white text-base w-48" />
-              <span class="text-xs text-cyan-300 font-bold">أسبوعي: ${wk} ر.س • سنوي: ${yr} ر.س</span>
+              <span class="text-xs text-cyan-300 font-bold" data-plan-derived="${k}">أسبوعي تلقائياً: ${wk} ر.س • سنوي تلقائياً: ${yr} ر.س</span>
             </div>
             <input type="text" data-plan-desc="${k}" value="${p.desc}" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-slate-300" />
             <div class="grid grid-cols-3 gap-2 text-xs">
               <div>
-                <label class="block text-slate-400 mb-1">السعر الشهري (ر.س)</label>
-                <input type="number" min="0" data-plan-monthly="${k}" value="${p.monthly}" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-white font-bold text-center" />
+                <label class="block text-slate-400 mb-1">${k==='free'?'الشهري (مجانية مقفلة)':'الاشتراك الشهري فقط (ر.س)'}</label>
+                <input type="number" min="${k==='free'?0:1}" ${k==='free'?'readonly disabled':''} data-plan-monthly="${k}" value="${p.monthly}" class="w-full px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-white font-bold text-center disabled:opacity-60" />
               </div>
               <div>
                 <label class="block text-slate-400 mb-1">حد المودمات (999=مفتوح)</label>
@@ -8413,23 +8389,6 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         }
       });
 
-      // Admin: Save Pricing Config
-      document.getElementById('cfgBasicPrice').value = state.pricing.basic.monthly;
-      document.getElementById('cfgSilverPrice').value = state.pricing.silver.monthly;
-      document.getElementById('cfgGoldPrice').value = state.pricing.gold.monthly;
-      document.getElementById('cfgAnnualDiscount').value = state.annualDiscountPct;
-
-      document.getElementById('savePricingConfigBtn').addEventListener('click', async () => {
-        state.pricing.basic.monthly = Math.max(1, Number(document.getElementById('cfgBasicPrice').value) || state.pricing.basic.monthly);
-        state.pricing.silver.monthly = Math.max(1, Number(document.getElementById('cfgSilverPrice').value) || state.pricing.silver.monthly);
-        state.pricing.gold.monthly = Math.max(1, Number(document.getElementById('cfgGoldPrice').value) || state.pricing.gold.monthly);
-        state.annualDiscountPct = Math.min(70, Math.max(0, Number(document.getElementById('cfgAnnualDiscount').value) || 0));
-        saveState();
-        ngSyncPricingUI();
-        if(await ngPublishPricing(true))
-          showToast('حُفظت الأسعار وعُممت على كامل المنصة: الرئيسية واللوحة والباقات والفاتورة ✓','الأسعار');
-      });
-
       // Admin: Export JSON backup
       document.getElementById('exportBackupBtn').addEventListener('click', () => {
         const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
@@ -8627,11 +8586,14 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
       // Manage Plans Page Listeners
             document.getElementById('saveAllPlansBtn').addEventListener('click', async () => {
         const keys = ['free', 'basic', 'silver', 'gold'];
+        const bad=['basic','silver','gold'].find(k=>!(Number(document.querySelector(`[data-plan-monthly="${k}"]`).value)>=1));
+        const disc=Number(document.getElementById('plansAnnualDiscountInput').value);
+        if(bad||!(disc>=0&&disc<=70)){showToast('أدخل اشتراكاً شهرياً صحيحاً (1 ريال فأكثر) لكل باقة مدفوعة، وخصماً سنوياً بين 0 و70% 🌿','لحظة من فضلك');return;}
         keys.forEach(k => {
           const p = state.pricing[k];
           p.name = document.querySelector(`[data-plan-name="${k}"]`).value.trim() || p.name;
           p.desc = document.querySelector(`[data-plan-desc="${k}"]`).value.trim() || p.desc;
-          p.monthly = Math.max(0, Number(document.querySelector(`[data-plan-monthly="${k}"]`).value) || 0);
+          p.monthly = k==='free'?0:Math.max(1, Number(document.querySelector(`[data-plan-monthly="${k}"]`).value) || 1);
           p.maxModems = Math.max(1, Number(document.querySelector(`[data-plan-modems="${k}"]`).value) || 1);
           p.maxDevices = Math.max(1, Number(document.querySelector(`[data-plan-devices="${k}"]`).value) || 1);
           document.querySelectorAll(`[data-plan-feat^="${k}:"]`).forEach(cb => {
@@ -8640,15 +8602,26 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
           });
         });
         state.annualDiscountPct = Math.min(70, Math.max(0, Number(document.getElementById('plansAnnualDiscountInput').value) || 0));
-        document.getElementById('cfgBasicPrice').value = state.pricing.basic.monthly;
-        document.getElementById('cfgSilverPrice').value = state.pricing.silver.monthly;
-        document.getElementById('cfgGoldPrice').value = state.pricing.gold.monthly;
-        document.getElementById('cfgAnnualDiscount').value = state.annualDiscountPct;
         saveState();
         ngSyncPricingUI();
         if(await ngPublishPricing(true))
           showToast('حُفظت جميع الباقات وخصائصها وعُممت على كامل المنصة: الرئيسية واللوحة والفاتورة ✓','الباقات');
       });
+
+      // v2.1.2: معاينة حية — الأسبوعي والسنوي يشتقان أثناء الكتابة
+      const ngPricingPreview=()=>{
+        const disc=Math.min(70,Math.max(0,Number(document.getElementById('plansAnnualDiscountInput').value)||0));
+        ['free','basic','silver','gold'].forEach(k=>{
+          const inp=document.querySelector(`[data-plan-monthly="${k}"]`);
+          const out=document.querySelector(`[data-plan-derived="${k}"]`);
+          if(!inp||!out)return;
+          const m=k==='free'?0:Math.max(0,Number(inp.value)||0);
+          out.textContent='أسبوعي تلقائياً: '+Math.round(m*0.32)+' ر.س • سنوي تلقائياً: '+Math.round(m*12*(1-disc/100))+' ر.س';
+        });
+      };
+      document.getElementById('managePlansWorkspace').addEventListener('input',ngPricingPreview);
+      document.getElementById('plansAnnualDiscountInput').addEventListener('input',ngPricingPreview);
+      document.querySelector('[data-ng-goto="manage-plans"]').addEventListener('click',()=>switchTab('manage-plans'));
 
       renderManagePlansPage();
             startLiveClock();
@@ -8946,7 +8919,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         showToast(`تم إرسال الحملة الدعائية «${title}» بنجاح إلى ${matched.length} مشترك عبر (${channel}).`, 'تم إرسال الحملة');
       });
 
-      window.APP_VERSION='2.1.1';
+      window.APP_VERSION='2.1.2';
       document.querySelectorAll('[data-app-version]').forEach(el=>{el.textContent='v'+window.APP_VERSION;});
       // حقل كود الخصم فارغ دائماً رغم ملء المتصفح التلقائي
       (function(){ var touched=new WeakSet();
