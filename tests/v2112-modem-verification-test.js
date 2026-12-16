@@ -1,0 +1,10 @@
+const fs=require('fs');const s=fs.readFileSync(process.env.HOME+'/workspace/projects/netguard-pro/index.html','utf8');
+const a=(x,m)=>{if(!x)throw new Error(m)};
+a(s.includes("APP_VERSION='2.1.12'"),'version');
+a(s.includes("status: 'pending_verification'"),'pending status');
+a(s.includes("active: false"),'not active');
+a(!s.includes("أضفنا مودمك"),'no false added');
+a(s.includes("بانتظار تحقق الاتصال بالمساعد"),'badge');
+a(!/data-test-modem[\s\S]{0,400}target\.status = 'online'/.test(s),'test btn no fake online');
+a(s.includes("verificationStatus='verified'"),'assistant verifies');
+console.log('v2112 modem verification OK');
