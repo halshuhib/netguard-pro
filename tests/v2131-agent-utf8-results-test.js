@@ -1,0 +1,16 @@
+const fs=require('fs'),assert=require('assert');
+const h=fs.readFileSync(__dirname+'/../index.html','utf8');
+assert(h.includes("APP_VERSION='2.1.31'"));
+assert(h.includes('assistant/home-agent.bat?v=2.1.31'));
+assert(h.includes('cleanAgentText'),'corrupt old results are not shown as ?????');
+const bat=fs.readFileSync(__dirname+'/../assistant/home-agent.bat','utf8');
+assert(bat.includes('$bodyBytes=[Text.Encoding]::UTF8.GetBytes($body)'),'Firestore body sent as UTF-8 bytes');
+assert(bat.includes("-Body $bodyBytes -ContentType 'application/json; charset=utf-8'"));
+assert(!bat.includes('-Body $body -ContentType'),'string body would be ASCII-encoded by PS5.1');
+assert(bat.includes("agentVersion=(FsStr 'home-agent-4')"));
+assert(bat.includes('HomeAgent-v4'),'new mutex so old copy cannot block');
+assert(bat.includes('\r\n')&&!/[^\r]\n/.test(bat),'CRLF preserved');
+const one=fs.readFileSync(__dirname+'/../assistant/hisn-assistant.bat','utf8');
+assert(one.includes('-Body ([Text.Encoding]::UTF8.GetBytes($patch))'));
+assert(one.includes('charset=utf-8'));
+console.log('v2131 agent UTF-8 results OK');

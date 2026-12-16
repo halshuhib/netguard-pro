@@ -5836,11 +5836,12 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         btn.addEventListener('click', () => {
           const dev = state.devices.find(x => x.id === btn.dataset.toggleDev);
           if (!dev) return;
+          const prevStatus = dev.status;
           dev.status = dev.status === 'online' ? 'blocked' : 'online';
           saveState();
           renderDevices();
           renderDashboardKPIs();
-          dispatchGatewayCommand(dev.status === 'blocked' ? 'block_device' : 'unblock_device', { mac: dev.mac, name: dev.name }, 'block');
+          dispatchGatewayCommand(dev.status === 'blocked' ? 'block_device' : 'unblock_device', { deviceId: dev.id, mac: dev.mac, name: dev.name, prevStatus }, 'block');
           renderDevices(); showToast(dev.status === 'blocked' ? `سجلنا طلب حظر «${dev.name}». لم يُحظر بعد — ننتظر مساعد المنزل لينفذه على المودم. تابع «سجل الأحداث» أعلى صفحة الأجهزة 🌿` : `سجلنا طلب إلغاء حظر «${dev.name}». لم يُلغَ بعد — ننتظر مساعد المنزل لينفذه. تابع «سجل الأحداث» أعلى صفحة الأجهزة 🌿`, dev.status==='blocked'?'⏳ طلب الحظر بانتظار التنفيذ':'⏳ طلب إلغاء الحظر بانتظار التنفيذ');
         });
       });
@@ -8291,6 +8292,26 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
     }
 
     const DISCOVER_TIMEOUT_MS = 90000;
+    /*BLOCK_REVERT_START v2.1.31: failed block/unblock returns device to prior state*/
+    function ngRevertFailedBlockCommand(c){
+      if(!c||c.reverted||(c.type!=='block_device'&&c.type!=='unblock_device'))return false;
+      const p=c.payload||{};
+      const dev=(state.devices||[]).find(d=>(p.deviceId&&d.id===p.deviceId)||(p.mac&&d.mac===p.mac)||(p.name&&d.name===p.name));
+      c.reverted=true;
+      if(dev)dev.status=p.prevStatus||(c.type==='block_device'?'online':'blocked');
+      const note='رجع الجهاز تلقائياً إلى حالته السابقة لأن الطلب لم يُنفَّذ.';
+      if(c.result&&!c.result.includes(note))c.result+=' '+note;
+      return !!dev;
+    }
+    window.ngRevertFailedBlockCommand=ngRevertFailedBlockCommand;
+    function ngSweepFailedBlockCommands(){
+      const cmds=(state.gateway&&state.gateway.commands)||[];let changed=false;const seen={};
+      cmds.forEach(c=>{const p=c.payload||{};const key=p.deviceId||p.mac||p.name||c.id;
+        if((c.type==='block_device'||c.type==='unblock_device')&&!seen[key]){seen[key]=1;
+          if(c.status==='failed'&&ngRevertFailedBlockCommand(c))changed=true;}});
+      return changed;
+    }
+    /*BLOCK_REVERT_END*/
     function expireDiscoverCommands(announce) {
       if (!state.gateway || !Array.isArray(state.gateway.commands)) return false;
       let changed=false; const now=Date.now();
@@ -8299,10 +8320,12 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         if(c.status==='pending' && c.deadlineAt && now>c.deadlineAt){
           c.status='failed'; c.finishedAt=new Date(now).toISOString();
           c.result='انتهت مهلة 90 ثانية دون أي دليل تنفيذ من البوابة/مساعد المنزل، فلم يُنفَّذ هذا الأمر على مودمك ولم ندّعِ نجاحه. الخطوة التالية: شغّل مساعد المنزل/البوابة على كمبيوتر متصل بشبكة المودم ثم أعد المحاولة.';
+          ngRevertFailedBlockCommand(c);
           changed=true;
           if(announce) showToast(c.result,'لم يصل رد من البوابة ⏳');
         }
       });
+      if(ngSweepFailedBlockCommands())changed=true;
       if(changed){saveState();}
       return changed;
     }
@@ -8346,6 +8369,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         cmd.evidence='أُلغي التصريح في المنصة الآن؛ حذف بيانات المودم على جهاز البوابة غير مؤكد حتى تتصل.';
         cmd.result = 'أُلغي التصريح في المنصة؛ حذف بيانات المودم المشفرة على جهاز البوابة يتم عند اتصالها القادم ولم نؤكده بعد.';
       }
+      if(cmd.status==='failed')ngRevertFailedBlockCommand(cmd);
       saveState();
       renderGatewayPanel();
       if(cmd.status==='pending'){
@@ -9580,7 +9604,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         showToast(`تم إرسال الحملة الدعائية «${title}» بنجاح إلى ${matched.length} مشترك عبر (${channel}).`, 'تم إرسال الحملة');
       });
 
-      window.APP_VERSION='2.1.30';
+      window.APP_VERSION='2.1.31';
       document.querySelectorAll('[data-app-version]').forEach(el=>{el.textContent='v'+window.APP_VERSION;});
       // حقل كود الخصم فارغ دائماً رغم ملء المتصفح التلقائي
       (function(){ var touched=new WeakSet();
@@ -16205,7 +16229,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
   </script>
 
   <script>
-/* HOME_AGENT_DAEMON_START v2.1.30 hidden background agent + platform stop */
+/* HOME_AGENT_DAEMON_START v2.1.31 hidden background agent + platform stop */
 (function(){
 'use strict';
 var KIND='hisn', APP='حِصن الشبكة', PROJECT='netguard-pro-5e206', PORTAL='https://halshuhib.github.io/netguard-pro/', INSTALL='HisnAlShabaka', FORMAT='hisn-assistant';
@@ -16217,7 +16241,7 @@ function commands(){
   try{return KIND==='hisn'?((state.gateway&&state.gateway.commands)||[]):(S.commands||[])}catch(e){return[]}
 }
 function save(){
-  try{if(KIND==='hisn'){saveState();if(typeof renderGatewayPanel==='function')renderGatewayPanel()}
+  try{if(KIND==='hisn'){saveState();if(typeof renderGatewayPanel==='function')renderGatewayPanel();if(typeof renderDevices==='function')renderDevices()}
   else{persist('commands');persist('homes');render()}}catch(e){}
 }
 function ts(v){if(!v)return 0;if(v.toDate)return v.toDate().getTime();var t=new Date(v).getTime();return isNaN(t)?0:t}
@@ -16291,7 +16315,7 @@ async function install(){
   try{
     var id=randomId();
     await db().collection('homeAgents').doc(id).set({uid:u.uid,email:u.email,status:'pending',desiredState:'running',consent:true,commandsJson:'[]',resultsJson:'[]',createdAt:firebase.firestore.FieldValue.serverTimestamp()});
-    var resp=await fetch('assistant/home-agent.bat?v=2.1.30', {cache:'no-store'});
+    var resp=await fetch('assistant/home-agent.bat?v=2.1.31', {cache:'no-store'});
     if(!resp.ok)throw new Error('download-template');
     var tpl=await resp.text();
     var apiKey='';try{apiKey=firebase.app().options.apiKey||''}catch(e){}
@@ -16335,6 +16359,7 @@ async function mirrorCommands(){
     try{await db().collection('homeAgents').doc(agent.id).update({commandsJson:json,status:'running'})}catch(e){}
   }
 }
+function cleanAgentText(s,fallback){s=String(s||'');return /\?{3,}/.test(s)?fallback:s;}
 async function applyResults(){
   if(!agent)return;
   var results=[];try{results=JSON.parse(agent.resultsJson||'[]')}catch(e){}
@@ -16343,8 +16368,9 @@ async function applyResults(){
     var r=results[i],cmd=commands().find(function(c){return c.id===r.id});
     if(cmd&&cmd.status==='pending'){
       cmd.status=(r.status==='succeeded'||r.status==='done')?(KIND==='home'?'done':'succeeded'):'failed';
-      cmd.result=r.result||cmd.result;cmd.evidence=r.evidence||'';
+      cmd.result=cleanAgentText(r.result||cmd.result,cmd.status==='failed'?'وصل رد مساعد المنزل لكن نصه وصل بترميز تالف من نسخة قديمة، فلم يُنفَّذ هذا الأمر تأكيداً. حدّث مساعد المنزل من الزر الأخضر ثم أعد المحاولة.':'تم التنفيذ بدليل مساعد المنزل.');cmd.evidence=cleanAgentText(r.evidence||'','');
       cmd.finishedAt=r.finishedAt||new Date().toISOString();cmd.executedAt=cmd.finishedAt;
+      if(cmd.status==='failed'&&window.ngRevertFailedBlockCommand)window.ngRevertFailedBlockCommand(cmd);
       changed=true;
       toast(cmd.result+(cmd.evidence?' الدليل: '+cmd.evidence:''),cmd.status==='failed'?'❌ لم يُنفَّذ':'✅ تم التنفيذ');
     }

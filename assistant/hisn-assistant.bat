@@ -383,7 +383,7 @@ if ($linkCode -notlike "*__HISN*") {
     } } | ConvertTo-Json -Depth 6
     $uri="https://firestore.googleapis.com/v1/projects/$project/databases/(default)/documents/assistantLinks/$linkCode`?updateMask.fieldPaths=status&updateMask.fieldPaths=scan&updateMask.fieldPaths=completedAt&key=$apiKey"
     $headers=@{ Referer="https://halshuhib.github.io/netguard-pro/" }
-    Invoke-RestMethod -Method Patch -Uri $uri -Body $patch -ContentType "application/json" -Headers $headers -ErrorAction Stop | Out-Null
+    Invoke-RestMethod -Method Patch -Uri $uri -Body ([Text.Encoding]::UTF8.GetBytes($patch)) -ContentType "application/json; charset=utf-8" -Headers $headers -ErrorAction Stop | Out-Null
     $sentOk=$true
     Write-Host "  [تم] وصلت شبكتك وأجهزتك إلى حسابك." -ForegroundColor Green
   } catch {
