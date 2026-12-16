@@ -3919,7 +3919,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
       return state.invoices;
     }
     window.ngSyncInvoiceStatuses=ngSyncInvoiceStatuses;
-    firebase.auth().onAuthStateChanged(async u=>{ if(u){ await ngLoadCloudState(u);
+    firebase.auth().onAuthStateChanged(async u=>{ if(u){ await ngLoadCloudState(u); window.__ngCloudStateLoaded=true; await ngLoadPlatformPricing();
       try{ await ngLoadPaymentSettings(u); }catch(e){ showToast('تعذر جلب حسابات الاستلام: '+ngErr(e),'لحظة من فضلك'); }
       try{ const mine=await firebase.firestore().collection('payments').where('uid','==',u.uid).get();
         const docs=[]; const notices=[];
@@ -4088,6 +4088,93 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
       if(typeof renderAdminAds==='function')renderAdminAds();
     }
     window.ngLoadPlatformBanners=ngLoadPlatformBanners;
+
+    // v2.1.1: مصدر أسعار واحد platform/pricing — أي تحديث من المالك يعم
+    // الرئيسية واللوحة وبطاقات الباقات وإدارة الباقات والفاتورة وقواعد
+    // الدفع معاً، وببث حي onSnapshot لكل صفحة مفتوحة. الأسبوعي والسنوي
+    // مشتقان دائماً من الشهري (calcTierPrice) فلا سعر ثابت بجهة أخرى.
+    window.__ngPlatformPricing=null;
+    function ngPricingPayload(){
+      const tiers={};
+      ['free','basic','silver','gold'].forEach(k=>{const t=state.pricing[k]||{};
+        tiers[k]={name:String(t.name||k),desc:String(t.desc||''),
+          monthly:k==='free'?0:Math.max(1,Number(t.monthly)||1),
+          maxDevices:Math.min(999,Math.max(1,Number(t.maxDevices)||1)),
+          maxModems:Math.min(999,Math.max(1,Number(t.maxModems)||1)),
+          features:{guestWifi:!!(t.features&&t.features.guestWifi),parental:!!(t.features&&t.features.parental),
+            dnsFilter:!!(t.features&&t.features.dnsFilter),qos:!!(t.features&&t.features.qos),
+            intruderAlert:!!(t.features&&t.features.intruderAlert),unlimitedSpeed:!!(t.features&&t.features.unlimitedSpeed)}};});
+      return {tiers:tiers,annualDiscountPct:Math.min(70,Math.max(0,Number(state.annualDiscountPct)||0))};
+    }
+    window.ngPricingPayload=ngPricingPayload;
+    function ngSyncPricingUI(){
+      const set=(id,v)=>{const el=document.getElementById(id);if(el&&document.activeElement!==el)el.value=v;};
+      set('cfgBasicPrice',state.pricing.basic.monthly);set('cfgSilverPrice',state.pricing.silver.monthly);
+      set('cfgGoldPrice',state.pricing.gold.monthly);set('cfgAnnualDiscount',state.annualDiscountPct);
+      set('plansAnnualDiscountInput',state.annualDiscountPct);
+      const pub=document.getElementById('pubAnnualPct');if(pub)pub.textContent=state.annualDiscountPct;
+      // لا نعيد رسم محرر الباقات أثناء كتابة المالك فيه حتى لا يفقد إدخاله
+      const ae=document.activeElement;
+      const editing=ae&&ae.closest&&ae.closest('#managePlansWorkspace');
+      if(typeof applyAccountUI==='function'&&!editing)applyAccountUI();
+      else if(typeof renderPricingCards==='function')renderPricingCards();
+      if(typeof renderPublicLanding==='function')renderPublicLanding();
+      if(pendingCheckoutTier&&typeof ngRefreshCheckoutInvoice==='function'&&
+         !document.getElementById('checkoutModal').classList.contains('hidden'))ngRefreshCheckoutInvoice();
+    }
+    window.ngSyncPricingUI=ngSyncPricingUI;
+    function ngApplyPricingData(data){
+      if(!data||!data.tiers||typeof data.tiers!=='object')return false;
+      window.__ngPlatformPricing=structuredClone(data);
+      ['free','basic','silver','gold'].forEach(k=>{const t=data.tiers[k];if(!t)return;
+        const cur=state.pricing[k]||(state.pricing[k]={features:{}});
+        if(typeof t.name==='string'&&t.name)cur.name=t.name;
+        if(typeof t.desc==='string')cur.desc=t.desc;
+        if(typeof t.monthly==='number')cur.monthly=k==='free'?0:Math.max(1,t.monthly);
+        if(typeof t.maxDevices==='number')cur.maxDevices=Math.min(999,Math.max(1,t.maxDevices));
+        if(typeof t.maxModems==='number')cur.maxModems=Math.min(999,Math.max(1,t.maxModems));
+        if(t.features)cur.features=Object.assign({},cur.features,t.features);});
+      if(typeof data.annualDiscountPct==='number')
+        state.annualDiscountPct=Math.min(70,Math.max(0,data.annualDiscountPct));
+      ngSyncPricingUI();
+      return true;
+    }
+    window.ngApplyPricingData=ngApplyPricingData;
+    async function ngPublishPricing(loud){
+      const u=firebase.auth().currentUser;
+      if(!u||u.email!==window.NG_OWNER_EMAIL)return false;
+      try{
+        const payload=ngPricingPayload();
+        await firebase.firestore().collection('platform').doc('pricing').set(
+          Object.assign({},payload,{updatedAt:firebase.firestore.FieldValue.serverTimestamp()}));
+        const back=await firebase.firestore().collection('platform').doc('pricing').get();
+        if(!back.exists||!ngApplyPricingData(back.data()))throw {code:'verify-empty'};
+        return true;
+      }catch(e){
+        if(loud)showToast('حُفظت الأسعار في حسابك لكن لم تُعمم على المنصة: '+ngErr(e)+' — تأكد أن قواعد platform/pricing منشورة ثم اضغط الحفظ مجدداً 🌿','لحظة من فضلك');
+        return false;
+      }
+    }
+    window.ngPublishPricing=ngPublishPricing;
+    let ngPricingListening=false;
+    async function ngLoadPlatformPricing(){
+      try{
+        const doc=await firebase.firestore().collection('platform').doc('pricing').get();
+        if(doc.exists){ngApplyPricingData(doc.data());}
+        else{
+          // أول مرة: أسعار المالك الحالية تصبح مصدر المنصة (لا رجوع لافتراضي)
+          const u=firebase.auth().currentUser;
+          if(u&&u.email===window.NG_OWNER_EMAIL&&window.__ngCloudStateLoaded)await ngPublishPricing(false);
+          else if(window.__ngPlatformPricing)ngApplyPricingData(window.__ngPlatformPricing);
+        }
+      }catch(e){/* قبل نشر القواعد: تبقى الأسعار الحالية ظاهرة دون كسر */}
+      if(!ngPricingListening){ngPricingListening=true;
+        try{firebase.firestore().collection('platform').doc('pricing').onSnapshot(
+          snap=>{if(snap.exists)ngApplyPricingData(snap.data());},
+          ()=>{ngPricingListening=false;});}catch(e){ngPricingListening=false;}}
+      return window.__ngPlatformPricing;
+    }
+    window.ngLoadPlatformPricing=ngLoadPlatformPricing;
     function ngSanitizeDevices(st){
       if(!st||typeof st!=='object')return st;
       const norm=m=>String(m||'').toUpperCase().replace(/-/g,':');
@@ -6092,6 +6179,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
       if (tierKey === 'free' || !(p.price > 0)) {
         showToast('الباقة المجانية مفعّلة دون فاتورة أو تحويل 🌿','باقتك الحالية ✓'); return false; }
       pendingCheckoutTier = tierKey; window.__ngPendingCheckoutTier=tierKey;
+      if(window.ngLoadPlatformPricing&&!window.__ngPlatformPricing&&!window.__ngPricingTried){window.__ngPricingTried=true;window.ngLoadPlatformPricing().then(()=>{if(pendingCheckoutTier===tierKey&&window.__ngPlatformPricing)openCheckoutModal(tierKey,{renew:true,keepInvoice:true});});}
       if(window.ngLoadTaxSettings&&!window.__ngTaxLoaded){window.__ngTaxLoaded=true;window.ngLoadTaxSettings().then(()=>{if(pendingCheckoutTier===tierKey)openCheckoutModal(tierKey,{renew:true,keepInvoice:true});});}
       const _ci=document.getElementById('checkoutCouponInput'); if(_ci)_ci.value=ngAppliedPromoCode(tierKey);
       if(window.ngFillCheckoutCouponList) window.ngFillCheckoutCouponList();
@@ -8331,14 +8419,15 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
       document.getElementById('cfgGoldPrice').value = state.pricing.gold.monthly;
       document.getElementById('cfgAnnualDiscount').value = state.annualDiscountPct;
 
-      document.getElementById('savePricingConfigBtn').addEventListener('click', () => {
-        state.pricing.basic.monthly = Math.max(1, Number(document.getElementById('cfgBasicPrice').value) || 29);
-        state.pricing.silver.monthly = Math.max(1, Number(document.getElementById('cfgSilverPrice').value) || 59);
-        state.pricing.gold.monthly = Math.max(1, Number(document.getElementById('cfgGoldPrice').value) || 99);
+      document.getElementById('savePricingConfigBtn').addEventListener('click', async () => {
+        state.pricing.basic.monthly = Math.max(1, Number(document.getElementById('cfgBasicPrice').value) || state.pricing.basic.monthly);
+        state.pricing.silver.monthly = Math.max(1, Number(document.getElementById('cfgSilverPrice').value) || state.pricing.silver.monthly);
+        state.pricing.gold.monthly = Math.max(1, Number(document.getElementById('cfgGoldPrice').value) || state.pricing.gold.monthly);
         state.annualDiscountPct = Math.min(70, Math.max(0, Number(document.getElementById('cfgAnnualDiscount').value) || 0));
         saveState();
-        renderPricingCards();
-        showToast('تم تحديث أسعار الباقات ونسبة الخصم السنوي فوراً');
+        ngSyncPricingUI();
+        if(await ngPublishPricing(true))
+          showToast('حُفظت الأسعار وعُممت على كامل المنصة: الرئيسية واللوحة والباقات والفاتورة ✓','الأسعار');
       });
 
       // Admin: Export JSON backup
@@ -8362,6 +8451,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
       renderFiltering();
       renderAdminAds();
       ngLoadPlatformBanners();
+      ngLoadPlatformPricing();
       renderSubscribersTable();
       // In-App System Popup close handlers
       document.getElementById('closeSystemPopupBtn').addEventListener('click', closeSystemPopup);
@@ -8535,7 +8625,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
       });
 
       // Manage Plans Page Listeners
-            document.getElementById('saveAllPlansBtn').addEventListener('click', () => {
+            document.getElementById('saveAllPlansBtn').addEventListener('click', async () => {
         const keys = ['free', 'basic', 'silver', 'gold'];
         keys.forEach(k => {
           const p = state.pricing[k];
@@ -8555,8 +8645,9 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         document.getElementById('cfgGoldPrice').value = state.pricing.gold.monthly;
         document.getElementById('cfgAnnualDiscount').value = state.annualDiscountPct;
         saveState();
-        applyAccountUI();
-        showToast('تم حفظ جميع الباقات وخصائصها وتعميمها على المنصة فوراً');
+        ngSyncPricingUI();
+        if(await ngPublishPricing(true))
+          showToast('حُفظت جميع الباقات وخصائصها وعُممت على كامل المنصة: الرئيسية واللوحة والفاتورة ✓','الباقات');
       });
 
       renderManagePlansPage();
@@ -8855,7 +8946,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         showToast(`تم إرسال الحملة الدعائية «${title}» بنجاح إلى ${matched.length} مشترك عبر (${channel}).`, 'تم إرسال الحملة');
       });
 
-      window.APP_VERSION='2.1.0';
+      window.APP_VERSION='2.1.1';
       document.querySelectorAll('[data-app-version]').forEach(el=>{el.textContent='v'+window.APP_VERSION;});
       // حقل كود الخصم فارغ دائماً رغم ملء المتصفح التلقائي
       (function(){ var touched=new WeakSet();
@@ -13770,8 +13861,8 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
       ['6. قواعد لا تُكسر','لا قيم وهمية: قيمة حقيقية أو «--». لا حذف بل أرشفة واستعادة بتحذير. كود الخصم افتراضياً بلا خصم. ضريبة افتراضياً إيقاف. دعوة التجربة أعلى الصفحة وعند الاشتراك فقط. كل خطأ بمنبثق عربي لطيف يشرح الخطوة التالية. العميل غير تقني.'],
       ['7. استلام وتحقق','قبل أي تغيير: افتح الموقع زائراً وتأكد لا بيانات مالك ظاهرة، اقرأ tenants دون دخول فيجب 403، سجل دخول مالك وتحقق لوحة التشغيل والوثائق، جرّب حساباً تجريبياً ترقية وكوبوناً وتذكرة، وراجع سجل طلبات الدمج الأخيرة لمعرفة آخر إصدار منشور.']]});
     addDoc({id:'database',icon:'🗄️',title:'دليل قاعدة البيانات والقواعد',desc:'مجموعات Firestore وحقولها وقواعد الأمان والنشر.',sections:[
-      ['1. المجموعات','tenants/{uid} حالة المشترك، payments/{id} طلبات الدفع، refundRequests، financeAudit، feedback، notifications، messages، assistantLinks/{code}، referralCodes/{code}، referrals/{inviteeUid}، platform/coupons وplatform/banners وplatform/paymentSettings وplatform/taxSettings، supportTickets، teamMembers/{email}، financeApprovals. ما عدا ذلك محظور بقاعدة إغلاق أخيرة.'],
-      ['2. مبادئ القواعد','حقول بيضاء hasOnly في كل إنشاء وتحديث، حذف ممنوع delete false في كل مكان، مالك ببريد موثق في isOwner، فريق بأدوار isTeam، أسعار خادمية ثابتة في القواعد (شهري 29 و59 و99، أسبوعي 9 و19 و32، سنوي 261 و531 و891) وأي تغيير أسعار يلزم تعديل القواعد والكود معاً. مبلغ بكوبون بين 10% وسعر القائمة شاملاً الضريبة إن فُعّلت، ونسبة الكوبون يتحقق منها المالك عند الاعتماد لأن القواعد لا تبحث في قائمة الأكواد.'],
+      ['1. المجموعات','tenants/{uid} حالة المشترك، payments/{id} طلبات الدفع، refundRequests، financeAudit، feedback، notifications، messages، assistantLinks/{code}، referralCodes/{code}، referrals/{inviteeUid}، platform/pricing وplatform/coupons وplatform/banners وplatform/paymentSettings وplatform/taxSettings، supportTickets، teamMembers/{email}، financeApprovals. ما عدا ذلك محظور بقاعدة إغلاق أخيرة.'],
+      ['2. مبادئ القواعد','حقول بيضاء hasOnly في كل إنشاء وتحديث، حذف ممنوع delete false في كل مكان، مالك ببريد موثق في isOwner، فريق بأدوار isTeam، أسعار خادمية من مصدر واحد platform/pricing تقرأه القواعد والواجهة معاً (أسبوعي round(شهري×0.32)، سنوي شهري×12 بخصم سنوي من المصدر نفسه)، وتغيير المالك للسعر يعم النظام كله دون تعديل قواعد. مبلغ بكوبون بين 10% وسعر القائمة شاملاً الضريبة إن فُعّلت، ونسبة الكوبون يتحقق منها المالك عند الاعتماد لأن القواعد لا تبحث في قائمة الأكواد.'],
       ['3. حالة المشترك','tenants.state نص JSON حتى 800 ألف حرف يحمل حالة الواجهة، مع حقول تعريف وباقة مجانية واستحقاق إحالة. لا هدية ذاتية: giftSubscription وحقول الصلاحية يكتبها المالك فقط. مزامنة مؤجلة وحارس حجم قبل الكتابة.'],
       ['4. نشر القواعد','Firebase Console ثم Firestore ثم Rules: الصق محتوى firestore.rules كاملاً، Publish، تحقق تاريخ النسخة الحالية وعدد الأسطر، ثم اختبر قراءة tenants دون دخول (403) وreferralCodes لكود غير موجود (404 يعني القواعد تسمح بالقراءة والمستند غير موجود). خطأ شائع سابق: نشر ملف قواعد مشروع آخر؛ تحقق من وجود referralAfter وplatform/coupons قبل النشر.'],
       ['5. حدود Spark','قراءة 50 ألفاً وكتابة 20 ألفاً يومياً و1GiB تخزين؛ التجاوز يوقف الخدمة لبقية اليوم دون خصم مالي. لا Storage ولا Functions ولا Hosting على Spark. صور البنرات والوصول مضغوطة داخل المستندات بحدود حجم في القواعد.'],
