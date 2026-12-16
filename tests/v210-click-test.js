@@ -88,6 +88,8 @@ function assert(x,m){if(!x)throw new Error(m)}
  // قواعد: مرة واحدة و7 أيام وذهبية
  assert(rules.includes('welcomeTrialOk')&&rules.includes("ent.tier == 'gold'")&&rules.includes("duration.value(7, 'd')"),'rules trial limits');
  assert(rules.includes("!('trialEntitlement' in resource.data)"),'rules trial once only');
+ // قواعد: لا دوال قيمة عظمى/صغرى غير موجودة في لغة Firestore
+ assert(!/math\.(max|min)\s*\(/.test(rules)&&rules.includes('function prorationExpected'),'rules no invalid math max/min');
  console.log('v2.1.0 trial click test PASS');
  process.exit(0);
 })().catch(e=>{console.error(e);process.exit(1);});

@@ -58,6 +58,12 @@ service cloud.firestore {
       return promoCode == '' ? (amount == expected || amount == taxed(expected))
         : (amount >= math.ceil(expected * 0.1) && amount <= taxed(expected));
     }
+    // فرق الترقية النسبية بحد أدنى ريال واحد. لغة قواعد Firestore لا
+    // توفر دالة قيمة عظمى (تحذير المترجم 2026-12-15)، فالحد بشرط ثلاثي.
+    function prorationExpected(targetPrice, currentPrice, remainingDays, cycleDays) {
+      let rounded = math.round((targetPrice - currentPrice) * remainingDays / cycleDays);
+      return rounded < 1 ? 1 : rounded;
+    }
     // v2.1.0 تجربة ترحيبية: تُكتب مرة واحدة فقط لصاحب الحساب، ذهبية
     // كاملة الخصائص 7 أيام كحد أقصى من لحظة الكتابة، ولا تُمدد ولا تُبدل.
     function welcomeTrialOk(ent) {
@@ -168,8 +174,10 @@ service cloud.firestore {
             && request.resource.data.remainingDays >= 1
             && request.resource.data.remainingDays <= request.resource.data.cycleDays
             && amountOk(request.resource.data.amount,
-                        math.max(1, math.round((request.resource.data.targetPrice - request.resource.data.currentPrice)
-                          * request.resource.data.remainingDays / request.resource.data.cycleDays)),
+                        prorationExpected(request.resource.data.targetPrice,
+                          request.resource.data.currentPrice,
+                          request.resource.data.remainingDays,
+                          request.resource.data.cycleDays),
                         request.resource.data.promoCode))
         );
       allow read: if signedIn() && (resource.data.uid == request.auth.uid || isTeam(['accountant','supervisor']));
