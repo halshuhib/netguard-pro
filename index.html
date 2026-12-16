@@ -4670,11 +4670,21 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
     // v2.1.3: عند أي خصم (سنوي أو كوبون أو كليهما) يُعرض فقط:
     // السعر الأساسي قبل الخصم مشطوباً بخط واضح، وبعده السعر بعد الخصم كبيراً،
     // مع مقدار التوفير. مصدر واحد للبطاقات والفاتورة حتى لا تختلف جهة عن جهة.
+    // v2.1.5: إن الخصم السنوي فاعل فأكواد الخصم خارج العرض على السنوي
+    // لوجود الخصم الأساسي على الباقة — لا يجتمع خصمان على السنوي.
+    function ngAnnualCouponBlocked(cycle) {
+      return cycle === 'yearly' && Number(state.annualDiscountPct) > 0;
+    }
+    function ngAnnualCouponBlockMsg() {
+      return 'هذا الكود خارج العرض على الاشتراك السنوي لوجود الخصم الأساسي على الباقة (خصم سنوي ' + state.annualDiscountPct + '%) 🌿 جرّبه على الاشتراك الشهري أو الأسبوعي.';
+    }
+    window.ngAnnualCouponBlocked = ngAnnualCouponBlocked;
+    window.ngAnnualCouponBlockMsg = ngAnnualCouponBlockMsg;
     function ngPriceBreakdown(tierKey, cycle, promo) {
       const p = calcTierPrice(tierKey, cycle);
       const annualWas = (cycle === 'yearly' && p.oldPrice > p.price) ? p.oldPrice : 0;
       const annualSave = annualWas ? annualWas - p.price : 0;
-      const promoSave = (promoAppliesToTier(promo, tierKey) && p.price > 0)
+      const promoSave = (!ngAnnualCouponBlocked(cycle) && promoAppliesToTier(promo, tierKey) && p.price > 0)
         ? Math.round(p.price * promo.discountPct / 100) : 0;
       const now = Math.max(0, p.price - promoSave);
       const was = annualWas || (promoSave > 0 ? p.price : 0);
@@ -5998,7 +6008,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         <input id="couponInput-${ctx||'card'}-${k}" data-card-coupon-input="${k}" type="text" value="${esc(applied)}" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="كود الخصم" data-coupon-ctx="${ctx||'card'}" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-slate-900 border border-amber-500/40 text-white text-xs font-mono uppercase" />
         <button type="button" data-card-coupon-apply="${k}" data-coupon-ctx="${ctx||'card'}" class="px-4 py-2 rounded-xl bg-amber-500 text-slate-950 font-bold text-xs">تطبيق</button>
       </div>
-      <p class="text-[11px] text-slate-500">${codes.length?'اختر كوداً من القائمة فينزل في منطقة كود الخصم ثم اضغط «تطبيق»، أو اكتب كودك الخاص إن وصلك ثم اضغط «تطبيق» 🌿':'لا أكواد ظاهرة لهذه الباقة حالياً، وإن وصلك كود خاص اكتبه في منطقة كود الخصم ثم اضغط «تطبيق» 🌿'} الافتراضي بلا خصم.</p></div>`;
+      <p class="text-[11px] ${ngAnnualCouponBlocked(state.billingCycle)?'text-amber-300 font-bold':'text-slate-500'}">${ngAnnualCouponBlocked(state.billingCycle)?('🎟️ أكواد الخصم خارج العرض على الاشتراك السنوي لوجود الخصم الأساسي على الباقة (خصم سنوي '+state.annualDiscountPct+'%) — تعمل على الشهري والأسبوعي 🌿'):''}${codes.length?'اختر كوداً من القائمة فينزل في منطقة كود الخصم ثم اضغط «تطبيق»، أو اكتب كودك الخاص إن وصلك ثم اضغط «تطبيق» 🌿':'لا أكواد ظاهرة لهذه الباقة حالياً، وإن وصلك كود خاص اكتبه في منطقة كود الخصم ثم اضغط «تطبيق» 🌿'} الافتراضي بلا خصم.</p></div>`;
     }
     // اختيار من القائمة يعبئ منطقة كود الخصم فقط — لا تطبيق حتى يضغط «تطبيق»
     function ngCouponPick(k,ctx,sel){
@@ -6019,6 +6029,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         return;
       }
       if(inp)inp.value=code;
+      if(ngAnnualCouponBlocked(state.billingCycle)){ showToast(ngAnnualCouponBlockMsg(),'كود الخصم — خارج العرض على السنوي'); return; }
       try{ if(window.ngLoadCoupons) await window.ngLoadCoupons(); }catch(e){}
       const all=(window.ngUnionCoupons?window.ngUnionCoupons():[]).map(c=>({code:String(c.code).toUpperCase(),raw:c}));
       const hit=all.find(c=>c.code===code);
@@ -6133,9 +6144,11 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
       if(c.startsAt&&t<c.startsAt)return false; if(c.expiresAt&&t>c.expiresAt)return false;
       if(Number(c.maxUses)>0&&Number(c.usedCount??c.uses??0)>=Number(c.maxUses))return false;
       return Number(c.discountPct)>0;}
-    function getActivePromo(tier) {
+    function getActivePromo(tier, cycle) {
       const t = tier || pendingCheckoutTier;
       if (!t) return null;
+      // v2.1.5: كود مطبق على الشهري لا يُحتسب على السنوي ما دام خصمه الأساسي فاعلاً
+      if (ngAnnualCouponBlocked(cycle || state.billingCycle)) return null;
       const code = ngAppliedPromoCode(t);
       if (!code) return null;
       return (state.promoCodes || []).find(c => promoCurrentlyValid(c) && c.code.toUpperCase() === code.toUpperCase()) || null;
@@ -6186,7 +6199,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
       if(window.ngFillCheckoutCouponList) window.ngFillCheckoutCouponList();
       window.__ngPendingInvoiceId=(opts.keepInvoice&&window.__ngPendingInvoiceId)?window.__ngPendingInvoiceId:('INV-'+new Date().getFullYear()+'-'+Date.now().toString(36).toUpperCase());
       window.__ngPendingSubNo=ngSubscriptionNo(u.uid);
-      const promo = getActivePromo(tierKey);
+      const promo = getActivePromo(tierKey, effCycle);
       const bd = quote ? null : ngPriceBreakdown(tierKey, effCycle, promo);
       const discountAmt = (promoAppliesToTier(promo, tierKey) && p.price > 0) ? Math.round(p.price * promo.discountPct / 100) : 0;
       const subTotal = Math.max(0, p.price - discountAmt);
@@ -6215,6 +6228,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         ${bd.annualSave > 0 && discountAmt > 0 ? `<div class="flex justify-between"><span class="text-slate-400">السعر بعد الخصم السنوي:</span><span class="text-slate-200">${p.price} ر.س</span></div>` : ''}` : `
         <div class="flex justify-between"><span class="text-slate-400">السعر الأساسي:</span><span class="text-slate-200">${p.price} ر.س</span></div>`}`}
         ${discountAmt > 0 ? `<div class="flex justify-between"><span class="text-emerald-400">خصم الكوبون (${promo.code} — ${promo.discountPct}%):</span><strong class="text-emerald-400">-${discountAmt} ر.س</strong></div>` : ''}
+        ${ngAnnualCouponBlocked(effCycle) ? `<div class="text-amber-300 font-bold">🎟️ أكواد الخصم خارج العرض على الاشتراك السنوي لوجود الخصم الأساسي على الباقة (خصم سنوي ${state.annualDiscountPct}%) 🌿</div>` : ''}
         ${quote && discountAmt > 0 ? `<div class="flex justify-between items-center" data-was-now><span class="text-slate-400 font-bold">فرق الترقية الأساسي:</span><s class="text-rose-400 font-black line-through decoration-2">${p.price} ر.س</s></div><div class="flex justify-between"><span class="text-emerald-300 font-black">السعر بعد الخصم:</span><strong class="text-emerald-300">${subTotal} ر.س</strong></div>` : ''}
         <div class="flex justify-between"><span class="text-slate-400">ضريبة القيمة المضافة (${vatRate}%):</span><span class="${taxEnabled ? 'text-amber-300' : 'text-emerald-300'}">${taxEnabled ? vatAmt + ' ر.س' : '0 ر.س (غير مفعّلة)'}</span></div>
         <div class="flex justify-between pt-2 border-t border-slate-800"><span class="text-white font-bold">${taxEnabled ? 'الإجمالي شامل الضريبة:' : 'الإجمالي الصافي:'}</span><strong class="text-emerald-400 text-base">${netTotal} ر.س</strong></div>
@@ -8096,7 +8110,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         if(d.length<11){ showToast('رقم واتساب المنصة غير مهيأ بعد؛ أرفق صورة الوصل هنا أو تواصل مع مزود الخدمة 🌿','لحظة من فضلك'); return; }
         const q=pendingCheckoutTier?ngUpgradeQuote(pendingCheckoutTier):null;
         const p=pendingCheckoutTier?(q?{price:q.amount}:calcTierPrice(pendingCheckoutTier,state.billingCycle)):{price:0};
-        const promo=getActivePromo(pendingCheckoutTier);
+        const promo=getActivePromo(pendingCheckoutTier,(q&&q.cycle)||state.billingCycle);
         const amtSub=Math.max(0,p.price-((promo&&promoAppliesToTier(promo,pendingCheckoutTier))?Math.round(p.price*promo.discountPct/100):0)); const amt=Number((amtSub+(state.taxConfig&&state.taxConfig.enabled?amtSub*Number(state.taxConfig.vatRate||15)/100:0)).toFixed(2));
         const msg='مرحباً حِصن الشبكة 🌿 حوّلت مبلغ اشتراكي وأرسل إثبات التحويل.\n'+
           'رقم الاشتراك: '+(u?ngSubscriptionNo(u.uid):'')+'\n'+
@@ -8114,7 +8128,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         if(!pendingCheckoutTier) return;
         { const q0=ngUpgradeQuote(pendingCheckoutTier);
           const p0=q0?{price:q0.amount}:calcTierPrice(pendingCheckoutTier,state.billingCycle);
-          const promo0=getActivePromo(pendingCheckoutTier);
+          const promo0=getActivePromo(pendingCheckoutTier,(q0&&q0.cycle)||state.billingCycle);
           const amt0=Math.max(0,p0.price-((promo0&&promoAppliesToTier(promo0,pendingCheckoutTier))?Math.round(p0.price*promo0.discountPct/100):0));
           if(pendingCheckoutTier==='free'||!(amt0>0)){ pendingCheckoutTier=null;
             const cm0=document.getElementById('checkoutModal'); cm0.classList.add('hidden'); cm0.classList.remove('flex');
@@ -8132,7 +8146,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         const quote=ngUpgradeQuote(pendingCheckoutTier);
         const p=quote?{price:quote.amount}:calcTierPrice(pendingCheckoutTier,state.billingCycle);
         const effCycle=quote?quote.cycle:state.billingCycle;
-        const promoNow=getActivePromo(pendingCheckoutTier);
+        const promoNow=getActivePromo(pendingCheckoutTier,effCycle);
         const discountNow=(promoNow&&promoAppliesToTier(promoNow,pendingCheckoutTier))?Math.round(p.price*promoNow.discountPct/100):0;
         const subtotalNow=Math.max(0,p.price-discountNow);
         const taxOn=!!(state.taxConfig&&state.taxConfig.enabled);
@@ -8216,6 +8230,8 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         }
         if (!tier) { if (!silentIfInvalid) showToast('اختر الباقة أولاً ثم طبّق الكود داخل بطاقتها أو فاتورتها 🌿','كود الخصم'); return; }
         if (!promoAppliesToTier(found, tier)) { if (!silentIfInvalid) showToast('كود «'+found.code+'» لا يشمل هذه الباقة، فلم يُسجل فيها 🌿','كود الخصم'); return; }
+        { const qB=(typeof ngUpgradeQuote==='function'&&pendingCheckoutTier===tier)?ngUpgradeQuote(tier):null;
+          if (ngAnnualCouponBlocked((qB&&qB.cycle)||state.billingCycle)) { if (!silentIfInvalid) showToast(ngAnnualCouponBlockMsg(),'كود الخصم — خارج العرض على السنوي'); return; } }
         ngSetAppliedPromo(tier, found.code);
         const ci = document.getElementById('checkoutCouponInput'); if (ci && pendingCheckoutTier===tier) ci.value = found.code;
         saveState();
@@ -8964,7 +8980,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         showToast(`تم إرسال الحملة الدعائية «${title}» بنجاح إلى ${matched.length} مشترك عبر (${channel}).`, 'تم إرسال الحملة');
       });
 
-      window.APP_VERSION='2.1.4';
+      window.APP_VERSION='2.1.5';
       document.querySelectorAll('[data-app-version]').forEach(el=>{el.textContent='v'+window.APP_VERSION;});
       // حقل كود الخصم فارغ دائماً رغم ملء المتصفح التلقائي
       (function(){ var touched=new WeakSet();
@@ -10218,6 +10234,15 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
             fillCheckoutCouponList();
             popup('أُلغي كود الخصم، ورجع إجمالي الفاتورة بلا خصم 🌿','كود الخصم');}
           else popup('رجاءً اختر كوداً من القائمة أو اكتبه في منطقة كود الخصم ثم اضغط «تطبيق» 🌿','كود الخصم');
+          return;}
+        var tierB=window.__ngPendingCheckoutTier||null;
+        var quoteB=(window.__ngPendingUpgrade&&window.__ngPendingUpgrade.cycle)?window.__ngPendingUpgrade.cycle:null;
+        var cycleB=quoteB||((typeof state!=='undefined'&&state.billingCycle)||'monthly');
+        if(window.ngAnnualCouponBlocked&&window.ngAnnualCouponBlocked(cycleB)){
+          var msgB=window.ngAnnualCouponBlockMsg();
+          popup(msgB,'كود الخصم — خارج العرض على السنوي');
+          var noteB=document.getElementById('checkoutCouponNote');
+          if(noteB){noteB.textContent='🎟️ '+msgB;noteB.className='text-xs text-amber-300 font-bold';}
           return;}
         await loadCoupons(); syncToState();
         var hit=unionCoupons().find(function(x){return String(x.code).toUpperCase()===code;});
