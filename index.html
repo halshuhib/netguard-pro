@@ -9434,7 +9434,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         showToast(`تم إرسال الحملة الدعائية «${title}» بنجاح إلى ${matched.length} مشترك عبر (${channel}).`, 'تم إرسال الحملة');
       });
 
-      window.APP_VERSION='2.1.14';
+      window.APP_VERSION='2.1.15';
       document.querySelectorAll('[data-app-version]').forEach(el=>{el.textContent='v'+window.APP_VERSION;});
       // حقل كود الخصم فارغ دائماً رغم ملء المتصفح التلقائي
       (function(){ var touched=new WeakSet();
@@ -13274,18 +13274,18 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
             createdAt:firebase.firestore.FieldValue.serverTimestamp(),
             expiresAt:firebase.firestore.Timestamp.fromDate(expires)
           });
-          var resp=await fetch('assistant/hisn-assistant.bat?v=2111',{cache:'no-store'});
+          var resp=await fetch('assistant/hisn-assistant.bat?v=2115',{cache:'no-store'});
           if(!resp.ok)throw new Error('download-template');
           var tpl=await resp.text();
           if(tpl.indexOf('__HISN_LINK_CODE__')<0)throw new Error('download-template');
-          var configured=tpl.split('__HISN_LINK_CODE__').join(code);
+          var configured=tpl.split('__HISN_LINK_CODE__').join(code).replace(/\r\n/g,'\n').replace(/\n/g,'\r\n'); // CRLF always: cmd.exe can flash-close LF-only .bat files
           var blob=new Blob([configured],{type:'application/octet-stream'});
           var a=document.createElement('a');
           a.href=URL.createObjectURL(blob);a.download='hisn-assistant.bat';
           document.body.appendChild(a);a.click();a.remove();
           setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
           try{localStorage.setItem('ngAssistantLink',JSON.stringify({code:code,uid:u.uid,expiresMs:expires.getTime()}));}catch(e){}
-          ngLinkStatus('⬇️ <strong>نُزّل مساعدك المهيأ لحسابك 🌿</strong><br>افتح ملف <span dir="ltr">hisn-assistant.bat</span> من تنزيلاتك وشغّله بنقرتين على كمبيوتر ويندوز المتصل بشبكتك. رمز ربطك <strong dir="ltr">'+code+'</strong> صالح 30 دقيقة ولمرة واحدة. نحن نستمع الآن… وستظهر شبكتك هنا تلقائياً فور انتهاء الفحص، دون أي خطوة أخرى منك. سيفتح المساعد تقريرك والمنصة تلقائياً، وإن تعذر فتحهما ستبقى نافذته مفتوحة تخبرك بالسبب وبالرابط الاحتياطي.');
+          ngLinkStatus('⬇️ <strong>نُزّل مساعدك المهيأ لحسابك 🌿</strong><br>افتح ملف <span dir="ltr">hisn-assistant.bat</span> من تنزيلاتك وشغّله بنقرتين على كمبيوتر ويندوز المتصل بشبكتك. رمز ربطك <strong dir="ltr">'+code+'</strong> صالح 30 دقيقة ولمرة واحدة. نحن نستمع الآن… وستظهر شبكتك هنا تلقائياً فور انتهاء الفحص، دون أي خطوة أخرى منك. ستبقى نافذة المساعد مفتوحة في النهاية بنتيجة واضحة نجاحاً أو فشلاً مع السبب والخطوة التالية، ولن تغلق إلا بضغطك مفتاحاً.');
           showToast('نُزّل مساعدك المهيأ لحسابك 🌿 شغّله بنقرتين وستظهر شبكتك هنا تلقائياً.','خطوة أخيرة واحدة');
           ngWatchLink(code,u.uid,expires.getTime());
         }catch(e){

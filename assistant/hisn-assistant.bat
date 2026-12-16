@@ -4,15 +4,35 @@ chcp 65001 >nul
 title Hisn Al-Shabaka Assistant
 set "HISN_SELF=%~f0"
 powershell -NoProfile -ExecutionPolicy Bypass -Command "$c=Get-Content -LiteralPath $env:HISN_SELF -Raw -Encoding UTF8; iex (($c -split ('#PS'+'START'),2)[1])"
-if errorlevel 1 (
-  echo.
-  echo   Something went wrong while starting the assistant. The window stays open
-  echo   so you can read the reason above. Press any key to close.
-  pause >nul
+set "HISN_RC=%ERRORLEVEL%"
+echo.
+echo   ============================================================
+if "%HISN_RC%"=="0" (
+  echo   RESULT: SUCCESS - your network was sent to your Hisn account.
+  echo   Next step: look at the platform page, your devices are there.
+) else (
+  echo   RESULT: NOT COMPLETED - read the reason printed above.
+  echo   Next step: fix the reason, then run a FRESH assistant from the
+  echo   green button in the platform ^(link codes last 30 minutes^),
+  echo   or import hisn-network.json from your Desktop in the platform.
 )
-exit /b
+echo   This window stays open until you press a key. It never closes
+echo   by itself, so you can read the result above at your pace.
+echo   ============================================================
+pause >nul
+exit /b %HISN_RC%
 #PSSTART
 $ErrorActionPreference = 'SilentlyContinue'
+trap {
+  Write-Host ""
+  Write-Host "  RESULT: FAILED - the assistant stopped before finishing." -ForegroundColor Red
+  Write-Host "  Reason: $($_.Exception.Message)" -ForegroundColor Red
+  Write-Host "  Next step: make sure this PC is connected to your modem network"
+  Write-Host "  (Wi-Fi or cable, VPN off), then run a FRESH assistant from the"
+  Write-Host "  green button in the platform. If hisn-network.json is on your"
+  Write-Host "  Desktop, you can also import it in the platform as a backup."
+  exit 1
+}
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 try { [Console]::InputEncoding = [System.Text.Encoding]::UTF8 } catch {}
 $OutputEncoding = [System.Text.Encoding]::UTF8
@@ -31,9 +51,10 @@ function Open-Page($target,$label){
   return $false
 }
 Write-Host ""
-Write-Host "  Welcome to Hisn Al-Shabaka Assistant (v2.1.11)" -ForegroundColor Cyan
+Write-Host "  Welcome to Hisn Al-Shabaka Assistant (v2.1.15)" -ForegroundColor Cyan
 Write-Host "  We read your real network from this PC: network name and connected devices."
 Write-Host "  No install. No browsing content. Nothing is sent without your OK."
+Write-Host "  This window stays open at the end with a clear RESULT - success or failure."
 Write-Host ""
 
 # --- 1) Wi-Fi info (real SSID from Windows) ---
@@ -97,6 +118,7 @@ elseif ($gateway) {
 if ($gatewayMac -eq "FF:FF:FF:FF:FF:FF" -or $gatewayMac -eq "00:00:00:00:00:00") { $gatewayMac="" }
 Write-Host "  Modem MAC      : $(if($gatewayMac){$gatewayMac}else{'(not readable - platform uses network name + gateway instead)'})"
 Write-Host ""
+if (-not $gateway) { Note-Problem "No network gateway found. Connect this PC to your modem Wi-Fi or cable and turn off any VPN, then run the assistant again." }
 Write-Host "  Found $($devices.Count) connected device(s):" -ForegroundColor Green
 foreach ($d in $devices) {
   $label=if($d.name){$d.name}else{"(no name)"}
@@ -206,6 +228,7 @@ $linkCode="__HISN_LINK_CODE__"
 $apiKey="AIzaSyCQn4_1kDLx8zMziViefPHgoYUcWTX5bZY"
 $project="netguard-pro-5e206"
 $sentOk=$false
+$sendDetail=""
 if ($linkCode -notlike "*__HISN*") {
   try {
     $scanJson=$payload | ConvertTo-Json -Depth 6 -Compress
@@ -224,6 +247,7 @@ if ($linkCode -notlike "*__HISN*") {
   } catch {
     $detail=$_.Exception.Message
     try { if ($_.ErrorDetails.Message) { $detail=$_.ErrorDetails.Message } } catch {}
+    $sendDetail=$detail
     Write-Host "  [i] Direct send did not work ($detail) - no worry:" -ForegroundColor Yellow
     Write-Host "       the platform page we open carries your result and merges it automatically."
     Write-Host "       The link code may have expired (30 minutes) or the internet dropped."
@@ -231,6 +255,7 @@ if ($linkCode -notlike "*__HISN*") {
     Write-Host "       assistant, or import hisn-network.json from your Desktop (backup button)."
   }
 } else {
+  $sendDetail="this copy was not prepared for an account (no link code)"
   Write-Host "  This copy was not prepared for an account, so nothing was sent."
   Write-Host "  Tip: use the green button inside the platform - it arrives prepared for you."
 }
@@ -238,7 +263,7 @@ Write-Host ""
 Write-Host "  [Step 4 of 4] Opening your report and the Hisn platform..."
 $openedReport=Open-Page $report "your Arabic report"
 Start-Sleep -Milliseconds 800
-$platformUrl="https://halshuhib.github.io/netguard-pro/?v=2111"
+$platformUrl="https://halshuhib.github.io/netguard-pro/?v=2115"
 try {
   $scanBytes=[Text.Encoding]::UTF8.GetBytes(($payload | ConvertTo-Json -Depth 6 -Compress))
   $ms=New-Object IO.MemoryStream
@@ -250,17 +275,27 @@ try {
 $openedPlatform=Open-Page $platformUrl "the Hisn platform (your devices appear there automatically)"
 Write-Host ""
 Write-Host "  Import file saved on your Desktop: hisn-network.json"
-if ($script:problems.Count -gt 0) {
-  Write-Host ""
-  Write-Host "  Finished with $($script:problems.Count) problem(s) listed above with [!]." -ForegroundColor Yellow
-  Write-Host "  This window stays open so you can read the reason."
-  Write-Host "  Fallback: open the platform yourself at https://halshuhib.github.io/netguard-pro/"
-  Write-Host "  and use the backup import button with hisn-network.json from your Desktop."
-  [void](Read-Host "  Press Enter to close this window")
+Write-Host ""
+Write-Host "  ============================================================"
+if ($sentOk -and $script:problems.Count -eq 0) {
+  Write-Host "  RESULT: SUCCESS" -ForegroundColor Green
+  Write-Host "  Your network ($ssid) and $($devices.Count) device(s) were sent to your account."
+  Write-Host "  Next step: look at the platform page - your devices appear there."
+  Write-Host "  ============================================================"
+  exit 0
+} elseif ($sentOk) {
+  Write-Host "  RESULT: SENT, WITH $($script:problems.Count) WARNING(S) listed above with [!]." -ForegroundColor Yellow
+  Write-Host "  Next step: check the platform page; if a device is missing, run a"
+  Write-Host "  fresh assistant from the green button after fixing the warning."
+  Write-Host "  ============================================================"
+  exit 0
 } else {
-  Write-Host ""
-  if ($sentOk) { Write-Host "  All done. Look at the platform page: your devices appear automatically." -ForegroundColor Green }
-  else { Write-Host "  All done. Your report is open in your browser." -ForegroundColor Green }
-  Write-Host "  Thank you. This window closes in 10 seconds (or close it yourself)."
-  Start-Sleep -Seconds 10
+  Write-Host "  RESULT: NOT SENT - the scan finished but did not reach your account." -ForegroundColor Red
+  if ($sendDetail) { Write-Host "  Reason: $sendDetail" -ForegroundColor Red }
+  Write-Host "  Your scan is safe in hisn-network.json on your Desktop."
+  Write-Host "  Next step: press the green button in the platform for a FRESH"
+  Write-Host "  assistant (codes last 30 minutes) and run it, or import"
+  Write-Host "  hisn-network.json in the platform with the backup import button."
+  Write-Host "  ============================================================"
+  exit 2
 }
