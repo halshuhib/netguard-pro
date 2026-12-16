@@ -4666,6 +4666,34 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
       return { price: baseMonthly, oldPrice: 0, unit: 'ر.س / شهر' };
     }
 
+    // v2.1.3: عند أي خصم (سنوي أو كوبون أو كليهما) يُعرض فقط:
+    // السعر الأساسي قبل الخصم مشطوباً بخط واضح، وبعده السعر بعد الخصم كبيراً،
+    // مع مقدار التوفير. مصدر واحد للبطاقات والفاتورة حتى لا تختلف جهة عن جهة.
+    function ngPriceBreakdown(tierKey, cycle, promo) {
+      const p = calcTierPrice(tierKey, cycle);
+      const annualWas = (cycle === 'yearly' && p.oldPrice > p.price) ? p.oldPrice : 0;
+      const annualSave = annualWas ? annualWas - p.price : 0;
+      const promoSave = (promoAppliesToTier(promo, tierKey) && p.price > 0)
+        ? Math.round(p.price * promo.discountPct / 100) : 0;
+      const now = Math.max(0, p.price - promoSave);
+      const was = annualWas || (promoSave > 0 ? p.price : 0);
+      return { price: p.price, unit: p.unit, was: was, now: now,
+        annualWas: annualWas, annualSave: annualSave, promoSave: promoSave,
+        save: was > now ? was - now : 0 };
+    }
+    window.ngPriceBreakdown = ngPriceBreakdown;
+    function ngWasNowHtml(bd, promo) {
+      if (!bd || !(bd.was > bd.now)) return '';
+      const parts = [];
+      if (bd.annualSave > 0) parts.push('خصم سنوي ' + state.annualDiscountPct + '%');
+      if (bd.promoSave > 0 && promo) parts.push('كوبون ' + promo.code + ' ' + promo.discountPct + '%');
+      return '<div data-was-now class="flex flex-wrap items-center gap-x-2 gap-y-1 mb-1">'
+        + '<s class="text-lg font-black text-rose-400 line-through decoration-2">' + bd.was + ' ر.س</s>'
+        + '<span class="px-2 py-0.5 rounded-full text-[11px] font-black bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">'
+        + parts.join(' + ') + ' — وفّرت ' + bd.save + ' ر.س</span></div>';
+    }
+    window.ngWasNowHtml = ngWasNowHtml;
+
     // v1.4.14: upgrade from a paid plan to a higher one charges only the
     // prorated price difference for the remaining days; expiry stays the same.
     // amount = round((targetPrice-currentPrice) * remainingDays / cycleDays),
@@ -6061,9 +6089,8 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         const info = state.pricing[k];
         const p = calcTierPrice(k, cycle);
         const promo = getActivePromo(k);
-        const promoDiscount = (promoAppliesToTier(promo, k) && p.price > 0) ? Math.round(p.price * promo.discountPct / 100) : 0;
-        const displayPrice = Math.max(0, p.price - promoDiscount);
-        const strikePrice = promoDiscount > 0 ? p.price : p.oldPrice;
+        const bd = ngPriceBreakdown(k, cycle, promo);
+        const displayPrice = bd.now;
         const isGold = k === 'gold';
         const isCurrent = activeTier === k;
         const btnState = ngPlanButtonState(k);
@@ -6075,10 +6102,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
               <h3 class="text-lg font-bold ${isGold ? 'text-amber-300' : 'text-white'}">${info.name}</h3>
               <p class="text-xs text-slate-400 mt-1">${info.desc}</p>
               <div class="mt-4 pb-4 border-b border-slate-800">
-                <div class="flex items-center gap-2">
-                  ${strikePrice > 0 ? `<span class="text-xs text-slate-500 line-through">${strikePrice} ر.س</span>` : ''}
-                  ${promoDiscount > 0 ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300">خصم ${promo.discountPct}%</span>` : ''}
-                </div>
+                ${ngWasNowHtml(bd, promo)}
                 <div class="flex items-baseline gap-1.5">
                   <span class="text-3xl font-bold text-white">${displayPrice}</span>
                   <span class="text-xs text-cyan-400 font-bold">${p.unit}</span>
@@ -6162,6 +6186,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
       window.__ngPendingInvoiceId=(opts.keepInvoice&&window.__ngPendingInvoiceId)?window.__ngPendingInvoiceId:('INV-'+new Date().getFullYear()+'-'+Date.now().toString(36).toUpperCase());
       window.__ngPendingSubNo=ngSubscriptionNo(u.uid);
       const promo = getActivePromo(tierKey);
+      const bd = quote ? null : ngPriceBreakdown(tierKey, effCycle, promo);
       const discountAmt = (promoAppliesToTier(promo, tierKey) && p.price > 0) ? Math.round(p.price * promo.discountPct / 100) : 0;
       const subTotal = Math.max(0, p.price - discountAmt);
       const taxEnabled = !!(state.taxConfig && state.taxConfig.enabled);
@@ -6183,8 +6208,13 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         <div class="flex justify-between"><span class="text-slate-400">الأيام المتبقية:</span><span class="text-slate-200">${quote.remainingDays} من ${quote.cycleDays} يوم</span></div>
         <div class="flex justify-between"><span class="text-slate-400">فرق السعر النسبي:</span><span class="text-slate-200">(${quote.targetPrice} − ${quote.currentPrice}) × ${quote.remainingDays} ÷ ${quote.cycleDays} = ${quote.amount} ر.س (مقرباً لأقرب ريال)</span></div>
         <div class="flex justify-between"><span class="text-slate-400">تاريخ الانتهاء:</span><strong class="text-amber-300">يبقى كما هو ${new Date(quote.expiresAt).toLocaleDateString('ar-SA')} دون تمديد</strong></div>` : `
-        <div class="flex justify-between"><span class="text-slate-400">السعر الأساسي:</span><span class="text-slate-200">${p.price} ر.س</span></div>`}
+        ${bd && bd.was > bd.now ? `
+        <div class="flex justify-between items-center" data-was-now><span class="text-slate-400 font-bold">السعر الأساسي:</span><s class="text-rose-400 font-black text-base line-through decoration-2">${bd.was} ر.س</s></div>
+        ${bd.annualSave > 0 ? `<div class="flex justify-between"><span class="text-emerald-400">خصم الاشتراك السنوي (${state.annualDiscountPct}%):</span><strong class="text-emerald-400">-${bd.annualSave} ر.س</strong></div>` : ''}
+        ${bd.annualSave > 0 && discountAmt > 0 ? `<div class="flex justify-between"><span class="text-slate-400">السعر بعد الخصم السنوي:</span><span class="text-slate-200">${p.price} ر.س</span></div>` : ''}` : `
+        <div class="flex justify-between"><span class="text-slate-400">السعر الأساسي:</span><span class="text-slate-200">${p.price} ر.س</span></div>`}`}
         ${discountAmt > 0 ? `<div class="flex justify-between"><span class="text-emerald-400">خصم الكوبون (${promo.code} — ${promo.discountPct}%):</span><strong class="text-emerald-400">-${discountAmt} ر.س</strong></div>` : ''}
+        ${quote && discountAmt > 0 ? `<div class="flex justify-between items-center" data-was-now><span class="text-slate-400 font-bold">فرق الترقية الأساسي:</span><s class="text-rose-400 font-black line-through decoration-2">${p.price} ر.س</s></div><div class="flex justify-between"><span class="text-emerald-300 font-black">السعر بعد الخصم:</span><strong class="text-emerald-300">${subTotal} ر.س</strong></div>` : ''}
         <div class="flex justify-between"><span class="text-slate-400">ضريبة القيمة المضافة (${vatRate}%):</span><span class="${taxEnabled ? 'text-amber-300' : 'text-emerald-300'}">${taxEnabled ? vatAmt + ' ر.س' : '0 ر.س (غير مفعّلة)'}</span></div>
         <div class="flex justify-between pt-2 border-t border-slate-800"><span class="text-white font-bold">${taxEnabled ? 'الإجمالي شامل الضريبة:' : 'الإجمالي الصافي:'}</span><strong class="text-emerald-400 text-base">${netTotal} ر.س</strong></div>
       `;
@@ -7102,8 +7132,8 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
           const activePromo = getActivePromo(k);
           const info = state.pricing[k];
           const p = calcTierPrice(k, cycle);
-          const promoDiscount = (promoAppliesToTier(activePromo, k) && p.price > 0) ? Math.round(p.price * activePromo.discountPct / 100) : 0;
-          const displayPrice = Math.max(0, p.price - promoDiscount);
+          const bd = ngPriceBreakdown(k, cycle, activePromo);
+          const displayPrice = bd.now;
           const isGold = k === 'gold';
           const btnState = ngPlanButtonState(k);
           return `
@@ -7112,7 +7142,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
                 <h3 class="text-lg font-bold ${isGold ? 'text-amber-300' : 'text-white'}">${info.name}</h3>
                 <p class="text-xs text-slate-400 mt-1">${info.desc}</p>
                 <div class="mt-4 pb-3 border-b border-slate-800">
-                  ${promoDiscount > 0 ? `<div class="flex items-center gap-2 mb-0.5"><span class="text-xs text-slate-500 line-through">${p.price} ر.س</span><span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300">خصم ${activePromo.discountPct}%</span></div>` : ''}
+                  ${ngWasNowHtml(bd, activePromo)}
                   <div class="flex items-baseline gap-1.5">
                     <span class="text-3xl font-bold text-white">${displayPrice}</span>
                     <span class="text-xs text-cyan-400 font-bold">${p.unit}</span>
@@ -7261,12 +7291,14 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         const p = state.pricing[k];
         if (!p.features) p.features = { guestWifi: k !== 'free', parental: k === 'silver' || k === 'gold', dnsFilter: k === 'silver' || k === 'gold', qos: k === 'gold', intruderAlert: k === 'silver' || k === 'gold', unlimitedSpeed: k !== 'free' };
         const wk = calcTierPrice(k, 'weekly').price;
-        const yr = calcTierPrice(k, 'yearly').price;
+        const yrP = calcTierPrice(k, 'yearly');
+        const yr = yrP.price;
+        const yrWas = yrP.oldPrice > yr ? yrP.oldPrice : 0;
         return `
           <div class="glass-card rounded-2xl p-5 space-y-4 border ${k === 'gold' ? 'border-amber-500/50' : 'border-slate-800'}">
             <div class="flex items-center justify-between gap-2">
               <input type="text" data-plan-name="${k}" value="${p.name}" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 font-bold text-white text-base w-48" />
-              <span class="text-xs text-cyan-300 font-bold" data-plan-derived="${k}">أسبوعي تلقائياً: ${wk} ر.س • سنوي تلقائياً: ${yr} ر.س</span>
+              <span class="text-xs text-cyan-300 font-bold" data-plan-derived="${k}">أسبوعي تلقائياً: ${wk} ر.س • سنوي تلقائياً: ${yrWas ? '<s class="text-rose-400 line-through decoration-2">' + yrWas + ' ر.س</s> ' : ''}${yr} ر.س</span>
             </div>
             <input type="text" data-plan-desc="${k}" value="${p.desc}" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-slate-300" />
             <div class="grid grid-cols-3 gap-2 text-xs">
@@ -8016,7 +8048,14 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
               ? 'cycle-btn px-4 py-2 rounded-xl text-sm font-bold bg-cyan-500 text-slate-950 transition flex items-center gap-1.5'
               : 'cycle-btn px-4 py-2 rounded-xl text-sm font-bold text-slate-300 transition flex items-center gap-1.5';
           });
-          renderPricingCards();
+          // v2.1.3: تبديل الدورة يعم الرئيسية واللوحة معاً لا جهة واحدة
+          document.querySelectorAll('.pub-cycle-btn').forEach(b => {
+            const active = b.dataset.pubCycle === state.billingCycle;
+            b.className = active
+              ? 'pub-cycle-btn px-4 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-cyan-500 text-slate-950'
+              : 'pub-cycle-btn px-4 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-slate-300';
+          });
+          renderPricingCards(); renderPublicLanding();
         });
       });
 
@@ -8616,7 +8655,8 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
           const out=document.querySelector(`[data-plan-derived="${k}"]`);
           if(!inp||!out)return;
           const m=k==='free'?0:Math.max(0,Number(inp.value)||0);
-          out.textContent='أسبوعي تلقائياً: '+Math.round(m*0.32)+' ر.س • سنوي تلقائياً: '+Math.round(m*12*(1-disc/100))+' ر.س';
+          const yrNow=Math.round(m*12*(1-disc/100)), yrWas=(disc>0&&m>0)?m*12:0;
+          out.innerHTML='أسبوعي تلقائياً: '+Math.round(m*0.32)+' ر.س • سنوي تلقائياً: '+(yrWas>yrNow?'<s class="text-rose-400 line-through decoration-2">'+yrWas+' ر.س</s> ':'')+yrNow+' ر.س';
         });
       };
       document.getElementById('managePlansWorkspace').addEventListener('input',ngPricingPreview);
@@ -8919,7 +8959,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         showToast(`تم إرسال الحملة الدعائية «${title}» بنجاح إلى ${matched.length} مشترك عبر (${channel}).`, 'تم إرسال الحملة');
       });
 
-      window.APP_VERSION='2.1.2';
+      window.APP_VERSION='2.1.3';
       document.querySelectorAll('[data-app-version]').forEach(el=>{el.textContent='v'+window.APP_VERSION;});
       // حقل كود الخصم فارغ دائماً رغم ملء المتصفح التلقائي
       (function(){ var touched=new WeakSet();
@@ -9271,7 +9311,14 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
               ? 'pub-cycle-btn px-4 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-cyan-500 text-slate-950'
               : 'pub-cycle-btn px-4 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-slate-300';
           });
-          renderPublicLanding();
+          // v2.1.3: تبديل الدورة يعم اللوحة والرئيسية معاً لا جهة واحدة
+          document.querySelectorAll('.cycle-btn').forEach(b => {
+            const active = b.dataset.cycle === state.billingCycle;
+            b.className = active
+              ? 'cycle-btn px-4 py-2 rounded-xl text-sm font-bold bg-cyan-500 text-slate-950 transition flex items-center gap-1.5'
+              : 'cycle-btn px-4 py-2 rounded-xl text-sm font-bold text-slate-300 transition flex items-center gap-1.5';
+          });
+          renderPublicLanding(); renderPricingCards();
         });
       });
 
