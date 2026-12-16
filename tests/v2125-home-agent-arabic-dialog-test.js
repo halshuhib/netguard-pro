@@ -1,9 +1,9 @@
-// v2.1.33: Arabic result in an RTL Windows dialog, never reversed in the black console.
+// v2.1.34: Arabic result in an RTL Windows dialog, never reversed in the black console.
 // node tests/v2125-home-agent-arabic-dialog-test.js
 const fs=require('fs'),assert=require('assert'),path=require('path');
 const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
-assert(html.includes("window.APP_VERSION='2.1.33'"),'version 2.1.33');
-assert(html.includes("assistant/home-agent.bat?v=2.1.33"),'fresh bat download url');
+assert(html.includes("window.APP_VERSION='2.1.34'"),'version 2.1.34');
+assert(html.includes("assistant/home-agent.bat?v=2.1.34"),'fresh bat download url');
 const raw=fs.readFileSync(path.join(__dirname,'..','assistant','home-agent.bat'));
 assert(raw.every((b,i)=>b!==0x0a||raw[i-1]===0x0d),'CRLF line endings only');
 const bat=raw.toString('utf8');
@@ -23,7 +23,7 @@ assert(bat.includes('MessageBoxOptions]::RtlReading'),'RTL reading');
 assert(bat.includes('تم تثبيت مساعد المنزل وهو متصل'),'Arabic success dialog');
 assert(bat.includes('لم يكتمل تثبيت مساعد المنزل'),'Arabic failure dialog');
 assert(bat.includes('غير مهيأة لحسابك بعد'),'Arabic unconfigured dialog');
-assert.strictEqual((bat.match(/Show-ArabicDialog/g)||[]).length ,5,'helper + 4 results');
+assert.strictEqual((bat.match(/Show-ArabicDialog/g)||[]).length ,6,'helper + 5 results incl. modem login success');
 // dialog only in install mode: hidden loop section has no dialog / console Arabic
 const hidden=bat.slice(bat.indexOf('# Hidden background loop'));
 assert(!hidden.includes('Show-ArabicDialog'),'hidden loop stays silent');
