@@ -13,12 +13,12 @@ const bat=batBuf.toString('utf8');
 let n=0;const ok=(c,m)=>{assert(c,m);n++;};
 
 // versions + acceptance: block stays home-agent-9 (proven live), auto-scan needs 10
-ok(idx.includes("APP_VERSION='2.1.39'"),'portal 2.1.39');
-ok(idx.includes('assistant/home-agent.bat?v=2.1.39'),'fresh agent download');
-ok(bat.includes("agentVersion=(FsStr 'home-agent-10')"),'agent 10 heartbeat');
-ok((bat.match(/assistantVersion='home-agent-10'/g)||[]).length===2,'scan+support report agent 10');
+ok(idx.includes("APP_VERSION='2.1.40'"),'portal 2.1.39');
+ok(idx.includes('assistant/home-agent.bat?v=2.1.40'),'fresh agent download');
+ok(bat.includes("agentVersion=(FsStr 'home-agent-11')"),'agent 10 heartbeat');
+ok((bat.match(/assistantVersion='home-agent-11'/g)||[]).length===2,'scan+support report agent 10');
 ok(idx.includes('MIN_AGENT=9'),'block acceptance unchanged at proven home-agent-9');
-ok(idx.includes('home-agent-10 فيمسح فوراً'),'portal tells user update enables auto-scan');
+ok(idx.includes('home-agent-11 فيكشف شبكتي مودمك وموسعاته تلقائياً'),'portal tells user update enables auto-scan');
 ok(batBuf.toString('binary').split('\n').every((l,i,a)=>i===a.length-1||l.endsWith('\r')),'CRLF preserved');
 
 // agent: immediate first scan + periodic, honest presence, MAC dedupe, size trim
@@ -41,8 +41,8 @@ ok(idx.includes('🟢 تعمل الآن — ')&&idx.includes('🟠 ساكنة �
 ok(idx.includes('data-dev-section="${sec}"')||idx.includes('data-dev-section='),'rows tagged by section');
 ok(idx.includes('data-expand-dev=')&&idx.includes('ngExpandedDevs')&&idx.includes('aria-expanded='),'expandable rows');
 ok(idx.includes('data-dev-detail=')&&idx.includes("${open?'':'hidden'}"),'detail expands/collapses');
-ok(idx.includes('IP أخير — قديم'),'dormant IP labelled old');
-ok(idx.includes('حظر الجهاز (معطّل — ساكن)'),'dormant block disabled with reason');
+ok(idx.includes('IP الأخير (قديم)'),'dormant IP labelled old inside expansion (v2.1.40 simplification)');
+ok(idx.includes('حظر الجهاز (معطّل — ${')&&idx.includes("reason==='no-mac'?'MAC غير مقروء':'ساكن'"),'dormant/no-MAC block disabled with reason');
 ok(idx.includes('المودم نفسه، ليس عميلاً ولا يُحظر'),'modem row distinct, no block');
 ok(idx.includes('id="ngRefreshDevicesBtn"')&&idx.includes('تحديث الأجهزة الآن'),'refresh button');
 ok(idx.includes('بيانات قديمة منذ'),'stale-data badge');

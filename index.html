@@ -1560,7 +1560,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
             <span id="ngHomeStatusBadge" class="text-[11px] px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 font-bold">غير مربوطة بعد</span>
           </div>
           <p id="ngHomeStatusSub" class="text-sm text-slate-300 leading-7">اربط شبكتك مرة واحدة وستظهر أجهزتك هنا تلقائياً.</p>
-          <ol class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-center text-xs list-none">
+          <ol id="ngHomeSteps" class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-center text-xs list-none">
             <li class="p-3 rounded-xl bg-slate-900 border border-slate-700"><strong class="text-white block text-sm">1 — اضغط الزر الأخضر</strong><span class="text-slate-400">ينزّل ملفاً صغيراً مهيأً لحسابك</span></li>
             <li class="p-3 rounded-xl bg-slate-900 border border-slate-700"><strong class="text-white block text-sm">2 — افتح الملف المنزّل بنقرتين</strong><span class="text-slate-400">على كمبيوتر ويندوز متصل بشبكة البيت</span></li>
             <li class="p-3 rounded-xl bg-slate-900 border border-slate-700"><strong class="text-white block text-sm">3 — أجهزتك تظهر هنا</strong><span class="text-slate-400">واعتمد ما تعرفه من بطاقة كل جهاز</span></li>
@@ -4299,8 +4299,13 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
       let m=st.modems.find(x=>x&&x.id===id)||st.modems.find(x=>x&&x.source==='assistant');
       if(!m){m={id:id};st.modems.unshift(m);}
       m.id=id; m.source='assistant';
-      m.label=ssid||('بوابة الشبكة '+gw);
-      m.ssid=ssid; m.ip=gw; m.gatewayMac=String(dn.gatewayMac||'').trim();
+      var ssidNorm=(typeof ngNormSsidNetworks==='function')?ngNormSsidNetworks(dn):{networks:[],secondSsidUnread:true};
+      var extList=(typeof ngNormExtenders==='function')?ngNormExtenders(dn,st.devices||[]):[];
+      m.label=ssidNorm.networks.length?ssidNorm.networks.map(function(nw){return nw.name;}).join(' + '):(ssid||('بوابة الشبكة '+gw));
+      m.ssid=ssid; m.ssids=ssidNorm.networks.map(function(nw){return nw.name;});
+      m.ssidNetworks=ssidNorm.networks; m.secondSsidUnread=ssidNorm.secondSsidUnread;
+      m.extenders=extList;
+      m.ip=gw; m.gatewayMac=String(dn.gatewayMac||'').trim();
       m.model=[brand,model].filter(Boolean).join(' ')||'لم يتعرف المساعد على الطراز بعد';
       m.status='linked'; m.mode='assistant'; m.verificationStatus='verified'; m.verifiedAt=String(dn.scannedAt||'');
       st.modems.forEach(x=>{if(x&&x!==m&&x.gatewayMac&&m.gatewayMac&&String(x.gatewayMac).toUpperCase()===String(m.gatewayMac).toUpperCase()){x.status='online';x.verificationStatus='verified';x.verifiedAt=m.verifiedAt;}});
@@ -5517,7 +5522,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
       const alerts = [];
       if (intruders > 0) alerts.push({ color: 'rose', text: `رصد المساعد ${intruders} جهازاً غير مصنّف على شبكتك — راجعه من إدارة الأجهزة.` });
       if (state.kidsPaused) alerts.push({ color: 'amber', text: 'طلب إيقاف إنترنت الأبناء مسجّل — بانتظار مساعد المنزل لتنفيذه على المودم.' });
-      if (state.discoveredNetwork && state.discoveredNetwork.ssid) alerts.push({ color: 'emerald', text: `شبكتك المرتبطة: «${state.discoveredNetwork.ssid}» — ${online} جهازاً يعمل الآن و${trustedDevs.length-online} ساكناً بحسب آخر مسح.` });
+      if (state.discoveredNetwork && (state.discoveredNetwork.ssid||state.discoveredNetwork.ssidNetworks)) alerts.push({ color: 'emerald', text: `شبكتا مودمك المكشوفتان تلقائياً: «${ngSsidNamesText(state.discoveredNetwork)}»${ngNormSsidNetworks(state.discoveredNetwork).secondSsidUnread?' (الشبكة الثانية: -- غير مقروءة بعد)':''} — ${online} جهازاً يعمل الآن و${trustedDevs.length-online} ساكناً بحسب آخر مسح.` });
       if (pendingDevs.length) alerts.push({ color: 'amber', text: `🆕 ${pendingDevs.length} جهاز جديد بانتظار اعتمادك — لا يُعد موثوقاً حتى تعتمده من بطاقة «أجهزة جديدة بانتظار اعتمادك».` });
       alerts.push({ color: 'cyan', text: `وضع أولوية السرعة (QoS) مضبوط على: ${state.qosMode}` });
 
@@ -5674,6 +5679,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
     function ngDeviceSection(d,lastScanAt,nowMs){
       if(!d||d.archived)return 'archived';
       if(d.role==='gateway')return 'modem';
+      if(d.role==='extender'||d.role==='repeater'||d.role==='mesh'||d.role==='access-point'||d.isExtender===true)return 'extender';
       var fresh=ngScanFresh(lastScanAt,nowMs);
       var seen=d.seenInLastScan===true||
         (d.seenInLastScan===undefined&&lastScanAt&&d.lastSeenAt&&
@@ -5682,8 +5688,13 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
       return (fresh&&seen&&confirmed)?'working':'dormant';
     }
     function ngDeviceSectionCounts(devices,lastScanAt,nowMs){
-      var c={working:0,dormant:0,archived:0,modem:0,pendingWorking:0,pendingDormant:0};
+      var c={working:0,dormant:0,archived:0,modem:0,extender:0,pendingWorking:0,pendingDormant:0};
+      var countedMac={};
       (Array.isArray(devices)?devices:[]).forEach(function(d){
+        /* v2.1.40: counters by MAC identity — same MAC on both SSIDs or
+           behind modem/extender is one device, never two. */
+        var cm=d&&d.mac?ngNormMac(d.mac):'';
+        if(cm){if(countedMac[cm])return;countedMac[cm]=1;}
         var sec=ngDeviceSection(d,lastScanAt,nowMs);c[sec]++;
         if(d&&d.approvalStatus==='pending'&&sec==='working')c.pendingWorking++;
         if(d&&d.approvalStatus==='pending'&&sec==='dormant')c.pendingDormant++;
@@ -5696,10 +5707,9 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
        and archived devices keep their state; identity is MAC, never IP. */
     function ngMarkScanFreshness(devices,scanDevices,scannedAt){
       var seen={};
-      (Array.isArray(scanDevices)?scanDevices:[]).forEach(function(d){
-        if(d&&d.mac)seen[ngNormMac(d.mac)]=d;
-      });
-      var out={seen:0,absent:0,ipChanged:[]};
+      var deduped=(typeof ngDedupeScanDevices==='function')?ngDedupeScanDevices(scanDevices):(Array.isArray(scanDevices)?scanDevices:[]);
+      deduped.forEach(function(d){if(d&&d.mac)seen[ngNormMac(d.mac)]=d;});
+      var out={seen:0,absent:0,ipChanged:[],networkChanged:[],accessPointChanged:[]};
       (Array.isArray(devices)?devices:[]).forEach(function(d){
         if(!d||!d.mac)return;
         var hit=seen[ngNormMac(d.mac)];
@@ -5707,6 +5717,18 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
           out.seen++;
           if(hit.ip&&d.ip&&hit.ip!==d.ip)out.ipChanged.push({mac:ngNormMac(d.mac),from:d.ip,to:hit.ip});
           if(hit.ip)d.ip=hit.ip;
+          var hitSsid=String(hit.ssid||hit.networkName||'').trim();
+          if(hitSsid&&d.lastKnownSsid&&hitSsid!==d.lastKnownSsid)out.networkChanged.push({mac:ngNormMac(d.mac),from:d.lastKnownSsid,to:hitSsid});
+          d.ssid=hitSsid; /* current only if actually reported, else unknown */
+          if(hitSsid)d.lastKnownSsid=hitSsid;
+          var hitApMac=ngNormMac(hit.accessPointMac||hit.viaExtenderMac||'');
+          var hitApName=String(hit.accessPointName||hit.viaExtenderName||'').trim();
+          var hitAp=(hit.accessPoint==='modem'||hit.accessPoint==='direct')?'modem':(hitApMac||hitApName?'extender':'');
+          var prevAp=d.lastKnownAccessPoint||'';
+          if(hitAp&&prevAp&&hitAp!==prevAp)out.accessPointChanged.push({mac:ngNormMac(d.mac),from:prevAp,to:hitAp});
+          d.accessPoint=hitAp;d.accessPointMac=hitApMac;d.accessPointName=hitApName;
+          if(hitAp)d.lastKnownAccessPoint=hitAp;
+          if(hit.isExtender===true||hit.role==='extender')d.isExtender=true;
           d.seenInLastScan=true;
           d.presence=hit.presence==='arp-only'?'arp-only':'confirmed';
           if(scannedAt)d.lastSeenAt=scannedAt;
@@ -5714,6 +5736,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
           if(hit.role)d.role=hit.role;
         }else{
           out.absent++;
+          d.ssid='';d.accessPoint='';d.accessPointMac='';d.accessPointName='';
           d.seenInLastScan=false;
           if(d.presence!=='absent')d.presence='absent';
           if(d.status!=='blocked'&&!d.archived&&d.role!=='gateway')d.status='stale';
@@ -5722,6 +5745,160 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
       return out;
     }
     /*DEVICE_FRESHNESS_END*/
+
+    /*DUAL_SSID_START v2.1.40: شبكتا المودم والموسعات تُكشف تلقائياً، والحظر على MAC فقط.
+       The agent discovers the modem's SSIDs and any extenders itself
+       (authenticated modem panel with saved credentials, else netsh
+       visible networks/BSSIDs matched to the modem family, else scan
+       hints labelled as such). No SSID/extender/IP is typed by the
+       customer in the devices path and no name is invented: an unread
+       second network or extender is shown explicitly as unread.
+       Identity/approval/block/counters are MAC only; IP, SSID and
+       access point are display/scan facts that update on movement. */
+    function ngValidMac(m){return /^([0-9A-F]{2}:){5}[0-9A-F]{2}$/.test(ngNormMac(m));}
+    function ngNormSsidNetworks(data){
+      data=data||{};var raw=[];
+      if(Array.isArray(data.ssidNetworks))raw=raw.concat(data.ssidNetworks);
+      if(Array.isArray(data.ssids))raw=raw.concat(data.ssids);
+      if(data.ssid)raw.push({name:data.ssid,status:'connected',source:'legacy-ssid'});
+      var out=[],seen={};
+      raw.forEach(function(e){
+        var name=String((e&&typeof e==='object')?(e.name||e.ssid||''):e||'').trim().slice(0,64);
+        if(!name)return;var key=name.toLowerCase();
+        var entry={name:name,band:String((e&&e.band)||'').trim(),
+          status:String((e&&e.status)||'').trim(),source:String((e&&e.source)||'').trim()};
+        if(seen[key]){var prev=out[seen[key]-1];
+          if(!prev.band&&entry.band)prev.band=entry.band;
+          if(entry.status==='connected')prev.status='connected';
+          if(!prev.source&&entry.source)prev.source=entry.source;return;}
+        seen[key]=out.length+1;out.push(entry);
+      });
+      out=out.slice(0,4);
+      var complete=data.ssidReadComplete===true;
+      return {networks:out,secondSsidUnread:!complete&&(data.secondSsidUnread===true||out.length<2),
+        ssidReadComplete:complete};
+    }
+    function ngSsidStatusText(st){
+      if(st==='connected')return 'متصل بها كمبيوتر البيت الآن';
+      if(st==='visible')return 'ظاهرة في مسح الواي فاي من كمبيوتر البيت';
+      if(st==='configured')return 'مقروءة من لوحة المودم';
+      if(st==='enabled')return 'مفعّلة بحسب لوحة المودم';
+      if(st==='disabled')return 'غير مفعّلة بحسب لوحة المودم';
+      return '--';
+    }
+    function ngSsidLines(data){
+      var norm=ngNormSsidNetworks(data);
+      var labels=['الشبكة الأولى','الشبكة الثانية','شبكة إضافية','شبكة إضافية'];
+      var lines=norm.networks.map(function(nw,i){return {label:labels[i]||'شبكة إضافية',
+        text:nw.name+' — الحالة: '+ngSsidStatusText(nw.status)+(nw.band?' • النطاق: '+nw.band:'')};});
+      if(norm.secondSsidUnread&&norm.networks.length<2)
+        lines.push({label:'الشبكة الثانية',text:'-- غير مقروءة بعد — سيكشفها مساعد المنزل تلقائياً من المودم/الشبكة؛ لا حاجة لإدخال اسمها يدوياً'});
+      if(!lines.length)
+        lines.push({label:'شبكات المودم',text:'-- غير مقروءة بعد — سيكشفها مساعد المنزل تلقائياً؛ لا حاجة لإدخال اسمها يدوياً'});
+      return lines;
+    }
+    function ngSsidNamesText(data){
+      var names=ngNormSsidNetworks(data).networks.map(function(nw){return nw.name;});
+      return names.length?names.join(' + '):'--';
+    }
+    function ngNormExtenders(data,devices){
+      data=data||{};var raw=[];
+      if(Array.isArray(data.extenders))raw=raw.concat(data.extenders);
+      if(Array.isArray(data.apNodes))raw=raw.concat(data.apNodes.filter(function(e){return e&&e.isExtender===true;}));
+      (Array.isArray(devices)?devices:[]).forEach(function(d){
+        if(d&&(d.role==='extender'||d.role==='repeater'||d.role==='mesh'||d.isExtender===true))
+          raw.push({name:d.name||'',mac:d.mac||'',ssid:d.ssid||d.lastKnownSsid||'',
+            source:d.extenderSource||'scan-device',confidence:d.extenderConfidence||'scan-hint',
+            status:d.seenInLastScan?'seen':'known'});
+      });
+      var out=[],seen={};
+      raw.forEach(function(e){
+        if(!e)return;
+        var mac=ngNormMac(e.mac||e.bssid||'');
+        var name=String(e.name||'').trim().slice(0,64);
+        var ssid=String(e.ssid||'').trim().slice(0,64);
+        if(!ngValidMac(mac)&&!name)return;
+        var key=ngValidMac(mac)?('mac:'+mac):('name:'+name.toLowerCase()+'|'+ssid.toLowerCase());
+        if(seen[key])return;seen[key]=1;
+        out.push({name:name||'موسع شبكة',mac:ngValidMac(mac)?mac:'',ssid:ssid,
+          band:String(e.band||'').trim(),source:String(e.source||'').trim(),
+          confidence:String(e.confidence||'').trim(),status:String(e.status||'').trim()});
+      });
+      return out.slice(0,8);
+    }
+    function ngDeviceAccessPoint(d,extenders){
+      if(!d)return 'نقطة الاتصال غير معروفة';
+      var name=String(d.accessPointName||d.viaExtenderName||'').trim();
+      if(name)return name;
+      var mac=ngNormMac(d.accessPointMac||d.viaExtenderMac||'');
+      if(ngValidMac(mac)){
+        var hit=(extenders||[]).find(function(e){return e.mac===mac;});
+        return hit?('موسع شبكة: '+hit.name):'موسع شبكة';
+      }
+      if(d.accessPoint==='modem'||d.accessPoint==='direct')return 'المودم مباشرة';
+      if(d.accessPoint==='extender')return 'موسع شبكة';
+      return 'نقطة الاتصال غير معروفة';
+    }
+    function ngGroupWorkingByAccessPoint(devices,extenders){
+      var groups=[],byKey={};
+      function group(key,label){if(!byKey[key]){byKey[key]={key:key,label:label,devices:[]};groups.push(byKey[key]);}return byKey[key];}
+      (extenders||[]).forEach(function(e){group('ext:'+(e.mac||e.name),'🔁 خلف موسع الشبكة: '+e.name+(e.ssid?' ('+e.ssid+')':''));});
+      (Array.isArray(devices)?devices:[]).forEach(function(d){
+        var ap=ngDeviceAccessPoint(d,extenders);
+        var mac=ngNormMac(d.accessPointMac||d.viaExtenderMac||'');
+        if(ap==='المودم مباشرة')group('modem','📡 متصلة بالمودم مباشرة').devices.push(d);
+        else if(ap==='نقطة الاتصال غير معروفة')group('unknown','❔ نقطة الاتصال غير معروفة').devices.push(d);
+        else group('ext:'+(ngValidMac(mac)?mac:ap),'🔁 خلف موسع الشبكة: '+ap.replace(/^موسع شبكة: /,'')).devices.push(d);
+      });
+      return groups.filter(function(g){return g.devices.length>0;});
+    }
+    function ngDedupeScanDevices(list){
+      var byMac={},order=[],noMac=[];
+      (Array.isArray(list)?list:[]).forEach(function(d){
+        if(!d)return;var mac=ngNormMac(d.mac);
+        if(!ngValidMac(mac)){noMac.push(d);return;}
+        var entry=Object.assign({},d,{mac:mac,ssid:String(d.ssid||d.networkName||'').trim()});
+        if(!byMac[mac]){byMac[mac]=entry;order.push(mac);return;}
+        var prev=byMac[mac];
+        var prevConf=prev.presence!=='arp-only',newConf=entry.presence!=='arp-only';
+        var winner=(newConf&&!prevConf)?entry:(prevConf&&!newConf)?prev:entry;
+        var loser=(winner===entry)?prev:entry;
+        if(!winner.ssid&&loser.ssid)winner.ssid=loser.ssid;
+        if(!winner.accessPointMac&&loser.accessPointMac){winner.accessPointMac=loser.accessPointMac;winner.accessPointName=loser.accessPointName||winner.accessPointName||'';winner.accessPoint=loser.accessPoint||winner.accessPoint||'';}
+        var also=[];[prev.ssid,entry.ssid].forEach(function(x){if(x&&also.indexOf(x)<0)also.push(x);});
+        if(also.length>1)winner.alsoSeenSsids=also;
+        byMac[mac]=winner;
+      });
+      return order.map(function(mac){return byMac[mac];}).concat(noMac);
+    }
+    function ngDeviceCurrentSsid(d,sec){
+      if(sec==='working'&&d&&String(d.ssid||'').trim())return String(d.ssid).trim();
+      return 'غير معروفة';
+    }
+    function ngCanBlockDevice(d,sec){
+      if(!d||d.role==='gateway')return {ok:false,reason:'gateway',message:'المودم نفسه ليس عميلاً ولا يُحظر.'};
+      if(d.role==='extender'||d.isExtender===true)return {ok:false,reason:'extender',message:'موسع الشبكة عقدة وسيطة وليس عميلاً؛ لا يُحظر حتى لا تنقطع الأجهزة خلفه. احظر الجهاز نفسه على MAC من صفه.'};
+      if(!ngValidMac(d.mac))return {ok:false,reason:'no-mac',
+        message:'لا نعرف عنوان MAC لهذا الجهاز بعد، والحظر عندنا على MAC فقط لا على IP لأن IP يتغير بين الشبكتين والموسع ومع إعادة التشغيل، فلن نحظره على IP. الخطوة التالية: اضغط «تحديث الأجهزة الآن» وكمبيوتر البيت مشغّل على شبكة البيت؛ إن ظهر MAC فعّل الحظر فوراً، وإن بقي غير مقروء أرسل لقطة صف الجهاز فقط دون أي كلمة مرور.'};
+      if(sec==='dormant'&&d.status!=='blocked')return {ok:false,reason:'dormant',
+        message:'الجهاز ساكن: غير ظاهر/غير مؤكد في آخر مسح، فلا نحظره على IP قديم. حدّث الأجهزة الآن؛ إن عاد ظاهراً فعّل الحظر على MAC فوراً.'};
+      return {ok:true,reason:'mac-ready',message:''};
+    }
+    function ngBlockPayload(dev,dn,prevStatus){
+      /* MAC is the only identity in a block command; IP deliberately
+         absent so no layer falls back to an address that changes when
+         the device moves between SSIDs or modem/extender. */
+      return {deviceId:dev.id,mac:ngNormMac(dev.mac),name:dev.name,prevStatus:prevStatus,
+        ssids:ngNormSsidNetworks(dn||{}).networks.map(function(nw){return nw.name;}),
+        extenders:ngNormExtenders(dn||{},[]).map(function(e){return {name:e.name,mac:e.mac};}),
+        accessPointMac:ngNormMac(dev.accessPointMac||dev.viaExtenderMac||'')};
+    }
+    function ngMacFilterScopeText(scope){
+      if(scope==='global-page-no-ssid-field')return 'قائمة فلترة MAC عامة في صفحة المودم (نموذجها بلا حقل SSID) — الشمول الحي للشبكتين والموسع يُثبت باختبار على مودمك، وإن كان للموسع فلتر منفصل فلا يثبته حظر المودم وحده';
+      if(scope==='per-ssid-detected')return 'فلترة لكل SSID بحسب صفحة المودم — لا ندّعي شمولاً شاملاً قبل التحقق على الشبكتين، وإن كان للموسع فلتر منفصل فهو حد صريح';
+      return '-- غير مثبت بعد — يُعرف من إعادة قراءة قائمة المودم عند أول حظر';
+    }
+    /*DUAL_SSID_END*/
     function ngDeviceConn(d){
       const last=d.lastSeenAt||'',first=d.firstSeenAt||last,age=last?Date.now()-new Date(last).getTime():Infinity;
       const dn0=(typeof state!=='undefined'&&state.discoveredNetwork)||{};
@@ -5731,6 +5908,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         type:d.connectionType||d.interfaceType||d.radio||'',
         signal:d.signal||d.signalStrength||''};
     }
+    window.ngValidMac=ngValidMac;window.ngNormSsidNetworks=ngNormSsidNetworks;window.ngSsidLines=ngSsidLines;window.ngSsidNamesText=ngSsidNamesText;window.ngNormExtenders=ngNormExtenders;window.ngDeviceAccessPoint=ngDeviceAccessPoint;window.ngGroupWorkingByAccessPoint=ngGroupWorkingByAccessPoint;window.ngDedupeScanDevices=ngDedupeScanDevices;window.ngDeviceCurrentSsid=ngDeviceCurrentSsid;window.ngCanBlockDevice=ngCanBlockDevice;window.ngBlockPayload=ngBlockPayload;window.ngMacFilterScopeText=ngMacFilterScopeText;
     window.ngDeviceConn=ngDeviceConn;window.ngDeviceIdentity=deviceIdentity;window.ngTimeAgo=ngTimeAgo;window.ngDeviceSection=ngDeviceSection;window.ngDeviceSectionCounts=ngDeviceSectionCounts;window.ngMarkScanFreshness=ngMarkScanFreshness;window.ngScanFresh=ngScanFresh;
     function renderDeviceConnectionSummary(){
       const box=document.getElementById('deviceConnectionSummary');if(!box)return;
@@ -5759,35 +5937,44 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         :scanFresh
           ?'<span class="text-[11px] px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-bold">بيانات حديثة من مسح '+esc(ngTimeAgo(lastScan))+'</span>'
           :'<span class="text-[11px] px-2.5 py-1 rounded-full bg-amber-500/20 border border-amber-500/50 text-amber-300 font-bold">⚠️ بيانات قديمة منذ '+esc(ngTimeAgo(lastScan).replace('قبل ',''))+' — كل الأجهزة ساكنة حتى مسح جديد</span>';
+      const ssidNorm=ngNormSsidNetworks(dn);
+      const extenders=ngNormExtenders(dn,devs);
+      const simpleStatus=!lastScan?'🌿 لم نفحص شبكتك بعد'
+        :modemWorking?'🟢 شبكتك تعمل الآن':'🟠 بيانات شبكتك قديمة — حدّثها الآن';
+      const simpleLine=(counts.working+' جهاز يعمل الآن • '+counts.dormant+' ساكن'
+        +(counts.pendingWorking+counts.pendingDormant?' • '+(counts.pendingWorking+counts.pendingDormant)+' بانتظار اعتمادك':'')
+        +' • شبكتا المودم: '+ngSsidNamesText(dn)
+        +(ssidNorm.secondSsidUnread?' (الشبكة الثانية: -- غير مقروءة بعد، سيكشفها المساعد تلقائياً)':'')
+        +' • الموسعات: '+(extenders.length?extenders.map(e=>e.name+(e.ssid?' على '+e.ssid:'')).join('، '):'-- غير مكشوفة بعد، سيكشفها المساعد تلقائياً إن ظهرت في بيانات المودم/المسح'));
       box.innerHTML=`
-        <div class="rounded-2xl border-2 ${modemWorking?'border-emerald-500/60':'border-amber-500/50'} bg-slate-950/70 p-4 space-y-2">
+        <div class="rounded-2xl border-2 ${modemWorking?'border-emerald-500/60':'border-amber-500/50'} bg-slate-950/70 p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 class="font-black text-white text-base">📡 المودم / بوابة الشبكة ${modemName?'— '+esc(modemName):''}</h3>
-            <span class="text-[11px] px-2.5 py-1 rounded-full font-black ${modemWorking?'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40':'bg-amber-500/20 text-amber-300 border border-amber-500/50'}">${modemWorking?'🟢 يعمل الآن (في قسم «تعمل الآن»)':'🟠 غير مؤكد الآن — بيانات قديمة'}</span>
-          </div>
-          <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 text-xs">
-            ${item('الطراز',modemName||'--')}
-            ${item('IP البوابة',gwIp||'--')}
-            ${item('MAC المودم',gwMac||'--')}
-            ${item('اسم الشبكة',dn.ssid||'--')}
-            ${item('حالة مساعد المنزل',agentOnline?'🟢 متصل الآن'+(agentVer?' ('+agentVer+')':''):agent?'🟠 غير متصل الآن':'لم يُثبّت بعد')}
-            ${item('آخر نبضة',hbMs?ngFmtTime(hbMs)+' ('+ngTimeAgo(hbMs)+')':'--')}
-            ${item('آخر مسح للأجهزة',lastScan?ngFmtTime(lastScan)+' ('+ngTimeAgo(lastScan)+')':'--')}
-            ${item('الأجهزة',counts.working+' تعمل الآن • '+counts.dormant+' ساكنة'+(counts.archived?' • '+counts.archived+' مؤرشف':''))}
-          </div>
-          <p class="text-[11px] text-slate-400 leading-6">المودم نفسه ليس عميلاً: لا زر حظر له ولا يدخل عدّ العملاء. ${agentOnline&&agentNum>0&&agentNum<10?'مساعدك '+esc(agentVer)+'؛ حدّثه مرة واحدة من الزر الأخضر ليصير home-agent-10 فيمسح فوراً عند التشغيل ثم كل 3 دقائق تلقائياً. ':''}${!agentOnline?'إن كان كمبيوتر البيت مطفأً تبقى البيانات كما هي موسومة قديمة، ولا ندّعي اتصالاً لحظياً.':''}</p>
-          <div class="flex flex-wrap items-center gap-2">
-            <button type="button" id="ngRefreshDevicesBtn" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-black">🔄 تحديث الأجهزة الآن</button>
+            <h3 class="font-black text-white text-lg">${simpleStatus}</h3>
             ${staleBadge}
+          </div>
+          <p class="text-sm text-slate-200 leading-7">${esc(simpleLine)}</p>
+          <p class="text-[11px] text-slate-400 leading-6">المودم والموسعات ليست عملاء: لا زر حظر لها ولا تدخل عدّ العملاء. ${agentOnline&&agentNum>0&&agentNum<11?'مساعدك '+esc(agentVer)+'؛ حدّثه مرة واحدة من الزر الأخضر ليصير home-agent-11 فيكشف شبكتي مودمك وموسعاته تلقائياً. ':''}${!agentOnline?'إن كان كمبيوتر البيت مطفأً تبقى البيانات موسومة بوقت آخر مسح، ولا ندّعي اتصالاً لحظياً.':''}</p>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="ngRefreshDevicesBtn" class="px-5 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-black">🔄 تحديث الأجهزة الآن</button>
             <span id="ngRefreshDevicesStatus" class="text-[11px] text-slate-300"></span>
           </div>
-        </div>
-        <div class="flex flex-wrap gap-2 text-xs font-black">
-          <span class="px-3 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-300">🟢 تعمل الآن: ${counts.working} جهاز${modemWorking?' + المودم':''}</span>
-          <span class="px-3 py-1.5 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-300">🟠 ساكنة: ${counts.dormant} جهاز</span>
-          ${counts.pendingWorking+counts.pendingDormant?'<span class="px-3 py-1.5 rounded-full bg-rose-500/15 border border-rose-500/40 text-rose-300">⏳ بانتظار الاعتماد: '+(counts.pendingWorking+counts.pendingDormant)+'</span>':''}
-        </div>
-        <p class="text-[11px] text-slate-400 leading-6">«تعمل الآن» = ردّت فعلياً في آخر مسح حديث، وIP المعروض هو الحالي. «ساكنة» = معروفة سابقاً وغير ظاهرة/غير مؤكدة في آخر مسح، وIPها الأخير موسوم قديماً مع آخر ظهور — لا تُعرض متصلة أبداً. الهوية والاعتماد والحظر على MAC لا IP.</p>`;
+          <details class="rounded-xl border border-slate-800 bg-slate-900/60 p-3">
+            <summary class="cursor-pointer text-xs font-bold text-slate-300">تفاصيل تقنية (لمن يحتاجها فقط)</summary>
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 text-xs pt-3">
+              ${item('طراز المودم',modemName||'--')}
+              ${item('IP البوابة',gwIp||'--')}
+              ${item('MAC المودم',gwMac||'--')}
+              ${ngSsidLines(dn).map(l=>item(l.label,l.text)).join('')}
+              ${item('الموسعات المكشوفة',extenders.length?extenders.map(e=>e.name+(e.mac?' ('+e.mac+')':'')+(e.confidence?' — '+e.confidence:'')).join('، '):'-- غير مكشوفة بعد')}
+              ${item('نطاق فلترة MAC',ngMacFilterScopeText(dn.macFilterScope))}
+              ${item('حالة مساعد المنزل',agentOnline?'🟢 متصل الآن'+(agentVer?' ('+agentVer+')':''):agent?'🟠 غير متصل الآن':'لم يُثبّت بعد')}
+              ${item('آخر نبضة',hbMs?ngFmtTime(hbMs)+' ('+ngTimeAgo(hbMs)+')':'--')}
+              ${item('آخر مسح للأجهزة',lastScan?ngFmtTime(lastScan)+' ('+ngTimeAgo(lastScan)+')':'--')}
+              ${item('الأجهزة',counts.working+' تعمل الآن • '+counts.dormant+' ساكنة'+(counts.extender?' • '+counts.extender+' موسع':'')+(counts.archived?' • '+counts.archived+' مؤرشف':''))}
+            </div>
+            <p class="text-[11px] text-slate-400 leading-6 pt-2">«تعمل الآن» = ردّت فعلياً في آخر مسح حديث. «ساكنة» = معروفة سابقاً وغير ظاهرة/غير مؤكدة، وIPها الأخير موسوم قديماً. الهوية والاعتماد والحظر على MAC لا IP، وانتقال الجهاز بين شبكتي المودم أو بين المودم والموسع يحدّث بياناته دون جهاز جديد ودون فك حظره.</p>
+          </details>
+        </div>`;
       const btn=document.getElementById('ngRefreshDevicesBtn');
       if(btn)btn.addEventListener('click',()=>{
         const st=document.getElementById('ngRefreshDevicesStatus');
@@ -5818,7 +6005,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
     }
     function ngPendingCmdForDevice(d){
       const cmds=(state.gateway&&state.gateway.commands)||[];
-      return cmds.find(c=>c.status==='pending'&&(c.type==='block_device'||c.type==='unblock_device')&&c.payload&&((d.mac&&c.payload.mac===d.mac)||c.payload.name===d.name))||null;
+      return cmds.find(c=>c.status==='pending'&&(c.type==='block_device'||c.type==='unblock_device')&&c.payload&&d.mac&&c.payload.mac&&ngNormMac(c.payload.mac)===ngNormMac(d.mac))||null;
     }
     /*EVENTS_GROUP_START*/
     function ngGroupDeviceEvents(cmds){
@@ -5827,7 +6014,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
       latest.forEach(c=>{
         const p=(c&&c.payload)||{};
         const device=p.name||p.deviceName||'';
-        const key=device?('dev:'+(p.mac||device)):'general';
+        const key=p.mac?('dev:'+ngNormMac(p.mac)):(p.deviceId?('dev:'+p.deviceId):'general');
         if(!byKey[key]){byKey[key]={key,device:device||'أحداث الشبكة العامة',events:[]};groups.push(byKey[key]);}
         byKey[key].events.push(c);
       });
@@ -5840,8 +6027,8 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
       const all=((state.gateway&&state.gateway.commands)||[]);
       const groups=ngGroupDeviceEvents(all);
       const pending=all.filter(c=>c.status==='pending').length;
-      box.innerHTML=`<div class="flex flex-wrap items-center justify-between gap-2">
-          <h3 class="font-bold text-white">🧾 سجل الأحداث — ماذا يجري الآن؟</h3>
+      box.innerHTML=`<details ${pending?'open':''} class="space-y-2"><summary class="cursor-pointer font-bold text-white">🧾 سجل الأحداث — ماذا يجري الآن؟${pending?' ('+pending+' بانتظار التنفيذ)':''}</summary><div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="font-bold text-white">🧾 سجل الأحداث</h3>
           <span class="text-[11px] px-2.5 py-1 rounded-full ${pending?'bg-amber-500/20 border border-amber-500/50 text-amber-300':'bg-emerald-500/15 border border-emerald-500/30 text-emerald-300'} font-bold">${pending?pending+' طلب بانتظار التنفيذ':'لا طلبات معلقة'}</span>
         </div>
         <p class="text-[11px] text-slate-400 leading-6">نعرض آخر 5 أحداث فقط، مجمعة حسب الجهاز حتى لا تحدث زحمة. كل طلب يظهر بحالته: بانتظار التنفيذ، أو تم التنفيذ بدليل، أو لم يُنفَّذ مع السبب.</p>`+
@@ -5854,7 +6041,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
             <p class="text-[11px] text-slate-400">${ngEsc(c.time||'')} ${c.status==='pending'&&c.deadlineAt?'• نعلنه غير منفذ بعد '+Math.max(0,Math.ceil((c.deadlineAt-Date.now())/1000))+' ثانية إن لم يصل تأكيد':''}</p>
             <p class="text-xs text-slate-300 leading-6">${ngEsc(st.explain)}${c.evidence?' الدليل: '+ngEsc(c.evidence):''}</p></div>`;}).join('')+
         `</div>`).join('')
-        :'<p class="text-sm text-slate-400">لا أحداث بعد. اضغط «حظر الجهاز» أو «فحص الشبكة» وسيظهر الطلب هنا فوراً بحالته.</p>');
+        :'<p class="text-sm text-slate-400">لا أحداث بعد. اضغط «حظر الجهاز» أو «فحص الشبكة» وسيظهر الطلب هنا فوراً بحالته.</p>')+'</details>';
     }
     window.renderDeviceEvents=renderDeviceEvents;window.ngCmdState=ngCmdState;window.ngGroupDeviceEvents=ngGroupDeviceEvents;
     /* v2.1.39 rows: compact vertical rows, expand for full data.
@@ -5875,13 +6062,13 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
       const groupLabels={family:'العائلة / المالك',son:'ابن',daughter:'ابنة',kids:'أبناء',guest:'ضيف',home:'منزلي مشترك',intruder:'دخيل / غير معروف'};
       const match=d=>{
         const sec=ngDeviceSection(d,lastScan);
-        const matchQ=!q||String(d.name||'').toLowerCase().includes(q)||String(d.personName||'').toLowerCase().includes(q)||String(d.ip||'').includes(q)||String(d.mac||'').toLowerCase().includes(q);
+        const matchQ=!q||String(d.name||'').toLowerCase().includes(q)||String(d.personName||'').toLowerCase().includes(q)||String(d.ip||'').includes(q)||String(d.mac||'').toLowerCase().includes(q)||String(d.ssid||d.lastKnownSsid||'').toLowerCase().includes(q);
         const matchG=grp==='all'||d.group===grp;
         const matchS=st==='all'||(st==='online'&&sec==='working')||(st==='stale'&&sec==='dormant')||(st==='blocked'&&d.status==='blocked');
         return matchQ&&matchG&&matchS;
       };
       const all=Array.isArray(state.devices)?state.devices:[];
-      const clients=all.filter(d=>!d.archived&&d.role!=='gateway');
+      const clients=all.filter(d=>!d.archived&&d.role!=='gateway'&&ngDeviceSection(d,lastScan)!=='extender');
       const working=clients.filter(d=>ngDeviceSection(d,lastScan)==='working'&&match(d));
       const dormant=clients.filter(d=>ngDeviceSection(d,lastScan)==='dormant'&&match(d));
       const archived=all.filter(d=>d.archived&&d.role!=='gateway');
@@ -5910,11 +6097,11 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
             <span class="w-3 h-3 shrink-0 rounded-full ${isBlocked?'bg-rose-500':sec==='working'?'bg-emerald-400':'bg-amber-400'}"></span>
             <span class="flex-1 min-w-0">
               <span class="block font-bold text-white text-base truncate">${esc(d.personName?d.personName+' — ':'')}${esc(d.name||'جهاز')}</span>
-              <span class="block text-xs ${sec==='working'?'text-emerald-300':'text-amber-300'} font-bold">${sec==='working'?'🟢 يعمل الآن':'🟠 ساكن'}${d.approvalStatus==='pending'?' • ⏳ بانتظار الاعتماد':''}${isBlocked?' • 🚫 مطلوب حظره':''}</span>
+              <span class="block text-xs ${sec==='working'?'text-emerald-300':'text-amber-300'} font-bold">${sec==='working'?'🟢 يعمل الآن':'🟠 ساكن'} • الشبكة: ${esc(ngDeviceCurrentSsid(d,sec))} • ${esc(ngDeviceAccessPoint(d,ngNormExtenders(dn,all)))}${d.approvalStatus==='pending'?' • ⏳ بانتظار الاعتماد':''}${isBlocked?' • 🚫 مطلوب حظره':''}</span>
             </span>
             <span class="text-left shrink-0">
-              <span class="block text-sm font-mono text-slate-100" dir="ltr">${esc(d.ip||'--')}${sec==='dormant'?' <span class="text-amber-300 text-[10px] font-sans font-bold">(IP أخير — قديم)</span>':''}</span>
               <span class="block text-[11px] text-slate-400">آخر ظهور: ${esc(conn.ageText)}</span>
+              <span class="block text-[11px] text-cyan-300 font-bold">التفاصيل والحظر ▾</span>
             </span>
             <span class="shrink-0 text-cyan-300 text-lg font-black" aria-hidden="true">${open?'▾':'◂'}</span>
           </button>
@@ -5923,6 +6110,9 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
             <p class="text-[11px] text-slate-300">${esc([d.deviceType,d.manufacturer,d.deviceModel].filter(Boolean).join(' • ')||'النوع غير معلن من الجهاز')}${d.nameSource?' • المصدر: '+esc(d.nameSource):''}${d.identityNote?' • '+esc(d.identityNote):''}</p>
             <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-[11px]">
               ${detail('MAC (الهوية)',d.mac||'--')}
+              ${detail('الشبكة الحالية',ngDeviceCurrentSsid(d,sec))}
+              ${sec!=='working'&&d.lastKnownSsid?detail('آخر شبكة معروفة',d.lastKnownSsid):''}
+              ${detail('نقطة الاتصال',ngDeviceAccessPoint(d,ngNormExtenders(dn,all)))}
               ${detail(sec==='working'?'IP الحالي':'IP الأخير (قديم)',d.ip||'--')}
               ${detail('التصنيف',groupLabels[d.group]||d.group||'--')}
               ${detail('أول ظهور معروف',ngFmtTime(conn.first))}
@@ -5937,15 +6127,15 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
             ${d.approvalStatus==='pending'?`<div class="rounded-xl border-2 border-amber-500/60 bg-amber-500/10 p-3 space-y-2">
               <p class="text-xs font-black text-amber-300">🆕 جهاز جديد بانتظار اعتمادك — لا يُعد موثوقاً حتى تعتمده بنفسك (الاعتماد على MAC)</p>
               <div class="flex flex-wrap gap-2">
-                <button type="button" data-ng2111-approve-dev="${esc(d.id)}" class="flex-1 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-black">✓ اعتماد الجهاز</button>
+                ${ngValidMac(d.mac)?`<button type="button" data-ng2111-approve-dev="${esc(d.id)}" class="flex-1 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-black">✓ اعتماد الجهاز</button>`:`<button type="button" disabled class="flex-1 py-2.5 rounded-xl bg-slate-800 text-slate-500 text-sm font-black cursor-not-allowed">اعتماد الجهاز (معطّل — MAC غير مقروء)</button><span class="w-full text-[11px] text-amber-300">الاعتماد على MAC فقط؛ حدّث الأجهزة الآن حتى يُقرأ MAC، ولا نعتمده على IP أو الاسم.</span>`}
                 <button type="button" data-ng2111-reject-dev="${esc(d.id)}" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-rose-300 border border-rose-500/50 text-sm font-black">✕ رفض وأرشفة</button>
               </div></div>`:''}
             ${pc?`<div class="rounded-xl border border-amber-500/50 bg-amber-500/10 p-3"><p class="text-xs font-black text-amber-300">⏳ ${pc.type==='block_device'?'طلب الحظر مسجل — لم يُحظر الجهاز بعد':'طلب إلغاء الحظر مسجل — لم يُلغَ الحظر بعد'}</p><p class="text-[11px] text-slate-300 leading-6 mt-1">ضغطتك وصلتنا وحفظناها على MAC الجهاز، لكنها لم تصل المودم بعد. ننتظر مساعد المنزل لينفذها ويؤكد؛ تابع «سجل الأحداث» أعلى الصفحة.</p></div>`
             :isBlocked?`<div class="rounded-xl border border-rose-500/40 bg-rose-500/10 p-3"><p class="text-xs font-black text-rose-300">🚫 هذا الجهاز مطلوب حظره على MAC</p><p class="text-[11px] text-slate-300 leading-6 mt-1">إن لم يظهر طلب معلق في سجل الأحداث فالحظر غير مؤكد التنفيذ على المودم بعد.</p></div>`:''}
             <div class="flex flex-wrap items-center gap-2">
-              ${sec==='dormant'&&!isBlocked
-                ?`<button type="button" disabled class="flex-1 py-2.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-500 cursor-not-allowed">🚫 حظر الجهاز (معطّل — ساكن)</button>
-                   <span class="w-full text-[11px] text-amber-300">الجهاز ساكن: غير ظاهر/غير مؤكد في آخر مسح، فلا نحظره على IP قديم. حدّث الأجهزة الآن؛ إن عاد ظاهراً فعّل الحظر على MAC فوراً.</span>`
+              ${!ngCanBlockDevice(d,sec).ok
+                ?`<button type="button" disabled class="flex-1 py-2.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-500 cursor-not-allowed">🚫 حظر الجهاز (معطّل — ${ngCanBlockDevice(d,sec).reason==='no-mac'?'MAC غير مقروء':'ساكن'})</button>
+                   <span class="w-full text-[11px] text-amber-300">${esc(ngCanBlockDevice(d,sec).message)}</span>`
                 :`<button type="button" data-toggle-dev="${esc(d.id)}" class="flex-1 py-2.5 rounded-xl text-xs font-bold ${isBlocked?'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40':'bg-rose-500/20 text-rose-300 border border-rose-500/40'}">${isBlocked?'إلغاء الحظر':'🚫 حظر الجهاز'}</button>`}
               <button type="button" data-edit-dev="${esc(d.id)}" class="px-3 py-2.5 rounded-xl bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 text-xs font-bold">تحرير وتصنيف</button>
               <button type="button" data-archive-dev="${esc(d.id)}" class="px-3 py-2.5 rounded-xl bg-slate-800 text-amber-300 border border-amber-500/40 text-xs font-bold">🗄️ أرشفة</button>
@@ -5970,6 +6160,9 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
           <span class="flex-1 min-w-0">
             <span class="block font-black text-white text-base truncate">${esc(name)}</span>
             <span class="block text-xs text-cyan-300 font-bold">${fresh?'🟢 يعمل الآن':'🟠 غير مؤكد الآن — آخر مسح قديم'} • المودم نفسه، ليس عميلاً ولا يُحظر</span>
+            <span class="block text-[11px] text-slate-200">${esc(ngSsidLines(dn).map(l=>l.label+': '+l.text).join(' • '))}</span>
+            <span class="block text-[11px] text-slate-300">الموسعات: ${esc(ngNormExtenders(dn,all).length?ngNormExtenders(dn,all).map(e=>e.name).join('، '):'-- غير مكشوفة بعد — سيكشفها المساعد تلقائياً إن ظهرت في بيانات المودم/المسح')}</span>
+            <span class="block text-[11px] text-slate-400">آخر مسح: ${lastScan?esc(ngFmtTime(lastScan))+' ('+esc(ngTimeAgo(lastScan))+')':'--'}</span>
           </span>
           <span class="text-left shrink-0">
             <span class="block text-sm font-mono text-slate-100" dir="ltr">${esc(gwIp||'--')}</span>
@@ -5984,10 +6177,22 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
           ${rows||`<p class="text-sm text-slate-400 rounded-2xl border border-slate-800 bg-slate-900/60 px-3 py-3">${empty}</p>`}
         </div>`;
       };
+      const extenders=ngNormExtenders(dn,all);
+      const extenderRows=extenders.map(e=>{
+        const behind=working.filter(d=>ngDeviceAccessPoint(d,extenders).indexOf(e.name)>=0).length;
+        return `<div class="rounded-2xl border-2 border-violet-500/50 bg-violet-500/10 px-3 py-3 flex items-center gap-3" data-dev-row="extender" data-dev-section="extender">
+          <span class="text-2xl" aria-hidden="true">🔁</span>
+          <span class="flex-1 min-w-0">
+            <span class="block font-black text-white text-base truncate">موسع شبكة: ${esc(e.name)}</span>
+            <span class="block text-xs text-violet-300 font-bold">عقدة وسيطة مشبكة بالمودم${e.ssid?' • شبكتها: '+esc(e.ssid):''} • ${behind} جهاز خلفها بحسب بيانات المودم/المسح • ليست عميلاً ولا تُحظر</span>
+          </span></div>`;}).join('');
+      const groupedWorking=ngGroupWorkingByAccessPoint(working,extenders)
+        .map(g=>`<p class="text-xs font-black text-slate-300 pt-1">${esc(g.label)} — ${g.devices.length} جهاز</p>`
+          +g.devices.map(d=>rowHtml(d,'working')).join('')).join('');
       container.innerHTML=
-        section('🟢 تعمل الآن — '+counts.working+' جهاز'+(modemRow()?' + المودم':''),
-          'ردّت فعلياً في آخر مسح'+(lastScan?' ('+esc(ngFmtTime(lastScan))+'، '+esc(ngTimeAgo(lastScan))+')':'')+' — IP المعروض هو الحالي. اضغط أي صف لتوسيع بياناته.',
-          modemRow()+working.map(d=>rowHtml(d,'working')).join(''),
+        section('🟢 تعمل الآن — '+counts.working+' جهاز'+(modemRow()?' + المودم':'')+(extenders.length?' + '+extenders.length+' موسع':''),
+          'ردّت فعلياً في آخر مسح'+(lastScan?' ('+esc(ngFmtTime(lastScan))+'، '+esc(ngTimeAgo(lastScan))+')':'')+'. اضغط أي صف لتوسيع بياناته والحظر.',
+          modemRow()+extenderRows+groupedWorking,
           'لا جهاز يعمل الآن بحسب آخر مسح حديث. اضغط «تحديث الأجهزة الآن» أعلى الصفحة.')
         +section('🟠 ساكنة — '+counts.dormant+' جهاز',
           'معروفة سابقاً وغير ظاهرة/غير مؤكدة في آخر مسح — IP الأخير قديم وآخر ظهور بجانبه. لا تُعرض متصلة، وحظرها معطّل حتى تعود ظاهرة.',
@@ -6010,15 +6215,24 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         });
       });
       container.querySelectorAll('[data-toggle-dev]').forEach(btn=>{
-        btn.addEventListener('click',()=>{
+        btn.addEventListener('click',async()=>{
           const dev=state.devices.find(x=>x.id===btn.dataset.toggleDev);
           if(!dev||dev.role==='gateway')return;
-          const prevStatus=dev.status;
+          const canBlock=ngCanBlockDevice(dev,ngDeviceSection(dev,(state.discoveredNetwork||{}).scannedAt));
+          if(!canBlock.ok){showToast(canBlock.message,'الحظر على MAC فقط 🌿');return;}
           const blocking=dev.status!=='blocked';
+          const okConfirm=window.ngConfirmAction
+            ?await window.ngConfirmAction(blocking?'⚠️ حظر جهاز':'⚠️ إلغاء حظر جهاز',
+              blocking?('سيُحظر «'+dev.name+'» على MAC ('+dev.mac+') في المودم، فينقطع عنه الإنترنت على شبكتي المودم وخلف الموسع إن شملته قائمة المودم، ولو تغيّر IP. تستطيع إلغاء الحظر من صفه متى شئت. هل تريد حظره؟')
+                      :('سيُلغى حظر «'+dev.name+'» على MAC ('+dev.mac+') في المودم ويعود له الإنترنت. هل تريد إلغاء الحظر؟'),
+              blocking?'نعم، احظر الجهاز':'نعم، ألغِ الحظر','لا، إلغاء')
+            :confirm(blocking?'حظر «'+dev.name+'» على MAC؟':'إلغاء حظر «'+dev.name+'»؟');
+          if(!okConfirm)return;
+          const prevStatus=dev.status;
           dev.status=blocking?'blocked':'online';
           saveState();renderDevices();renderDashboardKPIs();
           const blockCmd=dispatchGatewayCommand(blocking?'block_device':'unblock_device',
-            {deviceId:dev.id,mac:dev.mac,ip:dev.ip,name:dev.name,prevStatus},'block');
+            ngBlockPayload(dev,state.discoveredNetwork||{},prevStatus),'block');
           renderDevices();renderDashboardKPIs();
           if(blockCmd&&blockCmd.status==='failed')return;
           showToast(blocking?`سجلنا طلب حظر «${dev.name}» على MAC. لم يُحظر بعد — ننتظر مساعد المنزل لينفذه على المودم ويؤكد. تابع «سجل الأحداث» أعلى الصفحة 🌿`:`سجلنا طلب إلغاء حظر «${dev.name}» على MAC. لم يُلغَ بعد — ننتظر مساعد المنزل لينفذه ويؤكد. تابع «سجل الأحداث» أعلى الصفحة 🌿`,
@@ -8487,7 +8701,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
     function ngRevertFailedBlockCommand(c){
       if(!c||c.reverted||(c.type!=='block_device'&&c.type!=='unblock_device'))return false;
       const p=c.payload||{};
-      const dev=(state.devices||[]).find(d=>(p.deviceId&&d.id===p.deviceId)||(p.mac&&d.mac===p.mac)||(p.name&&d.name===p.name));
+      const dev=(state.devices||[]).find(d=>(p.deviceId&&d.id===p.deviceId)||(p.mac&&d.mac&&ngNormMac(d.mac)===ngNormMac(p.mac)));
       c.reverted=true;
       if(dev)dev.status=p.prevStatus||(c.type==='block_device'?'online':'blocked');
       const note='رجع الجهاز تلقائياً إلى حالته السابقة لأن الطلب لم يُنفَّذ.';
@@ -8497,7 +8711,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
     window.ngRevertFailedBlockCommand=ngRevertFailedBlockCommand;
     function ngSweepFailedBlockCommands(){
       const cmds=(state.gateway&&state.gateway.commands)||[];let changed=false;const seen={};
-      cmds.forEach(c=>{const p=c.payload||{};const key=p.deviceId||p.mac||p.name||c.id;
+      cmds.forEach(c=>{const p=c.payload||{};const key=p.mac?ngNormMac(p.mac):(p.deviceId||c.id);
         if((c.type==='block_device'||c.type==='unblock_device')&&!seen[key]){seen[key]=1;
           if(c.status==='failed'&&ngRevertFailedBlockCommand(c))changed=true;}});
       return changed;
@@ -8542,6 +8756,20 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
     window.ngExpireDiscoverCommands=expireDiscoverCommands;
     function dispatchGatewayCommand(type, payload, requiredScope) {
       if (!state.gateway) return null;
+      if ((type==='block_device'||type==='unblock_device')&&!(payload&&ngValidMac(payload.mac))) {
+        var noMacMsg='لا نعرف عنوان MAC لهذا الجهاز بعد، والحظر عندنا على MAC فقط لا على IP لأن IP يتغير بين شبكتي المودم والموسع ومع إعادة التشغيل، فلم ننشئ طلب حظر على IP ورجع الجهاز إلى حالته السابقة. الخطوة التالية: اضغط «تحديث الأجهزة الآن» وكمبيوتر البيت مشغّل على شبكة البيت؛ إن ظهر MAC أعد الحظر، وإن بقي غير مقروء أرسل لقطة صف الجهاز فقط دون أي كلمة مرور.';
+        var noMacCmd={id:'cmd_'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),
+          type:type,payload:payload||{},status:'failed',result:noMacMsg,preflight:'no-mac',
+          createdAt:Date.now(),finishedAt:new Date().toISOString(),evidence:'',
+          time:new Date().toLocaleTimeString('ar-SA',{hour:'2-digit',minute:'2-digit',second:'2-digit'})};
+        state.gateway.commands.unshift(noMacCmd);
+        if (state.gateway.commands.length>15) state.gateway.commands.pop();
+        ngRevertFailedBlockCommand(noMacCmd);
+        saveState(); renderGatewayPanel();
+        showToast(noMacMsg,'الحظر على MAC فقط 🌿');
+        if(typeof renderDevices==='function')renderDevices();
+        return noMacCmd;
+      }
       if (type==='block_device'||type==='unblock_device'||type==='discover_router') {
         var agentNow=null;
         try{agentNow=window.__homeAgentDaemon?window.__homeAgentDaemon.status():null;}catch(e){agentNow=null;}
@@ -9835,7 +10063,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         showToast(`تم إرسال الحملة الدعائية «${title}» بنجاح إلى ${matched.length} مشترك عبر (${channel}).`, 'تم إرسال الحملة');
       });
 
-      window.APP_VERSION='2.1.39';
+      window.APP_VERSION='2.1.40';
       document.querySelectorAll('[data-app-version]').forEach(el=>{el.textContent='v'+window.APP_VERSION;});
       // حقل كود الخصم فارغ دائماً رغم ملء المتصفح التلقائي
       (function(){ var touched=new WeakSet();
@@ -13249,7 +13477,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
     ['Huawei','هواوي','B535-235','5g','partial','4G CPE — بحسب واجهته'],
     ['Huawei','هواوي','B618s-22d','5g','partial','4G CPE — بحسب واجهته'],
     ['Huawei','هواوي','OptiXstar HG8245Q2','fiber','partial','جهاز ألياف — غالباً مقيد من شركة الاتصالات'],
-    ['Huawei','هواوي','OptiXstar LG8245X6-10','fiber','partial','دعم جزئي صريح: تعرّف الطراز وفحص دخول فعلي بحساب user من home-agent-10، والحظر لا يُعلن إلا بعد إعادة قراءة قائمة فلترة MAC من المودم؛ إن لم تتحها صلاحية الحساب يفشل صراحة دون ادعاء — جهاز ألياف غالباً مقيد من شركة الاتصالات'],
+    ['Huawei','هواوي','OptiXstar LG8245X6-10','fiber','partial','دعم جزئي صريح: تعرّف الطراز وفحص دخول فعلي بحساب user من home-agent-11، والحظر لا يُعلن إلا بعد إعادة قراءة قائمة فلترة MAC من المودم؛ إن لم تتحها صلاحية الحساب يفشل صراحة دون ادعاء — جهاز ألياف غالباً مقيد من شركة الاتصالات'],
     ['Huawei','هواوي','E5576','hotspot','partial','MiFi محمول — إعداد ومشاركة دون تحكم ويب'],
     ['ZTE','زد تي إي','MC888','5g','partial','5G CPE — بحسب واجهته'],
     ['ZTE','زد تي إي','MC801A','5g','partial','5G CPE — بحسب واجهته'],
@@ -13408,6 +13636,12 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         'بموافقتك الصريحة في المنصة يرسل المساعد بيانات تقنية فقط لحسابك: اسم الشبكة والأجهزة والطراز، فتظهر أجهزتك في مكانها تلقائياً دون كلمة مرور أو استيراد يدوي. المتصفح لا يستطيع تشغيل الملف نيابة عنك، فنقرة التشغيل منك لا بد منها.',
         'إن انتهى رمز الربط (30 دقيقة) أو تعذر الإرسال، اضغط الزر الأخضر مجدداً لرمز جديد، أو استورد ملف hisn-network.json من سطح مكتبك بزر الاستيراد الاحتياطي.',
         'بصراحة: المساعد يقرأ ولا يتحكم بالمودم بعد، ولم يُختبر على كل المودمات.']],
+      ['📶','مودمك له شبكتان وموسعات؟','النظام يكشفها تلقائياً، ولا تدخل أسماءها يدوياً.',
+       ['إن كان مودمك يبث شبكتين (مثل شبكة سريعة وأخرى أبعد مدى) ومعه موسعات مشبكة به، فمساعد المنزل يكشف الشبكتين والموسعات تلقائياً من المودم ومسح الواي فاي، ويعرضها في صف المودم وقسم «تعمل الآن». لا نطلب منك كتابة اسم أي شبكة أو موسع أو عنوان IP.',
+        'إن لم تُقرأ الشبكة الثانية أو الموسع بعد، نعرض «-- غير مقروءة بعد» بصراحة ولا نخترع اسماً؛ حدّث مساعد المنزل مرة واحدة من الزر الأخضر واترك كمبيوتر البيت مشغّلاً على شبكة البيت، وسيكشفها في المسح التالي.',
+        'كل جهاز يظهر مرة واحدة ولو انتقل بين الشبكتين أو بين المودم والموسع، وتتحدث شبكته وIP تلقائياً. إن لم نعرف نقطة اتصاله من بيانات المودم كتبنا «نقطة الاتصال غير معروفة» دون تخمين.',
+        'الحظر والاعتماد على MAC الجهاز فقط لا على IP، لأن IP يتغير بين الشبكتين والموسع. قبل الحظر يظهر تحذير باسم الجهاز وزر إلغاء واضح، وإلغاء الحظر من صف الجهاز نفسه.',
+        'بصراحة: شمول الحظر للشبكتين والموسع معاً يُثبت باختبار حي على مودمك؛ إن كان للموسع فلتر منفصل عن المودم فسنعلن ذلك حداً صريحاً ولا ندّعي شمولاً لم يثبت.']],
       ['📱','أنت على نقطة اتصال جوال؟','خيار شائع، ونرشدك فيه بصدق.',
        ['نقطة اتصال الجوال مدعومة جزئياً: بطاقة QR لمشاركة الشبكة مع ضيوفك ومتابعة استهلاكك من المنصة.',
         'إيقاف نقطة الاتصال أو معرفة من اتصل بها أو حظره يكون من إعدادات جوالك فقط؛ صفحة الويب لا تستطيع ذلك.',
@@ -13509,19 +13743,34 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         return {added:0,updated:0,pending:0,blocked:true};
       }
       const prevNet=state.discoveredNetwork||{};
-      data.firstLinkedAt=(prevNet.ssid&&data.ssid&&prevNet.ssid===data.ssid&&prevNet.firstLinkedAt)?prevNet.firstLinkedAt:(data.firstLinkedAt||data.scannedAt||'');
+      /* v2.1.40: identity of the network is gateway MAC/IP, not which
+         SSID the PC happens to be on; SSIDs/extenders are discovered
+         by the agent, never typed and never invented here. */
+      var sameNet=(prevNet.gatewayMac&&data.gatewayMac&&String(prevNet.gatewayMac).toUpperCase()===String(data.gatewayMac).toUpperCase())
+        ||(prevNet.gatewayIp&&data.gatewayIp&&prevNet.gatewayIp===data.gatewayIp);
+      data.firstLinkedAt=(sameNet&&prevNet.firstLinkedAt)?prevNet.firstLinkedAt:(data.firstLinkedAt||data.scannedAt||'');
+      if(typeof ngNormSsidNetworks==='function'){
+        var ssidNorm=ngNormSsidNetworks(data);
+        data.ssidNetworks=ssidNorm.networks;
+        data.ssids=ssidNorm.networks.map(function(nw){return nw.name;});
+        data.secondSsidUnread=ssidNorm.secondSsidUnread;
+        data.ssidReadComplete=ssidNorm.ssidReadComplete;
+        if(!data.ssid&&ssidNorm.networks.length)data.ssid=ssidNorm.networks[0].name;
+      }
+      if(typeof ngNormExtenders==='function')data.extenders=ngNormExtenders(data,data.devices||[]);
+      if(typeof ngDedupeScanDevices==='function')data.devices=ngDedupeScanDevices(data.devices||[]);
       /* Auto-scans may carry cached/empty identity: never lose a known modem. */
       if(!data.modemModel&&prevNet.modemModel){data.modemModel=prevNet.modemModel;data.modemBrand=data.modemBrand||prevNet.modemBrand||'';data.modemFamily=data.modemFamily||prevNet.modemFamily||'';data.modemSupport=data.modemSupport||prevNet.modemSupport||'';}
       if(!data.gatewayMac&&prevNet.gatewayMac)data.gatewayMac=prevNet.gatewayMac;
       state.discoveredNetwork=data;
-      var added=0,updated=0,pendingNew=0;
+      var added=0,updated=0,pendingNew=0,skippedNoMac=0;
       (data.devices||[]).forEach(function(d){
-        if(!d||!d.mac)return;
+        if(!d||!d.mac||(typeof ngValidMac==='function'&&!ngValidMac(d.mac))){skippedNoMac++;return;}
         var mac=String(d.mac).toUpperCase().replace(/-/g,':');
         if(!Array.isArray(state.devices))state.devices=[];
         var found=state.devices.find(function(x){return String(x.mac||'').toUpperCase().replace(/-/g,':')===mac;});
-        if(found){if(!found.approvalStatus){found.approvalStatus='approved';found.trusted=true;}found.ip=d.ip||found.ip;found.presence=d.presence==='arp-only'?'arp-only':'confirmed';found.seenInLastScan=true;if(found.status!=='blocked'&&!found.archived)found.status=found.presence==='confirmed'?'online':'stale';found.source='assistant';found.firstSeenAt=found.firstSeenAt||found.lastSeenAt||data.scannedAt||'';found.lastSeenAt=data.scannedAt||found.lastSeenAt||'';found.scanCount=(Number(found.scanCount)||0)+1;found.connectionType=d.connectionType||d.interfaceType||d.radio||found.connectionType||'';found.signal=d.signal||d.signalStrength||found.signal||'';found.role=d.role||found.role||'';if(!(typeof found.usedGb==='number'&&found.usedGb>0))found.usedGb=null;if(!(typeof found.limitMbps==='number'&&found.limitMbps>0))found.limitMbps=null;var idn=deviceIdentity(d);found.hostname=idn.hostname||found.hostname||'';found.manufacturer=idn.manufacturer||found.manufacturer||'';found.deviceType=idn.deviceType||found.deviceType||'';found.deviceModel=idn.deviceModel||found.deviceModel||'';found.nameSource=idn.nameSource;found.identityNote=idn.identityNote;if(idn.displayName&&(!found.name||/^جهاز \d+\.\d+\.\d+\.\d+$/.test(found.name)))found.name=idn.displayName;updated++;}
-        else{var isGw=d.role==='gateway';var idn2=deviceIdentity(d);state.devices.push({id:'dev_'+mac.replace(/:/g,''),name:idn2.displayName||('جهاز '+(d.ip||'')),hostname:idn2.hostname,manufacturer:idn2.manufacturer,deviceType:idn2.deviceType,deviceModel:idn2.deviceModel,nameSource:idn2.nameSource,identityNote:idn2.identityNote,personName:'',ip:d.ip||'',mac:mac,group:isGw?'home':'family',status:(d.presence==='arp-only'?'stale':'online'),presence:(d.presence==='arp-only'?'arp-only':'confirmed'),seenInLastScan:true,limitMbps:null,usedGb:null,source:'assistant',firstSeenAt:data.scannedAt||'',lastSeenAt:data.scannedAt||'',scanCount:1,connectionType:d.connectionType||d.interfaceType||d.radio||'',signal:d.signal||d.signalStrength||'',role:d.role||'',approvalStatus:isGw?'approved':'pending',trusted:isGw});added++;if(!isGw)pendingNew++;}
+        if(found){if(!found.approvalStatus){found.approvalStatus='approved';found.trusted=true;}found.ip=d.ip||found.ip;found.presence=d.presence==='arp-only'?'arp-only':'confirmed';found.seenInLastScan=true;if(found.status!=='blocked'&&!found.archived)found.status=found.presence==='confirmed'?'online':'stale';found.source='assistant';found.firstSeenAt=found.firstSeenAt||found.lastSeenAt||data.scannedAt||'';found.lastSeenAt=data.scannedAt||found.lastSeenAt||'';found.scanCount=(Number(found.scanCount)||0)+1;found.connectionType=d.connectionType||d.interfaceType||d.radio||found.connectionType||'';found.signal=d.signal||d.signalStrength||found.signal||'';found.role=d.role||found.role||'';if(!(typeof found.usedGb==='number'&&found.usedGb>0))found.usedGb=null;if(!(typeof found.limitMbps==='number'&&found.limitMbps>0))found.limitMbps=null;var idn=deviceIdentity(d);found.hostname=idn.hostname||found.hostname||'';found.manufacturer=idn.manufacturer||found.manufacturer||'';found.deviceType=idn.deviceType||found.deviceType||'';found.deviceModel=idn.deviceModel||found.deviceModel||'';found.nameSource=idn.nameSource;found.identityNote=idn.identityNote;if(idn.displayName&&(!found.name||/^جهاز \d+\.\d+\.\d+\.\d+$/.test(found.name)))found.name=idn.displayName;found.ssid=String(d.ssid||d.networkName||'').trim();if(found.ssid)found.lastKnownSsid=found.ssid;found.accessPoint=(d.accessPoint==='modem'||d.accessPoint==='direct')?'modem':((d.accessPointMac||d.viaExtenderMac||d.accessPointName||d.viaExtenderName)?'extender':'');found.accessPointMac=String(d.accessPointMac||d.viaExtenderMac||'').toUpperCase().replace(/-/g,':');found.accessPointName=String(d.accessPointName||d.viaExtenderName||'').trim();if(found.accessPoint)found.lastKnownAccessPoint=found.accessPoint;if(d.isExtender===true||d.role==='extender'||d.role==='repeater'||d.role==='mesh'){found.isExtender=true;found.role='extender';found.approvalStatus='approved';found.trusted=true;found.extenderSource=d.extenderSource||found.extenderSource||'';found.extenderConfidence=d.extenderConfidence||found.extenderConfidence||'';}updated++;}
+        else{var isGw=d.role==='gateway';var idn2=deviceIdentity(d);state.devices.push({id:'dev_'+mac.replace(/:/g,''),name:idn2.displayName||('جهاز '+(d.ip||'')),hostname:idn2.hostname,manufacturer:idn2.manufacturer,deviceType:idn2.deviceType,deviceModel:idn2.deviceModel,nameSource:idn2.nameSource,identityNote:idn2.identityNote,personName:'',ip:d.ip||'',mac:mac,group:isGw?'home':'family',status:(d.presence==='arp-only'?'stale':'online'),presence:(d.presence==='arp-only'?'arp-only':'confirmed'),seenInLastScan:true,limitMbps:null,usedGb:null,source:'assistant',firstSeenAt:data.scannedAt||'',lastSeenAt:data.scannedAt||'',scanCount:1,connectionType:d.connectionType||d.interfaceType||d.radio||'',signal:d.signal||d.signalStrength||'',role:(d.isExtender===true||d.role==='repeater'||d.role==='mesh')?'extender':(d.role||''),isExtender:d.isExtender===true||d.role==='extender'||d.role==='repeater'||d.role==='mesh',ssid:String(d.ssid||d.networkName||'').trim(),lastKnownSsid:String(d.ssid||d.networkName||'').trim(),accessPoint:(d.accessPoint==='modem'||d.accessPoint==='direct')?'modem':((d.accessPointMac||d.viaExtenderMac||d.accessPointName||d.viaExtenderName)?'extender':''),accessPointMac:String(d.accessPointMac||d.viaExtenderMac||'').toUpperCase().replace(/-/g,':'),accessPointName:String(d.accessPointName||d.viaExtenderName||'').trim(),extenderSource:d.extenderSource||'',extenderConfidence:d.extenderConfidence||'',approvalStatus:(isGw||d.isExtender===true||d.role==='extender'||d.role==='repeater'||d.role==='mesh')?'approved':'pending',trusted:isGw||d.isExtender===true||d.role==='extender'});added++;if(!isGw&&d.role!=='extender'&&d.isExtender!==true)pendingNew++;}
       });
       var freshMark=(typeof ngMarkScanFreshness==='function')
         ?ngMarkScanFreshness(state.devices,data.devices||[],data.scannedAt||'')
@@ -13531,7 +13780,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         state.gateway.commands.forEach(function(c){
           if(c.type==='discover_router'&&c.status==='pending'){
             c.status='succeeded';c.finishedAt=new Date().toISOString();
-            c.evidence='وصل فحص فعلي: شبكة «'+(data.ssid||'--')+'»، '+(data.devices||[]).length+' جهازاً، وقت الفحص '+(data.scannedAt||'--')+'.';
+            c.evidence='وصل فحص فعلي: شبكتا المودم «'+((typeof ngSsidNamesText==='function')?ngSsidNamesText(data):(data.ssid||'--'))+'»'+(data.secondSsidUnread?' (الثانية غير مقروءة بعد)':'')+'، '+(data.devices||[]).length+' جهازاً'+((data.extenders||[]).length?'، '+(data.extenders||[]).length+' موسع مكشوف':'')+'، وقت الفحص '+(data.scannedAt||'--')+'.';
             c.result='اكتمل اكتشاف الراوتر والأجهزة بدليل فحص فعلي من مساعد المنزل.';
           }
         });
@@ -13541,7 +13790,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
       if(typeof renderModems==='function')renderModems();
       if(typeof renderDashboardKPIs==='function')renderDashboardKPIs();
       if(window.ngFamily2111)window.ngFamily2111.renderPendingDevices();
-      return {added:added,updated:updated,pending:pendingNew,absent:freshMark.absent,ipChanged:freshMark.ipChanged};
+      return {added:added,updated:updated,pending:pendingNew,absent:freshMark.absent,ipChanged:freshMark.ipChanged,networkChanged:freshMark.networkChanged||[],accessPointChanged:freshMark.accessPointChanged||[],skippedNoMac:skippedNoMac};
     }
     window.ngMergeScan=mergeScan; /* v2.1.11 للاختبار والاستيراد الموحد */
     function wireImport() {
@@ -14258,7 +14507,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
       }));
       /* modem guides */
       var s7=section(b,'📚 مكتبة أدلة المودمات');
-      var guides=[['Huawei (هواوي)','العنوان الشائع 192.168.8.1 أو 192.168.3.1، ولألياف OptiXstar مثل LG8245X6-10 غالباً 192.168.1.1 أو 192.168.100.1 كما على الملصق. LG8245X6-10 مدعوم جزئياً عندنا: مساعد المنزل home-agent-10 يتعرّف عليه ويفحص الدخول فعلياً بحساب user قبل حفظ كلمة المرور، والحظر لا يُعلن إلا بدليل إعادة قراءة قائمة فلترة MAC من المودم نفسه. بيانات الدخول على ملصق الجهاز. لتغيير كلمة الواي فاي: الإعدادات ← Wi-Fi ← كلمة المرور.'],
+      var guides=[['Huawei (هواوي)','العنوان الشائع 192.168.8.1 أو 192.168.3.1، ولألياف OptiXstar مثل LG8245X6-10 غالباً 192.168.1.1 أو 192.168.100.1 كما على الملصق. LG8245X6-10 مدعوم جزئياً عندنا: مساعد المنزل home-agent-11 يتعرّف عليه ويكشف شبكتيه وموسعاته تلقائياً ويفحص الدخول فعلياً بحساب user قبل حفظ كلمة المرور، والحظر لا يُعلن إلا بدليل إعادة قراءة قائمة فلترة MAC من المودم نفسه. بيانات الدخول على ملصق الجهاز. لتغيير كلمة الواي فاي: الإعدادات ← Wi-Fi ← كلمة المرور.'],
         ['ZTE','العنوان الشائع 192.168.0.1 — الإعدادات ← الشبكة اللاسلكية. أعد التشغيل من الإدارة ← إعادة التشغيل.'],
         ['Nokia (نوكيا)','العنوان الشائع 192.168.1.1 — الشبكة ← Wi-Fi. فعّل شبكة الضيوف من قسم الضيوف إن توفر.'],
         ['TP-Link','العنوان الشائع 192.168.0.1 أو tplinkwifi.net — اللاسلكي ← الإعدادات. حدّث البرنامج الثابت من أدوات النظام.'],
@@ -14843,7 +15092,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
     /* توسعة تقنية للوثائق القائمة */
     function ext(id,secs){var d=DOCS.filter(function(x){return x.id===id;})[0];if(d)secs.forEach(function(x){d.sections.push(x);});}
     ext('arch',[['7. طبقات الكود','index.html طبقات متتابعة: هيكل HTML وتبويبات، سكربت رئيسي للحالة والتنقل والدفع، ثم سكربتات ميزات مستقلة مغلقة IIFE لكل دفعة (مؤسسي، بنرات، سرعة، ألياف، ذكاء، وثائق) تعرض دوال على window مثل ngOwnerDocs وngReloadRequests. innerHTML كله يمر بتنقية DOMPurify مغلقة عند غيابها.'],
-      ['8. مساعد ويندوز','assistant/hisn-assistant.bat ملف واحد بنقرتين دون تثبيت، عربي بأربع خطوات مرقمة (اتصال شبكة البيت، بحث الأجهزة، التعرف على المودم، إرسال النتيجة) وسؤال Enter واحد عند الحاجة فقط، دون سؤال حفظ بيانات دخول المودم في المسار الأساسي، ونتيجة نهائية عربية نجاح/لم يكتمل مع السبب والخطوة التالية ونافذة تبقى مفتوحة وCRLF. PowerShell مضمن يفحص SSID والإشارة والبوابة وARP والأجهزة ويتعرف على المودم قراءة فقط (Huawei OptiXstar LG8245X6-10 دعم جزئي: فحص دخول فعلي من مساعد المنزل home-agent-10 وحظر بدليل قائمة المودم فقط)، يكتب تقريراً عربياً وhisn-network.json، ويرسل بموافقة تقنية فقط عبر رمز ربط أو رابط نتيجة مضغوط. لا يتحكم بالمودم ولا يطلب كلمة مروره.'],
+      ['8. مساعد ويندوز','assistant/hisn-assistant.bat ملف واحد بنقرتين دون تثبيت، عربي بأربع خطوات مرقمة (اتصال شبكة البيت، بحث الأجهزة، التعرف على المودم، إرسال النتيجة) وسؤال Enter واحد عند الحاجة فقط، دون سؤال حفظ بيانات دخول المودم في المسار الأساسي، ونتيجة نهائية عربية نجاح/لم يكتمل مع السبب والخطوة التالية ونافذة تبقى مفتوحة وCRLF. PowerShell مضمن يفحص SSID والإشارة والبوابة وARP والأجهزة ويتعرف على المودم قراءة فقط (Huawei OptiXstar LG8245X6-10 دعم جزئي: فحص دخول فعلي من مساعد المنزل home-agent-11 وحظر بدليل قائمة المودم فقط)، يكتب تقريراً عربياً وhisn-network.json، ويرسل بموافقة تقنية فقط عبر رمز ربط أو رابط نتيجة مضغوط. لا يتحكم بالمودم ولا يطلب كلمة مروره.'],
       ['9. قياس السرعة','Cloudflare: إحماء مستبعد و4 اتصالات متوازية تنزيلاً ورفعاً واستبعاد أول 1.5 ثانية و3 نوافذ بمتوسط وأعلى وخادم نصي. المقارنة العادلة مع Speedtest على الجهاز والشبكة نفسيهما مباشرة.']]);
     ext('security',[['7. فحص أمني دوري','زائر دون دخول: لا بيانات مالك ولا لوحة. قراءة tenants وmessages وnotifications دون دخول 403. تجربة هدية ذاتية وكوبون باقة أخرى ودفع مكرر واعتماد منشئ يجب أن تُرفض. مراجعة قيود مفتاح API والنطاقات المعتمدة في Auth كل تغيير نطاق.'],
       ['8. أسرار','لا أسرار في المستودع: مفتاح Firebase ويب عام مقيد، كلمات مرور لا تُحفظ ولا تُرسل، بيانات مودم لا تُرفع سحابة، وروابط استعادة لا تُعاد استخدامها. أي كلمة ظهرت في لقطة أو محادثة يجب تغييرها من صاحبها.']]);
@@ -16093,13 +16342,15 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
       if(pending.length>1)
         html+='<button type="button" data-ng2111-approve-all-dev="1" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-black">اعتماد كل الأجهزة الجديدة ('+pending.length+')</button>';
       html+=pending.map(function(d){
+        var macOk=window.ngValidMac?window.ngValidMac(d.mac):!!d.mac;
         return '<div class="p-3 rounded-xl bg-slate-900/80 border border-amber-500/40 space-y-2">'
           +'<p class="text-sm text-slate-100"><strong>'+esc(d.name||'جهاز جديد')+'</strong> '
           +'<span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[11px] font-black">⏳ بانتظار الاعتماد</span></p>'
           +'<p class="text-xs text-slate-400 font-mono" dir="ltr">IP: '+esc(d.ip||'--')+' • MAC: '+esc(d.mac||'--')+'</p>'
           +'<p class="text-xs text-slate-400">أول ظهور: '+esc(fmtDate(d.firstSeenAt))+' — لا يُعد موثوقاً ولا يدخل عدّادات الأجهزة الموثوقة حتى تعتمده.</p>'
           +'<div class="flex flex-wrap gap-2">'
-          +'<button type="button" data-ng2111-approve-dev="'+esc(d.id)+'" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-black">اعتماد الجهاز</button>'
+          +(macOk?'<button type="button" data-ng2111-approve-dev="'+esc(d.id)+'" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-black">اعتماد الجهاز</button>'
+                  :'<button type="button" disabled class="px-4 py-2 rounded-xl bg-slate-800 text-slate-500 text-xs font-black cursor-not-allowed">اعتماد الجهاز (معطّل — MAC غير مقروء)</button><span class="w-full text-[11px] text-amber-300">الاعتماد على MAC فقط؛ حدّث الأجهزة الآن حتى يُقرأ MAC، ولا نعتمده على IP أو الاسم.</span>')
           +'<button type="button" data-ng2111-reject-dev="'+esc(d.id)+'" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-rose-300 border border-rose-500/40 text-xs font-black">رفض وأرشفة</button>'
           +'</div></div>';
       }).join('');
@@ -16121,6 +16372,8 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
       var s=state();if(!s)return;
       var d=(s.devices||[]).find(function(x){return x.id===id;});
       if(!d)return;
+      if(approve&&window.ngValidMac&&!window.ngValidMac(d.mac)){
+        toast('لا نعرف MAC هذا الجهاز بعد، والاعتماد على MAC فقط لا على IP أو الاسم. حدّث الأجهزة الآن وكمبيوتر البيت مشغّل؛ إن ظهر MAC اعتمده فوراً.','الاعتماد على MAC فقط 🌿');return;}
       if(window.ngConfirmAction){
         var ok=await window.ngConfirmAction(
           approve?'⚠️ اعتماد جهاز جديد':'⚠️ رفض جهاز جديد وأرشفته',
@@ -16145,10 +16398,13 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
           'نعم، اعتمدها كلها','لا، سأراجعها واحداً واحداً');
         if(!ok)return;
       }
-      pending.forEach(function(d){d.approvalStatus='approved';d.trusted=true;d.archived=false;});
+      var approvedCount=0,skippedCount=0;
+      pending.forEach(function(d){
+        if(window.ngValidMac&&!window.ngValidMac(d.mac)){skippedCount++;return;}
+        d.approvalStatus='approved';d.trusted=true;d.archived=false;approvedCount++;});
       if(window.saveState)saveState();
       refreshDeviceViews();
-      toast('اعتُمدت '+pending.length+' أجهزة وصارت موثوقة ✓','أجهزة جديدة');
+      toast('اعتُمدت '+approvedCount+' أجهزة وصارت موثوقة ✓'+(skippedCount?' وبقي '+skippedCount+' بانتظار قراءة MAC (الاعتماد على MAC فقط).':''),'أجهزة جديدة');
     }
     async function restoreDevice(id){
       var s=state();if(!s)return;
@@ -16567,7 +16823,7 @@ async function install(){
   try{
     var id=randomId();
     await db().collection('homeAgents').doc(id).set({uid:u.uid,email:u.email,status:'pending',desiredState:'running',consent:true,commandsJson:'[]',resultsJson:'[]',createdAt:firebase.firestore.FieldValue.serverTimestamp()});
-    var resp=await fetch('assistant/home-agent.bat?v=2.1.39', {cache:'no-store'});
+    var resp=await fetch('assistant/home-agent.bat?v=2.1.40', {cache:'no-store'});
     if(!resp.ok)throw new Error('download-template');
     var tpl=await resp.text();
     var apiKey='';try{apiKey=firebase.app().options.apiKey||''}catch(e){}
@@ -16693,15 +16949,22 @@ window.__homeAgentDaemon={install:install,stop:stopAgent,status:function(){retur
     }
     function snapshot(){
       var devs=0,pending=0,modemOnline=false,gw=false,agentOnline=false;
+      var working=0,dormant=0,ssidText='',secondUnread=false,extenderCount=0;
       try{var ds=(state.devices||[]).filter(function(d){return !d.archived&&d.role!=='gateway';});devs=ds.length;
-        pending=ds.filter(function(d){return d.approvalStatus==='pending';}).length;}catch(e){}
+        pending=ds.filter(function(d){return d.approvalStatus==='pending';}).length;
+        if(window.ngDeviceSectionCounts){var cc=window.ngDeviceSectionCounts(state.devices||[],(state.discoveredNetwork||{}).scannedAt||'');
+          working=cc.working;dormant=cc.dormant;extenderCount=cc.extender||0;}
+        if(window.ngSsidNamesText)ssidText=window.ngSsidNamesText(state.discoveredNetwork||{});
+        if(window.ngNormSsidNetworks)secondUnread=window.ngNormSsidNetworks(state.discoveredNetwork||{}).secondSsidUnread;
+        if(window.ngNormExtenders)extenderCount=Math.max(extenderCount,window.ngNormExtenders(state.discoveredNetwork||{},state.devices||[]).length);}catch(e){}
       try{modemOnline=(state.modems||[]).some(function(m){return m.status==='online';});}catch(e){}
       try{gw=!!(state.gateway&&state.gateway.connected);}catch(e){}
       try{var a=window.__homeAgentDaemon&&window.__homeAgentDaemon.status();
         var seen=a?((a.lastSeenAt&&a.lastSeenAt.toDate)?a.lastSeenAt.toDate().getTime():new Date(a.lastSeenAt||0).getTime()):0;
         agentOnline=!!(a&&a.agentStatus==='running'&&a.desiredState!=='stopped'&&(Date.now()-seen)<70000);}catch(e){}
       return {devices:devs,pending:pending,modemOnline:modemOnline,gatewayConnected:gw,
-        agentOnline:agentOnline,linkPending:linkPending()};
+        agentOnline:agentOnline,linkPending:linkPending(),working:working,dormant:dormant,
+        ssidText:ssidText,secondUnread:secondUnread,extenderCount:extenderCount};
     }
     var MOVED=[['discoveredDevicesPanel','ngHomeDiscoveredSlot'],
       ['deviceConnectionSummary','ngHomeSummarySlot'],
@@ -16728,10 +16991,11 @@ window.__homeAgentDaemon={install:install,stop:stopAgent,status:function(){retur
       if(!status||!btn)return st;
       var label,subText,btnText;
       if(st==='linked'){
-        label='✅ مربوطة';
-        subText=snap.pending>0
-          ? snap.pending+' جهاز جديد بانتظار اعتمادك — اعتمد ما تعرفه من بطاقته أسفل هذه الصفحة، وارفض ما لا تعرفه.'
-          : 'شبكتك مربوطة'+(snap.devices>0?' وفيها '+snap.devices+' جهاز':'')+'. الاعتماد والحظر من بطاقة كل جهاز أسفل هذه الصفحة.';
+        label=snap.agentOnline?'✅ مربوطة — شبكتك تعمل':'🟠 مربوطة — كمبيوتر البيت غير متصل الآن';
+        subText=(snap.ssidText&&snap.ssidText!=='--'?'شبكتا مودمك: '+snap.ssidText+(snap.secondUnread?' (الثانية غير مقروءة بعد، سيكشفها المساعد تلقائياً)':'')+' • ':'')
+          +snap.working+' جهاز يعمل الآن • '+snap.dormant+' ساكن'
+          +(snap.extenderCount?' • '+snap.extenderCount+' موسع مكشوف تلقائياً':'')
+          +(snap.pending>0?' • '+snap.pending+' جهاز جديد بانتظار اعتمادك من صفه أسفل الصفحة.':' • الاعتماد والحظر من صف كل جهاز أسفل الصفحة.');
         btnText=snap.pending>0?'👀 راجع الأجهزة واعتمد ما تعرفه':'👀 راجع أجهزتي';
       }else if(st==='linking'){
         label='جارٍ الربط…';
@@ -16742,6 +17006,7 @@ window.__homeAgentDaemon={install:install,stop:stopAgent,status:function(){retur
         subText='اربط شبكتك مرة واحدة بالخطوات الثلاث، وستظهر أجهزتك هنا تلقائياً. لا كلمة مرور مودم ولا محتوى تصفح أبداً.';
         btnText='🟢 اربط شبكتي تلقائياً';
       }
+      var steps=$('ngHomeSteps');if(steps)steps.classList.toggle('hidden',st==='linked');
       status.textContent=label;
       if(sub)sub.textContent=subText;
       btn.textContent=btnText;btn.dataset.state=st;
@@ -17000,7 +17265,7 @@ window.__homeAgentDaemon={install:install,stop:stopAgent,status:function(){retur
         +'<li>سيفتح هذه الصفحة بالنتيجة تلقائياً: مدعوم ومثبت للتحكم، أو معروف غير مدعوم بعد، أو تعذّر التعرّف.</li></ol>'
         +(user?'<p>أنت مسجل دخولك؛ إن كان طرازك غير مدعوم سيُرسل طلب دعم مرتبط بحسابك تلقائياً دون تكرار.</p>'
               :'<p>أنت زائر دون حساب؛ لن يُرسل تقرير طرازك لمدير البوابة إلا إن ضغطت بنفسك «أرسل طلب دعم هذا الطراز» بعد النتيجة.</p>')
-        +'<p><a id="modemCheckDownload" href="assistant/modem-check.bat?v=2.1.39" download="modem-check.bat" '
+        +'<p><a id="modemCheckDownload" href="assistant/modem-check.bat?v=2.1.40" download="modem-check.bat" '
         +'style="display:inline-block;background:#22c55e;color:#052e16;font-weight:900;padding:12px 18px;border-radius:14px;text-decoration:none">⬇️ نزّل ملف فحص المودم المجاني</a></p>'
         +'<p id="modemCheckWait">⏳ بانتظار نتيجة الفحص من كمبيوترك… إن لم يفتح الملف أو لم تظهر نتيجة، تأكد أن الكمبيوتر على شبكة البيت ثم أعد تشغيله؛ لن نعرض نتيجة افتراضية.</p>');
       var a=document.getElementById('modemCheckDownload');
