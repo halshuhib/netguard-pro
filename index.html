@@ -1860,8 +1860,9 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
           </select>
           <select id="deviceStatusFilter" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:border-cyan-500 focus:outline-none">
             <option value="all">كل الحالات</option>
-            <option value="online">ظهر في آخر فحص</option>
-            <option value="blocked">محظور / متوقف</option>
+            <option value="online">تعمل الآن (ظهرت وردّت في آخر مسح حديث)</option>
+            <option value="stale">ساكنة (غير ظاهرة/غير مؤكدة في آخر مسح)</option>
+            <option value="blocked">محظور / مطلوب حظره</option>
           </select>
           <button id="resetAllDevicesSpeedBtn" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-cyan-500/30 text-xs sm:text-sm font-bold flex items-center gap-1.5 transition" title="إعادة جميع الأجهزة للسرعة الافتراضية بدون تقييد">
             <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
@@ -1869,7 +1870,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
           </button>
         </div>
 
-        <div id="devicesList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        <div id="devicesList" class="space-y-5"></div>
       </section>
 
       <!-- TAB 3: PARENTAL CONTROLS -->
@@ -5483,10 +5484,11 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         renderGatewayPanel();
         return;
       }
-      const trustedDevs = state.devices.filter(d => d.approvalStatus !== 'pending' && !d.archived);
-      const pendingDevs = state.devices.filter(d => d.approvalStatus === 'pending' && !d.archived);
-      const online = trustedDevs.filter(d => d.status === 'online').length;
-      const intruders = trustedDevs.filter(d => d.group === 'intruder' && d.status === 'online').length;
+      const trustedDevs = state.devices.filter(d => d.approvalStatus !== 'pending' && !d.archived && d.role !== 'gateway');
+      const pendingDevs = state.devices.filter(d => d.approvalStatus === 'pending' && !d.archived && d.role !== 'gateway');
+      const lastScanKpi=(state.discoveredNetwork||{}).scannedAt||'';
+      const online = trustedDevs.filter(d => ngDeviceSection(d,lastScanKpi) === 'working').length;
+      const intruders = trustedDevs.filter(d => d.group === 'intruder' && ngDeviceSection(d,lastScanKpi) === 'working').length;
       const measured = state.devices.filter(d => typeof d.usedGb === 'number' && d.usedGb > 0);
       const totalGb = measured.reduce((acc, d) => acc + d.usedGb, 0);
       const pct = Math.min(100, Math.round((totalGb / state.monthlyQuotaGb) * 1000) / 10);
@@ -5494,7 +5496,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
       document.getElementById('navDeviceCount').textContent = trustedDevs.length;
       document.getElementById('kpiActiveDevices').textContent = online;
       document.getElementById('kpiIntruderHint').textContent = intruders > 0
-        ? `تنبيه: ${intruders} جهاز غير معروف متصل الآن`
+        ? `تنبيه: ${intruders} جهاز غير معروف يعمل الآن`
         : (state.devices.length ? 'كل الأجهزة المكتشفة مصنّفة' : 'اربط شبكتك لترى أجهزتك الحقيقية');
       document.getElementById('kpiIntruderHint').className = intruders > 0 ? 'text-xs text-rose-400 mt-1 font-bold' : 'text-xs text-emerald-400 mt-1';
 
@@ -5515,7 +5517,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
       const alerts = [];
       if (intruders > 0) alerts.push({ color: 'rose', text: `رصد المساعد ${intruders} جهازاً غير مصنّف على شبكتك — راجعه من إدارة الأجهزة.` });
       if (state.kidsPaused) alerts.push({ color: 'amber', text: 'طلب إيقاف إنترنت الأبناء مسجّل — بانتظار مساعد المنزل لتنفيذه على المودم.' });
-      if (state.discoveredNetwork && state.discoveredNetwork.ssid) alerts.push({ color: 'emerald', text: `شبكتك المرتبطة: «${state.discoveredNetwork.ssid}» — ${trustedDevs.length} جهازاً معتمداً من آخر فحص.` });
+      if (state.discoveredNetwork && state.discoveredNetwork.ssid) alerts.push({ color: 'emerald', text: `شبكتك المرتبطة: «${state.discoveredNetwork.ssid}» — ${online} جهازاً يعمل الآن و${trustedDevs.length-online} ساكناً بحسب آخر مسح.` });
       if (pendingDevs.length) alerts.push({ color: 'amber', text: `🆕 ${pendingDevs.length} جهاز جديد بانتظار اعتمادك — لا يُعد موثوقاً حتى تعتمده من بطاقة «أجهزة جديدة بانتظار اعتمادك».` });
       alerts.push({ color: 'cyan', text: `وضع أولوية السرعة (QoS) مضبوط على: ${state.qosMode}` });
 
@@ -5658,36 +5660,152 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         displayName:hostname||((manufacturer||type)?((manufacturer?manufacturer+' ':'')+(type||'جهاز')).trim():'')};
     }
     /*DEVICE_IDENTITY_END*/
+
+    /*DEVICE_FRESHNESS_START v2.1.39: تعمل الآن / ساكنة بهوية MAC.
+       تعمل الآن = ظهر في آخر مسح حديث (<=10 دقائق، سياسة موحدة مع شبكتي) وردّ فعلياً (confirmed).
+       ساكنة = معروف سابقاً وغير ظاهر في آخر مسح، أو ظهر في ذاكرة ARP دون
+       رد، أو المسح نفسه قديم. لا يُعرض الساكن متصلاً أبداً. */
+    function ngNormMac(m){return String(m||'').toUpperCase().replace(/-/g,':');}
+    function ngScanFresh(lastScanAt,nowMs){
+      var t=lastScanAt?new Date(lastScanAt).getTime():0;
+      var now=(typeof nowMs==='number')?nowMs:Date.now();
+      return !!(t&&!isNaN(t)&&(now-t)<=10*60000&&(now-t)>=-60000);
+    }
+    function ngDeviceSection(d,lastScanAt,nowMs){
+      if(!d||d.archived)return 'archived';
+      if(d.role==='gateway')return 'modem';
+      var fresh=ngScanFresh(lastScanAt,nowMs);
+      var seen=d.seenInLastScan===true||
+        (d.seenInLastScan===undefined&&lastScanAt&&d.lastSeenAt&&
+         new Date(d.lastSeenAt).getTime()>=new Date(lastScanAt).getTime()-60000);
+      var confirmed=d.presence==='confirmed'||(d.presence===undefined&&seen);
+      return (fresh&&seen&&confirmed)?'working':'dormant';
+    }
+    function ngDeviceSectionCounts(devices,lastScanAt,nowMs){
+      var c={working:0,dormant:0,archived:0,modem:0,pendingWorking:0,pendingDormant:0};
+      (Array.isArray(devices)?devices:[]).forEach(function(d){
+        var sec=ngDeviceSection(d,lastScanAt,nowMs);c[sec]++;
+        if(d&&d.approvalStatus==='pending'&&sec==='working')c.pendingWorking++;
+        if(d&&d.approvalStatus==='pending'&&sec==='dormant')c.pendingDormant++;
+      });
+      return c;
+    }
+    /* Mark every known device from one real scan, keyed by MAC: seen devices
+       get the scan's current IP + lastSeen; absent devices become dormant
+       (stale) without deletion and keep their last IP labelled old. Blocked
+       and archived devices keep their state; identity is MAC, never IP. */
+    function ngMarkScanFreshness(devices,scanDevices,scannedAt){
+      var seen={};
+      (Array.isArray(scanDevices)?scanDevices:[]).forEach(function(d){
+        if(d&&d.mac)seen[ngNormMac(d.mac)]=d;
+      });
+      var out={seen:0,absent:0,ipChanged:[]};
+      (Array.isArray(devices)?devices:[]).forEach(function(d){
+        if(!d||!d.mac)return;
+        var hit=seen[ngNormMac(d.mac)];
+        if(hit){
+          out.seen++;
+          if(hit.ip&&d.ip&&hit.ip!==d.ip)out.ipChanged.push({mac:ngNormMac(d.mac),from:d.ip,to:hit.ip});
+          if(hit.ip)d.ip=hit.ip;
+          d.seenInLastScan=true;
+          d.presence=hit.presence==='arp-only'?'arp-only':'confirmed';
+          if(scannedAt)d.lastSeenAt=scannedAt;
+          if(d.status!=='blocked'&&!d.archived)d.status=(d.presence==='confirmed')?'online':'stale';
+          if(hit.role)d.role=hit.role;
+        }else{
+          out.absent++;
+          d.seenInLastScan=false;
+          if(d.presence!=='absent')d.presence='absent';
+          if(d.status!=='blocked'&&!d.archived&&d.role!=='gateway')d.status='stale';
+        }
+      });
+      return out;
+    }
+    /*DEVICE_FRESHNESS_END*/
     function ngDeviceConn(d){
       const last=d.lastSeenAt||'',first=d.firstSeenAt||last,age=last?Date.now()-new Date(last).getTime():Infinity;
-      const status=d.status==='blocked'?'طلب حظر مسجل — التنفيذ بمساعد المنزل':age<=15*60000?'متصل عند آخر فحص':'غير مؤكد الآن — آخر ظهور في الفحص';
+      const dn0=(typeof state!=='undefined'&&state.discoveredNetwork)||{};
+      const sec=ngDeviceSection(d,dn0.scannedAt||d.lastSeenAt);
+      const status=d.status==='blocked'?'مطلوب حظره — التنفيذ بمساعد المنزل على MAC':sec==='working'?'تعمل الآن — ردّت في آخر مسح حديث':(d.presence==='arp-only'&&ngScanFresh(dn0.scannedAt)?'ساكنة — ظهرت في ذاكرة الشبكة دون رد (قد تكون نائمة)':'ساكنة — غير ظاهرة في آخر مسح');
       return {first,last,status,ageText:ngTimeAgo(last),
         type:d.connectionType||d.interfaceType||d.radio||'',
         signal:d.signal||d.signalStrength||''};
     }
-    window.ngDeviceConn=ngDeviceConn;window.ngDeviceIdentity=deviceIdentity;window.ngTimeAgo=ngTimeAgo;
+    window.ngDeviceConn=ngDeviceConn;window.ngDeviceIdentity=deviceIdentity;window.ngTimeAgo=ngTimeAgo;window.ngDeviceSection=ngDeviceSection;window.ngDeviceSectionCounts=ngDeviceSectionCounts;window.ngMarkScanFreshness=ngMarkScanFreshness;window.ngScanFresh=ngScanFresh;
     function renderDeviceConnectionSummary(){
       const box=document.getElementById('deviceConnectionSummary');if(!box)return;
       const dn=state.discoveredNetwork||{},devs=Array.isArray(state.devices)?state.devices:[];
-      const firsts=devs.map(d=>d.firstSeenAt||d.lastSeenAt).filter(Boolean).sort();
-      const linkedAt=dn.firstLinkedAt||firsts[0]||'',lastScan=dn.scannedAt||devs.map(d=>d.lastSeenAt).filter(Boolean).sort().pop()||'';
-      const esc=x=>String(x==null?'':x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+      const lastScan=dn.scannedAt||devs.map(d=>d.lastSeenAt).filter(Boolean).sort().pop()||'';
+      const counts=ngDeviceSectionCounts(devs,lastScan);
+      const esc=x=>String(x==null?'':x).replace(/[&<>\"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
       const item=(label,val)=>`<div class="rounded-xl bg-slate-950/70 border border-slate-800 p-3"><p class="text-[11px] text-slate-400">${label}</p><p class="text-sm font-bold text-white mt-1">${esc(val||'--')}</p></div>`;
-      box.innerHTML=`<div class="flex flex-wrap items-center justify-between gap-2">
-          <h3 class="font-bold text-white">📡 ملخص اتصال الشبكة</h3>
-          <span class="text-[11px] px-2.5 py-1 rounded-full bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 font-bold">المعلومات من آخر فحص فعلي، لا اتصال لحظي مختلق</span>
+      /* بطاقة/صف المودم الصريح: الطراز إن عُرف فعلاً وإلا --، IP البوابة،
+         MAC إن قُرئ فعلاً وإلا --، حالة الاتصال وآخر نبضة. بلا زر حظر. */
+      const gwDev=devs.find(d=>d.role==='gateway'&&!d.archived)||null;
+      const modemRec=(state.modems||[]).find(m=>m.source==='assistant')||null;
+      const modemName=[dn.modemBrand,dn.modemModel].filter(Boolean).join(' ')||
+        (modemRec&&modemRec.model&&!/لم يتعرف/.test(modemRec.model)?modemRec.model:'');
+      const gwIp=dn.gatewayIp||dn.gateway||(gwDev&&gwDev.ip)||(modemRec&&modemRec.ip)||'';
+      const gwMac=dn.gatewayMac||(gwDev&&gwDev.mac)||(modemRec&&modemRec.gatewayMac)||'';
+      let agent=null;try{agent=window.__homeAgentDaemon?window.__homeAgentDaemon.status():null;}catch(e){}
+      const hbMs=agent?((agent.lastSeenAt&&agent.lastSeenAt.toDate)?agent.lastSeenAt.toDate().getTime():new Date(agent.lastSeenAt||agent.heartbeatAt||0).getTime()):0;
+      const agentOnline=!!(agent&&agent.agentStatus==='running'&&agent.desiredState!=='stopped'&&hbMs&&(Date.now()-hbMs)<70000);
+      const agentVer=agent?String(agent.agentVersion||''):'';
+      const agentNum=(agentVer.match(/home-agent-(\d+)/)||[])[1]?Number((agentVer.match(/home-agent-(\d+)/)||[])[1]):0;
+      const scanFresh=ngScanFresh(lastScan);
+      const modemWorking=!!(gwIp&&(agentOnline||scanFresh));
+      const staleBadge=!lastScan
+        ?'<span class="text-[11px] px-2.5 py-1 rounded-full bg-amber-500/20 border border-amber-500/50 text-amber-300 font-bold">لا مسح بعد — الأجهزة المعروفة ساكنة حتى أول مسح</span>'
+        :scanFresh
+          ?'<span class="text-[11px] px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-bold">بيانات حديثة من مسح '+esc(ngTimeAgo(lastScan))+'</span>'
+          :'<span class="text-[11px] px-2.5 py-1 rounded-full bg-amber-500/20 border border-amber-500/50 text-amber-300 font-bold">⚠️ بيانات قديمة منذ '+esc(ngTimeAgo(lastScan).replace('قبل ',''))+' — كل الأجهزة ساكنة حتى مسح جديد</span>';
+      box.innerHTML=`
+        <div class="rounded-2xl border-2 ${modemWorking?'border-emerald-500/60':'border-amber-500/50'} bg-slate-950/70 p-4 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-black text-white text-base">📡 المودم / بوابة الشبكة ${modemName?'— '+esc(modemName):''}</h3>
+            <span class="text-[11px] px-2.5 py-1 rounded-full font-black ${modemWorking?'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40':'bg-amber-500/20 text-amber-300 border border-amber-500/50'}">${modemWorking?'🟢 يعمل الآن (في قسم «تعمل الآن»)':'🟠 غير مؤكد الآن — بيانات قديمة'}</span>
+          </div>
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 text-xs">
+            ${item('الطراز',modemName||'--')}
+            ${item('IP البوابة',gwIp||'--')}
+            ${item('MAC المودم',gwMac||'--')}
+            ${item('اسم الشبكة',dn.ssid||'--')}
+            ${item('حالة مساعد المنزل',agentOnline?'🟢 متصل الآن'+(agentVer?' ('+agentVer+')':''):agent?'🟠 غير متصل الآن':'لم يُثبّت بعد')}
+            ${item('آخر نبضة',hbMs?ngFmtTime(hbMs)+' ('+ngTimeAgo(hbMs)+')':'--')}
+            ${item('آخر مسح للأجهزة',lastScan?ngFmtTime(lastScan)+' ('+ngTimeAgo(lastScan)+')':'--')}
+            ${item('الأجهزة',counts.working+' تعمل الآن • '+counts.dormant+' ساكنة'+(counts.archived?' • '+counts.archived+' مؤرشف':''))}
+          </div>
+          <p class="text-[11px] text-slate-400 leading-6">المودم نفسه ليس عميلاً: لا زر حظر له ولا يدخل عدّ العملاء. ${agentOnline&&agentNum>0&&agentNum<10?'مساعدك '+esc(agentVer)+'؛ حدّثه مرة واحدة من الزر الأخضر ليصير home-agent-10 فيمسح فوراً عند التشغيل ثم كل 3 دقائق تلقائياً. ':''}${!agentOnline?'إن كان كمبيوتر البيت مطفأً تبقى البيانات كما هي موسومة قديمة، ولا ندّعي اتصالاً لحظياً.':''}</p>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="ngRefreshDevicesBtn" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-black">🔄 تحديث الأجهزة الآن</button>
+            ${staleBadge}
+            <span id="ngRefreshDevicesStatus" class="text-[11px] text-slate-300"></span>
+          </div>
         </div>
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-2">
-          ${item('الشبكة المرتبطة',dn.ssid||'لم تُربط بعد')}
-          ${item('عدد الأجهزة المعروفة',devs.length+' جهازاً')}
-          ${item('آخر فحص',lastScan?ngFmtTime(lastScan)+' ('+ngTimeAgo(lastScan)+')':'--')}
-          ${item('منذ أول ربط معروف',linkedAt?ngTimeAgo(linkedAt).replace('قبل ','')+' — منذ '+ngFmtTime(linkedAt):'--')}
-          ${item('بوابة الشبكة',dn.gatewayIp||dn.gateway||'--')}
-          ${item('نوع اتصال جهاز الفحص',dn.radio||'غير معروف')}
-          ${item('إشارة جهاز الفحص عند آخر فحص',dn.signal||'--')}
-          ${item('حالة البيانات',lastScan&&Date.now()-new Date(lastScan).getTime()<=15*60000?'حديثة من فحص قريب':'تحتاج إعادة فحص لتأكيد المتصل الآن')}
+        <div class="flex flex-wrap gap-2 text-xs font-black">
+          <span class="px-3 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-300">🟢 تعمل الآن: ${counts.working} جهاز${modemWorking?' + المودم':''}</span>
+          <span class="px-3 py-1.5 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-300">🟠 ساكنة: ${counts.dormant} جهاز</span>
+          ${counts.pendingWorking+counts.pendingDormant?'<span class="px-3 py-1.5 rounded-full bg-rose-500/15 border border-rose-500/40 text-rose-300">⏳ بانتظار الاعتماد: '+(counts.pendingWorking+counts.pendingDormant)+'</span>':''}
         </div>
-        <p class="text-[11px] text-slate-400 leading-6">مدة الاتصال اللحظية لكل جهاز لا يقيسها المساعد حالياً؛ لذلك نعرض أول ظهور وآخر فحص والمدة منذ آخر فحص بصدق، ولا ندّعي أن الجهاز متصل الآن إلا إن كان الفحص قريباً.</p>`;
+        <p class="text-[11px] text-slate-400 leading-6">«تعمل الآن» = ردّت فعلياً في آخر مسح حديث، وIP المعروض هو الحالي. «ساكنة» = معروفة سابقاً وغير ظاهرة/غير مؤكدة في آخر مسح، وIPها الأخير موسوم قديماً مع آخر ظهور — لا تُعرض متصلة أبداً. الهوية والاعتماد والحظر على MAC لا IP.</p>`;
+      const btn=document.getElementById('ngRefreshDevicesBtn');
+      if(btn)btn.addEventListener('click',()=>{
+        const st=document.getElementById('ngRefreshDevicesStatus');
+        btn.disabled=true;btn.textContent='⏳ جارٍ المسح من مساعد المنزل…';
+        if(st)st.textContent='ننتظر نتيجة مسح حقيقية خلال 90 ثانية؛ إن لم تصل سنعلن الفشل صراحة.';
+        const cmd=(typeof dispatchGatewayCommand==='function')
+          ?dispatchGatewayCommand('discover_router',{target:'refresh-devices'},'discover'):null;
+        const check=setInterval(()=>{
+          if(!cmd||cmd.status!=='pending'){
+            clearInterval(check);
+            btn.disabled=false;btn.textContent='🔄 تحديث الأجهزة الآن';
+            if(st)st.textContent=!cmd?'تعذر إنشاء طلب المسح.':cmd.status==='succeeded'
+              ?'✅ اكتمل المسح وتحدثت القائمتان.':'❌ لم يكتمل المسح: '+(cmd.result||'فشل صريح دون نتيجة.');
+            if(typeof renderDevices==='function')renderDevices();
+          }
+        },1000);
+        setTimeout(()=>clearInterval(check),100000);
+      });
     }
     window.renderDeviceConnectionSummary=renderDeviceConnectionSummary;
 
@@ -5739,164 +5857,229 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         :'<p class="text-sm text-slate-400">لا أحداث بعد. اضغط «حظر الجهاز» أو «فحص الشبكة» وسيظهر الطلب هنا فوراً بحالته.</p>');
     }
     window.renderDeviceEvents=renderDeviceEvents;window.ngCmdState=ngCmdState;window.ngGroupDeviceEvents=ngGroupDeviceEvents;
+    /* v2.1.39 rows: compact vertical rows, expand for full data.
+       Sections تعمل الآن / ساكنة with real counters; modem row distinct in
+       تعمل الآن with no block button; dormant block disabled with reason;
+       archive (never delete) with confirm + restore. */
+    const ngExpandedDevs=new Set();
     function renderDevices() {
       renderDeviceConnectionSummary();
       renderDeviceEvents();
-      const q = (document.getElementById('deviceSearchInput').value || '').trim().toLowerCase();
-      const grp = document.getElementById('deviceGroupFilter').value;
-      const st = document.getElementById('deviceStatusFilter').value;
-
-      const filtered = state.devices.filter(d => !d.archived).filter(d => {
-        const matchQ = !q || d.name.toLowerCase().includes(q) || (d.personName || '').toLowerCase().includes(q) || d.ip.includes(q) || d.mac.toLowerCase().includes(q);
-        const matchG = grp === 'all' || d.group === grp;
-        const matchS = st === 'all' || d.status === st;
-        return matchQ && matchG && matchS;
-      });
-
-      const groupLabels = { family: 'العائلة / المالك', son: 'ابن', daughter: 'ابنة', kids: 'أبناء', guest: 'ضيف', home: 'منزلي مشترك', intruder: 'دخيل / غير معروف' };
-      const groupColors = { family: 'cyan', son: 'indigo', daughter: 'pink', kids: 'indigo', guest: 'emerald', home: 'amber', intruder: 'rose' };
-
-      const container = document.getElementById('devicesList');
-      if (filtered.length === 0) {
-        container.innerHTML = state.devices.filter(d=>!d.archived).length === 0
-          ? `<div class="col-span-full glass-card rounded-2xl p-8 text-center space-y-3">
-               <p class="text-3xl">🌿</p>
-               <p class="font-bold text-white">لا أجهزة حقيقية بعد — وهذا طبيعي قبل الربط</p>
-               <p class="text-sm text-slate-400 leading-relaxed">هنا تظهر فقط الأجهزة التي يكتشفها مساعد ويندوز على شبكتك فعلاً، بعناوينها ومعرّفاتها الحقيقية. اربط شبكتك مرة واحدة وستصل أجهزتك هنا تلقائياً.</p>
-               <button id="emptyDevicesLinkBtn" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-bold">⬆️ ابدأ من الزر الأخضر أعلى الصفحة</button>
-             </div>`
-          : `<div class="col-span-full glass-card rounded-2xl p-8 text-center text-slate-400">لا توجد أجهزة مطابقة لخيارات البحث.</div>`;
-        const linkBtn = document.getElementById('emptyDevicesLinkBtn');
-        if (linkBtn) linkBtn.addEventListener('click', () => switchTab('home'));
+      const qEl=document.getElementById('deviceSearchInput');
+      const q=(qEl?qEl.value:'').trim().toLowerCase();
+      const grp=document.getElementById('deviceGroupFilter').value;
+      const st=document.getElementById('deviceStatusFilter').value;
+      const dn=state.discoveredNetwork||{};
+      const lastScan=dn.scannedAt||'';
+      const esc=x=>String(x==null?'':x).replace(/[&<>\"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+      const groupLabels={family:'العائلة / المالك',son:'ابن',daughter:'ابنة',kids:'أبناء',guest:'ضيف',home:'منزلي مشترك',intruder:'دخيل / غير معروف'};
+      const match=d=>{
+        const sec=ngDeviceSection(d,lastScan);
+        const matchQ=!q||String(d.name||'').toLowerCase().includes(q)||String(d.personName||'').toLowerCase().includes(q)||String(d.ip||'').includes(q)||String(d.mac||'').toLowerCase().includes(q);
+        const matchG=grp==='all'||d.group===grp;
+        const matchS=st==='all'||(st==='online'&&sec==='working')||(st==='stale'&&sec==='dormant')||(st==='blocked'&&d.status==='blocked');
+        return matchQ&&matchG&&matchS;
+      };
+      const all=Array.isArray(state.devices)?state.devices:[];
+      const clients=all.filter(d=>!d.archived&&d.role!=='gateway');
+      const working=clients.filter(d=>ngDeviceSection(d,lastScan)==='working'&&match(d));
+      const dormant=clients.filter(d=>ngDeviceSection(d,lastScan)==='dormant'&&match(d));
+      const archived=all.filter(d=>d.archived&&d.role!=='gateway');
+      const counts=ngDeviceSectionCounts(all,lastScan);
+      const container=document.getElementById('devicesList');
+      if(!container)return;
+      if(clients.length===0&&archived.length===0){
+        container.innerHTML=`<div class="glass-card rounded-2xl p-8 text-center space-y-3">
+             <p class="text-3xl">🌿</p>
+             <p class="font-bold text-white">لا أجهزة حقيقية بعد — وهذا طبيعي قبل الربط</p>
+             <p class="text-sm text-slate-400 leading-relaxed">هنا تظهر فقط الأجهزة التي يكتشفها مساعد المنزل على شبكتك فعلاً. اربط شبكتك مرة واحدة وستصل أجهزتك هنا تلقائياً، مقسمة «تعمل الآن» و«ساكنة».</p>
+             <button id="emptyDevicesLinkBtn" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-bold">⬆️ ابدأ من الزر الأخضر أعلى الصفحة</button>
+           </div>`;
+        const linkBtn=document.getElementById('emptyDevicesLinkBtn');
+        if(linkBtn)linkBtn.addEventListener('click',()=>switchTab('home'));
         return;
       }
-
-      container.innerHTML = filtered.map(d => {
-        const isBlocked = d.status === 'blocked';
-        const c = groupColors[d.group] || 'slate';
-        return `
-          <div class="glass-card rounded-2xl p-4 space-y-3 border ${d.group === 'intruder' && !isBlocked ? 'border-rose-500/60' : 'border-slate-800'}">
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <div class="flex items-center gap-2">
-                  <span class="w-2.5 h-2.5 rounded-full ${isBlocked ? 'bg-rose-500' : (ngDeviceConn(d).ageText==='--'||Date.now()-new Date(d.lastSeenAt||0).getTime()>15*60000?'bg-amber-400':'bg-emerald-400')}"></span>
-                  <h3 class="font-bold text-white text-sm">${d.personName ? `${d.personName} — ` : ''}${d.name}</h3>
-                </div>
-                <p class="text-xs text-slate-400 mt-0.5 font-mono">IP: ${d.ip || '--'} • MAC: ${d.mac || '--'}</p>
-                <p class="text-[11px] text-cyan-300 mt-0.5">✓ اكتشفه المساعد • ${ngDeviceConn(d).status}</p><p class="text-[11px] text-slate-300 mt-0.5">${[d.deviceType,d.manufacturer,d.deviceModel].filter(Boolean).join(' • ')||'النوع غير معلن من الجهاز'}${d.nameSource?' • المصدر: '+d.nameSource:''}${d.identityNote?' • '+d.identityNote:''}</p>
-              </div>
-              <span class="flex flex-col items-end gap-1">
-                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-${c}-500/20 text-${c}-300 border border-${c}-500/30">
-                  ${groupLabels[d.group]}
-                </span>
-                ${d.approvalStatus==='pending'?'<span class="text-[11px] font-black px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/50">⏳ بانتظار الاعتماد</span>':''}
-              </span>
+      const rowHtml=(d,sec)=>{
+        const isBlocked=d.status==='blocked';
+        const open=ngExpandedDevs.has(d.id);
+        const conn=ngDeviceConn(d);
+        const pc=ngPendingCmdForDevice(d);
+        const detail=(label,val)=>`<div class="rounded-lg bg-slate-950/70 border border-slate-800 p-2"><span class="text-slate-400 block">${label}</span><strong class="text-slate-100 break-all">${esc(val||'--')}</strong></div>`;
+        return `<div class="rounded-2xl border ${sec==='working'?'border-emerald-500/40':'border-slate-700'} bg-slate-900/70" data-dev-row="${esc(d.id)}" data-dev-section="${sec}">
+          <button type="button" data-expand-dev="${esc(d.id)}" aria-expanded="${open}" class="w-full flex items-center gap-3 px-3 py-3 text-right">
+            <span class="w-3 h-3 shrink-0 rounded-full ${isBlocked?'bg-rose-500':sec==='working'?'bg-emerald-400':'bg-amber-400'}"></span>
+            <span class="flex-1 min-w-0">
+              <span class="block font-bold text-white text-base truncate">${esc(d.personName?d.personName+' — ':'')}${esc(d.name||'جهاز')}</span>
+              <span class="block text-xs ${sec==='working'?'text-emerald-300':'text-amber-300'} font-bold">${sec==='working'?'🟢 يعمل الآن':'🟠 ساكن'}${d.approvalStatus==='pending'?' • ⏳ بانتظار الاعتماد':''}${isBlocked?' • 🚫 مطلوب حظره':''}</span>
+            </span>
+            <span class="text-left shrink-0">
+              <span class="block text-sm font-mono text-slate-100" dir="ltr">${esc(d.ip||'--')}${sec==='dormant'?' <span class="text-amber-300 text-[10px] font-sans font-bold">(IP أخير — قديم)</span>':''}</span>
+              <span class="block text-[11px] text-slate-400">آخر ظهور: ${esc(conn.ageText)}</span>
+            </span>
+            <span class="shrink-0 text-cyan-300 text-lg font-black" aria-hidden="true">${open?'▾':'◂'}</span>
+          </button>
+          <div data-dev-detail="${esc(d.id)}" class="${open?'':'hidden'} px-3 pb-3 space-y-3">
+            <p class="text-[11px] text-cyan-300">✓ اكتشفه المساعد • ${esc(conn.status)}</p>
+            <p class="text-[11px] text-slate-300">${esc([d.deviceType,d.manufacturer,d.deviceModel].filter(Boolean).join(' • ')||'النوع غير معلن من الجهاز')}${d.nameSource?' • المصدر: '+esc(d.nameSource):''}${d.identityNote?' • '+esc(d.identityNote):''}</p>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-[11px]">
+              ${detail('MAC (الهوية)',d.mac||'--')}
+              ${detail(sec==='working'?'IP الحالي':'IP الأخير (قديم)',d.ip||'--')}
+              ${detail('التصنيف',groupLabels[d.group]||d.group||'--')}
+              ${detail('أول ظهور معروف',ngFmtTime(conn.first))}
+              ${detail('آخر ظهور',ngFmtTime(conn.last)+' ('+conn.ageText+')')}
+              ${detail('مرات الظهور في المسوح',Number(d.scanCount)||'--')}
+              ${detail('الاعتماد',d.approvalStatus==='pending'?'بانتظار اعتمادك':'معتمد')}
+              ${detail('الاستهلاك',typeof d.usedGb==='number'&&d.usedGb>0?d.usedGb+' GB':'--')}
+              ${detail('سقف السرعة',typeof d.limitMbps==='number'&&d.limitMbps>0?d.limitMbps+' Mbps':'--')}
+              ${conn.type?detail('نوع الاتصال',conn.type):''}
+              ${conn.signal?detail('الإشارة عند المسح',conn.signal):''}
             </div>
-
-            <div class="grid grid-cols-2 gap-2 text-[11px]">
-              <div class="rounded-lg bg-slate-950/70 border border-slate-800 p-2"><span class="text-slate-400 block">أول ظهور معروف</span><strong class="text-slate-100">${ngFmtTime(ngDeviceConn(d).first)}</strong></div>
-              <div class="rounded-lg bg-slate-950/70 border border-slate-800 p-2"><span class="text-slate-400 block">آخر فحص</span><strong class="text-slate-100">${ngFmtTime(ngDeviceConn(d).last)}</strong></div>
-              <div class="rounded-lg bg-slate-950/70 border border-slate-800 p-2"><span class="text-slate-400 block">المدة منذ آخر فحص</span><strong class="text-cyan-300">${ngDeviceConn(d).ageText}</strong></div>
-              <div class="rounded-lg bg-slate-950/70 border border-slate-800 p-2"><span class="text-slate-400 block">مرات الظهور في الفحوص</span><strong class="text-slate-100">${Number(d.scanCount)||'--'}</strong></div>
-              ${ngDeviceConn(d).type?`<div class="rounded-lg bg-slate-950/70 border border-slate-800 p-2"><span class="text-slate-400 block">نوع الاتصال</span><strong class="text-slate-100">${ngDeviceConn(d).type}</strong></div>`:''}
-              ${ngDeviceConn(d).signal?`<div class="rounded-lg bg-slate-950/70 border border-slate-800 p-2"><span class="text-slate-400 block">الإشارة عند الفحص</span><strong class="text-slate-100">${ngDeviceConn(d).signal}</strong></div>`:''}
-            </div>
-            <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300">
-              <span>الاستهلاك: <strong>${typeof d.usedGb === 'number' && d.usedGb > 0 ? d.usedGb + ' GB' : '--'}</strong></span>
-              <div class="flex items-center gap-2">
-                <span>سقف السرعة: <strong class="text-cyan-400">${typeof d.limitMbps === 'number' && d.limitMbps > 0 ? d.limitMbps + ' Mbps' : '--'}</strong></span>
-                <button data-reset-speed-dev="${d.id}" class="px-2 py-0.5 rounded-lg text-[11px] font-bold transition ${!(typeof d.limitMbps === 'number' && d.limitMbps > 0) ? 'bg-slate-800 text-slate-500 cursor-default' : 'bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/30'}" ${!(typeof d.limitMbps === 'number' && d.limitMbps > 0) ? 'disabled' : ''}>
-                  السرعة الافتراضية
-                </button>
-              </div>
-            </div>
-
-            <input type="range" min="5" max="300" step="5" value="${typeof d.limitMbps === 'number' && d.limitMbps > 0 ? d.limitMbps : 300}" data-speed-dev="${d.id}" class="w-full accent-cyan-500" />
             ${d.approvalStatus==='pending'?`<div class="rounded-xl border-2 border-amber-500/60 bg-amber-500/10 p-3 space-y-2">
-              <p class="text-xs font-black text-amber-300">🆕 جهاز جديد بانتظار اعتمادك — لا يُعد موثوقاً حتى تعتمده بنفسك</p>
+              <p class="text-xs font-black text-amber-300">🆕 جهاز جديد بانتظار اعتمادك — لا يُعد موثوقاً حتى تعتمده بنفسك (الاعتماد على MAC)</p>
               <div class="flex flex-wrap gap-2">
-                <button type="button" data-ng2111-approve-dev="${d.id}" class="flex-1 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-black">✓ اعتماد الجهاز</button>
-                <button type="button" data-ng2111-reject-dev="${d.id}" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-rose-300 border border-rose-500/50 text-sm font-black">✕ رفض وأرشفة</button>
-              </div>
-            </div>`:''}
-            ${(()=>{const pc=ngPendingCmdForDevice(d);return pc?`<div class="rounded-xl border border-amber-500/50 bg-amber-500/10 p-3"><p class="text-xs font-black text-amber-300">⏳ ${pc.type==='block_device'?'طلب الحظر مسجل — لم يُحظر الجهاز بعد':'طلب إلغاء الحظر مسجل — لم يُلغَ الحظر بعد'}</p><p class="text-[11px] text-slate-300 leading-6 mt-1">يعني: ضغطتك وصلتنا وحفظناها، لكنها لم تصل المودم بعد. ننتظر مساعد المنزل داخل شبكتك لينفذها ويؤكد. تابع الحالة لحظة بلحظة في «سجل الأحداث» أعلى هذه الصفحة.</p></div>`
-            :isBlocked?`<div class="rounded-xl border border-rose-500/40 bg-rose-500/10 p-3"><p class="text-xs font-black text-rose-300">🚫 هذا الجهاز مطلوب حظره</p><p class="text-[11px] text-slate-300 leading-6 mt-1">إن لم يظهر طلب معلق في سجل الأحداث فالحظر غير مؤكد التنفيذ على المودم بعد.</p></div>`
-            :`<p class="text-[11px] text-slate-500">زر «حظر الجهاز» يسجل طلباً ينتظر مساعد المنزل لينفذه على المودم؛ ستظهر حالته في سجل الأحداث أعلى الصفحة.</p>`;})()}
-
-            <div class="flex items-center justify-between gap-2 pt-1">
-              <button data-toggle-dev="${d.id}" class="flex-1 py-2 rounded-xl text-xs font-bold transition ${isBlocked ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/30' : 'bg-rose-500/20 text-rose-300 border border-rose-500/40 hover:bg-rose-500/30'}">
-                ${isBlocked ? 'إلغاء الحظر' : '🚫 حظر الجهاز'}
-              </button>
-              <button data-edit-dev="${d.id}" class="px-3 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 text-xs font-bold" title="تحرير وتصنيف">
-                تحرير وتصنيف
-              </button>
-              <button data-del-dev="${d.id}" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-rose-400 text-xs font-bold" title="حذف الجهاز">
-                حذف
-              </button>
+                <button type="button" data-ng2111-approve-dev="${esc(d.id)}" class="flex-1 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-black">✓ اعتماد الجهاز</button>
+                <button type="button" data-ng2111-reject-dev="${esc(d.id)}" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-rose-300 border border-rose-500/50 text-sm font-black">✕ رفض وأرشفة</button>
+              </div></div>`:''}
+            ${pc?`<div class="rounded-xl border border-amber-500/50 bg-amber-500/10 p-3"><p class="text-xs font-black text-amber-300">⏳ ${pc.type==='block_device'?'طلب الحظر مسجل — لم يُحظر الجهاز بعد':'طلب إلغاء الحظر مسجل — لم يُلغَ الحظر بعد'}</p><p class="text-[11px] text-slate-300 leading-6 mt-1">ضغطتك وصلتنا وحفظناها على MAC الجهاز، لكنها لم تصل المودم بعد. ننتظر مساعد المنزل لينفذها ويؤكد؛ تابع «سجل الأحداث» أعلى الصفحة.</p></div>`
+            :isBlocked?`<div class="rounded-xl border border-rose-500/40 bg-rose-500/10 p-3"><p class="text-xs font-black text-rose-300">🚫 هذا الجهاز مطلوب حظره على MAC</p><p class="text-[11px] text-slate-300 leading-6 mt-1">إن لم يظهر طلب معلق في سجل الأحداث فالحظر غير مؤكد التنفيذ على المودم بعد.</p></div>`:''}
+            <div class="flex flex-wrap items-center gap-2">
+              ${sec==='dormant'&&!isBlocked
+                ?`<button type="button" disabled class="flex-1 py-2.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-500 cursor-not-allowed">🚫 حظر الجهاز (معطّل — ساكن)</button>
+                   <span class="w-full text-[11px] text-amber-300">الجهاز ساكن: غير ظاهر/غير مؤكد في آخر مسح، فلا نحظره على IP قديم. حدّث الأجهزة الآن؛ إن عاد ظاهراً فعّل الحظر على MAC فوراً.</span>`
+                :`<button type="button" data-toggle-dev="${esc(d.id)}" class="flex-1 py-2.5 rounded-xl text-xs font-bold ${isBlocked?'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40':'bg-rose-500/20 text-rose-300 border border-rose-500/40'}">${isBlocked?'إلغاء الحظر':'🚫 حظر الجهاز'}</button>`}
+              <button type="button" data-edit-dev="${esc(d.id)}" class="px-3 py-2.5 rounded-xl bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 text-xs font-bold">تحرير وتصنيف</button>
+              <button type="button" data-archive-dev="${esc(d.id)}" class="px-3 py-2.5 rounded-xl bg-slate-800 text-amber-300 border border-amber-500/40 text-xs font-bold">🗄️ أرشفة</button>
+            </div>
+            <div class="flex items-center gap-2 text-[11px]">
+              <span class="text-slate-400 shrink-0">سقف السرعة</span>
+              <input type="range" min="5" max="300" step="5" value="${typeof d.limitMbps==='number'&&d.limitMbps>0?d.limitMbps:300}" data-speed-dev="${esc(d.id)}" class="flex-1 accent-cyan-500" />
+              <button type="button" data-reset-speed-dev="${esc(d.id)}" class="px-2 py-1 rounded-lg font-bold ${typeof d.limitMbps==='number'&&d.limitMbps>0?'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30':'bg-slate-800 text-slate-500'}" ${typeof d.limitMbps==='number'&&d.limitMbps>0?'':'disabled'}>الافتراضية</button>
             </div>
           </div>
-        `;
-      }).join('');
-
-      container.querySelectorAll('[data-toggle-dev]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const dev = state.devices.find(x => x.id === btn.dataset.toggleDev);
-          if (!dev) return;
-          const prevStatus = dev.status;
-          dev.status = dev.status === 'online' ? 'blocked' : 'online';
-          saveState();
+        </div>`;
+      };
+      const modemRow=()=>{
+        const gwDev=all.find(d=>d.role==='gateway'&&!d.archived);
+        const gwIp=dn.gatewayIp||dn.gateway||(gwDev&&gwDev.ip)||'';
+        if(!gwIp&&!gwDev)return '';
+        const name=[dn.modemBrand,dn.modemModel].filter(Boolean).join(' ')||'المودم / بوابة الشبكة';
+        const mac=dn.gatewayMac||(gwDev&&gwDev.mac)||'';
+        const fresh=ngScanFresh(lastScan);
+        return `<div class="rounded-2xl border-2 border-cyan-500/50 bg-cyan-500/10 px-3 py-3 flex items-center gap-3" data-dev-row="modem" data-dev-section="modem">
+          <span class="text-2xl" aria-hidden="true">📡</span>
+          <span class="flex-1 min-w-0">
+            <span class="block font-black text-white text-base truncate">${esc(name)}</span>
+            <span class="block text-xs text-cyan-300 font-bold">${fresh?'🟢 يعمل الآن':'🟠 غير مؤكد الآن — آخر مسح قديم'} • المودم نفسه، ليس عميلاً ولا يُحظر</span>
+          </span>
+          <span class="text-left shrink-0">
+            <span class="block text-sm font-mono text-slate-100" dir="ltr">${esc(gwIp||'--')}</span>
+            <span class="block text-[11px] text-slate-400 font-mono" dir="ltr">${esc(mac||'MAC: --')}</span>
+          </span>
+        </div>`;
+      };
+      const section=(title,sub,rows,empty)=>{
+        return `<div class="space-y-2">
+          <h4 class="font-black text-white text-base">${title}</h4>
+          <p class="text-[11px] text-slate-400">${sub}</p>
+          ${rows||`<p class="text-sm text-slate-400 rounded-2xl border border-slate-800 bg-slate-900/60 px-3 py-3">${empty}</p>`}
+        </div>`;
+      };
+      container.innerHTML=
+        section('🟢 تعمل الآن — '+counts.working+' جهاز'+(modemRow()?' + المودم':''),
+          'ردّت فعلياً في آخر مسح'+(lastScan?' ('+esc(ngFmtTime(lastScan))+'، '+esc(ngTimeAgo(lastScan))+')':'')+' — IP المعروض هو الحالي. اضغط أي صف لتوسيع بياناته.',
+          modemRow()+working.map(d=>rowHtml(d,'working')).join(''),
+          'لا جهاز يعمل الآن بحسب آخر مسح حديث. اضغط «تحديث الأجهزة الآن» أعلى الصفحة.')
+        +section('🟠 ساكنة — '+counts.dormant+' جهاز',
+          'معروفة سابقاً وغير ظاهرة/غير مؤكدة في آخر مسح — IP الأخير قديم وآخر ظهور بجانبه. لا تُعرض متصلة، وحظرها معطّل حتى تعود ظاهرة.',
+          dormant.map(d=>rowHtml(d,'dormant')).join(''),
+          'لا أجهزة ساكنة — كل المعروف ظهر في آخر مسح.')
+        +(archived.length?`<div class="space-y-2">
+            <h4 class="font-black text-white text-base">🗄️ مؤرشفة — ${archived.length} جهاز</h4>
+            <p class="text-[11px] text-slate-400">محفوظة دون حذف، خارج العدّادات النشطة، وقابلة للاستعادة.</p>
+            ${archived.map(d=>`<div class="rounded-2xl border border-slate-800 bg-slate-900/50 px-3 py-3 flex items-center gap-3" data-dev-row="${esc(d.id)}" data-dev-section="archived">
+              <span class="flex-1 min-w-0"><span class="block font-bold text-slate-300 truncate">${esc(d.name||'جهاز')}</span>
+              <span class="block text-[11px] text-slate-500 font-mono" dir="ltr">${esc(d.mac||'--')} • ${esc(d.ip||'--')}</span></span>
+              <button type="button" data-restore-dev="${esc(d.id)}" class="px-3 py-2 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-xs font-bold">استعادة</button>
+            </div>`).join('')}
+          </div>`:'');
+      container.querySelectorAll('[data-expand-dev]').forEach(btn=>{
+        btn.addEventListener('click',()=>{
+          const id=btn.dataset.expandDev;
+          if(ngExpandedDevs.has(id))ngExpandedDevs.delete(id);else ngExpandedDevs.add(id);
           renderDevices();
-          renderDashboardKPIs();
-          const blockCmd = dispatchGatewayCommand(dev.status === 'blocked' ? 'block_device' : 'unblock_device', { deviceId: dev.id, mac: dev.mac, name: dev.name, prevStatus }, 'block');
-          renderDevices(); renderDashboardKPIs();
-          if (blockCmd && blockCmd.status === 'failed') return;
-          showToast(dev.status === 'blocked' ? `سجلنا طلب حظر «${dev.name}». لم يُحظر بعد — ننتظر مساعد المنزل لينفذه على المودم. تابع «سجل الأحداث» أعلى صفحة الأجهزة 🌿` : `سجلنا طلب إلغاء حظر «${dev.name}». لم يُلغَ بعد — ننتظر مساعد المنزل لينفذه. تابع «سجل الأحداث» أعلى صفحة الأجهزة 🌿`, dev.status==='blocked'?'⏳ طلب الحظر بانتظار التنفيذ':'⏳ طلب إلغاء الحظر بانتظار التنفيذ');
         });
       });
-
-      container.querySelectorAll('[data-reset-speed-dev]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const dev = state.devices.find(x => x.id === btn.dataset.resetSpeedDev);
-          if (!dev) return;
-          dev.limitMbps = null;
-          saveState();
-          renderDevices();
-          dispatchGatewayCommand('apply_member_limits', { mac: dev.mac, name: dev.name, speedLimit: 'default' }, 'limits');
-          showToast(`تمت إعادة «${dev.personName ? dev.personName + ' — ' : ''}${dev.name}» إلى السرعة الافتراضية (بدون تقييد).`, 'السرعة الافتراضية');
+      container.querySelectorAll('[data-toggle-dev]').forEach(btn=>{
+        btn.addEventListener('click',()=>{
+          const dev=state.devices.find(x=>x.id===btn.dataset.toggleDev);
+          if(!dev||dev.role==='gateway')return;
+          const prevStatus=dev.status;
+          const blocking=dev.status!=='blocked';
+          dev.status=blocking?'blocked':'online';
+          saveState();renderDevices();renderDashboardKPIs();
+          const blockCmd=dispatchGatewayCommand(blocking?'block_device':'unblock_device',
+            {deviceId:dev.id,mac:dev.mac,ip:dev.ip,name:dev.name,prevStatus},'block');
+          renderDevices();renderDashboardKPIs();
+          if(blockCmd&&blockCmd.status==='failed')return;
+          showToast(blocking?`سجلنا طلب حظر «${dev.name}» على MAC. لم يُحظر بعد — ننتظر مساعد المنزل لينفذه على المودم ويؤكد. تابع «سجل الأحداث» أعلى الصفحة 🌿`:`سجلنا طلب إلغاء حظر «${dev.name}» على MAC. لم يُلغَ بعد — ننتظر مساعد المنزل لينفذه ويؤكد. تابع «سجل الأحداث» أعلى الصفحة 🌿`,
+            blocking?'⏳ طلب الحظر بانتظار التنفيذ':'⏳ طلب إلغاء الحظر بانتظار التنفيذ');
         });
       });
-
-            container.querySelectorAll('[data-speed-dev]').forEach(inp => {
-        inp.addEventListener('change', () => {
-          const dev = state.devices.find(x => x.id === inp.dataset.speedDev);
-          if (!dev) return;
-          dev.limitMbps = Number(inp.value);
-          saveState();
-          renderDevices();
+      container.querySelectorAll('[data-archive-dev]').forEach(btn=>{
+        btn.addEventListener('click',async()=>{
+          const dev=state.devices.find(x=>x.id===btn.dataset.archiveDev);
+          if(!dev)return;
+          const ok=window.ngConfirmAction
+            ?await window.ngConfirmAction('⚠️ أرشفة جهاز','سيُؤرشف «'+dev.name+'» ('+(dev.mac||'--')+'): يخرج من قائمتي تعمل الآن/ساكنة ومن العدّادات، وتبقى بياناته محفوظة دون حذف وقابلة للاستعادة من قسم المؤرشفة. هل تريد أرشفته؟','نعم، أرشفه','لا، إلغاء')
+            :confirm('أرشفة «'+dev.name+'» دون حذف؟');
+          if(!ok)return;
+          dev.archived=true;dev.archivedAt=new Date().toISOString();
+          ngExpandedDevs.delete(dev.id);
+          saveState();renderDevices();renderDashboardKPIs();
+          showToast('أُرشف «'+dev.name+'» دون حذف ✓ تستعيده من قسم المؤرشفة أسفل القائمة.','الأرشفة');
+        });
+      });
+      container.querySelectorAll('[data-restore-dev]').forEach(btn=>{
+        btn.addEventListener('click',async()=>{
+          const dev=state.devices.find(x=>x.id===btn.dataset.restoreDev);
+          if(!dev)return;
+          const ok=window.ngConfirmAction
+            ?await window.ngConfirmAction('⚠️ استعادة جهاز','سيعود «'+dev.name+'» إلى القائمة بحسب آخر مسح (تعمل الآن إن ردّ فيه، وإلا ساكناً). هل تريد استعادته؟','نعم، استعده','لا، إلغاء')
+            :confirm('استعادة «'+dev.name+'»؟');
+          if(!ok)return;
+          dev.archived=false;delete dev.archivedAt;
+          if(dev.status!=='blocked')dev.status=ngDeviceSection(dev,(state.discoveredNetwork||{}).scannedAt)==='working'?'online':'stale';
+          saveState();renderDevices();renderDashboardKPIs();
+          showToast('استُعيد «'+dev.name+'» ✓','الأرشفة');
+        });
+      });
+      container.querySelectorAll('[data-reset-speed-dev]').forEach(btn=>{
+        btn.addEventListener('click',()=>{
+          const dev=state.devices.find(x=>x.id===btn.dataset.resetSpeedDev);
+          if(!dev)return;
+          dev.limitMbps=null;saveState();renderDevices();
+          dispatchGatewayCommand('apply_member_limits',{mac:dev.mac,name:dev.name,speedLimit:'default'},'limits');
+          showToast(`تمت إعادة «${dev.personName?dev.personName+' — ':''}${dev.name}» إلى السرعة الافتراضية (بدون تقييد).`,'السرعة الافتراضية');
+        });
+      });
+      container.querySelectorAll('[data-speed-dev]').forEach(inp=>{
+        inp.addEventListener('change',()=>{
+          const dev=state.devices.find(x=>x.id===inp.dataset.speedDev);
+          if(!dev)return;
+          dev.limitMbps=Number(inp.value);saveState();renderDevices();
           showToast(`سجّلنا طلب تحديد سرعة ${dev.name} إلى ${dev.limitMbps} Mbps — بانتظار مساعد المنزل لتنفيذه 🌿`);
         });
       });
-
-      container.querySelectorAll('[data-edit-dev]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const dev = state.devices.find(x => x.id === btn.dataset.editDev);
-          if (!dev) return;
-          document.getElementById('editDevId').value = dev.id;
-          document.getElementById('editDevName').value = dev.name;
-          document.getElementById('editDevPerson').value = dev.personName || '';
-          document.getElementById('editDevGroup').value = dev.group === 'kids' ? 'son' : dev.group;
+      container.querySelectorAll('[data-edit-dev]').forEach(btn=>{
+        btn.addEventListener('click',()=>{
+          const dev=state.devices.find(x=>x.id===btn.dataset.editDev);
+          if(!dev)return;
+          document.getElementById('editDevId').value=dev.id;
+          document.getElementById('editDevName').value=dev.name;
+          document.getElementById('editDevPerson').value=dev.personName||'';
+          document.getElementById('editDevGroup').value=dev.group==='kids'?'son':dev.group;
           document.getElementById('editDeviceModal').classList.remove('hidden');
           document.getElementById('editDeviceModal').classList.add('flex');
-        });
-      });
-
-            container.querySelectorAll('[data-del-dev]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.devices = state.devices.filter(x => x.id !== btn.dataset.delDev);
-          saveState();
-          renderDevices();
-          renderDashboardKPIs();
-          showToast('تم إزالة الجهاز من القائمة');
         });
       });
     }
@@ -8359,10 +8542,13 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
     window.ngExpireDiscoverCommands=expireDiscoverCommands;
     function dispatchGatewayCommand(type, payload, requiredScope) {
       if (!state.gateway) return null;
-      if (type==='block_device'||type==='unblock_device') {
+      if (type==='block_device'||type==='unblock_device'||type==='discover_router') {
         var agentNow=null;
         try{agentNow=window.__homeAgentDaemon?window.__homeAgentDaemon.status():null;}catch(e){agentNow=null;}
         var pre=ngBlockPreflight(agentNow);
+        if(type==='discover_router'&&pre.reason==='agent_outdated')pre={ok:true,reason:'agent_ready',message:''};
+        if(type==='discover_router'&&!pre.ok)pre={ok:false,reason:'agent_offline',
+          message:'مساعد المنزل غير متصل الآن 🌿 تحديث الأجهزة يحتاج كمبيوتر البيت مشغّلاً ومتصلاً بشبكة البيت، لأن المسح يحدث من داخل شبكتك. لم ننشئ طلباً معلقاً وبقيت البيانات موسومة بوقت آخر مسح. شغّل كمبيوتر البيت (أو ثبّت المساعد مرة واحدة من الزر الأخضر) ثم أعد «تحديث الأجهزة الآن».'};
         if (!pre.ok) {
           var rejected={id:'cmd_'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),
             type:type,payload:payload,status:'failed',result:pre.message,
@@ -8373,6 +8559,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
           ngRevertFailedBlockCommand(rejected);
           saveState(); renderGatewayPanel();
           showToast(pre.message, pre.reason==='agent_outdated'?'حدّث مساعد المنزل مرة واحدة 🌿':'مساعد المنزل غير متصل الآن 🌿');
+          if(typeof renderDevices==='function')renderDevices();
           return rejected;
         }
       }
@@ -9648,7 +9835,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         showToast(`تم إرسال الحملة الدعائية «${title}» بنجاح إلى ${matched.length} مشترك عبر (${channel}).`, 'تم إرسال الحملة');
       });
 
-      window.APP_VERSION='2.1.38';
+      window.APP_VERSION='2.1.39';
       document.querySelectorAll('[data-app-version]').forEach(el=>{el.textContent='v'+window.APP_VERSION;});
       // حقل كود الخصم فارغ دائماً رغم ملء المتصفح التلقائي
       (function(){ var touched=new WeakSet();
@@ -13062,7 +13249,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
     ['Huawei','هواوي','B535-235','5g','partial','4G CPE — بحسب واجهته'],
     ['Huawei','هواوي','B618s-22d','5g','partial','4G CPE — بحسب واجهته'],
     ['Huawei','هواوي','OptiXstar HG8245Q2','fiber','partial','جهاز ألياف — غالباً مقيد من شركة الاتصالات'],
-    ['Huawei','هواوي','OptiXstar LG8245X6-10','fiber','partial','دعم جزئي صريح: تعرّف الطراز وفحص دخول فعلي بحساب user من home-agent-9، والحظر لا يُعلن إلا بعد إعادة قراءة قائمة فلترة MAC من المودم؛ إن لم تتحها صلاحية الحساب يفشل صراحة دون ادعاء — جهاز ألياف غالباً مقيد من شركة الاتصالات'],
+    ['Huawei','هواوي','OptiXstar LG8245X6-10','fiber','partial','دعم جزئي صريح: تعرّف الطراز وفحص دخول فعلي بحساب user من home-agent-10، والحظر لا يُعلن إلا بعد إعادة قراءة قائمة فلترة MAC من المودم؛ إن لم تتحها صلاحية الحساب يفشل صراحة دون ادعاء — جهاز ألياف غالباً مقيد من شركة الاتصالات'],
     ['Huawei','هواوي','E5576','hotspot','partial','MiFi محمول — إعداد ومشاركة دون تحكم ويب'],
     ['ZTE','زد تي إي','MC888','5g','partial','5G CPE — بحسب واجهته'],
     ['ZTE','زد تي إي','MC801A','5g','partial','5G CPE — بحسب واجهته'],
@@ -13297,6 +13484,14 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
     // assistantLinks/{code}; this page listens and merges it into place.
     // No platform password in the assistant, no manual import needed.
     async function mergeScan(data){
+      /* v2.1.39: an older scan replayed from resultsJson must never overwrite
+         a newer one (that kept pre-reset IPs alive), and re-applying the
+         same scan must not inflate scanCount. */
+      var prevDn=(typeof state!=='undefined'&&state.discoveredNetwork)||{};
+      if(data&&data.scannedAt&&prevDn.scannedAt&&String(data.scannedAt)<=String(prevDn.scannedAt)
+         &&Array.isArray(prevDn.devices)&&prevDn.devices.length){
+        return {added:0,updated:0,pending:0,skipped:true,staleScan:true};
+      }
       if(window.ModemSupport&&data&&(data.modemModel||data.modemBrand))try{await window.ModemSupport.handleIdentity(data,{source:'agent-auto'});}catch(e){}
       // v2.1.11 حماية الأسرة: فحص ملكية الشبكة قبل أي استيراد؛ شبكة مالك
       // آخر لا تُستورد أجهزتها ولا تُحفظ، ويُنشأ طلب ربط لمالكها.
@@ -13315,6 +13510,9 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
       }
       const prevNet=state.discoveredNetwork||{};
       data.firstLinkedAt=(prevNet.ssid&&data.ssid&&prevNet.ssid===data.ssid&&prevNet.firstLinkedAt)?prevNet.firstLinkedAt:(data.firstLinkedAt||data.scannedAt||'');
+      /* Auto-scans may carry cached/empty identity: never lose a known modem. */
+      if(!data.modemModel&&prevNet.modemModel){data.modemModel=prevNet.modemModel;data.modemBrand=data.modemBrand||prevNet.modemBrand||'';data.modemFamily=data.modemFamily||prevNet.modemFamily||'';data.modemSupport=data.modemSupport||prevNet.modemSupport||'';}
+      if(!data.gatewayMac&&prevNet.gatewayMac)data.gatewayMac=prevNet.gatewayMac;
       state.discoveredNetwork=data;
       var added=0,updated=0,pendingNew=0;
       (data.devices||[]).forEach(function(d){
@@ -13322,9 +13520,12 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         var mac=String(d.mac).toUpperCase().replace(/-/g,':');
         if(!Array.isArray(state.devices))state.devices=[];
         var found=state.devices.find(function(x){return String(x.mac||'').toUpperCase().replace(/-/g,':')===mac;});
-        if(found){if(!found.approvalStatus){found.approvalStatus='approved';found.trusted=true;}found.ip=d.ip||found.ip;found.status='online';found.source='assistant';found.firstSeenAt=found.firstSeenAt||found.lastSeenAt||data.scannedAt||'';found.lastSeenAt=data.scannedAt||found.lastSeenAt||'';found.scanCount=(Number(found.scanCount)||0)+1;found.connectionType=d.connectionType||d.interfaceType||d.radio||found.connectionType||'';found.signal=d.signal||d.signalStrength||found.signal||'';found.role=d.role||found.role||'';if(!(typeof found.usedGb==='number'&&found.usedGb>0))found.usedGb=null;if(!(typeof found.limitMbps==='number'&&found.limitMbps>0))found.limitMbps=null;var idn=deviceIdentity(d);found.hostname=idn.hostname||found.hostname||'';found.manufacturer=idn.manufacturer||found.manufacturer||'';found.deviceType=idn.deviceType||found.deviceType||'';found.deviceModel=idn.deviceModel||found.deviceModel||'';found.nameSource=idn.nameSource;found.identityNote=idn.identityNote;if(idn.displayName&&(!found.name||/^جهاز \d+\.\d+\.\d+\.\d+$/.test(found.name)))found.name=idn.displayName;updated++;}
-        else{var isGw=d.role==='gateway';var idn2=deviceIdentity(d);state.devices.push({id:'dev_'+mac.replace(/:/g,''),name:idn2.displayName||('جهاز '+(d.ip||'')),hostname:idn2.hostname,manufacturer:idn2.manufacturer,deviceType:idn2.deviceType,deviceModel:idn2.deviceModel,nameSource:idn2.nameSource,identityNote:idn2.identityNote,personName:'',ip:d.ip||'',mac:mac,group:isGw?'home':'family',status:'online',limitMbps:null,usedGb:null,source:'assistant',firstSeenAt:data.scannedAt||'',lastSeenAt:data.scannedAt||'',scanCount:1,connectionType:d.connectionType||d.interfaceType||d.radio||'',signal:d.signal||d.signalStrength||'',role:d.role||'',approvalStatus:isGw?'approved':'pending',trusted:isGw});added++;if(!isGw)pendingNew++;}
+        if(found){if(!found.approvalStatus){found.approvalStatus='approved';found.trusted=true;}found.ip=d.ip||found.ip;found.presence=d.presence==='arp-only'?'arp-only':'confirmed';found.seenInLastScan=true;if(found.status!=='blocked'&&!found.archived)found.status=found.presence==='confirmed'?'online':'stale';found.source='assistant';found.firstSeenAt=found.firstSeenAt||found.lastSeenAt||data.scannedAt||'';found.lastSeenAt=data.scannedAt||found.lastSeenAt||'';found.scanCount=(Number(found.scanCount)||0)+1;found.connectionType=d.connectionType||d.interfaceType||d.radio||found.connectionType||'';found.signal=d.signal||d.signalStrength||found.signal||'';found.role=d.role||found.role||'';if(!(typeof found.usedGb==='number'&&found.usedGb>0))found.usedGb=null;if(!(typeof found.limitMbps==='number'&&found.limitMbps>0))found.limitMbps=null;var idn=deviceIdentity(d);found.hostname=idn.hostname||found.hostname||'';found.manufacturer=idn.manufacturer||found.manufacturer||'';found.deviceType=idn.deviceType||found.deviceType||'';found.deviceModel=idn.deviceModel||found.deviceModel||'';found.nameSource=idn.nameSource;found.identityNote=idn.identityNote;if(idn.displayName&&(!found.name||/^جهاز \d+\.\d+\.\d+\.\d+$/.test(found.name)))found.name=idn.displayName;updated++;}
+        else{var isGw=d.role==='gateway';var idn2=deviceIdentity(d);state.devices.push({id:'dev_'+mac.replace(/:/g,''),name:idn2.displayName||('جهاز '+(d.ip||'')),hostname:idn2.hostname,manufacturer:idn2.manufacturer,deviceType:idn2.deviceType,deviceModel:idn2.deviceModel,nameSource:idn2.nameSource,identityNote:idn2.identityNote,personName:'',ip:d.ip||'',mac:mac,group:isGw?'home':'family',status:(d.presence==='arp-only'?'stale':'online'),presence:(d.presence==='arp-only'?'arp-only':'confirmed'),seenInLastScan:true,limitMbps:null,usedGb:null,source:'assistant',firstSeenAt:data.scannedAt||'',lastSeenAt:data.scannedAt||'',scanCount:1,connectionType:d.connectionType||d.interfaceType||d.radio||'',signal:d.signal||d.signalStrength||'',role:d.role||'',approvalStatus:isGw?'approved':'pending',trusted:isGw});added++;if(!isGw)pendingNew++;}
       });
+      var freshMark=(typeof ngMarkScanFreshness==='function')
+        ?ngMarkScanFreshness(state.devices,data.devices||[],data.scannedAt||'')
+        :{seen:0,absent:0,ipChanged:[]};
       if(typeof ngEnsureAssistantModem==='function')ngEnsureAssistantModem(state);
       if(state.gateway&&Array.isArray(state.gateway.commands)){
         state.gateway.commands.forEach(function(c){
@@ -13340,7 +13541,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
       if(typeof renderModems==='function')renderModems();
       if(typeof renderDashboardKPIs==='function')renderDashboardKPIs();
       if(window.ngFamily2111)window.ngFamily2111.renderPendingDevices();
-      return {added:added,updated:updated,pending:pendingNew};
+      return {added:added,updated:updated,pending:pendingNew,absent:freshMark.absent,ipChanged:freshMark.ipChanged};
     }
     window.ngMergeScan=mergeScan; /* v2.1.11 للاختبار والاستيراد الموحد */
     function wireImport() {
@@ -14057,7 +14258,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
       }));
       /* modem guides */
       var s7=section(b,'📚 مكتبة أدلة المودمات');
-      var guides=[['Huawei (هواوي)','العنوان الشائع 192.168.8.1 أو 192.168.3.1، ولألياف OptiXstar مثل LG8245X6-10 غالباً 192.168.1.1 أو 192.168.100.1 كما على الملصق. LG8245X6-10 مدعوم جزئياً عندنا: مساعد المنزل home-agent-9 يتعرّف عليه ويفحص الدخول فعلياً بحساب user قبل حفظ كلمة المرور، والحظر لا يُعلن إلا بدليل إعادة قراءة قائمة فلترة MAC من المودم نفسه. بيانات الدخول على ملصق الجهاز. لتغيير كلمة الواي فاي: الإعدادات ← Wi-Fi ← كلمة المرور.'],
+      var guides=[['Huawei (هواوي)','العنوان الشائع 192.168.8.1 أو 192.168.3.1، ولألياف OptiXstar مثل LG8245X6-10 غالباً 192.168.1.1 أو 192.168.100.1 كما على الملصق. LG8245X6-10 مدعوم جزئياً عندنا: مساعد المنزل home-agent-10 يتعرّف عليه ويفحص الدخول فعلياً بحساب user قبل حفظ كلمة المرور، والحظر لا يُعلن إلا بدليل إعادة قراءة قائمة فلترة MAC من المودم نفسه. بيانات الدخول على ملصق الجهاز. لتغيير كلمة الواي فاي: الإعدادات ← Wi-Fi ← كلمة المرور.'],
         ['ZTE','العنوان الشائع 192.168.0.1 — الإعدادات ← الشبكة اللاسلكية. أعد التشغيل من الإدارة ← إعادة التشغيل.'],
         ['Nokia (نوكيا)','العنوان الشائع 192.168.1.1 — الشبكة ← Wi-Fi. فعّل شبكة الضيوف من قسم الضيوف إن توفر.'],
         ['TP-Link','العنوان الشائع 192.168.0.1 أو tplinkwifi.net — اللاسلكي ← الإعدادات. حدّث البرنامج الثابت من أدوات النظام.'],
@@ -14642,7 +14843,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
     /* توسعة تقنية للوثائق القائمة */
     function ext(id,secs){var d=DOCS.filter(function(x){return x.id===id;})[0];if(d)secs.forEach(function(x){d.sections.push(x);});}
     ext('arch',[['7. طبقات الكود','index.html طبقات متتابعة: هيكل HTML وتبويبات، سكربت رئيسي للحالة والتنقل والدفع، ثم سكربتات ميزات مستقلة مغلقة IIFE لكل دفعة (مؤسسي، بنرات، سرعة، ألياف، ذكاء، وثائق) تعرض دوال على window مثل ngOwnerDocs وngReloadRequests. innerHTML كله يمر بتنقية DOMPurify مغلقة عند غيابها.'],
-      ['8. مساعد ويندوز','assistant/hisn-assistant.bat ملف واحد بنقرتين دون تثبيت، عربي بأربع خطوات مرقمة (اتصال شبكة البيت، بحث الأجهزة، التعرف على المودم، إرسال النتيجة) وسؤال Enter واحد عند الحاجة فقط، دون سؤال حفظ بيانات دخول المودم في المسار الأساسي، ونتيجة نهائية عربية نجاح/لم يكتمل مع السبب والخطوة التالية ونافذة تبقى مفتوحة وCRLF. PowerShell مضمن يفحص SSID والإشارة والبوابة وARP والأجهزة ويتعرف على المودم قراءة فقط (Huawei OptiXstar LG8245X6-10 دعم جزئي: فحص دخول فعلي من مساعد المنزل home-agent-9 وحظر بدليل قائمة المودم فقط)، يكتب تقريراً عربياً وhisn-network.json، ويرسل بموافقة تقنية فقط عبر رمز ربط أو رابط نتيجة مضغوط. لا يتحكم بالمودم ولا يطلب كلمة مروره.'],
+      ['8. مساعد ويندوز','assistant/hisn-assistant.bat ملف واحد بنقرتين دون تثبيت، عربي بأربع خطوات مرقمة (اتصال شبكة البيت، بحث الأجهزة، التعرف على المودم، إرسال النتيجة) وسؤال Enter واحد عند الحاجة فقط، دون سؤال حفظ بيانات دخول المودم في المسار الأساسي، ونتيجة نهائية عربية نجاح/لم يكتمل مع السبب والخطوة التالية ونافذة تبقى مفتوحة وCRLF. PowerShell مضمن يفحص SSID والإشارة والبوابة وARP والأجهزة ويتعرف على المودم قراءة فقط (Huawei OptiXstar LG8245X6-10 دعم جزئي: فحص دخول فعلي من مساعد المنزل home-agent-10 وحظر بدليل قائمة المودم فقط)، يكتب تقريراً عربياً وhisn-network.json، ويرسل بموافقة تقنية فقط عبر رمز ربط أو رابط نتيجة مضغوط. لا يتحكم بالمودم ولا يطلب كلمة مروره.'],
       ['9. قياس السرعة','Cloudflare: إحماء مستبعد و4 اتصالات متوازية تنزيلاً ورفعاً واستبعاد أول 1.5 ثانية و3 نوافذ بمتوسط وأعلى وخادم نصي. المقارنة العادلة مع Speedtest على الجهاز والشبكة نفسيهما مباشرة.']]);
     ext('security',[['7. فحص أمني دوري','زائر دون دخول: لا بيانات مالك ولا لوحة. قراءة tenants وmessages وnotifications دون دخول 403. تجربة هدية ذاتية وكوبون باقة أخرى ودفع مكرر واعتماد منشئ يجب أن تُرفض. مراجعة قيود مفتاح API والنطاقات المعتمدة في Auth كل تغيير نطاق.'],
       ['8. أسرار','لا أسرار في المستودع: مفتاح Firebase ويب عام مقيد، كلمات مرور لا تُحفظ ولا تُرسل، بيانات مودم لا تُرفع سحابة، وروابط استعادة لا تُعاد استخدامها. أي كلمة ظهرت في لقطة أو محادثة يجب تغييرها من صاحبها.']]);
@@ -16366,7 +16567,7 @@ async function install(){
   try{
     var id=randomId();
     await db().collection('homeAgents').doc(id).set({uid:u.uid,email:u.email,status:'pending',desiredState:'running',consent:true,commandsJson:'[]',resultsJson:'[]',createdAt:firebase.firestore.FieldValue.serverTimestamp()});
-    var resp=await fetch('assistant/home-agent.bat?v=2.1.38', {cache:'no-store'});
+    var resp=await fetch('assistant/home-agent.bat?v=2.1.39', {cache:'no-store'});
     if(!resp.ok)throw new Error('download-template');
     var tpl=await resp.text();
     var apiKey='';try{apiKey=firebase.app().options.apiKey||''}catch(e){}
@@ -16433,6 +16634,12 @@ async function applyResults(){
     }
     if(r.scan&&!appliedScans[r.id]){
       appliedScans[r.id]=1;
+      /* Only the newest scan applies; older autoscan/discover results left
+         in resultsJson are history, not current truth. */
+      var newestScanAt='';
+      results.forEach(function(x){try{if(x.scan){var sx=JSON.parse(x.scan);if(sx.scannedAt&&String(sx.scannedAt)>newestScanAt)newestScanAt=String(sx.scannedAt);}}catch(e){}});
+      var thisScanAt='';try{thisScanAt=String(JSON.parse(r.scan).scannedAt||'');}catch(e){}
+      if(newestScanAt&&thisScanAt&&thisScanAt<newestScanAt)continue;
       try{var scan=JSON.parse(r.scan);
         if(KIND==='hisn'&&window.ngMergeScan)await window.ngMergeScan(scan);
         if(KIND==='home'&&typeof mergeScan==='function')await mergeScan(scan);
@@ -16486,7 +16693,7 @@ window.__homeAgentDaemon={install:install,stop:stopAgent,status:function(){retur
     }
     function snapshot(){
       var devs=0,pending=0,modemOnline=false,gw=false,agentOnline=false;
-      try{var ds=(state.devices||[]).filter(function(d){return !d.archived;});devs=ds.length;
+      try{var ds=(state.devices||[]).filter(function(d){return !d.archived&&d.role!=='gateway';});devs=ds.length;
         pending=ds.filter(function(d){return d.approvalStatus==='pending';}).length;}catch(e){}
       try{modemOnline=(state.modems||[]).some(function(m){return m.status==='online';});}catch(e){}
       try{gw=!!(state.gateway&&state.gateway.connected);}catch(e){}
@@ -16548,7 +16755,7 @@ window.__homeAgentDaemon={install:install,stop:stopAgent,status:function(){retur
           dst.classList.remove('hidden');
         }else dst.classList.add('hidden');
       }
-      var key=st+':'+snap.devices+':'+snap.pending;
+      var key=st+':'+snap.devices+':'+snap.pending+':'+Math.floor(Date.now()/60000);
       var panel=$('tab-home');
       if(panel&&!panel.classList.contains('hidden')&&key!==lastKey){
         lastKey=key;
@@ -16599,7 +16806,7 @@ window.__homeAgentDaemon={install:install,stop:stopAgent,status:function(){retur
   </script>
 
   <script>
-  /* MODEM_SUPPORT_START v2.1.38/1.19.12: تعرّف الطراز، طلب دعم تلقائي للمشترك،
+  /* MODEM_SUPPORT_START v2.1.39/1.19.12: تعرّف الطراز، طلب دعم تلقائي للمشترك،
      وفحص زائر قبل الاشتراك دون حساب أو كلمة مرور مودم إطلاقاً. */
   (function(){
     var OWNER_EMAIL='halshuhiyb@gmail.com';
@@ -16793,7 +17000,7 @@ window.__homeAgentDaemon={install:install,stop:stopAgent,status:function(){retur
         +'<li>سيفتح هذه الصفحة بالنتيجة تلقائياً: مدعوم ومثبت للتحكم، أو معروف غير مدعوم بعد، أو تعذّر التعرّف.</li></ol>'
         +(user?'<p>أنت مسجل دخولك؛ إن كان طرازك غير مدعوم سيُرسل طلب دعم مرتبط بحسابك تلقائياً دون تكرار.</p>'
               :'<p>أنت زائر دون حساب؛ لن يُرسل تقرير طرازك لمدير البوابة إلا إن ضغطت بنفسك «أرسل طلب دعم هذا الطراز» بعد النتيجة.</p>')
-        +'<p><a id="modemCheckDownload" href="assistant/modem-check.bat?v=2.1.38" download="modem-check.bat" '
+        +'<p><a id="modemCheckDownload" href="assistant/modem-check.bat?v=2.1.39" download="modem-check.bat" '
         +'style="display:inline-block;background:#22c55e;color:#052e16;font-weight:900;padding:12px 18px;border-radius:14px;text-decoration:none">⬇️ نزّل ملف فحص المودم المجاني</a></p>'
         +'<p id="modemCheckWait">⏳ بانتظار نتيجة الفحص من كمبيوترك… إن لم يفتح الملف أو لم تظهر نتيجة، تأكد أن الكمبيوتر على شبكة البيت ثم أعد تشغيله؛ لن نعرض نتيجة افتراضية.</p>');
       var a=document.getElementById('modemCheckDownload');

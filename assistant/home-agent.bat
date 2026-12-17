@@ -93,26 +93,64 @@ function Get-NetInfo{
   return [PSCustomObject]@{ssid=$ssid;myIp=$myIp;gateway=$gateway}
 }
 function Scan-Network{
+  # home-agent-10: presence is honest. A device is 'confirmed' only when it
+  # answered the ping sweep (or Windows neighbor cache says Reachable, or it
+  # is this PC / the gateway answering). ARP-cache-only entries are reported
+  # as 'arp-only' so the portal files them as dormant/unconfirmed, never as
+  # working now. Same MAC on an old stale IP + a new live IP: the live IP
+  # wins (pre-reset ARP rows used to shadow the device's current IP).
   $net=Get-NetInfo; $devices=@()
   if($net.myIp -match '^(\d+\.\d+\.\d+)\.'){
-    $base=$Matches[1];$pings=@()
-    foreach($i in 1..254){$p=New-Object Net.NetworkInformation.Ping;$pings+=$p.SendPingAsync("$base.$i",600)}
-    try{[Threading.Tasks.Task]::WaitAll($pings,5000)|Out-Null}catch{}
-    $seen=@{}
+    $base=$Matches[1];$alive=@{};$tasks=@{}
+    foreach($i in 1..254){$ip="$base.$i";$ping=New-Object Net.NetworkInformation.Ping;$tasks[$ip]=$ping.SendPingAsync($ip,600)}
+    try{[Threading.Tasks.Task]::WaitAll(@($tasks.Values),5000)|Out-Null}catch{}
+    foreach($ip in $tasks.Keys){try{if($tasks[$ip].IsCompleted -and $tasks[$ip].Result.Status -eq 'Success'){$alive[$ip]=$true}}catch{}}
+    $neighbor=@{}
+    try{foreach($nb in (Get-NetNeighbor -AddressFamily IPv4 -ErrorAction Stop)){
+      if($nb.IPAddress -like "$base.*" -and $nb.LinkLayerAddress){
+        $neighbor[[string]$nb.IPAddress]=[PSCustomObject]@{mac=([string]$nb.LinkLayerAddress).ToUpper().Replace('-',':');state=[string]$nb.State}
+      }}}catch{}
+    $byMac=@{}
     foreach($line in (arp -a)){
       if($line -match '^\s*(\d+\.\d+\.\d+\.\d+)\s+([0-9a-fA-F-]{17})\s+'){
         $ip=$Matches[1];$mac=$Matches[2].ToUpper().Replace('-',':')
-        if($ip -notlike "$base.*" -or $ip -like '*.255' -or $seen.ContainsKey($mac)){continue}
-        $seen[$mac]=$true;$name=''
-        try{$t=[Net.Dns]::GetHostEntryAsync($ip);if($t.Wait(500)){$name=$t.Result.HostName}}catch{}
-        $role=if($ip -eq $net.gateway){'gateway'}elseif($ip -eq $net.myIp){'this-pc'}else{''}
-        $devices += [PSCustomObject]@{ip=$ip;mac=$mac;name=$name;hostname=$name;role=$role}
+        if($ip -notlike "$base.*" -or $ip -like '*.255'){continue}
+        if($mac -eq 'FF:FF:FF:FF:FF:FF' -or $mac.StartsWith('01:00:5E') -or $mac.StartsWith('33:33')){continue}
+        $confirmed=[bool]$alive[$ip]
+        if(-not $confirmed -and $neighbor.ContainsKey($ip) -and $neighbor[$ip].mac -eq $mac -and $neighbor[$ip].state -eq 'Reachable'){$confirmed=$true}
+        if($ip -eq $net.myIp){$confirmed=$true}
+        $entry=[PSCustomObject]@{ip=$ip;mac=$mac;confirmed=$confirmed}
+        if(-not $byMac.ContainsKey($mac)){$byMac[$mac]=$entry}
+        elseif($confirmed -and -not $byMac[$mac].confirmed){$byMac[$mac]=$entry}
+        elseif($confirmed -and $ip -eq $net.gateway){$byMac[$mac]=$entry}
       }
     }
+    # Gateway/this PC must appear even if ARP omitted them: MAC only when
+    # actually read from the neighbor cache, never invented.
+    foreach($must in @($net.gateway,$net.myIp)){
+      if($must -and -not (@($byMac.Values)|Where-Object{$_.ip -eq $must})){
+        $mmac='';if($neighbor.ContainsKey($must)){$mmac=$neighbor[$must].mac}
+        if($mmac -and -not $byMac.ContainsKey($mmac)){
+          $byMac[$mmac]=[PSCustomObject]@{ip=$must;mac=$mmac;confirmed=[bool]($alive[$must] -or $must -eq $net.myIp)}
+        }
+      }
+    }
+    foreach($mac in $byMac.Keys){
+      $e=$byMac[$mac];$name=''
+      try{$t=[Net.Dns]::GetHostEntryAsync($e.ip);if($t.Wait(500)){$name=$t.Result.HostName}}catch{}
+      $role=if($e.ip -eq $net.gateway){'gateway'}elseif($e.ip -eq $net.myIp){'this-pc'}else{''}
+      $presence=if($e.confirmed){'confirmed'}else{'arp-only'}
+      $devices += [PSCustomObject]@{ip=$e.ip;mac=$mac;name=$name;hostname=$name;role=$role;presence=$presence}
+    }
+    $devices=@($devices|Sort-Object {[int]($_.ip.Split('.')[3])})
   }
   $gw=$devices|Where-Object{$_.role -eq 'gateway'}|Select-Object -First 1
-  $mid=Get-ModemIdentity $net.gateway
-  return [PSCustomObject]@{format=$Format;version=3;assistantVersion='home-agent-9';modemBrand=$mid.brand;modemModel=$mid.model;modemFamily=$mid.family;modemSupport=$mid.supportLevel;modemReachable=$mid.reachable;scannedAt=(Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ');ssid=$net.ssid;gatewayIp=$net.gateway;gatewayMac=$(if($gw){$gw.mac}else{''});myIp=$net.myIp;devices=@($devices)}
+  # Modem identity fingerprint is cached for an hour per gateway so the
+  # 3-minute auto-scan does not probe the modem panel every cycle.
+  $mid=$null
+  if($script:CachedModemId -and $script:CachedModemId.gateway -eq $net.gateway -and ((Get-Date)-$script:CachedModemId.at).TotalMinutes -lt 60){$mid=$script:CachedModemId.mid}
+  else{$mid=Get-ModemIdentity $net.gateway;$script:CachedModemId=@{gateway=$net.gateway;at=(Get-Date);mid=$mid}}
+  return [PSCustomObject]@{format=$Format;version=3;assistantVersion='home-agent-10';modemBrand=$mid.brand;modemModel=$mid.model;modemFamily=$mid.family;modemSupport=$mid.supportLevel;modemReachable=$mid.reachable;scannedAt=(Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ');ssid=$net.ssid;gatewayIp=$net.gateway;gatewayMac=$(if($gw){$gw.mac}else{''});myIp=$net.myIp;devices=@($devices)}
 }
 
 $CredFile=Join-Path $InstallDir 'modem-cred.txt'
@@ -663,12 +701,12 @@ function Invoke-ModemBlock($cmd,$block){
 function Execute-Command($cmd){
   $type=[string]$cmd.type; $now=(Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ss.fffZ')
   if($type -eq 'discover_router'){
-    $scan=Scan-Network
+    $scan=Scan-Network; $script:LastScanAt=Get-Date
     return [PSCustomObject]@{id=[string]$cmd.id;status='succeeded';finishedAt=$now;result='اكتمل اكتشاف الراوتر والأجهزة بدليل فحص فعلي من مساعد المنزل المخفي.';evidence=('شبكة «'+$scan.ssid+'»، '+@($scan.devices).Count+' جهازاً، وقت الفحص '+$scan.scannedAt+'.');scan=($scan|ConvertTo-Json -Depth 6 -Compress)}
   }
   if($type -eq 'check_modem_support'){
     $net=Get-NetInfo; $mid=Get-ModemIdentity $net.gateway
-    $scan=[PSCustomObject]@{format=$Format;version=3;assistantVersion='home-agent-9';scannedAt=$now;gatewayIp=$net.gateway;modemBrand=$mid.brand;modemModel=$mid.model;modemFamily=$mid.family;modemSupport=$mid.supportLevel;modemReachable=$mid.reachable;devices=@()}
+    $scan=[PSCustomObject]@{format=$Format;version=3;assistantVersion='home-agent-10';scannedAt=$now;gatewayIp=$net.gateway;modemBrand=$mid.brand;modemModel=$mid.model;modemFamily=$mid.family;modemSupport=$mid.supportLevel;modemReachable=$mid.reachable;devices=@()}
     $label=($mid.brand+' '+$mid.model).Trim()
     return [PSCustomObject]@{id=[string]$cmd.id;status='succeeded';finishedAt=$now;result=$(if($label){'تعرّف مساعد المنزل على مودمك: '+$label+' (دون أي كلمة مرور).'}else{'تعذر تعرف مساعد المنزل على طراز المودم من هذا الكمبيوتر، دون أي كلمة مرور.'});evidence=('بصمة لوحة المودم قراءة فقط على بوابة '+$net.gateway+'، مستوى الدعم '+$mid.supportLevel+'.');scan=($scan|ConvertTo-Json -Depth 6 -Compress)}
   }
@@ -721,6 +759,7 @@ $created=$false
 $mutex=New-Object Threading.Mutex($true,('Local\'+$InstallName+'HomeAgent-v8'),[ref]$created)
 if(-not $created){ Log 'another copy already running; exiting'; exit 0 }
 Log 'started hidden'
+$script:LastScanAt=$null
 while($true){
   try{
     $hbNow=(Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ss.fffZ')
@@ -747,9 +786,27 @@ while($true){
         $changed=$true
       }
     }
+    # home-agent-10: scan immediately on the first cycle after start/update
+    # (a fresh install used to heartbeat forever without ever scanning, so
+    # the portal kept yesterday's pre-reset device list), then every
+    # 3 minutes (unified policy with home-net). The scan rides resultsJson; no new Firestore fields.
+    $scanDue=(-not $script:LastScanAt) -or (((Get-Date)-$script:LastScanAt).TotalMinutes -ge 3)
+    if($scanDue){
+      try{
+        $autoScan=Scan-Network; $script:LastScanAt=Get-Date
+        $results += [PSCustomObject]@{id=('autoscan-'+(Get-Date).ToUniversalTime().ToString('yyyyMMddHHmmss'));status='succeeded';finishedAt=(Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ss.fffZ');result='مسح تلقائي دوري من مساعد المنزل: حدّثنا قائمة الأجهزة العاملة والساكنة.';evidence=('شبكة «'+$autoScan.ssid+'»، '+@($autoScan.devices).Count+' جهازاً في المسح، وقت الفحص '+$autoScan.scannedAt+'.');scan=($autoScan|ConvertTo-Json -Depth 6 -Compress)}
+        $changed=$true; Log ('autoscan ok devices='+@($autoScan.devices).Count)
+      }catch{ $script:LastScanAt=(Get-Date).AddMinutes(-2); Log ('autoscan failed: '+$_.Exception.Message) }
+    }
     if($results.Count -gt 30){ $results=@($results|Select-Object -Last 30) }
+    while($results.Count -gt 1 -and (($results|ConvertTo-Json -Depth 8 -Compress).Length -gt 55000)){
+      $dropIdx=-1
+      for($ri=0;$ri -lt ($results.Count-1);$ri++){ if([string]$results[$ri].id -like 'autoscan-*'){$dropIdx=$ri;break} }
+      if($dropIdx -lt 0){$dropIdx=0}
+      $kept=@(); for($ri=0;$ri -lt $results.Count;$ri++){ if($ri -ne $dropIdx){$kept+=$results[$ri]} }; $results=$kept
+    }
     $net=Get-NetInfo; $now=(Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ss.fffZ')
-    $fields=@{agentStatus=(FsStr 'running');lastSeenAt=(FsTs $now);heartbeatAt=(FsTs $now);ssid=(FsStr $net.ssid);gatewayIp=(FsStr $net.gateway);agentVersion=(FsStr 'home-agent-9')}
+    $fields=@{agentStatus=(FsStr 'running');lastSeenAt=(FsTs $now);heartbeatAt=(FsTs $now);ssid=(FsStr $net.ssid);gatewayIp=(FsStr $net.gateway);agentVersion=(FsStr 'home-agent-10')}
     if($changed){ $fields.resultsJson=FsStr ($results|ConvertTo-Json -Depth 8 -Compress) }
     Patch-Agent $fields
   }catch{ Log ('loop error: '+$_.Exception.Message) }
