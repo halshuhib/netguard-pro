@@ -344,8 +344,11 @@ Live report: phone on second SSID not found; autoscan devices=8 vs working 6+mod
   بصدق (حلقة 17 لم تُرفع RSS؛ RSS Muse فيه 16 فقط، Spotify قيد
   الإنشاء، Apple مسودة)، فتظهر أزرار «شاهد على…» لا مشغل وهمي. متى
   وُجد `audioUrl` عام ظهر مشغل `<audio>` أصلي (`preload=none`).
-- تحديث تلقائي يومي مجاني دون إدخال يدوي: `.github/workflows/podcast-latest.yml`
-  (يومياً 06:15 UTC + تشغيل يدوي، صلاحية دنيا `contents:write` فقط)
+- تحديث تلقائي يومي مجاني دون إدخال يدوي: `podcast/podcast-latest.workflow.yml`
+  (نسخة جاهزة؛ تكامل GitHub الحالي بلا صلاحية workflows وردّ 403 عند
+  دفع `.github/workflows/podcast-latest.yml`، فيلزم حسين إنشاء ذلك
+  الملف من هذه النسخة في واجهة GitHub أو منح التكامل الصلاحية ثم
+  دفعها — قبل ذلك لا يعمل التحديث المجدول) (يومياً 06:15 UTC + تشغيل يدوي، صلاحية دنيا `contents:write` فقط)
   يشغّل `podcast/update-latest.mjs` فيجلب RSS الحالي ويحدّث
   `latest.json` فقط إن كانت الحلقة أحدث تاريخاً من الموجود (لا تنزيل
   لحلقة 16)، بعنوان وتاريخ (بتوقيت الرياض) وenclosure `audioUrl`
@@ -364,4 +367,4 @@ Live report: phone on second SSID not found; autoscan devices=8 vs working 6+mod
   الصوت، fallback عند فشل الجلب، رفض رابط خبيث وملف أقدم، صحة
   `latest.json`، عدم تنزيل الـ workflow من 17 إلى 16 وقبول الأحدث،
   وصلاحيات/جدولة الـ workflow. غير مؤكد حتى شاشة حسين بعد الدمج
-  والنشر، وأول تشغيل مجدول للـ workflow بعد الدمج.
+  والنشر، وتفعيل ملف الـ workflow في `.github/workflows/` ثم أول تشغيل مجدول له.

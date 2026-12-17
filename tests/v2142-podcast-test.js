@@ -3,7 +3,7 @@ const fs=require('fs'),assert=require('assert'),vm=require('vm'),path=require('p
 const root=path.join(__dirname,'..');
 const idx=fs.readFileSync(path.join(root,'index.html'),'utf8');
 const latest=JSON.parse(fs.readFileSync(path.join(root,'podcast/latest.json'),'utf8'));
-const wf=fs.readFileSync(path.join(root,'.github/workflows/podcast-latest.yml'),'utf8');
+const wf=fs.readFileSync(path.join(root,'podcast/podcast-latest.workflow.yml'),'utf8');
 let n=0;const ok=(c,m)=>{assert(c,m);n++;};
 
 // إصدار وموضع الزر أعلى الصفحة قبل واجهة الزائر، دون كسر الدخول
@@ -97,6 +97,7 @@ async function run(fetchImpl){
   ok(wf.includes('permissions:\n  contents: write'),'minimal contents:write only');
   ok((wf.match(/RSS_URL:/g)||[]).length===1&&wf.includes('https://muse.ai/podcasts/feed/1356937357509605/0ef4c0c6-f592-4e15-88a4-c6247f0f55b5'),'single RSS_URL line (swap to Spotify later)');
   ok(wf.includes('لا تدخل تلقائياً'),'documents social-only limit');
+ok(fs.readFileSync(path.join(root,'DEVELOPER-HANDOVER.md'),'utf8').includes('بلا صلاحية workflows'),'documents workflow activation blocker honestly');
 
   console.log('v2142-podcast-test: '+n+' checks passed');
 })().catch(e=>{console.error(e);process.exit(1);});
