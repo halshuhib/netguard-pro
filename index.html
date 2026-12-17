@@ -5695,32 +5695,83 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
     }
     /*DEVICE_IDENTITY_END*/
 
-    /*DEVICE_FRESHNESS_START v2.1.39: تعمل الآن / ساكنة بهوية MAC.
-       تعمل الآن = ظهر في آخر مسح حديث (<=10 دقائق، سياسة موحدة مع شبكتي) وردّ فعلياً (confirmed).
-       ساكنة = معروف سابقاً وغير ظاهر في آخر مسح، أو ظهر في ذاكرة ARP دون
-       رد، أو المسح نفسه قديم. لا يُعرض الساكن متصلاً أبداً. */
+    /*DEVICE_FRESHNESS_START v2.1.39، وحضور صادق v2.1.43: تعمل الآن / ساكنة بهوية MAC.
+       تعمل الآن = ظهر في آخر مسح حديث (<=10 دقائق) بأي دليل صادق مذكور مصدره:
+       رد فعلي، أو قائمة أجهزة المودم، أو ARP+ذاكرة جيران معاً في هذا المسح
+       ومتكرراً عبر المسوح، أو ذاكرة شبكة حديثة مع رد فعلي/قائمة مودم خلال
+       10 دقائق. «ظاهر دون رد» فقط لظهور ذاكرة وحيد/غير متكرر بلا رد حديث.
+       ساكنة = غائب عن آخر مسح أو المسح نفسه قديم، مهما كان تاريخه، فلا
+       يُحيى جهاز غائب قديم. لا يُدّعى رد فحص لم يحدث ولا SSID غير مقروء. */
     function ngNormMac(m){return String(m||'').toUpperCase().replace(/-/g,':');}
     function ngScanFresh(lastScanAt,nowMs){
       var t=lastScanAt?new Date(lastScanAt).getTime():0;
       var now=(typeof nowMs==='number')?nowMs:Date.now();
       return !!(t&&!isNaN(t)&&(now-t)<=10*60000&&(now-t)>=-60000);
     }
+    function ngTimeMs(v){var t=v?new Date(v).getTime():0;return (t&&!isNaN(t))?t:0;}
+    /* v2.1.43 honest presence. Live screenshot 21:32:33: iPhone in use,
+       presence arp-only, sources ARP+neighbor, scanCount 14, last real
+       reply/panel 21:29:12 (~3m earlier) yet filed «ظاهر دون رد» because
+       the old rule consulted only this scan's ping and ignored
+       lastConfirmedAt, repetition and dual cache sources. */
+    function ngDevicePresenceInfo(d,lastScanAt,nowMs){
+      var now=(typeof nowMs==='number')?nowMs:Date.now();
+      var scanMs=ngTimeMs(lastScanAt);
+      var fresh=ngScanFresh(lastScanAt,now);
+      var seen=!!d&&(d.seenInLastScan===true||
+        (d.seenInLastScan===undefined&&scanMs&&ngTimeMs(d.lastSeenAt)>=scanMs-60000));
+      var sources=(d&&Array.isArray(d.scanSources))?d.scanSources:[];
+      var hasArp=sources.indexOf('arp')>=0,hasNeighbor=sources.indexOf('neighbor')>=0;
+      var dualCache=hasArp&&hasNeighbor;
+      var scanCount=Number(d&&d.scanCount)||0;
+      var repeated=scanCount>=2;
+      var confMs=ngTimeMs(d&&d.lastConfirmedAt);
+      var refMs=scanMs||now;
+      var confAgeMs=confMs?refMs-confMs:-1;
+      var recentConfirmed=!!confMs&&confAgeMs>=-60000&&confAgeMs<=10*60000;
+      var info={section:'dormant',kind:'absent',fresh:fresh,seen:seen,sources:sources,
+        dualCache:dualCache,scanCount:scanCount,repeated:repeated,
+        recentConfirmed:recentConfirmed,
+        confirmedAgeMin:recentConfirmed?Math.max(0,Math.round(confAgeMs/60000)):null};
+      if(!d||d.archived){info.section='archived';info.kind='archived';return info;}
+      if(d.role==='gateway'){info.section='modem';info.kind='modem';return info;}
+      if(d.role==='extender'||d.role==='repeater'||d.role==='mesh'||d.role==='access-point'||d.isExtender===true){
+        info.section='extender';info.kind='extender';return info;}
+      if(!fresh||!seen){info.kind=!fresh?'stale-scan':'absent';return info;}
+      if(d.presence==='confirmed'||(d.presence===undefined&&seen)){
+        info.section='working';info.kind='reply';return info;}
+      if(d.presence==='modem-panel'){info.section='working';info.kind='modem-panel';return info;}
+      if(d.presence==='arp-only'){
+        /* Repeated dual-cache sighting in a fresh scan, or cache sighting
+           backed by a real reply/panel listing within the same 10-minute
+           freshness window, is working now — with the source named and
+           no claim that this scan's ping was answered. A single/first
+           cache sighting, or one cache source with no recent proof,
+           stays «ظاهر دون رد». Absence/stale scan above always wins. */
+        if(repeated&&(dualCache||recentConfirmed)){
+          info.section='working';info.kind='cache-repeated';return info;}
+        info.section='unconfirmed';info.kind='cache-single';return info;
+      }
+      return info;
+    }
+    function ngPresenceEvidenceLabel(d,lastScanAt,nowMs){
+      var info=ngDevicePresenceInfo(d,lastScanAt,nowMs);
+      if(info.kind==='reply')return 'رد فعلي في آخر مسح حديث';
+      if(info.kind==='modem-panel')return 'قائمة أجهزة المودم نفسه في آخر مسح حديث';
+      if(info.kind==='cache-repeated'){
+        var src=info.dualCache?'ARP وذاكرة جيران معاً في آخر مسح حديث'
+          :(info.sources.indexOf('neighbor')>=0?'ذاكرة جيران في آخر مسح حديث':'ARP في آخر مسح حديث');
+        return src+'، متكرر في '+info.scanCount+' مسوح'
+          +(info.recentConfirmed?'، وآخر رد فعلي/قائمة مودم قبل نحو '+info.confirmedAgeMin+' دقائق':'')
+          +' — لم يرد على فحص هذا المسح نفسه';
+      }
+      if(info.kind==='cache-single')
+        return 'ظهور في ذاكرة الشبكة (ARP/جيران) دون رد فعلي حديث وبلا تكرار مؤكد بعد';
+      if(info.kind==='stale-scan')return 'آخر مسح قديم (أكثر من 10 دقائق) — لا حضور مؤكد الآن';
+      return 'غير ظاهر في آخر مسح حديث';
+    }
     function ngDeviceSection(d,lastScanAt,nowMs){
-      if(!d||d.archived)return 'archived';
-      if(d.role==='gateway')return 'modem';
-      if(d.role==='extender'||d.role==='repeater'||d.role==='mesh'||d.role==='access-point'||d.isExtender===true)return 'extender';
-      var fresh=ngScanFresh(lastScanAt,nowMs);
-      var seen=d.seenInLastScan===true||
-        (d.seenInLastScan===undefined&&lastScanAt&&d.lastSeenAt&&
-         new Date(d.lastSeenAt).getTime()>=new Date(lastScanAt).getTime()-60000);
-      var confirmed=d.presence==='confirmed'||d.presence==='modem-panel'||(d.presence===undefined&&seen);
-      if(fresh&&seen&&confirmed)return 'working';
-      /* v2.1.41 live evidence: iPhone in fresh scan ARP cache but no
-         ping reply (sleep / SSID client isolation) was filed dormant
-         with a fresh lastSeen, so it looked lost. Honest intermediate
-         state: present in network memory, unconfirmed by a reply. */
-      if(fresh&&seen&&d.presence==='arp-only')return 'unconfirmed';
-      return 'dormant';
+      return ngDevicePresenceInfo(d,lastScanAt,nowMs).section;
     }
     function ngDeviceSectionCounts(devices,lastScanAt,nowMs){
       var c={working:0,unconfirmed:0,dormant:0,archived:0,modem:0,extender:0,pendingWorking:0,pendingDormant:0};
@@ -5769,7 +5820,8 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
           d.presence=hit.presence==='arp-only'?'arp-only':(hit.presence==='modem-panel'?'modem-panel':'confirmed');
           if(Array.isArray(hit.sources))d.scanSources=hit.sources.slice(0,6);
           if(scannedAt){d.lastSeenAt=scannedAt;if(d.presence!=='arp-only')d.lastConfirmedAt=scannedAt;}
-          if(d.status!=='blocked'&&!d.archived)d.status=(d.presence==='arp-only')?'unconfirmed':'online';
+          if(d.status!=='blocked'&&!d.archived)
+            d.status=(ngDevicePresenceInfo(d,scannedAt,ngTimeMs(scannedAt)||undefined).section==='working')?'online':'unconfirmed';
           if(hit.role)d.role=hit.role;
         }else{
           out.absent++;
@@ -5919,6 +5971,28 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
       if((sec==='working'||sec==='unconfirmed')&&d&&String(d.ssid||'').trim())return String(d.ssid).trim();
       return 'غير معروفة';
     }
+    /* v2.1.43: an unread SSID/AP is shown unknown WITH its simple reason,
+       never guessed and never hiding the working state. Only the modem's
+       own device list carries per-device SSID/AP; ARP/neighbor cache
+       entries have no SSID field at all (agent passes ''), so a device
+       found by cache alone honestly has no readable network name. */
+    function ngDeviceSsidText(d,sec,diag){
+      var known=ngDeviceCurrentSsid(d,sec);
+      if(known!=='غير معروفة')return known;
+      if(sec!=='working'&&sec!=='unconfirmed')return 'غير معروفة';
+      var sources=(d&&Array.isArray(d.scanSources))?d.scanSources:[];
+      var panel=diag&&diag.panel;
+      if(panel&&panel.attempted&&!panel.ok)
+        return 'غير معروفة (قائمة المودم غير مقروءة في آخر مسح، وARP/ذاكرة الجيران لا يقرآن اسم الشبكة)';
+      if(sources.indexOf('modem-panel')>=0)
+        return 'غير معروفة (قائمة المودم ذكرت الجهاز دون اسم شبكة في آخر مسح)';
+      return 'غير معروفة (ظهر من ARP/ذاكرة الجيران، وهما لا يقرآن اسم الشبكة؛ قائمة المودم لم تذكر شبكته في آخر مسح)';
+    }
+    function ngDeviceAccessPointText(d,extenders){
+      var ap=ngDeviceAccessPoint(d,extenders);
+      if(ap!=='نقطة الاتصال غير معروفة')return ap;
+      return 'نقطة الاتصال غير معروفة (تُعرف من قائمة المودم فقط، ولم تذكرها في آخر مسح)';
+    }
     function ngCanBlockDevice(d,sec){
       if(!d||d.role==='gateway')return {ok:false,reason:'gateway',message:'المودم نفسه ليس عميلاً ولا يُحظر.'};
       if(d.role==='extender'||d.isExtender===true)return {ok:false,reason:'extender',message:'موسع الشبكة عقدة وسيطة وليس عميلاً؛ لا يُحظر حتى لا تنقطع الأجهزة خلفه. احظر الجهاز نفسه على MAC من صفه.'};
@@ -5979,14 +6053,14 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
       const last=d.lastSeenAt||'',first=d.firstSeenAt||last,age=last?Date.now()-new Date(last).getTime():Infinity;
       const dn0=(typeof state!=='undefined'&&state.discoveredNetwork)||{};
       const sec=ngDeviceSection(d,dn0.scannedAt||d.lastSeenAt);
-      const status=d.status==='blocked'?'مطلوب حظره — التنفيذ بمساعد المنزل على MAC':sec==='working'?(d.presence==='modem-panel'?'تعمل الآن — ظهرت في قائمة أجهزة المودم نفسه':'تعمل الآن — ردّت في آخر مسح حديث'):sec==='unconfirmed'?'ظاهرة في ذاكرة الشبكة دون رد — قد تكون نائمة أو معزولة بين الشبكتين، وليست ساكنة':(d.presence==='absent-unverified'?'ساكنة غير مؤكدة — غابت عن مسح جزئي لم تُقرأ فيه قائمة المودم':'ساكنة — غير ظاهرة في آخر مسح');
+      const status=d.status==='blocked'?'مطلوب حظره — التنفيذ بمساعد المنزل على MAC':sec==='working'?('تعمل الآن — الدليل: '+ngPresenceEvidenceLabel(d,dn0.scannedAt||d.lastSeenAt)):sec==='unconfirmed'?'ظاهرة في ذاكرة الشبكة دون رد — ظهور وحيد/غير مؤكد بعد، قد تكون نائمة أو معزولة بين الشبكتين، وليست ساكنة':(d.presence==='absent-unverified'?'ساكنة غير مؤكدة — غابت عن مسح جزئي لم تُقرأ فيه قائمة المودم':'ساكنة — غير ظاهرة في آخر مسح');
       return {first,last,status,ageText:ngTimeAgo(last),
         type:d.connectionType||d.interfaceType||d.radio||'',
         signal:d.signal||d.signalStrength||''};
     }
     window.ngValidMac=ngValidMac;window.ngNormSsidNetworks=ngNormSsidNetworks;window.ngSsidLines=ngSsidLines;window.ngSsidNamesText=ngSsidNamesText;window.ngNormExtenders=ngNormExtenders;window.ngDeviceAccessPoint=ngDeviceAccessPoint;window.ngGroupWorkingByAccessPoint=ngGroupWorkingByAccessPoint;window.ngDedupeScanDevices=ngDedupeScanDevices;window.ngDeviceCurrentSsid=ngDeviceCurrentSsid;window.ngCanBlockDevice=ngCanBlockDevice;window.ngBlockPayload=ngBlockPayload;window.ngMacFilterScopeText=ngMacFilterScopeText;
     window.ngScanDiagWarning=ngScanDiagWarning;window.ngScanDiagLines=ngScanDiagLines;
-    window.ngDeviceConn=ngDeviceConn;window.ngDeviceIdentity=deviceIdentity;window.ngTimeAgo=ngTimeAgo;window.ngDeviceSection=ngDeviceSection;window.ngDeviceSectionCounts=ngDeviceSectionCounts;window.ngMarkScanFreshness=ngMarkScanFreshness;window.ngScanFresh=ngScanFresh;
+    window.ngDeviceConn=ngDeviceConn;window.ngDeviceIdentity=deviceIdentity;window.ngTimeAgo=ngTimeAgo;window.ngDeviceSection=ngDeviceSection;window.ngDeviceSectionCounts=ngDeviceSectionCounts;window.ngMarkScanFreshness=ngMarkScanFreshness;window.ngScanFresh=ngScanFresh;window.ngDevicePresenceInfo=ngDevicePresenceInfo;window.ngPresenceEvidenceLabel=ngPresenceEvidenceLabel;window.ngDeviceSsidText=ngDeviceSsidText;window.ngDeviceAccessPointText=ngDeviceAccessPointText;
     function renderDeviceConnectionSummary(){
       const box=document.getElementById('deviceConnectionSummary');if(!box)return;
       const dn=state.discoveredNetwork||{},devs=Array.isArray(state.devices)?state.devices:[];
@@ -6051,7 +6125,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
               ${(typeof ngScanDiagLines==='function'?ngScanDiagLines(dn.scanDiag||dn.lastScanDiag):[]).map(l=>item(l.label,l.text)).join('')}
             </div>
             ${(typeof ngScanDiagWarning==='function'&&ngScanDiagWarning(dn.scanDiag||dn.lastScanDiag))?'<p class="text-[11px] text-amber-300 leading-6 pt-2">'+esc(ngScanDiagWarning(dn.scanDiag||dn.lastScanDiag))+'</p>':''}
-            <p class="text-[11px] text-slate-400 leading-6 pt-2">«تعمل الآن» = ردّت فعلياً أو ظهرت في قائمة أجهزة المودم نفسه في آخر مسح حديث. «ظاهرة دون رد» = في ذاكرة الشبكة حديثاً لكن لم ترد على الفحص (نوم/عزل بين الشبكتين) وليست ساكنة. «ساكنة» = معروفة سابقاً وغير ظاهرة، وIPها الأخير موسوم قديماً. إن غيّر الجهاز عنوان MAC الخاص به بين الشبكتين ظهر جهازاً جديداً بانتظار اعتمادك ولا يُدمج قسراً مع القديم. الهوية والاعتماد والحظر على MAC لا IP، وانتقال الجهاز بين شبكتي المودم أو بين المودم والموسع يحدّث بياناته دون جهاز جديد ودون فك حظره.</p>
+            <p class="text-[11px] text-slate-400 leading-6 pt-2">«تعمل الآن» = في آخر مسح حديث (≤10 دقائق): ردّت فعلياً، أو ظهرت في قائمة أجهزة المودم، أو ظهرت في ARP وذاكرة الجيران معاً متكررة عبر المسوح، أو في ذاكرة الشبكة مع رد فعلي/قائمة مودم خلال 10 دقائق — ودليل كل جهاز ومصدره مكتوب في صفه، ولا ندّعي رد فحص لم يحدث. «ظاهرة دون رد» = ظهور ذاكرة وحيد/غير متكرر بلا رد حديث فقط، وليست ساكنة. اسم شبكة الجهاز ونقطة اتصاله يُقرآن من قائمة المودم فقط؛ إن لم تذكرهما كتبنا «غير معروفة» مع السبب دون تخمين ودون إخفاء حالة العمل. «ساكنة» = معروفة سابقاً وغير ظاهرة، وIPها الأخير موسوم قديماً. إن غيّر الجهاز عنوان MAC الخاص به بين الشبكتين ظهر جهازاً جديداً بانتظار اعتمادك ولا يُدمج قسراً مع القديم. الهوية والاعتماد والحظر على MAC لا IP، وانتقال الجهاز بين شبكتي المودم أو بين المودم والموسع يحدّث بياناته دون جهاز جديد ودون فك حظره.</p>
           </details>
         </div>`;
       const btn=document.getElementById('ngRefreshDevicesBtn');
@@ -6177,7 +6251,8 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
             <span class="w-3 h-3 shrink-0 rounded-full ${isBlocked?'bg-rose-500':sec==='working'?'bg-emerald-400':'bg-amber-400'}"></span>
             <span class="flex-1 min-w-0">
               <span class="block font-bold text-white text-base truncate">${esc(d.personName?d.personName+' — ':'')}${esc(d.name||'جهاز')}</span>
-              <span class="block text-xs ${sec==='working'?'text-emerald-300':'text-amber-300'} font-bold">${sec==='working'?'🟢 يعمل الآن':sec==='unconfirmed'?'🟡 ظاهر في الشبكة دون رد':'🟠 ساكن'} • الشبكة: ${esc(ngDeviceCurrentSsid(d,sec))} • ${esc(ngDeviceAccessPoint(d,ngNormExtenders(dn,all)))}${d.approvalStatus==='pending'?' • ⏳ بانتظار الاعتماد':''}${isBlocked?' • 🚫 مطلوب حظره':''}</span>
+              <span class="block text-xs ${sec==='working'?'text-emerald-300':'text-amber-300'} font-bold">${sec==='working'?'🟢 يعمل الآن':sec==='unconfirmed'?'🟡 ظاهر في الشبكة دون رد':'🟠 ساكن'} • الشبكة: ${esc(ngDeviceSsidText(d,sec,dn.scanDiag||dn.lastScanDiag))} • ${esc(ngDeviceAccessPointText(d,ngNormExtenders(dn,all)))}${d.approvalStatus==='pending'?' • ⏳ بانتظار الاعتماد':''}${isBlocked?' • 🚫 مطلوب حظره':''}</span>
+              <span class="block text-[11px] text-slate-400">الدليل: ${esc(ngPresenceEvidenceLabel(d,lastScan))}</span>
             </span>
             <span class="text-left shrink-0">
               <span class="block text-[11px] text-slate-400">آخر ظهور: ${esc(conn.ageText)}</span>
@@ -6190,9 +6265,10 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
             <p class="text-[11px] text-slate-300">${esc([d.deviceType,d.manufacturer,d.deviceModel].filter(Boolean).join(' • ')||'النوع غير معلن من الجهاز')}${d.nameSource?' • المصدر: '+esc(d.nameSource):''}${d.identityNote?' • '+esc(d.identityNote):''}</p>
             <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-[11px]">
               ${detail('MAC (الهوية)',d.mac||'--')}
-              ${detail('الشبكة الحالية',ngDeviceCurrentSsid(d,sec))}
+              ${detail('الشبكة الحالية',ngDeviceSsidText(d,sec,dn.scanDiag||dn.lastScanDiag))}
+              ${detail('دليل الحضور',ngPresenceEvidenceLabel(d,lastScan))}
               ${sec!=='working'&&d.lastKnownSsid?detail('آخر شبكة معروفة',d.lastKnownSsid):''}
-              ${detail('نقطة الاتصال',ngDeviceAccessPoint(d,ngNormExtenders(dn,all)))}
+              ${detail('نقطة الاتصال',ngDeviceAccessPointText(d,ngNormExtenders(dn,all)))}
               ${detail(sec==='dormant'?'IP الأخير (قديم)':'IP الحالي',d.ip||'--')}
               ${detail('التصنيف',groupLabels[d.group]||d.group||'--')}
               ${detail('أول ظهور معروف',ngFmtTime(conn.first))}
@@ -6273,11 +6349,11 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
           +g.devices.map(d=>rowHtml(d,'working')).join('')).join('');
       container.innerHTML=
         section('🟢 تعمل الآن — '+counts.working+' جهاز'+(modemRow()?' + المودم':'')+(extenders.length?' + '+extenders.length+' موسع':''),
-          'ردّت فعلياً أو ظهرت في قائمة أجهزة المودم نفسه في آخر مسح'+(lastScan?' ('+esc(ngFmtTime(lastScan))+'، '+esc(ngTimeAgo(lastScan))+')':'')+'. اضغط أي صف لتوسيع بياناته والحظر.',
+          'دليل حديث في آخر مسح'+(lastScan?' ('+esc(ngFmtTime(lastScan))+'، '+esc(ngTimeAgo(lastScan))+')':'')+': رد فعلي أو قائمة المودم أو ARP وذاكرة جيران متكرران — مصدر كل جهاز مكتوب في صفه. اضغط أي صف لتوسيع بياناته والحظر.',
           modemRow()+extenderRows+groupedWorking,
           'لا جهاز يعمل الآن بحسب آخر مسح حديث. اضغط «تحديث الأجهزة الآن» أعلى الصفحة.')
         +(counts.unconfirmed?section('🟡 ظاهرة في الشبكة دون رد — '+counts.unconfirmed+' جهاز',
-          'ظهرت في ذاكرة الشبكة في آخر مسح حديث لكن لم ترد على الفحص — قد تكون نائمة أو معزولة بين شبكتي المودم أو خلف موسع. ليست ساكنة، وحظرها على MAC متاح لأن هويتها ظاهرة حديثاً.',
+          'ظهور وحيد/غير متكرر في ذاكرة الشبكة في آخر مسح حديث دون رد فعلي حديث — قد تكون نائمة أو معزولة بين شبكتي المودم أو خلف موسع. ليست ساكنة، وحظرها على MAC متاح لأن هويتها ظاهرة حديثاً، وإن تكرر ظهورها في ARP والجيران انتقلت إلى «تعمل الآن» بدليلها.',
           unconfirmed.map(d=>rowHtml(d,'unconfirmed')).join(''),
           ''):'')
         +section('🟠 ساكنة — '+counts.dormant+' جهاز',
@@ -10231,7 +10307,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
           });
       })();
       /*PODCAST_END*/
-      window.APP_VERSION='2.1.42';
+      window.APP_VERSION='2.1.43';
       document.querySelectorAll('[data-app-version]').forEach(el=>{el.textContent='v'+window.APP_VERSION;});
       // حقل كود الخصم فارغ دائماً رغم ملء المتصفح التلقائي
       (function(){ var touched=new WeakSet();

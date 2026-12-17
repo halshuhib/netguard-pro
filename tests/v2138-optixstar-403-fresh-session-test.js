@@ -10,7 +10,7 @@ const batBuf=fs.readFileSync(__dirname+'/../assistant/home-agent.bat');
 const bat=batBuf.toString('utf8');
 const chk=fs.readFileSync(__dirname+'/../assistant/modem-check.bat','utf8');
 let n=0; const ok=(c,m)=>{assert(c,m);n++;};
-ok(idx.includes("APP_VERSION='2.1.41'"),'portal version');
+ok(idx.includes("APP_VERSION='2.1.43'"),'portal version');
 ok(idx.includes('assistant/home-agent.bat?v=2.1.41'),'fresh agent download');
 ok(idx.includes('MIN_AGENT=9')||idx.includes('BLOCK_AGENT_MIN_VERSION=9'),'preflight requires home-agent-9');
 ok(bat.includes("agentVersion=(FsStr 'home-agent-12')"),'agent 9 heartbeat');
