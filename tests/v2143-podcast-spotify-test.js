@@ -1,4 +1,4 @@
-// v2.1.43 بودكاست «تك الخليج»: تشغيل Spotify داخل الصفحة، بلا روابط خارجية.
+// v2.1.44 بودكاست (أُنشئ برقم v2.1.43 مبدئياً ثم رُقّم بعد دمج الحضور) «تك الخليج»: تشغيل Spotify داخل الصفحة، بلا روابط خارجية.
 const fs=require('fs'),assert=require('assert'),vm=require('vm'),path=require('path');
 const root=path.join(__dirname,'..');
 const idx=fs.readFileSync(path.join(root,'index.html'),'utf8');
@@ -7,7 +7,7 @@ const wf=fs.readFileSync(path.join(root,'podcast/podcast-latest.workflow.yml'),'
 let n=0;const ok=(c,m)=>{assert(c,m);n++;};
 
 // إصدار وموضع الزر أعلى الصفحة قبل واجهة الزائر
-ok(idx.includes("APP_VERSION='2.1.43'"),'portal 2.1.43');
+ok(idx.includes("APP_VERSION='2.1.44'"),'portal 2.1.44');
 const barAt=idx.indexOf('id="ngPodcastBar"');
 ok(barAt>0&&barAt<idx.indexOf('id="publicLandingView"'),'podcast bar at top of page');
 ok(idx.includes('▶ تك الخليج — أحدث حلقة'),'button label');
@@ -148,8 +148,8 @@ async function run(fetchImpl){
   ok((wf.match(/RSS_URL:/g)||[]).length===1&&wf.includes('RSS_URL: https://anchor.fm/s/11b918a18/podcast/rss'),'single Spotify RSS_URL');
   ok(!wf.includes('muse.ai/podcasts'),'old muse feed gone');
   const handover=fs.readFileSync(path.join(root,'DEVELOPER-HANDOVER.md'),'utf8');
-  ok(handover.includes('v2.1.43')&&handover.includes('بلا صلاحية workflows'),'handover documents v2.1.43 + workflow blocker');
-  ok(!handover.includes('honest device presence'),'no parallel presence content in this PR');
+  ok(handover.includes('v2.1.44')&&handover.includes('بلا صلاحية workflows'),'handover documents v2.1.44 + workflow blocker');
+  ok(handover.includes('honest device presence')&&idx.includes('ngDevicePresenceInfo'),'presence v2.1.43 kept alongside podcast v2.1.44');
 
   console.log('v2143-podcast-spotify-test: '+n+' checks passed');
 })().catch(e=>{console.error(e);process.exit(1);});

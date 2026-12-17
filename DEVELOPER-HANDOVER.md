@@ -370,7 +370,7 @@ Live report: phone on second SSID not found; autoscan devices=8 vs working 6+mod
   والنشر، وتفعيل ملف الـ workflow في `.github/workflows/` ثم أول تشغيل مجدول له.
 
 
-## تحديث v2.1.43 (2026-12-17) — بودكاست «تك الخليج» يعمل داخل الصفحة من Spotify
+## تحديث v2.1.44 (2026-12-17) — بودكاست «تك الخليج» يعمل داخل الصفحة من Spotify
 - تصحيح لزر v2.1.42 بطلب حسين: النقرة الأولى على «▶ تك الخليج — أحدث
   حلقة» تشغّل فوراً داخل الصفحة بمشغل `<audio>` أصلي من enclosure
   خلاصة Spotify (Anchor)، بلا انتقال لإنستغرام/فيسبوك وبلا نافذة أو
@@ -400,10 +400,43 @@ Live report: phone on second SSID not found; autoscan devices=8 vs working 6+mod
   الشبيه وبيانات الاعتماد، CSP `media-src 'self'
   https://anchor.fm https://*.cloudfront.net`. لا تغيير منطق أجهزة
   ولا مساعد منزل ولا قواعد Firestore ولا مالية.
-- رقم الإصدار v2.1.43 مبدئي: إصلاح حضور آيفون متوازٍ قد يأخذ الرقم؛
-  إن دُمج أولاً يُعاد ضبط هذا الفرع على main ويُرقَّم التالي.
+- رقم الإصدار v2.1.44: دُمج إصلاح حضور آيفون أولاً برقم v2.1.43
+  (PR116) ثم أُعيد تأسيس هذا الفرع على main الجديد ورُقّم التالي،
+  فاجتمع منطقا الحضور والبودكاست معاً دون استبدال أيٍّ منهما.
 - اختبار `tests/v2143-podcast-spotify-test.js` (و`v2142` صار يوجّه
   إليه): تشغيل/إيقاف/استئناف/إغلاق/خطأ وإعادة محاولة في DOM وهمي،
   fallback، رفض روابط خبيثة وملف أقدم، صحة latest.json، وعدم تنزيل
   سكربت التحديث وقبول نفس اليوم بصوت/guid أحدث. غير مؤكد حتى شاشة
   حسين بعد الدمج والنشر وتفعيل workflow في `.github/workflows/`.
+## v2.1.43 — honest device presence (2026-12-17, portal only)
+Live screenshot after v2.1.42/home-agent-12 (~21:33): Hussein's iPhone in
+actual use on the second SSID, MAC CE:1A:88:D6:B3:52, IP 192.168.1.19,
+last seen 21:32:33, last real reply/panel listing 21:29:12, sources
+ARP+neighbor, 14 sightings, approved — yet filed «ظاهر في الشبكة دون رد»
+with network/AP unknown. Root causes in code: (1) `ngDeviceSection`
+consulted only this scan's ping/panel presence; `arp-only` always went to
+the unconfirmed section, ignoring `lastConfirmedAt` freshness, repetition
+(`scanCount`) and dual cache sources, although the scan itself was fresh
+(≤10m). The agent labels a device `arp-only` whenever ping fails and the
+neighbor state is not Reachable, even when both ARP and neighbor cache
+list it in that same scan. (2) Per-device SSID/AP come only from the
+modem panel device list; ARP/neighbor entries carry no SSID (agent passes
+''), the portal clears `d.ssid` each scan to what was actually reported,
+and the row printed bare «غير معروفة» with no reason.
+Fix (no agent change; works with existing home-agent-12 scan data, no
+re-download, block floor stays home-agent-9): `ngDevicePresenceInfo` is
+the single presence classifier. Working now = seen in a fresh scan
+(≤10m) with named evidence: real reply, modem-panel listing, repeated
+(≥2 scans) dual ARP+neighbor sighting, or repeated cache sighting backed
+by a real reply/panel listing within 10 minutes. «ظاهر دون رد» is only a
+single/first cache sighting or one cache source with no recent proof.
+Absent from the fresh scan or a stale scan is always dormant, however
+long the history — an old absent device is never revived. Every row shows
+«الدليل:» with the source (cache-working rows explicitly say this scan's
+ping was not answered; `lastConfirmedAt` is never faked by a cache
+sighting). Unknown SSID/AP print with their simple reason (cache sources
+carry no SSID; panel unread / panel listed the device without a network
+name / AP known only from the panel) without hiding the working state and
+without inventing an SSID. Fixture tests/v2143-honest-presence-test.js
+replays the literal screenshot record and its transition to working plus
+edge cases. No live proof until Hussein's screen after merge/publish.
