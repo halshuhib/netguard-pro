@@ -31,6 +31,6 @@ assert(!/Read-Host|Get-Credential/.test(extracted),'modem-check asks no password
 const agent=fs.readFileSync(root+'/assistant/home-agent.bat','utf8');
 assert(agent.split(marker,2)[1].trimStart().startsWith("$ErrorActionPreference='SilentlyContinue'"),'home-agent extraction first line'); checks++;
 const html=fs.readFileSync(root+'/index.html','utf8');
-assert(html.includes('2.1.36'),'portal version 2.1.36'); checks++;
-assert(html.includes('assistant/modem-check.bat?v=2.1.36'),'fresh modem-check download'); checks++;
+assert(html.includes('2.1.37'),'portal version 2.1.37'); checks++;
+assert(html.includes('assistant/modem-check.bat?v=2.1.37'),'fresh modem-check download'); checks++;
 console.log('bat bootstrap regression OK: '+files.length+' files, '+checks+' checks');
