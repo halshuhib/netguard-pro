@@ -7,7 +7,7 @@ const fs=require('fs'),assert=require('assert'),net=require('net');
 const idx=fs.readFileSync(__dirname+'/../index.html','utf8');
 const batBuf=fs.readFileSync(__dirname+'/../assistant/home-agent.bat');
 const bat=batBuf.toString('utf8');
-assert(idx.includes("APP_VERSION='2.1.43'"),'portal version');
+assert(idx.includes("APP_VERSION='2.1.44'"),'portal version');
 assert(idx.includes('assistant/home-agent.bat?v=2.1.41'),'fresh agent download');
 assert(idx.includes('MIN_AGENT=9'),'preflight requires home-agent-9');
 assert(bat.includes("agentVersion=(FsStr 'home-agent-12')"),'agent 9');
