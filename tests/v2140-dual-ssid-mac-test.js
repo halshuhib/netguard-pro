@@ -12,11 +12,11 @@ const one=oneBuf.toString('utf8');
 let n=0;const ok=(c,m)=>{assert(c,m);n++;};
 
 // versions + proven block acceptance unchanged
-ok(idx.includes("APP_VERSION='2.1.40'"),'portal 2.1.40');
-ok(idx.includes('assistant/home-agent.bat?v=2.1.40'),'fresh agent download');
-ok(idx.includes('assistant/modem-check.bat?v=2.1.40'),'fresh modem-check download');
-ok(bat.includes("agentVersion=(FsStr 'home-agent-11')"),'agent 11 heartbeat');
-ok((bat.match(/assistantVersion='home-agent-11'/g)||[]).length===2,'scan+support report agent 11');
+ok(idx.includes("APP_VERSION='2.1.41'"),'portal 2.1.40');
+ok(idx.includes('assistant/home-agent.bat?v=2.1.41'),'fresh agent download');
+ok(idx.includes('assistant/modem-check.bat?v=2.1.41'),'fresh modem-check download');
+ok(bat.includes("agentVersion=(FsStr 'home-agent-12')"),'agent 11 heartbeat');
+ok((bat.match(/assistantVersion='home-agent-12'/g)||[]).length===2,'scan+support report agent 11');
 ok(idx.includes('MIN_AGENT=9'),'block acceptance stays proven home-agent-9');
 ok(batBuf.toString('binary').split('\n').every((l,i,a)=>i===a.length-1||l.endsWith('\r')),'home-agent CRLF');
 ok(oneBuf.toString('binary').split('\n').every((l,i,a)=>i===a.length-1||l.endsWith('\r')),'hisn-assistant CRLF');
@@ -38,7 +38,7 @@ ok(bat.includes('secondSsidUnread')&&bat.includes('ssidNetworks=@($disc.networks
 ok(bat.includes('ssid=$net.ssid;ssids='),'legacy ssid kept for compatibility');
 ok(one.includes('netsh wlan show networks mode=bssid')&&one.includes('secondSsidUnread'),'one-time assistant discovers both SSIDs');
 // LAN coverage honesty + extender candidates + scope audit
-ok(bat.includes("ping/ARP sweep of this PC's /24 only"),'LAN coverage limit documented in agent');
+ok(bat.includes('gateway /24 AND this PC /24'),'LAN coverage documented in agent (2.1.41 multi-source)');
 ok(bat.includes('visible-bssid-candidate')&&bat.includes('scan-hint'),'extender confidence labelled');
 ok(bat.includes('Get-ExtendersFromModemPage')&&bat.includes('Get-DeviceAccessFromModemPage'),'panel extender/attachment parse');
 ok(bat.includes('global-page-no-ssid-field')&&bat.includes('per-ssid-detected'),'MAC filter scope audit');
