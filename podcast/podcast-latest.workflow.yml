@@ -1,0 +1,34 @@
+# تحديث يومي مجاني لحلقة بودكاست «تك الخليج» في podcast/latest.json من RSS.
+# لتبديل المصدر إلى Spotify لاحقاً: غيّر قيمة RSS_URL في السطر أدناه فقط.
+# الحلقات الاجتماعية وحدها لا تدخل تلقائياً قبل جاهزية RSS، والسكربت
+# لا ينزّل أبداً لحلقة أقدم من الموجودة في latest.json.
+name: podcast-latest
+on:
+  schedule:
+    - cron: '15 6 * * *' # يومياً 06:15 UTC (09:15 الرياض)، بعد موعد الحلقة اليومية
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: podcast-latest
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch RSS and update latest.json only if newer
+        env:
+          RSS_URL: https://muse.ai/podcasts/feed/1356937357509605/0ef4c0c6-f592-4e15-88a4-c6247f0f55b5
+        run: node podcast/update-latest.mjs
+      - name: Commit if changed
+        run: |
+          if git diff --quiet -- podcast/latest.json; then
+            echo "latest.json unchanged; nothing to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add podcast/latest.json
+          git commit -m "chore: update تك الخليج latest episode from RSS"
+          git push
