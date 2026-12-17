@@ -12,12 +12,12 @@ const one=oneBuf.toString('utf8');
 let n=0;const ok=(c,m)=>{assert(c,m);n++;};
 
 // versions + proven block acceptance unchanged
-ok(idx.includes("APP_VERSION='2.1.44'"),'portal 2.1.40');
-ok(idx.includes('assistant/home-agent.bat?v=2.1.41'),'fresh agent download');
+ok(idx.includes("APP_VERSION='2.1.45'"),'portal 2.1.40');
+ok(idx.includes('assistant/home-agent.bat?v=2.1.45'),'fresh agent download');
 ok(idx.includes('assistant/modem-check.bat?v=2.1.41'),'fresh modem-check download');
-ok(bat.includes("agentVersion=(FsStr 'home-agent-12')"),'agent 11 heartbeat');
-ok((bat.match(/assistantVersion='home-agent-12'/g)||[]).length===2,'scan+support report agent 11');
-ok(idx.includes('MIN_AGENT=9'),'block acceptance stays proven home-agent-9');
+ok(bat.includes("agentVersion=(FsStr 'home-agent-13')"),'agent 11 heartbeat');
+ok((bat.match(/assistantVersion='home-agent-13'/g)||[]).length===2,'scan+support report agent 11');
+ok(idx.includes('MIN_AGENT=13'),'block acceptance stays proven home-agent-9');
 ok(batBuf.toString('binary').split('\n').every((l,i,a)=>i===a.length-1||l.endsWith('\r')),'home-agent CRLF');
 ok(oneBuf.toString('binary').split('\n').every((l,i,a)=>i===a.length-1||l.endsWith('\r')),'hisn-assistant CRLF');
 

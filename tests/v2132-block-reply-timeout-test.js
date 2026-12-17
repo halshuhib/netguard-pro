@@ -1,11 +1,13 @@
 const fs=require('fs'),assert=require('assert');
 const h=fs.readFileSync(__dirname+'/../index.html','utf8');
 const bat=fs.readFileSync(__dirname+'/../assistant/home-agent.bat','utf8');
-assert(h.includes("APP_VERSION='2.1.34'"));
+assert(h.includes("APP_VERSION='2.1.45'"));
 assert(h.includes("mirrored=''"),'mirror retries after failed write');
 assert(h.includes('ngExpireDiscoverCommands(true)'),'periodic deadline enforcement');
-assert(h.includes('lateResultNoted'),'late reply recorded without silent flip');
-assert(bat.includes('home-agent-6')&&bat.includes('HomeAgent-v6'));
+assert(h.includes('lateResultNoted'),'late reply recorded');
+assert(h.includes('تصحيح بدليل قائمة المودم'),'late proof corrects state openly');
+assert(bat.includes('home-agent-13'));
 assert(bat.includes("Log ('command '"),'per-command failure isolated');
-assert(bat.includes('$ageMin -gt 15'),'stale commands not re-executed');
+assert(bat.includes('NEVER execute after the portal deadline'),'no execution after deadline');
+assert(!bat.includes('$ageMin -gt 15'),'15-minute late window gone');
 console.log('v2132 block reply/timeout OK');

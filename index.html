@@ -1898,7 +1898,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
             <option value="all">كل الحالات</option>
             <option value="online">تعمل الآن (ظهرت وردّت في آخر مسح حديث)</option>
             <option value="stale">ساكنة (غير ظاهرة/غير مؤكدة في آخر مسح)</option>
-            <option value="blocked">محظور / مطلوب حظره</option>
+            <option value="blocked">محظور مثبت / طلب حظر قيد التنفيذ أو غير مؤكد</option>
           </select>
           <button id="resetAllDevicesSpeedBtn" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-cyan-500/30 text-xs sm:text-sm font-bold flex items-center gap-1.5 transition" title="إعادة جميع الأجهزة للسرعة الافتراضية بدون تقييد">
             <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
@@ -6056,17 +6056,288 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
       return lines;
     }
     /*DUAL_SSID_END*/
+    /*BLOCK_STATE_START v2.1.45: one honest block state per device.
+       Live failure after v2.1.44/home-agent-12: Hussein's iPhone working
+       now on the second SSID (reply a minute ago) yet its card carried a
+       red «مطلوب حظره — غير مؤكد التنفيذ» banner and the network worked
+       despite the block. Root causes in code: (1) the toggle set
+       status='blocked' optimistically BEFORE dispatch and persisted it,
+       so status meant «requested», never «proven on the modem»;
+       (2) commands were truncated to 15 with pop(), so a pending block
+       command could be pushed out by newer commands — then no pending
+       request existed for the 90s expiry to fail, mirrorCommands pruned
+       it from the agent, and status='blocked' stayed forever with the
+       red banner as its only closure; (3) deadlines disagreed (portal
+       90s, mirror 120s, agent executed up to 15 minutes), so the agent
+       could execute after the portal had declared failure and reverted,
+       and the late result was noted without correcting the state;
+       (4) a succeeded result never wrote proof (time/evidence/scope)
+       onto the device, and scans never read the modem MAC-filter list,
+       so nothing reconciled «blocked» against the modem's own list —
+       mergeScan even preserved status='blocked' across every scan;
+       (5) kids/scene/unbind also wrote status='blocked' with no modem
+       command at all. Fix: status='blocked' only when proven by
+       re-reading the modem list; one blockState per device
+       (none/pending/proven/failed/legacy-unproven/coverage-failed)
+       with start+deadline+countdown, explicit failure with Arabic
+       reason+next step, automatic revert, legacy orphans closed (when
+       the device is demonstrably working) or named unproven with a
+       verify/close path — audit entries are kept, never deleted.
+       Block identity is MAC only, never IP. */
+    var NG_BLOCK_TIMEOUT_MS=180000;
+    function ngCmdTimeMs(v){
+      if(typeof v==='number'&&isFinite(v))return v;
+      var t=v?new Date(v).getTime():0;return (t&&!isNaN(t))?t:0;
+    }
+    function ngIsPrivateMac(mac){
+      var m=ngNormMac(mac);if(!/^([0-9A-F]{2}:){5}[0-9A-F]{2}$/.test(m))return false;
+      return (parseInt(m.slice(0,2),16)&2)===2;
+    }
+    function ngBlockCmdsFor(cmds,mac){
+      var m=ngNormMac(mac);
+      return (Array.isArray(cmds)?cmds:[]).filter(function(c){
+        return c&&(c.type==='block_device'||c.type==='unblock_device')&&c.payload&&
+          ngNormMac(c.payload.mac)===m;});
+    }
+    function ngLatestBlockCmd(cmds,mac){
+      var list=ngBlockCmdsFor(cmds,mac);return list.length?list[0]:null;
+    }
+    function ngPendingBlockCmd(cmds,mac){
+      var list=ngBlockCmdsFor(cmds,mac);
+      for(var i=0;i<list.length;i++)if(list[i].status==='pending')return list[i];
+      return null;
+    }
+    function ngBlockScopeFromEvidence(ev){
+      var m=String(ev||'').match(/macFilterScope=([a-z0-9-]+)/i);
+      return m?m[1]:'';
+    }
+    function ngPresenceStatus(d,section){
+      if(section==='working')return 'online';
+      if(section==='unconfirmed')return 'unconfirmed';
+      if(d&&d.seenInLastScan===true)return 'online';
+      return 'stale';
+    }
+    /* Pure view: exactly one clear state, never «مطلوب حظره» limbo. */
+    function ngBlockView(d,cmds,nowMs,section){
+      var now=(typeof nowMs==='number')?nowMs:Date.now();
+      var bs=(d&&d.blockState&&typeof d.blockState==='object')?d.blockState:{};
+      var pending=d?ngPendingBlockCmd(cmds,d.mac):null;
+      if(pending){
+        var dl=ngCmdTimeMs(pending.deadlineAt)||(ngCmdTimeMs(pending.createdAt)+NG_BLOCK_TIMEOUT_MS);
+        return {state:'pending',action:pending.type==='unblock_device'?'unblock':'block',
+          cmdId:pending.id,startedAt:ngCmdTimeMs(pending.createdAt),deadlineAt:dl,
+          remainingSec:Math.max(0,Math.ceil((dl-now)/1000)),
+          label:pending.type==='unblock_device'?'طلب إلغاء الحظر قيد التنفيذ':'طلب الحظر قيد التنفيذ',
+          detail:'بدأ الطلب ولم يصل دليل تنفيذ من قائمة المودم بعد. إن لم يصل تأكيد قبل انتهاء المهلة نعلنه فشلاً صريحاً ويرجع الجهاز لحالته السابقة تلقائياً.'};
+      }
+      if(bs.state==='pending'){
+        var dl2=ngCmdTimeMs(bs.deadlineAt)||(ngCmdTimeMs(bs.startedAt)+NG_BLOCK_TIMEOUT_MS);
+        if(now<=dl2)return {state:'pending',action:bs.action||'block',cmdId:bs.cmdId||'',
+          startedAt:ngCmdTimeMs(bs.startedAt),deadlineAt:dl2,
+          remainingSec:Math.max(0,Math.ceil((dl2-now)/1000)),
+          label:bs.action==='unblock'?'طلب إلغاء الحظر قيد التنفيذ':'طلب الحظر قيد التنفيذ',
+          detail:'بدأ الطلب ولم يصل دليل تنفيذ من قائمة المودم بعد.'};
+        return {state:'failed',action:bs.action||'block',cmdId:bs.cmdId||'',
+          label:'فشل الحظر — انتهت المهلة دون تأكيد',
+          reason:'انتهت مهلة التنفيذ دون دليل من قائمة المودم، فرجع الجهاز لحالته السابقة. الخطوة التالية: تأكد أن كمبيوتر البيت مشغّل ومساعد المنزل محدّث، ثم «إعادة التنفيذ».'};
+      }
+      if(bs.state==='proven'){
+        var provenMs=ngCmdTimeMs(bs.provenAt||bs.finishedAt);
+        var confMs=ngTimeMs(d&&d.lastConfirmedAt);
+        if(section==='working'&&provenMs&&confMs>provenMs+60000){
+          return {state:'coverage-failed',action:'block',cmdId:bs.cmdId||'',
+            provenAt:bs.provenAt||'',evidence:bs.evidence||'',scope:bs.scope||'',
+            label:'مدرج في قائمة حظر المودم لكنه يعمل الآن — الحظر لا يشمله فعلياً',
+            reason:'الجهاز ردّ فعلياً بعد وقت إثبات الحظر، فإما أن شبكته الحالية (الشبكة الثانية) أو نقطة اتصاله (خلف موسع بفلتر منفصل) خارج نطاق فلتر المودم، أو أن MAC الخاص تغيّر بين الشبكتين. لا ندّعي حظراً شاملاً. الخطوة التالية: «إعادة التنفيذ» وأنت على شبكته الحالية، وإن بقي يعمل أرسل لقطة صفه وسجل مساعد المنزل.'};
+        }
+        return {state:'proven',action:'block',cmdId:bs.cmdId||'',
+          provenAt:bs.provenAt||bs.finishedAt||'',evidence:bs.evidence||'',scope:bs.scope||'',
+          label:'محظور مثبت بقائمة المودم',
+          detail:'أعدنا قراءة قائمة فلترة MAC في المودم فوجدنا هذا MAC مدرجاً والفلترة مفعّلة. الإثبات لقائمة المودم؛ شمول الشبكة الثانية/خلف موسع بفلتر منفصل يُثبت بانقطاع فعلي على تلك الشبكة/النقطة.'};
+      }
+      if(bs.state==='failed'||bs.state==='coverage-failed'){
+        return {state:bs.state,action:bs.action||'block',cmdId:bs.cmdId||'',
+          label:bs.state==='coverage-failed'?'الحظر لا يشمل شبكته الحالية':'فشل الحظر — لم يُنفَّذ على المودم',
+          reason:bs.reason||'لم يصل دليل تنفيذ من قائمة المودم. الخطوة التالية: «إعادة التنفيذ» وكمبيوتر البيت مشغّل على شبكة البيت.'};
+      }
+      if(bs.state==='legacy-unproven'){
+        return {state:'legacy-unproven',action:'block',cmdId:bs.cmdId||'',
+          label:'طلب حظر قديم غير مؤكد — لا دليل من قائمة المودم',
+          reason:'وجدنا حالة «مطلوب حظره» قديمة بلا طلب معلق وبلا دليل تنفيذ محفوظ، فلا ندّعي أنه محظور. الخطوة التالية: «التحقق من قائمة المودم الآن» فيقرأ المساعد قائمة الفلترة ويحسمها، أو «إغلاق الطلب القديم» ويرجع الجهاز لحالته الطبيعية مع بقاء سجل التدقيق.'};
+      }
+      if(d&&d.status==='blocked'){
+        var latest=ngLatestBlockCmd(cmds,d.mac);
+        if(latest&&latest.status==='succeeded'&&latest.type==='block_device'){
+          return {state:'proven',action:'block',cmdId:latest.id,
+            provenAt:latest.finishedAt||latest.executedAt||'',evidence:latest.evidence||'',
+            scope:ngBlockScopeFromEvidence(latest.evidence),
+            label:'محظور مثبت بقائمة المودم',
+            detail:'دليل التنفيذ محفوظ في سجل الأحداث من إعادة قراءة قائمة المودم.'};
+        }
+        if(section==='working'||section==='unconfirmed'){
+          return {state:'failed',action:'block',cmdId:latest?latest.id:'',
+            label:'طلب حظر قديم غير مؤكد — أُغلق لأن الجهاز يعمل',
+            reason:'الجهاز يعمل الآن ولا يوجد طلب معلق ولا دليل حظر من قائمة المودم، فالشبكة تعمل رغم «الحظر» القديم. أغلقنا الطلب القديم ورجع الجهاز لحالته الطبيعية، وبقي سجل التدقيق محفوظاً. إن أردت حظره فعلاً اضغط «حظر الجهاز» من جديد.'};
+        }
+        return {state:'legacy-unproven',action:'block',cmdId:latest?latest.id:'',
+          label:'طلب حظر قديم غير مؤكد — لا دليل من قائمة المودم',
+          reason:'حالة قديمة بلا طلب معلق وبلا دليل تنفيذ، والجهاز ساكن فلا نستطيع الجزم. الخطوة التالية: «التحقق من قائمة المودم الآن» أو «إغلاق الطلب القديم» مع بقاء سجل التدقيق.'};
+      }
+      return {state:'none',action:'none',label:'غير محظور',detail:''};
+    }
+    function ngApplyBlockResult(d,cmd,nowMs,section){
+      if(!d||!cmd)return false;
+      var now=(typeof nowMs==='number')?nowMs:Date.now();
+      var finished=cmd.finishedAt||cmd.executedAt||new Date(now).toISOString();
+      if(cmd.status==='succeeded'&&cmd.type==='block_device'){
+        d.blockState={state:'proven',action:'block',cmdId:cmd.id,provenAt:finished,
+          finishedAt:finished,evidence:cmd.evidence||'',
+          scope:ngBlockScopeFromEvidence(cmd.evidence)};
+        d.status='blocked';d.blocked=true;return true;
+      }
+      if(cmd.status==='succeeded'&&cmd.type==='unblock_device'){
+        d.blockState={state:'none',action:'unblock',cmdId:cmd.id,finishedAt:finished,
+          evidence:cmd.evidence||'',scope:ngBlockScopeFromEvidence(cmd.evidence)};
+        d.status=ngPresenceStatus(d,section);d.blocked=false;return true;
+      }
+      if(cmd.status==='failed'){
+        var prev=(cmd.payload&&cmd.payload.prevBlockState)||null;
+        if(prev&&prev.state==='proven'&&cmd.type==='unblock_device'){
+          /* Failed unblock: the modem list still proves the block. */
+          d.blockState=prev;d.status='blocked';d.blocked=true;
+          d.blockState.lastFailure=cmd.result||'';return true;
+        }
+        d.blockState={state:'failed',action:cmd.type==='unblock_device'?'unblock':'block',
+          cmdId:cmd.id,finishedAt:finished,
+          reason:(cmd.result||'لم يُنفَّذ الطلب على المودم.')
+            +' رجع الجهاز تلقائياً إلى حالته السابقة. الخطوة التالية: «إعادة التنفيذ» وكمبيوتر البيت مشغّل ومساعد المنزل محدّث على شبكة البيت.'};
+        d.status=ngPresenceStatus(d,section);d.blocked=false;return true;
+      }
+      return false;
+    }
+    /* Reconcile one device against the modem's own MAC-filter list as
+       read in a scan. Returns 'proven'|'closed'|'unchanged'. */
+    function ngReconcileMacFilter(d,macFilter,scannedAt,section,cmds){
+      if(!d||!macFilter||macFilter.readable!==true)return 'unchanged';
+      if(ngPendingBlockCmd(cmds,d.mac))return 'unchanged';
+      var entries=(Array.isArray(macFilter.entries)?macFilter.entries:[])
+        .map(function(e){return ngNormMac(typeof e==='string'?e:(e&&e.mac));});
+      var inList=entries.indexOf(ngNormMac(d.mac))>=0;
+      var active=macFilter.enabled===true&&String(macFilter.mode)==='0';
+      if(inList&&active){
+        var bs=d.blockState||{};
+        if(bs.state!=='proven'||d.status!=='blocked'){
+          d.blockState={state:'proven',action:'block',cmdId:bs.cmdId||'',
+            provenAt:bs.provenAt||scannedAt||new Date().toISOString(),
+            finishedAt:scannedAt||'',scope:macFilter.scope||bs.scope||'',
+            evidence:'قائمة فلترة MAC في المودم نفسها في مسح '+(scannedAt||'')+': هذا MAC مدرج والفلترة مفعّلة (قائمة سوداء).'};
+          d.status='blocked';d.blocked=true;return 'proven';
+        }
+        return 'unchanged';
+      }
+      var view=ngBlockView(d,cmds,Date.now(),section);
+      if(view.state==='proven'||view.state==='legacy-unproven'||view.state==='coverage-failed'
+         ||d.status==='blocked'){
+        d.blockState={state:'failed',action:'block',cmdId:view.cmdId||'',
+          finishedAt:scannedAt||new Date().toISOString(),
+          reason:'قرأ مساعد المنزل قائمة فلترة MAC في المودم في آخر مسح فلم يجد هذا الجهاز مدرجاً فيها'
+            +(macFilter.enabled===true?'':' (الفلترة نفسها غير مفعّلة)')
+            +'، فالحظر غير منفذ فعلياً على المودم. أغلقنا الطلب القديم ورجع الجهاز لحالته الطبيعية، وبقي سجل التدقيق محفوظاً. إن أردت حظره اضغط «حظر الجهاز» من جديد.'};
+        d.status=ngPresenceStatus(d,section);d.blocked=false;return 'closed';
+      }
+      return 'unchanged';
+    }
+    /* Never drop a pending command (the old pop() at 15 orphaned block
+       requests); prune only finished history beyond the cap. */
+    function ngPruneCommands(cmds,cap){
+      var list=Array.isArray(cmds)?cmds.slice():[];
+      var limit=(typeof cap==='number'&&cap>0)?cap:50;
+      var pending=list.filter(function(c){return c&&c.status==='pending';});
+      var finished=list.filter(function(c){return !c||c.status!=='pending';});
+      var keepFinished=Math.max(0,limit-pending.length);
+      var kept={};
+      pending.forEach(function(c){kept[c.id]=1;});
+      finished.slice(0,keepFinished).forEach(function(c){if(c)kept[c.id]=1;});
+      return list.filter(function(c){return c&&kept[c.id];});
+    }
+    /* Sweep: expire pending past deadline (explicit failure + revert),
+       apply finished latest commands to pending states, close legacy
+       orphans that are demonstrably working, name dormant legacy
+       orphans unproven, and flag proven-but-working as coverage
+       failure. Audit entries are appended, never deleted. */
+    function ngSweepBlockStates(devices,cmds,nowMs,sectionOf){
+      var now=(typeof nowMs==='number')?nowMs:Date.now();
+      var changed=false;var audit=[];
+      var list=Array.isArray(cmds)?cmds:[];
+      list.forEach(function(c){
+        if(!c||c.status!=='pending')return;
+        var created=ngCmdTimeMs(c.createdAt);
+        var dl=ngCmdTimeMs(c.deadlineAt)||(created?created+NG_BLOCK_TIMEOUT_MS:0);
+        if(!dl||now>dl){
+          c.status='failed';c.finishedAt=new Date(now).toISOString();
+          c.result='انتهت مهلة التنفيذ ('+Math.round(NG_BLOCK_TIMEOUT_MS/1000)
+            +' ثانية) دون أي دليل تنفيذ من مساعد المنزل/قائمة المودم، فلم يُنفَّذ هذا الأمر على مودمك ولم ندّعِ نجاحه، ولن ينفّذه المساعد بعد المهلة. الخطوة التالية: تأكد أن كمبيوتر البيت مشغّل ومتصل بشبكة البيت ومساعد المنزل محدّث، ثم أعد المحاولة.';
+          changed=true;
+        }else if(!c.deadlineAt){c.deadlineAt=dl;changed=true;}
+      });
+      (Array.isArray(devices)?devices:[]).forEach(function(d){
+        if(!d||d.archived||d.role==='gateway')return;
+        var section=sectionOf?sectionOf(d):'dormant';
+        var bs=(d.blockState&&typeof d.blockState==='object')?d.blockState:null;
+        var latest=ngLatestBlockCmd(list,d.mac);
+        if(bs&&bs.state==='pending'&&latest&&latest.status!=='pending'
+           &&(!bs.cmdId||bs.cmdId===latest.id)){
+          if(ngApplyBlockResult(d,latest,now,section))changed=true;
+          return;
+        }
+        var view=ngBlockView(d,list,now,section);
+        if(view.state==='failed'&&d.status==='blocked'&&!(bs&&bs.state==='failed')){
+          /* Legacy orphan, device demonstrably working: close it. */
+          d.blockState={state:'failed',action:'block',cmdId:view.cmdId||'',
+            finishedAt:new Date(now).toISOString(),reason:view.reason,legacyClosed:true};
+          d.status=ngPresenceStatus(d,section);d.blocked=false;changed=true;
+          audit.push({id:'cmd_legacy_'+ngNormMac(d.mac).replace(/:/g,'')+'_'+now,
+            type:'block_device',payload:{deviceId:d.id,mac:ngNormMac(d.mac),name:d.name||''},
+            status:'failed',legacyClosed:true,createdAt:now,
+            finishedAt:new Date(now).toISOString(),evidence:'',
+            result:'أُغلق طلب حظر قديم غير مؤكد لهذا الجهاز: كان موسوماً «مطلوب حظره» بلا طلب معلق وبلا دليل من قائمة المودم والجهاز يعمل الآن، فالشبكة تعمل رغم الحظر القديم. رجع الجهاز لحالته الطبيعية وبقي هذا السجل للتدقيق دون حذف.',
+            time:new Date(now).toLocaleTimeString('ar-SA',{hour:'2-digit',minute:'2-digit',second:'2-digit'})});
+          return;
+        }
+        if(view.state==='legacy-unproven'&&!(bs&&bs.state==='legacy-unproven')){
+          d.blockState={state:'legacy-unproven',action:'block',cmdId:view.cmdId||'',
+            since:new Date(now).toISOString()};
+          changed=true;return;
+        }
+        if(view.state==='coverage-failed'&&bs&&bs.state==='proven'){
+          d.blockState={state:'coverage-failed',action:'block',cmdId:bs.cmdId||'',
+            provenAt:bs.provenAt||'',evidence:bs.evidence||'',scope:bs.scope||'',
+            finishedAt:new Date(now).toISOString(),reason:view.reason};
+          d.status=ngPresenceStatus(d,section);changed=true;
+          audit.push({id:'cmd_coverage_'+ngNormMac(d.mac).replace(/:/g,'')+'_'+now,
+            type:'block_device',payload:{deviceId:d.id,mac:ngNormMac(d.mac),name:d.name||''},
+            status:'failed',coverageFailed:true,createdAt:now,
+            finishedAt:new Date(now).toISOString(),evidence:bs.evidence||'',
+            result:'الحظر مدرج في قائمة المودم لكن الجهاز يعمل الآن على شبكته/نقطة اتصاله الحالية، فالحظر لا يشمله فعلياً (شبكة ثانية أو خلف موسع بفلتر منفصل أو MAC خاص متغير). لا ندّعي حظراً شاملاً؛ أعد التنفيذ على شبكته الحالية.',
+            time:new Date(now).toLocaleTimeString('ar-SA',{hour:'2-digit',minute:'2-digit',second:'2-digit'})});
+        }
+      });
+      return {changed:changed,audit:audit};
+    }
+    /*BLOCK_STATE_END*/
     function ngDeviceConn(d){
       const last=d.lastSeenAt||'',first=d.firstSeenAt||last,age=last?Date.now()-new Date(last).getTime():Infinity;
       const dn0=(typeof state!=='undefined'&&state.discoveredNetwork)||{};
       const sec=ngDeviceSection(d,dn0.scannedAt||d.lastSeenAt);
-      const status=d.status==='blocked'?'مطلوب حظره — التنفيذ بمساعد المنزل على MAC':sec==='working'?('تعمل الآن — الدليل: '+ngPresenceEvidenceLabel(d,dn0.scannedAt||d.lastSeenAt)):sec==='unconfirmed'?'ظاهرة في ذاكرة الشبكة دون رد — ظهور وحيد/غير مؤكد بعد، قد تكون نائمة أو معزولة بين الشبكتين، وليست ساكنة':(d.presence==='absent-unverified'?'ساكنة غير مؤكدة — غابت عن مسح جزئي لم تُقرأ فيه قائمة المودم':'ساكنة — غير ظاهرة في آخر مسح');
+      const bv=(typeof state!=='undefined'&&state.gateway)?ngBlockView(d,state.gateway.commands||[],Date.now(),sec):{state:'none'};
+      const status=bv.state!=='none'?bv.label:sec==='working'?('تعمل الآن — الدليل: '+ngPresenceEvidenceLabel(d,dn0.scannedAt||d.lastSeenAt)):sec==='unconfirmed'?'ظاهرة في ذاكرة الشبكة دون رد — ظهور وحيد/غير مؤكد بعد، قد تكون نائمة أو معزولة بين الشبكتين، وليست ساكنة':(d.presence==='absent-unverified'?'ساكنة غير مؤكدة — غابت عن مسح جزئي لم تُقرأ فيه قائمة المودم':'ساكنة — غير ظاهرة في آخر مسح');
       return {first,last,status,ageText:ngTimeAgo(last),
         type:d.connectionType||d.interfaceType||d.radio||'',
         signal:d.signal||d.signalStrength||''};
     }
     window.ngValidMac=ngValidMac;window.ngNormSsidNetworks=ngNormSsidNetworks;window.ngSsidLines=ngSsidLines;window.ngSsidNamesText=ngSsidNamesText;window.ngNormExtenders=ngNormExtenders;window.ngDeviceAccessPoint=ngDeviceAccessPoint;window.ngGroupWorkingByAccessPoint=ngGroupWorkingByAccessPoint;window.ngDedupeScanDevices=ngDedupeScanDevices;window.ngDeviceCurrentSsid=ngDeviceCurrentSsid;window.ngCanBlockDevice=ngCanBlockDevice;window.ngBlockPayload=ngBlockPayload;window.ngMacFilterScopeText=ngMacFilterScopeText;
     window.ngScanDiagWarning=ngScanDiagWarning;window.ngScanDiagLines=ngScanDiagLines;
+    window.ngBlockView=ngBlockView;window.ngApplyBlockResult=ngApplyBlockResult;window.ngReconcileMacFilter=ngReconcileMacFilter;window.ngPruneCommands=ngPruneCommands;window.ngSweepBlockStates=ngSweepBlockStates;window.ngIsPrivateMac=ngIsPrivateMac;window.ngPendingBlockCmd=ngPendingBlockCmd;window.ngLatestBlockCmd=ngLatestBlockCmd;window.NG_BLOCK_TIMEOUT_MS=NG_BLOCK_TIMEOUT_MS;
     window.ngDeviceConn=ngDeviceConn;window.ngDeviceIdentity=deviceIdentity;window.ngTimeAgo=ngTimeAgo;window.ngDeviceSection=ngDeviceSection;window.ngDeviceSectionCounts=ngDeviceSectionCounts;window.ngMarkScanFreshness=ngMarkScanFreshness;window.ngScanFresh=ngScanFresh;window.ngDevicePresenceInfo=ngDevicePresenceInfo;window.ngPresenceEvidenceLabel=ngPresenceEvidenceLabel;window.ngDeviceSsidText=ngDeviceSsidText;window.ngDeviceAccessPointText=ngDeviceAccessPointText;
     function renderDeviceConnectionSummary(){
       const box=document.getElementById('deviceConnectionSummary');if(!box)return;
@@ -6111,7 +6382,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
             ${staleBadge}
           </div>
           <p class="text-sm text-slate-200 leading-7">${esc(simpleLine)}</p>
-          <p class="text-[11px] text-slate-400 leading-6">المودم والموسعات ليست عملاء: لا زر حظر لها ولا تدخل عدّ العملاء. ${agentOnline&&agentNum>0&&agentNum<12?'مساعدك '+esc(agentVer)+'؛ حدّثه مرة واحدة من الزر الأخضر ليصير home-agent-12 فيقرأ قائمة أجهزة المودم نفسه مع مسح الشبكة، فلا يختفي جهاز على الشبكة الثانية أو خلف موسع. ':''}${!agentOnline?'إن كان كمبيوتر البيت مطفأً تبقى البيانات موسومة بوقت آخر مسح، ولا ندّعي اتصالاً لحظياً.':''}</p>
+          <p class="text-[11px] text-slate-400 leading-6">المودم والموسعات ليست عملاء: لا زر حظر لها ولا تدخل عدّ العملاء. ${agentOnline&&agentNum>0&&agentNum<13?'مساعدك '+esc(agentVer)+'؛ حدّثه مرة واحدة من الزر الأخضر ليصير home-agent-13 فيقرأ قائمة أجهزة المودم وقائمة فلترة MAC مع كل مسح، فلا يبقى حظر غامض ولا يختفي جهاز على الشبكة الثانية أو خلف موسع. ':''}${!agentOnline?'إن كان كمبيوتر البيت مطفأً تبقى البيانات موسومة بوقت آخر مسح، ولا ندّعي اتصالاً لحظياً.':''}</p>
           <div class="flex flex-wrap items-center gap-2">
             <button type="button" id="ngRefreshDevicesBtn" class="px-5 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-black">🔄 تحديث الأجهزة الآن</button>
             <span id="ngRefreshDevicesStatus" class="text-[11px] text-slate-300"></span>
@@ -6210,6 +6481,18 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
        archive (never delete) with confirm + restore. */
     const ngExpandedDevs=new Set();
     function renderDevices() {
+      /* v2.1.45: close/expire ambiguous block states before painting,
+         so a legacy orphan never renders as red limbo again. */
+      try{
+        const dnS=state.discoveredNetwork||{};
+        const sw=ngSweepBlockStates(state.devices||[],
+          (state.gateway&&state.gateway.commands)||[],Date.now(),
+          d=>ngDeviceSection(d,dnS.scannedAt));
+        if(sw.audit.length&&state.gateway){
+          state.gateway.commands=ngPruneCommands(
+            sw.audit.concat(state.gateway.commands||[]),50);}
+        if(sw.changed)saveState();
+      }catch(e){}
       renderDeviceConnectionSummary();
       renderDeviceEvents();
       const qEl=document.getElementById('deviceSearchInput');
@@ -6224,7 +6507,8 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         const sec=ngDeviceSection(d,lastScan);
         const matchQ=!q||String(d.name||'').toLowerCase().includes(q)||String(d.personName||'').toLowerCase().includes(q)||String(d.ip||'').includes(q)||String(d.mac||'').toLowerCase().includes(q)||String(d.ssid||d.lastKnownSsid||'').toLowerCase().includes(q);
         const matchG=grp==='all'||d.group===grp;
-        const matchS=st==='all'||(st==='online'&&(sec==='working'||sec==='unconfirmed'))||(st==='stale'&&sec==='dormant')||(st==='blocked'&&d.status==='blocked');
+        const bvS=ngBlockView(d,(state.gateway&&state.gateway.commands)||[],Date.now(),sec);
+        const matchS=st==='all'||(st==='online'&&(sec==='working'||sec==='unconfirmed'))||(st==='stale'&&sec==='dormant')||(st==='blocked'&&(bvS.state==='proven'||bvS.state==='pending'||bvS.state==='legacy-unproven'||bvS.state==='coverage-failed'));
         return matchQ&&matchG&&matchS;
       };
       const all=Array.isArray(state.devices)?state.devices:[];
@@ -6248,7 +6532,13 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         return;
       }
       const rowHtml=(d,sec)=>{
-        const isBlocked=d.status==='blocked';
+        const bv=ngBlockView(d,(state.gateway&&state.gateway.commands)||[],Date.now(),sec);
+        const isBlocked=bv.state==='proven';
+        const blockBadge=bv.state==='proven'?' • 🚫 محظور مثبت بقائمة المودم'
+          :bv.state==='pending'?' • ⏳ '+(bv.action==='unblock'?'إلغاء الحظر':'الحظر')+' قيد التنفيذ (متبقٍ '+bv.remainingSec+' ث)'
+          :bv.state==='failed'?' • ❌ فشل الحظر — إعادة التنفيذ من التفاصيل'
+          :bv.state==='coverage-failed'?' • ❌ مدرج بقائمة المودم لكنه يعمل — الحظر لا يشمله'
+          :bv.state==='legacy-unproven'?' • ⚠️ طلب حظر قديم غير مؤكد':'';
         const open=ngExpandedDevs.has(d.id);
         const conn=ngDeviceConn(d);
         const pc=ngPendingCmdForDevice(d);
@@ -6258,7 +6548,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
             <span class="w-3 h-3 shrink-0 rounded-full ${isBlocked?'bg-rose-500':sec==='working'?'bg-emerald-400':'bg-amber-400'}"></span>
             <span class="flex-1 min-w-0">
               <span class="block font-bold text-white text-base truncate">${esc(d.personName?d.personName+' — ':'')}${esc(d.name||'جهاز')}</span>
-              <span class="block text-xs ${sec==='working'?'text-emerald-300':'text-amber-300'} font-bold">${sec==='working'?'🟢 يعمل الآن':sec==='unconfirmed'?'🟡 ظاهر في الشبكة دون رد':'🟠 ساكن'} • الشبكة: ${esc(ngDeviceSsidText(d,sec,dn.scanDiag||dn.lastScanDiag))} • ${esc(ngDeviceAccessPointText(d,ngNormExtenders(dn,all)))}${d.approvalStatus==='pending'?' • ⏳ بانتظار الاعتماد':''}${isBlocked?' • 🚫 مطلوب حظره':''}</span>
+              <span class="block text-xs ${sec==='working'?'text-emerald-300':'text-amber-300'} font-bold">${sec==='working'?'🟢 يعمل الآن':sec==='unconfirmed'?'🟡 ظاهر في الشبكة دون رد':'🟠 ساكن'} • الشبكة: ${esc(ngDeviceSsidText(d,sec,dn.scanDiag||dn.lastScanDiag))} • ${esc(ngDeviceAccessPointText(d,ngNormExtenders(dn,all)))}${d.approvalStatus==='pending'?' • ⏳ بانتظار الاعتماد':''}${blockBadge}</span>
               <span class="block text-[11px] text-slate-400">الدليل: ${esc(ngPresenceEvidenceLabel(d,lastScan))}</span>
             </span>
             <span class="text-left shrink-0">
@@ -6295,13 +6585,23 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
                 ${ngValidMac(d.mac)?`<button type="button" data-ng2111-approve-dev="${esc(d.id)}" class="flex-1 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-black">✓ اعتماد الجهاز</button>`:`<button type="button" disabled class="flex-1 py-2.5 rounded-xl bg-slate-800 text-slate-500 text-sm font-black cursor-not-allowed">اعتماد الجهاز (معطّل — MAC غير مقروء)</button><span class="w-full text-[11px] text-amber-300">الاعتماد على MAC فقط؛ حدّث الأجهزة الآن حتى يُقرأ MAC، ولا نعتمده على IP أو الاسم.</span>`}
                 <button type="button" data-ng2111-reject-dev="${esc(d.id)}" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-rose-300 border border-rose-500/50 text-sm font-black">✕ رفض وأرشفة</button>
               </div></div>`:''}
-            ${pc?`<div class="rounded-xl border border-amber-500/50 bg-amber-500/10 p-3"><p class="text-xs font-black text-amber-300">⏳ ${pc.type==='block_device'?'طلب الحظر مسجل — لم يُحظر الجهاز بعد':'طلب إلغاء الحظر مسجل — لم يُلغَ الحظر بعد'}</p><p class="text-[11px] text-slate-300 leading-6 mt-1">ضغطتك وصلتنا وحفظناها على MAC الجهاز، لكنها لم تصل المودم بعد. ننتظر مساعد المنزل لينفذها ويؤكد؛ تابع «سجل الأحداث» أعلى الصفحة.</p></div>`
-            :isBlocked?`<div class="rounded-xl border border-rose-500/40 bg-rose-500/10 p-3"><p class="text-xs font-black text-rose-300">🚫 هذا الجهاز مطلوب حظره على MAC</p><p class="text-[11px] text-slate-300 leading-6 mt-1">إن لم يظهر طلب معلق في سجل الأحداث فالحظر غير مؤكد التنفيذ على المودم بعد.</p></div>`:''}
+            ${bv.state==='pending'?`<div class="rounded-xl border border-amber-500/50 bg-amber-500/10 p-3"><p class="text-xs font-black text-amber-300">⏳ ${esc(bv.label)} — بدأ ${esc(ngFmtTime(new Date(bv.startedAt).toISOString()))}، متبقٍ ${bv.remainingSec} ثانية من المهلة</p><p class="text-[11px] text-slate-300 leading-6 mt-1">${esc(bv.detail)} لم يتغير وضع الجهاز بعد؛ لا نعلن نجاحاً إلا بدليل إعادة قراءة قائمة المودم.</p></div>`
+            :bv.state==='proven'?`<div class="rounded-xl border border-rose-500/40 bg-rose-500/10 p-3"><p class="text-xs font-black text-rose-300">🚫 محظور مثبت بقائمة المودم${bv.provenAt?' — وقت الإثبات: '+esc(ngFmtTime(bv.provenAt)):''}</p><p class="text-[11px] text-slate-300 leading-6 mt-1">${esc(bv.detail)}${bv.scope?' نطاق الفلتر: '+esc(ngMacFilterScopeText(bv.scope))+'.':''}${bv.evidence?' الدليل: '+esc(bv.evidence):''}</p></div>`
+            :(bv.state==='failed'||bv.state==='coverage-failed')?`<div class="rounded-xl border border-rose-500/40 bg-rose-500/10 p-3"><p class="text-xs font-black text-rose-300">❌ ${esc(bv.label)}</p><p class="text-[11px] text-slate-300 leading-6 mt-1">${esc(bv.reason||'')}</p></div>`
+            :bv.state==='legacy-unproven'?`<div class="rounded-xl border border-amber-500/50 bg-amber-500/10 p-3"><p class="text-xs font-black text-amber-300">⚠️ ${esc(bv.label)}</p><p class="text-[11px] text-slate-300 leading-6 mt-1">${esc(bv.reason||'')}</p></div>`:''}
             <div class="flex flex-wrap items-center gap-2">
-              ${!ngCanBlockDevice(d,sec).ok
+              ${bv.state==='pending'
+                ?`<button type="button" disabled class="flex-1 py-2.5 rounded-xl text-xs font-bold bg-slate-800 text-amber-300 cursor-wait">⏳ ${bv.action==='unblock'?'إلغاء الحظر':'الحظر'} قيد التنفيذ — متبقٍ ${bv.remainingSec} ث</button>
+                   <button type="button" data-close-block-dev="${esc(d.id)}" class="flex-1 py-2.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-200 border border-slate-600">إغلاق الطلب</button>`
+                :bv.state==='legacy-unproven'
+                ?`<button type="button" data-verify-block-dev="${esc(d.id)}" class="flex-1 py-2.5 rounded-xl text-xs font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">🔎 التحقق من قائمة المودم الآن</button>
+                   <button type="button" data-close-block-dev="${esc(d.id)}" class="flex-1 py-2.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-200 border border-slate-600">إغلاق الطلب القديم</button>`
+                :!ngCanBlockDevice(d,sec).ok&&bv.state!=='proven'
                 ?`<button type="button" disabled class="flex-1 py-2.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-500 cursor-not-allowed">🚫 حظر الجهاز (معطّل — ${ngCanBlockDevice(d,sec).reason==='no-mac'?'MAC غير مقروء':'ساكن'})</button>
-                   <span class="w-full text-[11px] text-amber-300">${esc(ngCanBlockDevice(d,sec).message)}</span>`
-                :`<button type="button" data-toggle-dev="${esc(d.id)}" class="flex-1 py-2.5 rounded-xl text-xs font-bold ${isBlocked?'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40':'bg-rose-500/20 text-rose-300 border border-rose-500/40'}">${isBlocked?'إلغاء الحظر':'🚫 حظر الجهاز'}</button>`}
+                   <span class="w-full text-[11px] text-amber-300">${esc(ngCanBlockDevice(d,sec).message)}</span>
+                   ${(bv.state==='failed'||bv.state==='coverage-failed')?`<button type="button" data-close-block-dev="${esc(d.id)}" class="flex-1 py-2.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-200 border border-slate-600">إغلاق الطلب</button>`:''}`
+                :`<button type="button" data-toggle-dev="${esc(d.id)}" class="flex-1 py-2.5 rounded-xl text-xs font-bold ${isBlocked?'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40':'bg-rose-500/20 text-rose-300 border border-rose-500/40'}">${isBlocked?'إلغاء الحظر':(bv.state==='failed'||bv.state==='coverage-failed')?'↻ إعادة تنفيذ الحظر':'🚫 حظر الجهاز'}</button>
+                   ${(bv.state==='failed'||bv.state==='coverage-failed')?`<button type="button" data-close-block-dev="${esc(d.id)}" class="flex-1 py-2.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-200 border border-slate-600">إغلاق الطلب</button>`:''}`}
               <button type="button" data-edit-dev="${esc(d.id)}" class="px-3 py-2.5 rounded-xl bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 text-xs font-bold">تحرير وتصنيف</button>
               <button type="button" data-archive-dev="${esc(d.id)}" class="px-3 py-2.5 rounded-xl bg-slate-800 text-amber-300 border border-amber-500/40 text-xs font-bold">🗄️ أرشفة</button>
             </div>
@@ -6387,25 +6687,107 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         btn.addEventListener('click',async()=>{
           const dev=state.devices.find(x=>x.id===btn.dataset.toggleDev);
           if(!dev||dev.role==='gateway')return;
-          const canBlock=ngCanBlockDevice(dev,ngDeviceSection(dev,(state.discoveredNetwork||{}).scannedAt));
-          if(!canBlock.ok){showToast(canBlock.message,'الحظر على MAC فقط 🌿');return;}
-          const blocking=dev.status!=='blocked';
+          const secNow=ngDeviceSection(dev,(state.discoveredNetwork||{}).scannedAt);
+          const bvNow=ngBlockView(dev,(state.gateway&&state.gateway.commands)||[],Date.now(),secNow);
+          if(bvNow.state==='pending'){showToast('طلب '+(bvNow.action==='unblock'?'إلغاء الحظر':'الحظر')+' قيد التنفيذ، متبقٍ '+bvNow.remainingSec+' ثانية من المهلة. إن لم يصل دليل من قائمة المودم نعلنه فشلاً صريحاً ويرجع الجهاز لحالته السابقة 🌿','⏳ قيد التنفيذ');return;}
+          const blocking=bvNow.state!=='proven';
+          if(blocking){
+            const canBlock=ngCanBlockDevice(dev,secNow);
+            if(!canBlock.ok){showToast(canBlock.message,'الحظر على MAC فقط 🌿');return;}
+          }
+          const privateNote=ngIsPrivateMac(dev.mac)
+            ?' تنبيه: هذا MAC خاص للخصوصية وقد يتغير إذا اتصل الجهاز بشبكة أخرى (مثل الشبكة الثانية)، فيسري الحظر على هذا MAC فقط ولا يشمل MAC مختلفاً على شبكة أخرى.'
+            :'';
+          const scopeNote=' الإثبات يكون بإعادة قراءة قائمة فلترة MAC في المودم؛ إن كان الجهاز خلف موسع بفلتر منفصل أو على شبكة لا يشملها فلتر المودم سنعلن ذلك صراحة ولن ندّعي حظراً شاملاً.';
           const okConfirm=window.ngConfirmAction
             ?await window.ngConfirmAction(blocking?'⚠️ حظر جهاز':'⚠️ إلغاء حظر جهاز',
-              blocking?('سيُحظر «'+dev.name+'» على MAC ('+dev.mac+') في المودم، فينقطع عنه الإنترنت على شبكتي المودم وخلف الموسع إن شملته قائمة المودم، ولو تغيّر IP. تستطيع إلغاء الحظر من صفه متى شئت. هل تريد حظره؟')
-                      :('سيُلغى حظر «'+dev.name+'» على MAC ('+dev.mac+') في المودم ويعود له الإنترنت. هل تريد إلغاء الحظر؟'),
+              blocking?('سيُحظر «'+dev.name+'» على MAC ('+dev.mac+') في المودم، ولو تغيّر IP.'+privateNote+scopeNote+' مهلة التنفيذ '+Math.round(NG_BLOCK_TIMEOUT_MS/1000)+' ثانية؛ إن لم يصل دليل من قائمة المودم نعلن الفشل صراحة ويرجع الجهاز لحالته السابقة. تستطيع إلغاء الحظر من صفه متى شئت. هل تريد حظره؟')
+                      :('سيُلغى حظر «'+dev.name+'» على MAC ('+dev.mac+') في المودم ويعود له الإنترنت، ويُثبت ذلك بإعادة قراءة قائمة المودم. مهلة التنفيذ '+Math.round(NG_BLOCK_TIMEOUT_MS/1000)+' ثانية؛ إن فشل يبقى محظوراً مثبتاً كما هو. هل تريد إلغاء الحظر؟'),
               blocking?'نعم، احظر الجهاز':'نعم، ألغِ الحظر','لا، إلغاء')
             :confirm(blocking?'حظر «'+dev.name+'» على MAC؟':'إلغاء حظر «'+dev.name+'»؟');
           if(!okConfirm)return;
+          /* v2.1.45: NO optimistic status. Presence status stays as-is;
+             blockState=pending with start+deadline until modem-list proof. */
           const prevStatus=dev.status;
-          dev.status=blocking?'blocked':'online';
+          const prevBlockState=dev.blockState?JSON.parse(JSON.stringify(dev.blockState)):null;
+          const startedAt=Date.now();
+          dev.blockState={state:'pending',action:blocking?'block':'unblock',cmdId:'',
+            startedAt:new Date(startedAt).toISOString(),
+            deadlineAt:new Date(startedAt+NG_BLOCK_TIMEOUT_MS).toISOString(),
+            prevStatus:prevStatus,prevBlockState:prevBlockState};
           saveState();renderDevices();renderDashboardKPIs();
-          const blockCmd=dispatchGatewayCommand(blocking?'block_device':'unblock_device',
-            ngBlockPayload(dev,state.discoveredNetwork||{},prevStatus),'block');
-          renderDevices();renderDashboardKPIs();
+          const payload=ngBlockPayload(dev,state.discoveredNetwork||{},prevStatus);
+          payload.prevBlockState=prevBlockState;
+          payload.deviceSsid=dev.ssid||dev.lastKnownSsid||'';
+          payload.privateMac=ngIsPrivateMac(dev.mac);
+          const blockCmd=dispatchGatewayCommand(blocking?'block_device':'unblock_device',payload,'block');
+          if(blockCmd){
+            if(blockCmd.status==='pending'){
+              dev.blockState.cmdId=blockCmd.id;
+              dev.blockState.deadlineAt=new Date(blockCmd.deadlineAt).toISOString();
+            }else if(blockCmd.status==='failed'){
+              ngApplyBlockResult(dev,blockCmd,Date.now(),secNow);
+            }
+          }else{
+            dev.blockState={state:'failed',action:blocking?'block':'unblock',cmdId:'',
+              finishedAt:new Date().toISOString(),
+              reason:'تعذر إنشاء طلب الحظر أصلاً (لا بوابة مهيأة). رجع الجهاز لحالته السابقة. الخطوة التالية: اربط شبكتك بالزر الأخضر ثم أعد المحاولة.'};
+          }
+          saveState();renderDevices();renderDashboardKPIs();
           if(blockCmd&&blockCmd.status==='failed')return;
-          showToast(blocking?`سجلنا طلب حظر «${dev.name}» على MAC. لم يُحظر بعد — ننتظر مساعد المنزل لينفذه على المودم ويؤكد. تابع «سجل الأحداث» أعلى الصفحة 🌿`:`سجلنا طلب إلغاء حظر «${dev.name}» على MAC. لم يُلغَ بعد — ننتظر مساعد المنزل لينفذه ويؤكد. تابع «سجل الأحداث» أعلى الصفحة 🌿`,
-            blocking?'⏳ طلب الحظر بانتظار التنفيذ':'⏳ طلب إلغاء الحظر بانتظار التنفيذ');
+          showToast(blocking?`طلب حظر «${dev.name}» قيد التنفيذ على MAC — لم يُحظر بعد. مهلة ${Math.round(NG_BLOCK_TIMEOUT_MS/1000)} ثانية لدليل قائمة المودم، وإن انتهت دون دليل نعلن الفشل ويرجع لحالته السابقة 🌿`:`طلب إلغاء حظر «${dev.name}» قيد التنفيذ على MAC — ما زال محظوراً مثبتاً حتى يصل دليل قائمة المودم 🌿`,
+            blocking?'⏳ الحظر قيد التنفيذ':'⏳ إلغاء الحظر قيد التنفيذ');
+        });
+      });
+      container.querySelectorAll('[data-close-block-dev]').forEach(btn=>{
+        btn.addEventListener('click',async()=>{
+          const dev=state.devices.find(x=>x.id===btn.dataset.closeBlockDev);
+          if(!dev)return;
+          const secNow=ngDeviceSection(dev,(state.discoveredNetwork||{}).scannedAt);
+          const bvNow=ngBlockView(dev,(state.gateway&&state.gateway.commands)||[],Date.now(),secNow);
+          const ok=window.ngConfirmAction
+            ?await window.ngConfirmAction('⚠️ إغلاق طلب الحظر',
+              'سيُغلق طلب حظر «'+dev.name+'» ('+(dev.mac||'--')+') الحالي ('+bvNow.label+') ويرجع الجهاز لحالته الطبيعية غير المحظورة. إن كان الطلب قيد التنفيذ فلن ينفّذه مساعد المنزل بعد الإغلاق. سجل التدقيق في «سجل الأحداث» يبقى محفوظاً دون حذف. هل تريد إغلاق الطلب؟',
+              'نعم، أغلق الطلب','لا، إلغاء')
+            :confirm('إغلاق طلب حظر «'+dev.name+'» مع بقاء سجل التدقيق؟');
+          if(!ok)return;
+          const nowMs=Date.now();
+          const pending=ngPendingBlockCmd((state.gateway&&state.gateway.commands)||[],dev.mac);
+          if(pending){
+            pending.status='failed';pending.finishedAt=new Date(nowMs).toISOString();
+            pending.result='أغلق مالك الأسرة هذا الطلب بنفسه قبل اكتمال تنفيذه، فلم يُنفَّذ على المودم ولن ينفّذه مساعد المنزل بعد الإغلاق. بقي هذا السجل للتدقيق دون حذف.';
+          }
+          if(state.gateway){
+            state.gateway.commands=ngPruneCommands([{
+              id:'cmd_close_'+nowMs.toString(36),type:'block_device',
+              payload:{deviceId:dev.id,mac:ngNormMac(dev.mac),name:dev.name||''},
+              status:'failed',closedByOwner:true,createdAt:nowMs,
+              finishedAt:new Date(nowMs).toISOString(),evidence:'',
+              result:'أُغلق طلب الحظر ('+bvNow.label+') بقرار مالك الأسرة ورجع الجهاز لحالته الطبيعية. سجل التدقيق محفوظ دون حذف.',
+              time:new Date(nowMs).toLocaleTimeString('ar-SA',{hour:'2-digit',minute:'2-digit',second:'2-digit'})
+            }].concat(state.gateway.commands||[]),50);
+          }
+          dev.blockState={state:'none',action:'close',finishedAt:new Date(nowMs).toISOString()};
+          dev.status=ngPresenceStatus(dev,secNow);dev.blocked=false;
+          saveState();renderDevices();renderDashboardKPIs();
+          showToast('أُغلق طلب حظر «'+dev.name+'» ورجع لحالته الطبيعية ✓ سجل التدقيق باقٍ في سجل الأحداث.','إغلاق الطلب');
+        });
+      });
+      container.querySelectorAll('[data-verify-block-dev]').forEach(btn=>{
+        btn.addEventListener('click',async()=>{
+          const dev=state.devices.find(x=>x.id===btn.dataset.verifyBlockDev);
+          if(!dev)return;
+          const ok=window.ngConfirmAction
+            ?await window.ngConfirmAction('⚠️ التحقق من قائمة المودم',
+              'سيقرأ مساعد المنزل قائمة فلترة MAC في المودم نفسه مع مسح الأجهزة، فيحسم حالة «'+dev.name+'» ('+(dev.mac||'--')+'): إن كان مدرجاً والفلترة مفعّلة صار «محظوراً مثبتاً»، وإن لم يكن مدرجاً أُغلق الطلب القديم ورجع لحالته الطبيعية مع بقاء سجل التدقيق. يحتاج كمبيوتر البيت مشغّلاً. هل تريد التحقق الآن؟',
+              'نعم، تحقق الآن','لا، إلغاء')
+            :confirm('التحقق من قائمة فلترة MAC في المودم الآن؟');
+          if(!ok)return;
+          const cmd=dispatchGatewayCommand('discover_router',
+            {reason:'verify-mac-filter',mac:ngNormMac(dev.mac),name:dev.name||''},'discover');
+          renderDevices();
+          if(cmd&&cmd.status==='pending')
+            showToast('طلبنا قراءة قائمة المودم — عند وصول المسح تُحسم حالة «'+dev.name+'» تلقائياً بدليل القائمة 🌿','🔎 جارٍ التحقق');
         });
       });
       container.querySelectorAll('[data-archive-dev]').forEach(btn=>{
@@ -6431,7 +6813,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
             :confirm('استعادة «'+dev.name+'»؟');
           if(!ok)return;
           dev.archived=false;delete dev.archivedAt;
-          if(dev.status!=='blocked')dev.status=ngDeviceSection(dev,(state.discoveredNetwork||{}).scannedAt)==='working'?'online':'stale';
+          if(ngBlockView(dev,(state.gateway&&state.gateway.commands)||[],Date.now(),ngDeviceSection(dev,(state.discoveredNetwork||{}).scannedAt)).state!=='proven')dev.status=ngDeviceSection(dev,(state.discoveredNetwork||{}).scannedAt)==='working'?'online':'stale';
           saveState();renderDevices();renderDashboardKPIs();
           showToast('استُعيد «'+dev.name+'» ✓','الأرشفة');
         });
@@ -7448,11 +7830,11 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
       state.activeSceneStartedAt = sceneKey==='normal' ? '' : new Date().toISOString();
       const kidsDevices = state.devices.filter(d => d.group === 'son' || d.group === 'daughter' || d.group === 'kids');
       if (sceneKey === 'prayer') {
-        kidsDevices.forEach(d => { d.blocked = true; d.status='blocked'; });
+        kidsDevices.forEach(d => { d.blocked = true; /* v2.1.45: وضع الأبناء لا يكتب status=blocked بلا دليل قائمة مودم */ });
         state.kidsPaused = true; state.kidsPausedAt = state.activeSceneStartedAt;
         showToast('▶ «وضع وقت الصلاة» يعمل الآن منذ '+ngSceneTime(state.activeSceneStartedAt)+' — أُوقفت أجهزة الأبناء والترفيه مؤقتاً. لإيقافه اضغط زر «إيقاف الوضع» أو بطاقته المميزة.', 'أوضاع سريعة');
       } else if (sceneKey === 'sleep') {
-        kidsDevices.forEach(d => { d.blocked = true; d.status='blocked'; });
+        kidsDevices.forEach(d => { d.blocked = true; /* v2.1.45: وضع الأبناء لا يكتب status=blocked بلا دليل قائمة مودم */ });
         state.kidsPaused = true; state.kidsPausedAt = state.activeSceneStartedAt;
         showToast('▶ «وضع وقت النوم» يعمل الآن منذ '+ngSceneTime(state.activeSceneStartedAt)+' — فُصل الإنترنت عن أجهزة الأبناء. لإيقافه اضغط زر «إيقاف الوضع» أو بطاقته المميزة.', 'أوضاع سريعة');
       } else if (sceneKey === 'study') {
@@ -8866,31 +9248,41 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
     }
 
     const DISCOVER_TIMEOUT_MS = 90000;
-    /*BLOCK_REVERT_START v2.1.32: failed block/unblock returns device to prior state*/
+    /*BLOCK_REVERT_START v2.1.45: a finished block/unblock command is
+       applied to the device's single blockState — failed block reverts
+       to the prior presence state, failed unblock keeps the proven
+       block, succeeded writes modem-list proof. No optimistic status. */
     function ngRevertFailedBlockCommand(c){
-      if(!c||c.reverted||(c.type!=='block_device'&&c.type!=='unblock_device'))return false;
+      if(!c||(c.type!=='block_device'&&c.type!=='unblock_device'))return false;
+      if(c.status!=='failed'&&c.status!=='succeeded')return false;
       const p=c.payload||{};
       const dev=(state.devices||[]).find(d=>(p.deviceId&&d.id===p.deviceId)||(p.mac&&d.mac&&ngNormMac(d.mac)===ngNormMac(p.mac)));
-      c.reverted=true;
-      if(dev)dev.status=p.prevStatus||(c.type==='block_device'?'online':'blocked');
-      const note='رجع الجهاز تلقائياً إلى حالته السابقة لأن الطلب لم يُنفَّذ.';
-      if(c.result&&!c.result.includes(note))c.result+=' '+note;
-      return !!dev;
+      if(!dev)return false;
+      const sec=ngDeviceSection(dev,(state.discoveredNetwork||{}).scannedAt);
+      const applied=ngApplyBlockResult(dev,c,Date.now(),sec);
+      if(applied&&c.status==='failed'){
+        const note='رجع الجهاز تلقائياً إلى حالته السابقة لأن الطلب لم يُنفَّذ.';
+        if(c.result&&!c.result.includes(note))c.result+=' '+note;
+      }
+      return applied;
     }
     window.ngRevertFailedBlockCommand=ngRevertFailedBlockCommand;
     function ngSweepFailedBlockCommands(){
-      const cmds=(state.gateway&&state.gateway.commands)||[];let changed=false;const seen={};
-      cmds.forEach(c=>{const p=c.payload||{};const key=p.mac?ngNormMac(p.mac):(p.deviceId||c.id);
-        if((c.type==='block_device'||c.type==='unblock_device')&&!seen[key]){seen[key]=1;
-          if(c.status==='failed'&&ngRevertFailedBlockCommand(c))changed=true;}});
-      return changed;
+      const dnS=state.discoveredNetwork||{};
+      const sw=ngSweepBlockStates(state.devices||[],
+        (state.gateway&&state.gateway.commands)||[],Date.now(),
+        d=>ngDeviceSection(d,dnS.scannedAt));
+      if(sw.audit.length&&state.gateway){
+        state.gateway.commands=ngPruneCommands(
+          sw.audit.concat(state.gateway.commands||[]),50);}
+      return sw.changed;
     }
     /*BLOCK_REVERT_END*/
     /*BLOCK_PREFLIGHT_START v2.1.35: refuse block/unblock immediately when the
        home agent has no fresh heartbeat (e.g. home PC off) or is outdated,
        instead of queueing a pending command that only fails at the deadline.*/
     function ngBlockPreflight(agent,nowMs){
-      var FRESH_MS=60000,MIN_AGENT=9;
+      var FRESH_MS=60000,MIN_AGENT=13;
       var now=(typeof nowMs==='number')?nowMs:Date.now();
       function ts(v){if(!v)return 0;if(v.toDate)return v.toDate().getTime();var t=new Date(v).getTime();return isNaN(t)?0:t}
       var seen=agent?ts(agent.lastSeenAt||agent.heartbeatAt):0;
@@ -8900,7 +9292,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
       var m=String(agent.agentVersion||'').match(/home-agent-(\d+)/);
       var ver=m?Number(m[1]):0;
       if(ver<MIN_AGENT)return{ok:false,reason:'agent_outdated',
-        message:'مساعد المنزل متصل، لكن نسخته قديمة'+(agent.agentVersion?' ('+agent.agentVersion+')':'')+' ولا تنفّذ الحظر بثقة 🌿 حدّثه مرة واحدة من الزر الأخضر «تشغيل مساعد المنزل» وافتح الملف الذي ينزّل، وبعدها يعمل وحده تلقائياً. لم ننشئ طلباً معلقاً، ورجع الجهاز إلى حالته السابقة؛ أعد المحاولة بعد التحديث.'};
+        message:'مساعد المنزل متصل، لكن نسخته قديمة'+(agent.agentVersion?' ('+agent.agentVersion+')':'')+' ولا تنفّذ الحظر بثقة: النسخ الأقدم قد تنفّذ بعد انتهاء المهلة ولا تقرأ قائمة فلترة MAC مع المسح 🌿 حدّثه مرة واحدة من الزر الأخضر «تشغيل مساعد المنزل» ليصير home-agent-13 وافتح الملف الذي ينزّل، وبعدها يعمل وحده تلقائياً. لم ننشئ طلباً معلقاً، ورجع الجهاز إلى حالته السابقة؛ أعد المحاولة بعد التحديث.'};
       return{ok:true,reason:'agent_ready',message:''};
     }
     window.ngBlockPreflight=ngBlockPreflight;
@@ -8908,18 +9300,24 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
     function expireDiscoverCommands(announce) {
       if (!state.gateway || !Array.isArray(state.gateway.commands)) return false;
       let changed=false; const now=Date.now();
+      const expired=[];
       state.gateway.commands.forEach(c=>{
-        if(c.status==='pending' && !c.deadlineAt && c.createdAt)c.deadlineAt=c.createdAt+DISCOVER_TIMEOUT_MS;
-        if(c.status==='pending' && c.deadlineAt && now>c.deadlineAt){
+        if(c.status!=='pending')return;
+        const isBlock=c.type==='block_device'||c.type==='unblock_device';
+        const timeout=isBlock?NG_BLOCK_TIMEOUT_MS:DISCOVER_TIMEOUT_MS;
+        const created=ngCmdTimeMs(c.createdAt);
+        const dl=ngCmdTimeMs(c.deadlineAt)||(created?created+timeout:0);
+        if(!dl||now>dl){
           c.status='failed'; c.finishedAt=new Date(now).toISOString();
-          c.result='انتهت مهلة 90 ثانية دون أي دليل تنفيذ من البوابة/مساعد المنزل، فلم يُنفَّذ هذا الأمر على مودمك ولم ندّعِ نجاحه. الخطوة التالية: شغّل مساعد المنزل/البوابة على كمبيوتر متصل بشبكة المودم ثم أعد المحاولة.';
-          ngRevertFailedBlockCommand(c);
-          changed=true;
-          if(announce) showToast(c.result,'لم يصل رد من البوابة ⏳');
-        }
+          c.result='انتهت مهلة '+Math.round(timeout/1000)+' ثانية دون أي دليل تنفيذ من مساعد المنزل/قائمة المودم، فلم يُنفَّذ هذا الأمر على مودمك ولم ندّعِ نجاحه، ولن ينفّذه المساعد بعد المهلة. الخطوة التالية: تأكد أن كمبيوتر البيت مشغّل ومتصل بشبكة البيت ومساعد المنزل محدّث (home-agent-13)، ثم أعد المحاولة.';
+          if(isBlock)ngRevertFailedBlockCommand(c);
+          expired.push(c);changed=true;
+        }else if(!c.deadlineAt){c.deadlineAt=dl;changed=true;}
       });
       if(ngSweepFailedBlockCommands())changed=true;
-      if(changed){saveState();}
+      if(changed){saveState();
+        if(announce&&expired.length)showToast(expired[0].result,'انتهت المهلة دون تأكيد ⏳');
+        if(typeof renderDevices==='function')try{renderDevices();}catch(e){}}
       return changed;
     }
     window.ngExpireDiscoverCommands=expireDiscoverCommands;
@@ -8932,7 +9330,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
           createdAt:Date.now(),finishedAt:new Date().toISOString(),evidence:'',
           time:new Date().toLocaleTimeString('ar-SA',{hour:'2-digit',minute:'2-digit',second:'2-digit'})};
         state.gateway.commands.unshift(noMacCmd);
-        if (state.gateway.commands.length>15) state.gateway.commands.pop();
+        state.gateway.commands=ngPruneCommands(state.gateway.commands,50);
         ngRevertFailedBlockCommand(noMacCmd);
         saveState(); renderGatewayPanel();
         showToast(noMacMsg,'الحظر على MAC فقط 🌿');
@@ -8952,7 +9350,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
             preflight:pre.reason,createdAt:Date.now(),finishedAt:new Date().toISOString(),
             evidence:'',time:new Date().toLocaleTimeString('ar-SA',{hour:'2-digit',minute:'2-digit',second:'2-digit'})};
           state.gateway.commands.unshift(rejected);
-          if (state.gateway.commands.length>15) state.gateway.commands.pop();
+          state.gateway.commands=ngPruneCommands(state.gateway.commands,50);
           ngRevertFailedBlockCommand(rejected);
           saveState(); renderGatewayPanel();
           showToast(pre.message, pre.reason==='agent_outdated'?'حدّث مساعد المنزل مرة واحدة 🌿':'مساعد المنزل غير متصل الآن 🌿');
@@ -8966,14 +9364,14 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         type,
         payload,
         status: 'pending',
-        result: type==='discover_router' ? 'سُجل طلب الاكتشاف فقط ولم يبدأ الفحص بعد. ننتظر دليلاً فعلياً (نبضة بوابة/مساعد أو نتيجة فحص) خلال 90 ثانية؛ إن لم يصل شيء سنعلنه فشلاً صريحاً.' : 'سُجل الطلب فقط ولم يُنفَّذ على المودم بعد. ننتظر دليل تنفيذ فعلياً من البوابة/مساعد المنزل خلال 90 ثانية؛ إن لم يصل سنعلنه فشلاً صريحاً.',
+        result: type==='discover_router' ? 'سُجل طلب الاكتشاف فقط ولم يبدأ الفحص بعد. ننتظر دليلاً فعلياً خلال 90 ثانية؛ إن لم يصل شيء سنعلنه فشلاً صريحاً.' : 'الطلب قيد التنفيذ ولم يُنفَّذ على المودم بعد. ننتظر دليل إعادة قراءة قائمة المودم خلال '+Math.round(NG_BLOCK_TIMEOUT_MS/1000)+' ثانية؛ إن لم يصل نعلنه فشلاً صريحاً ويرجع الجهاز لحالته السابقة، ولن ينفّذه المساعد بعد المهلة.',
         createdAt: Date.now(),
-        deadlineAt: Date.now()+DISCOVER_TIMEOUT_MS,
+        deadlineAt: Date.now()+((type==='block_device'||type==='unblock_device')?NG_BLOCK_TIMEOUT_MS:DISCOVER_TIMEOUT_MS),
         evidence: '',
         time: nowTime
       };
       state.gateway.commands.unshift(cmd);
-      if (state.gateway.commands.length > 15) state.gateway.commands.pop();
+      state.gateway.commands=ngPruneCommands(state.gateway.commands,50);
       saveState();
       renderGatewayPanel();
 
@@ -9001,7 +9399,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
       saveState();
       renderGatewayPanel();
       if(cmd.status==='pending'){
-        setTimeout(()=>{ if(expireDiscoverCommands(true)) renderGatewayPanel(); }, DISCOVER_TIMEOUT_MS+250);
+        setTimeout(()=>{ if(expireDiscoverCommands(true)) renderGatewayPanel(); }, (cmd.deadlineAt-Date.now())+250);
       }
       return cmd;
     }
@@ -9169,7 +9567,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         state.kidsPausedAt = pausing ? new Date().toISOString() : '';
         if (!pausing && sceneBlocking) { state.activeScene='normal'; state.activeSceneStartedAt=''; }
         state.devices.forEach(d => {
-          if (d.group === 'kids' || d.group === 'son' || d.group === 'daughter') { d.status = state.kidsPaused ? 'blocked' : 'online'; d.blocked = state.kidsPaused; }
+          if (d.group === 'kids' || d.group === 'son' || d.group === 'daughter') { d.blocked = state.kidsPaused; if(!state.kidsPaused&&d.status!=='blocked')d.status='online'; }
         });
         saveState();
         renderDevices();
@@ -10004,7 +10402,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         const removed = state.modems.find(x => x.id === mid);
         state.modems = state.modems.filter(x => x.id !== mid);
         if (state.modems.length === 0) {
-          state.devices.forEach(d => { d.status = 'blocked'; });
+          state.devices.forEach(d => { d.blocked=true; /* v2.1.45: فك الربط لا يدّعي حظراً بلا دليل قائمة مودم */ });
           state.guestEnabled = false;
           if (state.gateway) { state.gateway.connected = false; state.gateway.modemModel = 'غير مربوط'; state.gateway.modemIp = '--'; }
         } else {
@@ -10347,7 +10745,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
           });
       })();
       /*PODCAST_END*/
-      window.APP_VERSION='2.1.44';
+      window.APP_VERSION='2.1.45';
       document.querySelectorAll('[data-app-version]').forEach(el=>{el.textContent='v'+window.APP_VERSION;});
       // حقل كود الخصم فارغ دائماً رغم ملء المتصفح التلقائي
       (function(){ var touched=new WeakSet();
@@ -14068,12 +14466,39 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         var mac=String(d.mac).toUpperCase().replace(/-/g,':');
         if(!Array.isArray(state.devices))state.devices=[];
         var found=state.devices.find(function(x){return String(x.mac||'').toUpperCase().replace(/-/g,':')===mac;});
-        if(found){if(!found.approvalStatus){found.approvalStatus='approved';found.trusted=true;}found.ip=d.ip||found.ip;found.presence=d.presence==='arp-only'?'arp-only':(d.presence==='modem-panel'?'modem-panel':'confirmed');found.seenInLastScan=true;if(Array.isArray(d.sources))found.scanSources=d.sources.slice(0,6);if(found.status!=='blocked'&&!found.archived)found.status=found.presence==='arp-only'?'unconfirmed':'online';found.source='assistant';found.firstSeenAt=found.firstSeenAt||found.lastSeenAt||data.scannedAt||'';found.lastSeenAt=data.scannedAt||found.lastSeenAt||'';if(found.presence!=='arp-only')found.lastConfirmedAt=data.scannedAt||found.lastConfirmedAt||'';found.scanCount=(Number(found.scanCount)||0)+1;found.connectionType=d.connectionType||d.interfaceType||d.radio||found.connectionType||'';found.signal=d.signal||d.signalStrength||found.signal||'';found.role=d.role||found.role||'';if(!(typeof found.usedGb==='number'&&found.usedGb>0))found.usedGb=null;if(!(typeof found.limitMbps==='number'&&found.limitMbps>0))found.limitMbps=null;var idn=deviceIdentity(d);found.hostname=idn.hostname||found.hostname||'';found.manufacturer=idn.manufacturer||found.manufacturer||'';found.deviceType=idn.deviceType||found.deviceType||'';found.deviceModel=idn.deviceModel||found.deviceModel||'';found.nameSource=idn.nameSource;found.identityNote=idn.identityNote;if(idn.displayName&&(!found.name||/^جهاز \d+\.\d+\.\d+\.\d+$/.test(found.name)))found.name=idn.displayName;found.ssid=String(d.ssid||d.networkName||'').trim();if(found.ssid)found.lastKnownSsid=found.ssid;found.accessPoint=(d.accessPoint==='modem'||d.accessPoint==='direct')?'modem':((d.accessPointMac||d.viaExtenderMac||d.accessPointName||d.viaExtenderName)?'extender':'');found.accessPointMac=String(d.accessPointMac||d.viaExtenderMac||'').toUpperCase().replace(/-/g,':');found.accessPointName=String(d.accessPointName||d.viaExtenderName||'').trim();if(found.accessPoint)found.lastKnownAccessPoint=found.accessPoint;if(d.isExtender===true||d.role==='extender'||d.role==='repeater'||d.role==='mesh'){found.isExtender=true;found.role='extender';found.approvalStatus='approved';found.trusted=true;found.extenderSource=d.extenderSource||found.extenderSource||'';found.extenderConfidence=d.extenderConfidence||found.extenderConfidence||'';}updated++;}
+        if(found){if(!found.approvalStatus){found.approvalStatus='approved';found.trusted=true;}found.ip=d.ip||found.ip;found.presence=d.presence==='arp-only'?'arp-only':(d.presence==='modem-panel'?'modem-panel':'confirmed');found.seenInLastScan=true;if(Array.isArray(d.sources))found.scanSources=d.sources.slice(0,6);if(!(found.blockState&&found.blockState.state==='proven')&&found.status!=='blocked'&&!found.archived)found.status=found.presence==='arp-only'?'unconfirmed':'online';found.source='assistant';found.firstSeenAt=found.firstSeenAt||found.lastSeenAt||data.scannedAt||'';found.lastSeenAt=data.scannedAt||found.lastSeenAt||'';if(found.presence!=='arp-only')found.lastConfirmedAt=data.scannedAt||found.lastConfirmedAt||'';found.scanCount=(Number(found.scanCount)||0)+1;found.connectionType=d.connectionType||d.interfaceType||d.radio||found.connectionType||'';found.signal=d.signal||d.signalStrength||found.signal||'';found.role=d.role||found.role||'';if(!(typeof found.usedGb==='number'&&found.usedGb>0))found.usedGb=null;if(!(typeof found.limitMbps==='number'&&found.limitMbps>0))found.limitMbps=null;var idn=deviceIdentity(d);found.hostname=idn.hostname||found.hostname||'';found.manufacturer=idn.manufacturer||found.manufacturer||'';found.deviceType=idn.deviceType||found.deviceType||'';found.deviceModel=idn.deviceModel||found.deviceModel||'';found.nameSource=idn.nameSource;found.identityNote=idn.identityNote;if(idn.displayName&&(!found.name||/^جهاز \d+\.\d+\.\d+\.\d+$/.test(found.name)))found.name=idn.displayName;found.ssid=String(d.ssid||d.networkName||'').trim();if(found.ssid)found.lastKnownSsid=found.ssid;found.accessPoint=(d.accessPoint==='modem'||d.accessPoint==='direct')?'modem':((d.accessPointMac||d.viaExtenderMac||d.accessPointName||d.viaExtenderName)?'extender':'');found.accessPointMac=String(d.accessPointMac||d.viaExtenderMac||'').toUpperCase().replace(/-/g,':');found.accessPointName=String(d.accessPointName||d.viaExtenderName||'').trim();if(found.accessPoint)found.lastKnownAccessPoint=found.accessPoint;if(d.isExtender===true||d.role==='extender'||d.role==='repeater'||d.role==='mesh'){found.isExtender=true;found.role='extender';found.approvalStatus='approved';found.trusted=true;found.extenderSource=d.extenderSource||found.extenderSource||'';found.extenderConfidence=d.extenderConfidence||found.extenderConfidence||'';}updated++;}
         else{var isGw=d.role==='gateway';var idn2=deviceIdentity(d);state.devices.push({id:'dev_'+mac.replace(/:/g,''),name:idn2.displayName||('جهاز '+(d.ip||'')),hostname:idn2.hostname,manufacturer:idn2.manufacturer,deviceType:idn2.deviceType,deviceModel:idn2.deviceModel,nameSource:idn2.nameSource,identityNote:idn2.identityNote,personName:'',ip:d.ip||'',mac:mac,group:isGw?'home':'family',status:(d.presence==='arp-only'?'unconfirmed':'online'),presence:(d.presence==='arp-only'?'arp-only':(d.presence==='modem-panel'?'modem-panel':'confirmed')),scanSources:Array.isArray(d.sources)?d.sources.slice(0,6):[],lastConfirmedAt:d.presence==='arp-only'?'':(data.scannedAt||''),seenInLastScan:true,limitMbps:null,usedGb:null,source:'assistant',firstSeenAt:data.scannedAt||'',lastSeenAt:data.scannedAt||'',scanCount:1,connectionType:d.connectionType||d.interfaceType||d.radio||'',signal:d.signal||d.signalStrength||'',role:(d.isExtender===true||d.role==='repeater'||d.role==='mesh')?'extender':(d.role||''),isExtender:d.isExtender===true||d.role==='extender'||d.role==='repeater'||d.role==='mesh',ssid:String(d.ssid||d.networkName||'').trim(),lastKnownSsid:String(d.ssid||d.networkName||'').trim(),accessPoint:(d.accessPoint==='modem'||d.accessPoint==='direct')?'modem':((d.accessPointMac||d.viaExtenderMac||d.accessPointName||d.viaExtenderName)?'extender':''),accessPointMac:String(d.accessPointMac||d.viaExtenderMac||'').toUpperCase().replace(/-/g,':'),accessPointName:String(d.accessPointName||d.viaExtenderName||'').trim(),extenderSource:d.extenderSource||'',extenderConfidence:d.extenderConfidence||'',approvalStatus:(isGw||d.isExtender===true||d.role==='extender'||d.role==='repeater'||d.role==='mesh')?'approved':'pending',trusted:isGw||d.isExtender===true||d.role==='extender'});added++;if(!isGw&&d.role!=='extender'&&d.isExtender!==true)pendingNew++;}
       });
       var freshMark=(typeof ngMarkScanFreshness==='function')
         ?ngMarkScanFreshness(state.devices,data.devices||[],data.scannedAt||'',data.scanDiag||null)
         :{seen:0,absent:0,ipChanged:[]};
+      /* v2.1.45: reconcile every device against the modem's own
+         MAC-filter list read in this scan — proven stays proven,
+         absent-from-list closes legacy/unproven orphans with audit. */
+      if(data.macFilter&&typeof ngReconcileMacFilter==='function'){
+        state.discoveredNetwork.macFilter=data.macFilter;
+        var auditNew=[];
+        (state.devices||[]).forEach(function(d){
+          if(!d||d.archived||d.role==='gateway')return;
+          var secR=ngDeviceSection(d,data.scannedAt||'');
+          var before=d.blockState?JSON.stringify(d.blockState):'';
+          var outcome=ngReconcileMacFilter(d,data.macFilter,data.scannedAt||'',secR,
+            (state.gateway&&state.gateway.commands)||[]);
+          if(outcome==='closed'&&before!==JSON.stringify(d.blockState)){
+            auditNew.push({id:'cmd_filter_'+ngNormMac(d.mac).replace(/:/g,'')+'_'+Date.now().toString(36),
+              type:'block_device',payload:{deviceId:d.id,mac:ngNormMac(d.mac),name:d.name||''},
+              status:'failed',legacyClosed:true,createdAt:Date.now(),
+              finishedAt:new Date().toISOString(),evidence:'',
+              result:'قرأ مساعد المنزل قائمة فلترة MAC في المودم فلم يجد «'+(d.name||'الجهاز')+'» مدرجاً فيها، فأُغلق طلب الحظر القديم/غير المؤكد ورجع الجهاز لحالته الطبيعية. سجل التدقيق محفوظ دون حذف.',
+              time:new Date().toLocaleTimeString('ar-SA',{hour:'2-digit',minute:'2-digit',second:'2-digit'})});
+          }
+        });
+        if(auditNew.length&&state.gateway){
+          state.gateway.commands=ngPruneCommands(auditNew.concat(state.gateway.commands||[]),50);
+          showToast('حسمنا طلب حظر قديماً غير مؤكد بدليل قائمة المودم: الجهاز غير مدرج فيها فأُغلق الطلب ورجع لحالته الطبيعية، وسجل التدقيق باقٍ 🌿','🔎 تحقق من قائمة المودم');
+        }
+      }
+      try{ngSweepFailedBlockCommands();}catch(e){}
       if(typeof ngEnsureAssistantModem==='function')ngEnsureAssistantModem(state);
       if(state.gateway&&Array.isArray(state.gateway.commands)){
         state.gateway.commands.forEach(function(c){
@@ -17122,7 +17547,7 @@ async function install(){
   try{
     var id=randomId();
     await db().collection('homeAgents').doc(id).set({uid:u.uid,email:u.email,status:'pending',desiredState:'running',consent:true,commandsJson:'[]',resultsJson:'[]',createdAt:firebase.firestore.FieldValue.serverTimestamp()});
-    var resp=await fetch('assistant/home-agent.bat?v=2.1.41', {cache:'no-store'});
+    var resp=await fetch('assistant/home-agent.bat?v=2.1.45', {cache:'no-store'});
     if(!resp.ok)throw new Error('download-template');
     var tpl=await resp.text();
     var apiKey='';try{apiKey=firebase.app().options.apiKey||''}catch(e){}
@@ -17151,7 +17576,7 @@ async function stopAgent(){
 }
 async function mirrorCommands(){
   if(!agent||!agent.id||agent.desiredState==='stopped')return;
-  var pending=commands().filter(function(c){return c&&c.status==='pending'&&!c.archived&&(!c.createdAt||Date.now()-(typeof c.createdAt==='number'?c.createdAt:new Date(c.createdAt).getTime())<120000)});
+  var pending=commands().filter(function(c){if(!c||c.status!=='pending'||c.archived)return false;var dl=c.deadlineAt?(typeof c.deadlineAt==='number'?c.deadlineAt:new Date(c.deadlineAt).getTime()):0;return !dl||Date.now()<=dl;});
   var existing=[];try{existing=JSON.parse(agent.commandsJson||'[]')}catch(e){}
   /* Prune commands no longer pending locally: keeping them forever let
      the agent re-execute a discover command every loop once its result
@@ -17160,7 +17585,7 @@ async function mirrorCommands(){
   var by={};existing.forEach(function(c){if(pendingIds[c.id])by[c.id]=c});
   var changed=false;
   pending.forEach(function(c){
-    if(!by[c.id]){by[c.id]={id:c.id,type:c.type,payload:c.payload||{},label:c.label||c.type,createdAt:c.createdAt||Date.now()};changed=true}
+    if(!by[c.id]){by[c.id]={id:c.id,type:c.type,payload:c.payload||{},label:c.label||c.type,createdAt:c.createdAt||Date.now(),deadlineAt:c.deadlineAt||0};changed=true}
   });
   var list=Object.keys(by).map(function(k){return by[k]}).slice(-30);
   var json=JSON.stringify(list);
@@ -17179,14 +17604,25 @@ async function applyResults(){
     if(cmd&&cmd.status!=='pending'&&!cmd.lateResultNoted){
       cmd.lateResultNoted=true;
       cmd.evidence=cleanAgentText(r.evidence||cmd.evidence||'','');
-      cmd.result=(cmd.result||'')+' وصل رد مساعد المنزل بعد انتهاء المهلة وسُجل دليله دون تغيير حالة الجهاز بصمت.';
+      var lateOk=(r.status==='succeeded'||r.status==='done');
+      if(lateOk&&(cmd.type==='block_device'||cmd.type==='unblock_device')){
+        /* v2.1.45: a late modem-list proof is the truth about the
+           modem — correct the device state openly, never silently. */
+        cmd.status='succeeded';cmd.finishedAt=r.finishedAt||new Date().toISOString();
+        cmd.executedAt=cmd.finishedAt;
+        cmd.result='وصل دليل مساعد المنزل متأخراً بعد إعلان انتهاء المهلة، فصححنا الحالة علناً بدليل قائمة المودم: '+(cleanAgentText(r.result||'','تم التنفيذ بدليل قائمة المودم.'));
+        if(window.ngRevertFailedBlockCommand)window.ngRevertFailedBlockCommand(cmd);
+        toast(cmd.result+(cmd.evidence?' الدليل: '+cmd.evidence:''),'✅ تصحيح بدليل قائمة المودم');
+      }else{
+        cmd.result=(cmd.result||'')+' وصل رد مساعد المنزل بعد انتهاء المهلة وسُجل دليله؛ الحالة المعلنة لم تتغير لأن الرد لم يثبت تنفيذاً على المودم.';
+      }
       changed=true;
     }
     if(cmd&&cmd.status==='pending'){
       cmd.status=(r.status==='succeeded'||r.status==='done')?(KIND==='home'?'done':'succeeded'):'failed';
       cmd.result=cleanAgentText(r.result||cmd.result,cmd.status==='failed'?'وصل رد مساعد المنزل لكن نصه وصل بترميز تالف من نسخة قديمة، فلم يُنفَّذ هذا الأمر تأكيداً. حدّث مساعد المنزل من الزر الأخضر ثم أعد المحاولة.':'تم التنفيذ بدليل مساعد المنزل.');cmd.evidence=cleanAgentText(r.evidence||'','');
       cmd.finishedAt=r.finishedAt||new Date().toISOString();cmd.executedAt=cmd.finishedAt;
-      if(cmd.status==='failed'&&window.ngRevertFailedBlockCommand)window.ngRevertFailedBlockCommand(cmd);
+      if(window.ngRevertFailedBlockCommand)window.ngRevertFailedBlockCommand(cmd); /* v2.1.45: success writes proof, failure reverts */
       changed=true;
       toast(cmd.result+(cmd.evidence?' الدليل: '+cmd.evidence:''),cmd.status==='failed'?'❌ لم يُنفَّذ':'✅ تم التنفيذ');
     }

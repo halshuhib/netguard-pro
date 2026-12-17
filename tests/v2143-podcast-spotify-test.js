@@ -7,7 +7,7 @@ const wf=fs.readFileSync(path.join(root,'podcast/podcast-latest.workflow.yml'),'
 let n=0;const ok=(c,m)=>{assert(c,m);n++;};
 
 // إصدار وموضع الزر أعلى الصفحة قبل واجهة الزائر
-ok(idx.includes("APP_VERSION='2.1.44'"),'portal 2.1.44');
+ok(idx.includes("APP_VERSION='2.1.45'"),'portal 2.1.44');
 const barAt=idx.indexOf('id="ngPodcastBar"');
 ok(barAt>0&&barAt<idx.indexOf('id="publicLandingView"'),'podcast bar at top of page');
 ok(idx.includes('▶ تك الخليج — أحدث حلقة'),'button label');
