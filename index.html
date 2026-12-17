@@ -6151,23 +6151,95 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
       return {listReadable:g('list')==='readable',inList:g('inList')==='1',
         filterEnabled:g('filterEnabled')==='1',
         clientAbsent:g('clientAbsent')==='1',noReply:g('noReply')==='1',
-        clientOnline:g('clientOnline')==='1',replies:g('replies')==='1',
+        clientAbsentUnknown:g('clientAbsent')==='unknown',
+        noReplyUnknown:g('noReply')==='unknown',
+        clientsReadable:g('clientsReadable')==='1',
+        clientsUnreadable:g('clientsReadable')==='0',
+        clientPresent:g('clientPresent')==='1',
+        clientPresentUnknown:g('clientPresent')==='unknown',
+        clientOnline:g('clientOnline')==='1',
+        clientOnlineUnknown:g('clientOnline')==='unknown',
+        replies:g('replies')==='1',repliesUnknown:g('replies')==='unknown',
+        ssidIndex:/^SSID[1-9]$/.test(g('ssidIndex'))?g('ssidIndex'):'',
+        reasonCode:g('reason'),
         blacklistNotListed:g('blacklist')==='not-listed',
         checkedAt:g('checkedAt')};
     }
+    /* v2.1.47: the structured marker is machine evidence for the
+       portal only — it is NEVER shown to the client raw (live
+       22:34 screenshot: «الدليل: blockProof=v1;...unknown» under a
+       generic «شغّل مساعد المنزل» although the agent had run).
+       Every surface shows this plain-Arabic translation instead. */
+    function ngStripProofRaw(text){
+      return String(text||'')
+        .replace(/\s*(?:un)?blockProof=v1[^\s]*/g,'')
+        .replace(/\s*macFilterScope=[a-z0-9-]+/gi,'')
+        .replace(/\s{2,}/g,' ').trim();
+    }
+    function ngProofTextAr(proof){
+      if(!proof)return '';
+      var ssid=proof.ssidIndex?(' على '+proof.ssidIndex):'';
+      if(proof.listReadable&&proof.inList&&proof.filterEnabled
+         &&proof.clientAbsent&&proof.noReply)
+        return 'إثبات مكتمل: أُدرج في قائمة حظر المودم والفلترة مفعلة، وغائب من عملاء المودم، ولا يرد.';
+      if(proof.inList&&(proof.clientOnline||proof.replies))
+        return 'أُدرج في قائمة حظر المودم والفلترة مفعلة، لكنه ما زال يعمل الآن'+ssid
+          +(proof.clientOnline?' (Online في لوحة المودم)':'')
+          +(proof.replies?' ويرد على فحص الشبكة بنفس MAC':'')
+          +'، فالحظر لا يشمله فعلياً.';
+      if(proof.inList&&proof.filterEnabled){
+        var missing=[];
+        if(proof.clientsUnreadable||proof.clientAbsentUnknown)
+          missing.push('لم نتحقق من غيابه من عملاء المودم'
+            +(proof.clientsUnreadable?' لأن قائمة عملاء اللوحة لم تُقرأ':''));
+        else if(proof.clientPresent&&proof.clientOnlineUnknown)
+          missing.push('ظهر في قائمة عملاء المودم'+ssid+' لكن حالة Online/Offline لم تُقرأ من بيانات اللوحة');
+        if(proof.noReplyUnknown||proof.repliesUnknown)
+          missing.push('لم نتحقق من عدم رده بنفس MAC');
+        if(!missing.length)missing.push('لم نتحقق من غيابه من عملاء المودم وعدم رده');
+        return 'أُدرج في قائمة الحظر والفلترة مفعلة، لكن '+missing.join(' و')+'.';
+      }
+      if(proof.listReadable&&!proof.inList)
+        return 'قائمة حظر المودم مقروءة والجهاز غير مدرج فيها.';
+      return 'لا إثبات مكتمل من قائمة المودم.';
+    }
+    function ngEvidenceTextAr(evidence){
+      var proof=ngParseBlockProof(evidence);
+      var clean=ngStripProofRaw(evidence);
+      var ar=proof?ngProofTextAr(proof):'';
+      if(clean&&ar&&clean.indexOf(ar)<0)return clean+' '+ar;
+      return clean||ar;
+    }
     function ngCoverageView(bs,extra){
+      var ssid=(bs&&bs.ssidIndex)||'';
+      var proof=ngParseBlockProof(bs&&bs.evidence);
+      if(!ssid&&proof)ssid=proof.ssidIndex||'';
       return {state:'coverage-failed',action:'block',cmdId:(bs&&bs.cmdId)||'',
         provenAt:(bs&&bs.provenAt)||'',evidence:(bs&&bs.evidence)||'',
-        scope:(bs&&bs.scope)||'',inList:true,
-        label:'مدرج في قائمة حظر المودم لكنه يعمل الآن — الحظر لا يشمله فعلياً',
-        reason:'الجهاز مدرج في قائمة فلترة/حظر المودم لكنه ما زال يعمل الآن (متصل بالمودم أو يرد فعلياً)، فالحظر لا يشمله فعلياً على شبكته/نقطة اتصاله الحالية — قد تكون الشبكة الثانية أو خلف موسع بفلتر منفصل، أو قائمة اللوحة (Add to Blacklist) غير قائمة الفلترة، أو MAC خاص تغيّر بين الشبكتين. لا ندّعي أنه محظور ولا ندّعي حظراً شاملاً. الخطوة التالية: «إعادة تنفيذ الحظر» وهو على شبكته الحالية، أو «إلغاء الحظر» لإزالته من القائمة، وإن بقي يعمل أرسل لقطة صفه في لوحة المودم وسجل مساعد المنزل.'+(extra?' '+extra:'')};
+        scope:(bs&&bs.scope)||'',inList:true,ssidIndex:ssid,
+        label:'مدرج في قائمة حظر المودم لكنه يعمل الآن'+(ssid?' على '+ssid:'')
+          +' — الحظر لا يشمله فعلياً',
+        reason:'الجهاز مدرج في قائمة فلترة/حظر المودم والفلترة مفعلة، لكنه ما زال يعمل الآن'
+          +(ssid?' على '+ssid:'')+' (Online في لوحة المودم أو يرد فعلياً والإنترنت يعمل عنده)، '
+          +'ففلتر MAC العام في هذا المودم لم يفصله ولم يمنع إنترنته على شبكته الحالية. '
+          +'لا توجد آلية مثبتة آمنة في هذا الطراز لفصل العميل الحالي أو قائمة حظر منفصلة لكل شبكة، '
+          +'فحظر هذا الطراز على '+(ssid||'شبكته الحالية')+' بهذا الطريق غير مدعوم/غير مثبت، ولا نعدك بحظر لا يحدث. '
+          +'إعادة المحاولة بنفس الطريق لن تغيّر شيئاً فمنعناها. الخطوة التالية: «إعادة التحقق» بعد أن يفصل الجهاز ويعيد الاتصال بنفسه (عندها قد يسري الإدراج ونثبته أو نبطله بدليل)، أو «إلغاء الحظر» لإزالة الإدراج من القائمة.'
+          +(extra?' '+extra:'')};
     }
     function ngUnprovenView(bs,reason){
+      var proof=ngParseBlockProof(bs&&bs.evidence);
+      var precise=(proof&&proof.inList&&proof.filterEnabled)
+        ?ngProofTextAr(proof)
+          +' فالحظر غير مؤكد ولا ندّعي أنه مثبت. الخطوة التالية: «إعادة التحقق» فيقرأ المساعد قائمة عملاء اللوحة ويفحص الرد بنفس MAC، أو «إلغاء الحظر» لإزالة الإدراج من القائمة.'
+        :'';
       return {state:'unproven',action:'block',cmdId:(bs&&bs.cmdId)||'',
         provenAt:(bs&&bs.provenAt)||'',evidence:(bs&&bs.evidence)||'',
-        scope:(bs&&bs.scope)||'',inList:!!(bs&&bs.inList),
+        scope:(bs&&bs.scope)||'',inList:!!((bs&&bs.inList)||(proof&&proof.inList)),
+        ssidIndex:(bs&&bs.ssidIndex)||(proof&&proof.ssidIndex)||'',
         label:'حظر غير مؤكد — لا إثبات مكتمل من المودم',
-        reason:reason||'لا يتوفر إثبات مكتمل (قائمة مودم مقروءة حديثاً فيها هذا MAC + غياب الجهاز من عملاء المودم + عدم رده)، فلا ندّعي أنه محظور. الخطوة التالية: «التحقق من قائمة المودم الآن» وكمبيوتر البيت مشغّل على شبكة البيت، أو «إغلاق الطلب» ويرجع الجهاز لحالته الطبيعية مع بقاء سجل التدقيق.'};
+        reason:ngStripProofRaw(reason)||precise
+          ||'لا يتوفر إثبات مكتمل (قائمة مودم مقروءة حديثاً فيها هذا MAC + غياب الجهاز من عملاء المودم + عدم رده)، فلا ندّعي أنه محظور. الخطوة التالية: «إعادة التحقق» وكمبيوتر البيت مشغّل على شبكة البيت، أو «إلغاء الحظر» لإزالة الإدراج، أو «إغلاق الطلب» ويرجع الجهاز لحالته الطبيعية مع بقاء سجل التدقيق.'};
     }
     /* Pure view: exactly one clear state, never «مطلوب حظره» limbo. */
     function ngBlockView(d,cmds,nowMs,section){
@@ -6198,9 +6270,9 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
            no grace window, no lastConfirmedAt condition (v2.1.46). */
         if(section==='working')return ngCoverageView(bs);
         if(section==='unconfirmed')return ngUnprovenView(bs,
-          'الجهاز ظاهر في ذاكرة الشبكة دون رد مؤكد، فلا نستطيع إثبات انقطاعه ولا ندّعي أنه محظور مثبت. الخطوة التالية: «التحقق من قائمة المودم الآن» وكمبيوتر البيت مشغّل على شبكة البيت، أو «إغلاق الطلب» مع بقاء سجل التدقيق.');
+          'الجهاز ظاهر في ذاكرة الشبكة دون رد مؤكد، فلا نستطيع إثبات انقطاعه ولا ندّعي أنه محظور مثبت. الخطوة التالية: «إعادة التحقق» وكمبيوتر البيت مشغّل على شبكة البيت، أو «إغلاق الطلب» مع بقاء سجل التدقيق.');
         if(!ngBlockProofTriple(bs.proof))return ngUnprovenView(bs,
-          'وجدنا إثبات حظر قديماً ناقصاً: كان مبنياً على نجاح أمر الكتابة/إدراج MAC في القائمة وحده، دون إثبات غياب الجهاز من عملاء المودم وعدم رده، فأبطلناه ولا ندّعي أنه محظور. الخطوة التالية: «التحقق من قائمة المودم الآن» فيقرأ المساعد قائمة الفلترة وعملاء المودم ويحسمها، أو «إغلاق الطلب» ويرجع الجهاز لحالته الطبيعية مع بقاء سجل التدقيق.');
+          'وجدنا إثبات حظر قديماً ناقصاً: كان مبنياً على نجاح أمر الكتابة/إدراج MAC في القائمة وحده، دون إثبات غياب الجهاز من عملاء المودم وعدم رده، فأبطلناه ولا ندّعي أنه محظور. الخطوة التالية: «إعادة التحقق» فيقرأ المساعد قائمة الفلترة وعملاء المودم ويحسمها، أو «إغلاق الطلب» ويرجع الجهاز لحالته الطبيعية مع بقاء سجل التدقيق.');
         return {state:'proven',action:'block',cmdId:bs.cmdId||'',
           provenAt:bs.provenAt||bs.finishedAt||'',evidence:bs.evidence||'',scope:bs.scope||'',
           label:'محظور مثبت بقائمة المودم',
@@ -6211,14 +6283,15 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         return ngUnprovenView(bs,bs.reason||'');
       }
       if(bs.state==='failed'||bs.state==='coverage-failed'){
+        if(bs.state==='coverage-failed')return ngCoverageView(bs);
         return {state:bs.state,action:bs.action||'block',cmdId:bs.cmdId||'',
-          label:bs.state==='coverage-failed'?'مدرج في قائمة حظر المودم لكنه يعمل الآن — الحظر لا يشمله فعلياً':'فشل الحظر — لم يُنفَّذ على المودم',
-          reason:bs.reason||'لم يصل دليل تنفيذ من قائمة المودم. الخطوة التالية: «إعادة التنفيذ» وكمبيوتر البيت مشغّل على شبكة البيت.'};
+          label:'فشل الحظر — لم يُنفَّذ على المودم',
+          reason:ngStripProofRaw(bs.reason)||'لم يصل دليل تنفيذ من قائمة المودم. الخطوة التالية: «إعادة التنفيذ» وكمبيوتر البيت مشغّل على شبكة البيت.'};
       }
       if(bs.state==='legacy-unproven'){
         return {state:'legacy-unproven',action:'block',cmdId:bs.cmdId||'',
           label:'طلب حظر قديم غير مؤكد — لا دليل من قائمة المودم',
-          reason:'وجدنا حالة «مطلوب حظره» قديمة بلا طلب معلق وبلا دليل تنفيذ محفوظ، فلا ندّعي أنه محظور. الخطوة التالية: «التحقق من قائمة المودم الآن» فيقرأ المساعد قائمة الفلترة ويحسمها، أو «إغلاق الطلب القديم» ويرجع الجهاز لحالته الطبيعية مع بقاء سجل التدقيق.'};
+          reason:'وجدنا حالة «مطلوب حظره» قديمة بلا طلب معلق وبلا دليل تنفيذ محفوظ، فلا ندّعي أنه محظور. الخطوة التالية: «إعادة التحقق» فيقرأ المساعد قائمة الفلترة ويحسمها، أو «إغلاق الطلب القديم» ويرجع الجهاز لحالته الطبيعية مع بقاء سجل التدقيق.'};
       }
       if(d&&d.status==='blocked'){
         var latest=ngLatestBlockCmd(cmds,d.mac);
@@ -6234,7 +6307,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
               label:'محظور مثبت بقائمة المودم',
               detail:'إثبات مكتمل محفوظ في سجل الأحداث: قائمة المودم مقروءة وفيها هذا MAC، والجهاز غائب من عملاء المودم ولا يرد.'};
           return ngUnprovenView(bsL,
-            'نجاح أمر الكتابة وحده ليس إثبات حظر: لا يتوفر إثبات مكتمل (قائمة مقروءة فيها MAC + غياب من عملاء المودم + عدم رد)، فلا ندّعي أنه محظور. الخطوة التالية: «التحقق من قائمة المودم الآن» أو «إغلاق الطلب» مع بقاء سجل التدقيق.');
+            'نجاح أمر الكتابة وحده ليس إثبات حظر: لا يتوفر إثبات مكتمل (قائمة مقروءة فيها MAC + غياب من عملاء المودم + عدم رد)، فلا ندّعي أنه محظور. الخطوة التالية: «إعادة التحقق» أو «إغلاق الطلب» مع بقاء سجل التدقيق.');
         }
         if(section==='working'||section==='unconfirmed'){
           return {state:'failed',action:'block',cmdId:latest?latest.id:'',
@@ -6243,7 +6316,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         }
         return {state:'legacy-unproven',action:'block',cmdId:latest?latest.id:'',
           label:'طلب حظر قديم غير مؤكد — لا دليل من قائمة المودم',
-          reason:'حالة قديمة بلا طلب معلق وبلا دليل تنفيذ، والجهاز ساكن فلا نستطيع الجزم. الخطوة التالية: «التحقق من قائمة المودم الآن» أو «إغلاق الطلب القديم» مع بقاء سجل التدقيق.'};
+          reason:'حالة قديمة بلا طلب معلق وبلا دليل تنفيذ، والجهاز ساكن فلا نستطيع الجزم. الخطوة التالية: «إعادة التحقق» أو «إغلاق الطلب القديم» مع بقاء سجل التدقيق.'};
       }
       return {state:'none',action:'none',label:'غير محظور',detail:''};
     }
@@ -6267,14 +6340,14 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
             evidence:cmd.evidence||'',scope:ngBlockScopeFromEvidence(cmd.evidence)});
           d.blockState={state:'coverage-failed',action:'block',cmdId:cmd.id,
             provenAt:finished,finishedAt:finished,evidence:cmd.evidence||'',
-            scope:cv.scope,inList:true,reason:cv.reason};
+            scope:cv.scope,inList:true,ssidIndex:cv.ssidIndex,reason:cv.reason};
           d.status=ngPresenceStatus(d,section);d.blocked=false;return true;
         }
         d.blockState={state:'unproven',action:'block',cmdId:cmd.id,
           finishedAt:finished,evidence:cmd.evidence||'',
           scope:ngBlockScopeFromEvidence(cmd.evidence),
           inList:!!(proof&&proof.inList),
-          reason:'وصل نجاح أمر كتابة الحظر دون إثبات مكتمل (قائمة مودم مقروءة حديثاً فيها هذا MAC + غياب الجهاز من عملاء المودم + عدم رده)، فلا ندّعي أنه محظور مثبت. الخطوة التالية: «التحقق من قائمة المودم الآن» وكمبيوتر البيت مشغّل على شبكة البيت، أو «إغلاق الطلب» مع بقاء سجل التدقيق.'};
+          reason:'وصل نجاح أمر كتابة الحظر دون إثبات مكتمل (قائمة مودم مقروءة حديثاً فيها هذا MAC + غياب الجهاز من عملاء المودم + عدم رده)، فلا ندّعي أنه محظور مثبت. الخطوة التالية: «إعادة التحقق» وكمبيوتر البيت مشغّل على شبكة البيت، أو «إغلاق الطلب» مع بقاء سجل التدقيق.'};
         d.status=ngPresenceStatus(d,section);d.blocked=false;return true;
       }
       if(cmd.status==='succeeded'&&cmd.type==='unblock_device'){
@@ -6285,7 +6358,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         }
         d.blockState={state:'unproven',action:'unblock',cmdId:cmd.id,
           finishedAt:finished,evidence:cmd.evidence||'',inList:false,
-          reason:'وصل نجاح أمر إلغاء الحظر دون إعادة قراءة مثبتة لقائمة المودم، فلا نجزم بزوال الإدراج. الخطوة التالية: «التحقق من قائمة المودم الآن» وكمبيوتر البيت مشغّل على شبكة البيت.'};
+          reason:'وصل نجاح أمر إلغاء الحظر دون إعادة قراءة مثبتة لقائمة المودم، فلا نجزم بزوال الإدراج. الخطوة التالية: «إعادة التحقق» وكمبيوتر البيت مشغّل على شبكة البيت.'};
         d.status=ngPresenceStatus(d,section);d.blocked=false;return true;
       }
       if(cmd.status==='failed'){
@@ -6296,16 +6369,16 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
             evidence:cmd.evidence||'',scope:ngBlockScopeFromEvidence(cmd.evidence)});
           d.blockState={state:'coverage-failed',action:'block',cmdId:cmd.id,
             provenAt:finished,finishedAt:finished,evidence:cmd.evidence||'',
-            scope:cv2.scope,inList:true,
-            reason:(cmd.result?cmd.result+' ':'')+cv2.reason};
+            scope:cv2.scope,inList:true,ssidIndex:cv2.ssidIndex,reason:cv2.reason};
           d.status=ngPresenceStatus(d,section);d.blocked=false;return true;
         }
         if(cmd.type==='block_device'&&proof&&proof.inList&&!ngBlockProofTriple(proof)){
           d.blockState={state:'unproven',action:'block',cmdId:cmd.id,
             finishedAt:finished,evidence:cmd.evidence||'',inList:true,
             scope:ngBlockScopeFromEvidence(cmd.evidence),
-            reason:(cmd.result||'أُدرج الجهاز في قائمة المودم دون إثبات انقطاعه.')
-              +' فالحظر غير مؤكد ولا ندّعي أنه مثبت. الخطوة التالية: «التحقق من قائمة المودم الآن» أو «إلغاء الحظر» لإزالته من القائمة أو «إغلاق الطلب»، وسجل التدقيق باقٍ.'};
+            ssidIndex:(proof&&proof.ssidIndex)||'',
+            reason:ngProofTextAr(proof)
+              +' فالحظر غير مؤكد ولا ندّعي أنه مثبت. الخطوة التالية: «إعادة التحقق» فيقرأ المساعد قائمة عملاء اللوحة ويفحص الرد بنفس MAC، أو «إلغاء الحظر» لإزالة الإدراج من القائمة، وسجل التدقيق باقٍ.'};
           d.status=ngPresenceStatus(d,section);d.blocked=false;return true;
         }
         if(prev&&prev.state==='proven'&&ngBlockProofTriple(prev.proof)
@@ -6316,7 +6389,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         }
         d.blockState={state:'failed',action:cmd.type==='unblock_device'?'unblock':'block',
           cmdId:cmd.id,finishedAt:finished,
-          reason:(cmd.result||'لم يُنفَّذ الطلب على المودم.')
+          reason:ngStripProofRaw(cmd.result||'لم يُنفَّذ الطلب على المودم.')
             +' رجع الجهاز تلقائياً إلى حالته السابقة. الخطوة التالية: «إعادة التنفيذ» وكمبيوتر البيت مشغّل ومساعد المنزل محدّث على شبكة البيت.'};
         d.status=ngPresenceStatus(d,section);d.blocked=false;return true;
       }
@@ -6349,7 +6422,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
           provenAt:bs.provenAt||'',finishedAt:scannedAt||new Date().toISOString(),
           evidence:bs.evidence||'',scope:bs.scope||'',inList:!!bs.inList,
           reason:'تعذرت إعادة قراءة قائمة فلترة/حظر المودم في آخر مسح'+(stale?' (آخر قراءة قديمة)':'')
-            +'، فأُبطل إثبات الحظر السابق ولا ندّعي أنه محظور. الخطوة التالية: «التحقق من قائمة المودم الآن» وكمبيوتر البيت مشغّل على شبكة البيت ومساعد المنزل محدّث، أو «إغلاق الطلب» مع بقاء سجل التدقيق.'};
+            +'، فأُبطل إثبات الحظر السابق ولا ندّعي أنه محظور. الخطوة التالية: «إعادة التحقق» وكمبيوتر البيت مشغّل على شبكة البيت ومساعد المنزل محدّث، أو «إغلاق الطلب» مع بقاء سجل التدقيق.'};
         d.status=ngPresenceStatus(d,section);d.blocked=false;return 'invalidated';
       }
       var entries=(Array.isArray(macFilter.entries)?macFilter.entries:[])
@@ -6368,13 +6441,16 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         ||client.panelBlacklist==='not-listed'));
       if(inList&&active){
         if(section==='working'||clientOnline||d.presence==='confirmed'){
-          var cv2=ngCoverageView(bs,blacklistNotListed
+          var cv2=ngCoverageView(Object.assign({},bs,{ssidIndex:(client&&(client.ssidIndex||''))||d.ssidIndex||bs.ssidIndex||''}),blacklistNotListed
             ?'ولوحة المودم تعرض له زر «Add to Blacklist» أي أنه غير مدرج في قائمة حظر اللوحة رغم إدراجه في قائمة الفلترة.':'');
           if(bs.state==='coverage-failed'&&d.status!=='blocked')return 'unchanged';
           d.blockState={state:'coverage-failed',action:'block',cmdId:bs.cmdId||'',
             provenAt:bs.provenAt||scannedAt||'',finishedAt:scannedAt||new Date().toISOString(),
             evidence:bs.evidence||'',scope:macFilter.scope||bs.scope||'',
-            inList:true,reason:cv2.reason};
+            inList:true,ssidIndex:(client&&(client.ssidIndex||''))||d.ssidIndex||bs.ssidIndex||'',
+            reason:ngCoverageView({evidence:bs.evidence||'',
+              ssidIndex:(client&&(client.ssidIndex||''))||d.ssidIndex||bs.ssidIndex||''},
+              blacklistNotListed?'ولوحة المودم تعرض له زر «Add to Blacklist» أي أنه غير مدرج في قائمة حظر اللوحة رغم إدراجه في قائمة الفلترة.':'').reason};
           d.status=ngPresenceStatus(d,section);d.blocked=false;return 'coverage';
         }
         var clientAbsent=clientsReadable&&(!client||client.online===false
@@ -6397,11 +6473,12 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         }
         if(bs.state==='unproven'&&d.status!=='blocked'){
           var whyU=!clientsReadable?'قائمة عملاء المودم غير مقروءة فلا نثبت غيابه منها'
+            :(client&&!clientOnline&&client.online!==false&&client.online!=='offline')?'ظهر في قائمة عملاء المودم'+((client.ssidIndex||d.ssidIndex)?' على '+(client.ssidIndex||d.ssidIndex):'')+' لكن حالة Online/Offline لم تُقرأ من بيانات اللوحة'
             :section==='unconfirmed'?'الجهاز ظاهر في ذاكرة الشبكة دون رد مؤكد فلا نثبت انقطاعه'
             :'لم يثبت غيابه من عملاء المودم وعدم رده معاً';
           if(String(bs.reason||'').indexOf(whyU)<0){
             d.blockState.reason='هذا MAC مدرج في قائمة فلترة/حظر المودم، لكن الإثبات ناقص: '+whyU
-              +'، فالحظر غير مؤكد ولا ندّعي أنه مثبت. الخطوة التالية: «التحقق من قائمة المودم الآن» وكمبيوتر البيت مشغّل على شبكة البيت، أو «إلغاء الحظر» لإزالته من القائمة.';
+              +'، فالحظر غير مؤكد ولا ندّعي أنه مثبت. الخطوة التالية: «إعادة التحقق» وكمبيوتر البيت مشغّل على شبكة البيت، أو «إلغاء الحظر» لإزالته من القائمة.';
             return 'unproven';
           }
           return 'unchanged';
@@ -6411,9 +6488,10 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
           evidence:bs.evidence||'',scope:macFilter.scope||bs.scope||'',inList:true,
           reason:'هذا MAC مدرج في قائمة فلترة/حظر المودم، لكن الإثبات ناقص: '
             +(!clientsReadable?'قائمة عملاء المودم غير مقروءة فلا نثبت غيابه منها'
+              :(client&&!clientOnline&&client.online!==false&&client.online!=='offline')?'ظهر في قائمة عملاء المودم'+((client.ssidIndex||d.ssidIndex)?' على '+(client.ssidIndex||d.ssidIndex):'')+' لكن حالة Online/Offline لم تُقرأ من بيانات اللوحة'
               :section==='unconfirmed'?'الجهاز ظاهر في ذاكرة الشبكة دون رد مؤكد فلا نثبت انقطاعه'
               :'لم يثبت غيابه من عملاء المودم وعدم رده معاً')
-            +'، فالحظر غير مؤكد ولا ندّعي أنه مثبت. الخطوة التالية: «التحقق من قائمة المودم الآن» وكمبيوتر البيت مشغّل على شبكة البيت، أو «إلغاء الحظر» لإزالته من القائمة.'};
+            +'، فالحظر غير مؤكد ولا ندّعي أنه مثبت. الخطوة التالية: «إعادة التحقق» وكمبيوتر البيت مشغّل على شبكة البيت، أو «إلغاء الحظر» لإزالته من القائمة.'};
         d.status=ngPresenceStatus(d,section);d.blocked=false;return 'unproven';
       }
       var view=ngBlockView(d,cmds,Date.now(),section);
@@ -6525,7 +6603,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
     }
     window.ngValidMac=ngValidMac;window.ngNormSsidNetworks=ngNormSsidNetworks;window.ngSsidLines=ngSsidLines;window.ngSsidNamesText=ngSsidNamesText;window.ngNormExtenders=ngNormExtenders;window.ngDeviceAccessPoint=ngDeviceAccessPoint;window.ngGroupWorkingByAccessPoint=ngGroupWorkingByAccessPoint;window.ngDedupeScanDevices=ngDedupeScanDevices;window.ngDeviceCurrentSsid=ngDeviceCurrentSsid;window.ngCanBlockDevice=ngCanBlockDevice;window.ngBlockPayload=ngBlockPayload;window.ngMacFilterScopeText=ngMacFilterScopeText;
     window.ngScanDiagWarning=ngScanDiagWarning;window.ngScanDiagLines=ngScanDiagLines;
-    window.ngBlockProofTriple=ngBlockProofTriple;window.ngParseBlockProof=ngParseBlockProof;window.ngBlockView=ngBlockView;window.ngApplyBlockResult=ngApplyBlockResult;window.ngReconcileMacFilter=ngReconcileMacFilter;window.ngPruneCommands=ngPruneCommands;window.ngSweepBlockStates=ngSweepBlockStates;window.ngIsPrivateMac=ngIsPrivateMac;window.ngPendingBlockCmd=ngPendingBlockCmd;window.ngLatestBlockCmd=ngLatestBlockCmd;window.NG_BLOCK_TIMEOUT_MS=NG_BLOCK_TIMEOUT_MS;
+    window.ngBlockProofTriple=ngBlockProofTriple;window.ngParseBlockProof=ngParseBlockProof;window.ngStripProofRaw=ngStripProofRaw;window.ngProofTextAr=ngProofTextAr;window.ngEvidenceTextAr=ngEvidenceTextAr;window.ngCoverageView=ngCoverageView;window.ngUnprovenView=ngUnprovenView;window.ngBlockView=ngBlockView;window.ngApplyBlockResult=ngApplyBlockResult;window.ngReconcileMacFilter=ngReconcileMacFilter;window.ngPruneCommands=ngPruneCommands;window.ngSweepBlockStates=ngSweepBlockStates;window.ngIsPrivateMac=ngIsPrivateMac;window.ngPendingBlockCmd=ngPendingBlockCmd;window.ngLatestBlockCmd=ngLatestBlockCmd;window.NG_BLOCK_TIMEOUT_MS=NG_BLOCK_TIMEOUT_MS;
     window.ngDeviceConn=ngDeviceConn;window.ngDeviceIdentity=deviceIdentity;window.ngTimeAgo=ngTimeAgo;window.ngDeviceSection=ngDeviceSection;window.ngDeviceSectionCounts=ngDeviceSectionCounts;window.ngMarkScanFreshness=ngMarkScanFreshness;window.ngScanFresh=ngScanFresh;window.ngDevicePresenceInfo=ngDevicePresenceInfo;window.ngPresenceEvidenceLabel=ngPresenceEvidenceLabel;window.ngDeviceSsidText=ngDeviceSsidText;window.ngDeviceAccessPointText=ngDeviceAccessPointText;
     function renderDeviceConnectionSummary(){
       const box=document.getElementById('deviceConnectionSummary');if(!box)return;
@@ -6570,7 +6648,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
             ${staleBadge}
           </div>
           <p class="text-sm text-slate-200 leading-7">${esc(simpleLine)}</p>
-          <p class="text-[11px] text-slate-400 leading-6">المودم والموسعات ليست عملاء: لا زر حظر لها ولا تدخل عدّ العملاء. ${agentOnline&&agentNum>0&&agentNum<14?'مساعدك '+esc(agentVer)+'؛ حدّثه مرة واحدة من الزر الأخضر ليصير home-agent-14 فيقرأ قائمة عملاء المودم (SSID1/SSID5 وOnline وBlacklist) وقائمة فلترة MAC مع كل مسح، ولا «محظور مثبت» إلا بإثبات مكتمل. ':''}${!agentOnline?'إن كان كمبيوتر البيت مطفأً تبقى البيانات موسومة بوقت آخر مسح، ولا ندّعي اتصالاً لحظياً.':''}</p>
+          <p class="text-[11px] text-slate-400 leading-6">المودم والموسعات ليست عملاء: لا زر حظر لها ولا تدخل عدّ العملاء. ${agentOnline&&agentNum>0&&agentNum<15?'مساعدك '+esc(agentVer)+'؛ حدّثه مرة واحدة من الزر الأخضر ليصير home-agent-15 فيقرأ قائمة عملاء المودم (SSID1/SSID5 وOnline/Offline) وقائمة فلترة MAC ويفحص الرد بنفس MAC، ولا «محظور مثبت» إلا بإثبات مكتمل. ':''}${!agentOnline?'إن كان كمبيوتر البيت مطفأً تبقى البيانات موسومة بوقت آخر مسح، ولا ندّعي اتصالاً لحظياً.':''}</p>
           <div class="flex flex-wrap items-center gap-2">
             <button type="button" id="ngRefreshDevicesBtn" class="px-5 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-black">🔄 تحديث الأجهزة الآن</button>
             <span id="ngRefreshDevicesStatus" class="text-[11px] text-slate-300"></span>
@@ -6618,8 +6696,39 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
     const NG_CMD_LABEL={block_device:'حظر جهاز',unblock_device:'إلغاء حظر جهاز',discover_router:'فحص الشبكة والأجهزة',pause_member:'إيقاف إنترنت الأبناء',resume_member:'استئناف إنترنت الأبناء',guest_on:'تشغيل شبكة الضيوف',guest_off:'إيقاف شبكة الضيوف',guest_password:'تغيير كلمة الضيوف',apply_member_limits:'تطبيق حد/جدول',revoke_consent:'إلغاء تصريح التحكم'};
     function ngEsc(x){return String(x==null?'':x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
     function ngCmdState(c){
-      if(c.status==='succeeded')return{label:'✅ تم التنفيذ',cls:'emerald',explain:'وصل دليل تنفيذ فعلي.'};
-      if(c.status==='failed')return{label:'❌ لم يُنفَّذ',cls:'rose',explain:'انتهى دون تنفيذ على المودم. شغّل مساعد المنزل على كمبيوتر متصل بشبكتك ثم أعد المحاولة.'};
+      /* v2.1.47: explain from the command's own result/evidence,
+         translated — never generic «شغّل مساعد المنزل» when the
+         agent demonstrably ran, and never the raw proof marker. */
+      var proof=ngParseBlockProof((c.evidence||'')+' '+(c.result||''));
+      var resultAr=ngStripProofRaw(c.result||'');
+      var evidenceAr=ngEvidenceTextAr(c.evidence||'');
+      if(c.status==='succeeded'){
+        if(c.type==='block_device'&&proof&&!ngBlockProofTriple(proof))
+          return{label:'⚠️ حظر غير مؤكد',cls:'amber',
+            explain:(resultAr?resultAr+' ':'')+ngProofTextAr(proof)
+              +' الخطوة التالية من صف الجهاز: «إعادة التحقق» أو «إلغاء الحظر».'};
+        return{label:'✅ تم التنفيذ',cls:'emerald',
+          explain:(resultAr||'وصل دليل تنفيذ فعلي.')
+            +(evidenceAr&&resultAr.indexOf(evidenceAr)<0?' الدليل: '+evidenceAr:'')};
+      }
+      if(c.status==='failed'){
+        if(c.type==='block_device'&&proof&&proof.inList
+           &&(proof.clientOnline||proof.replies))
+          return{label:'❌ مدرج لكنه يعمل',cls:'rose',
+            explain:ngProofTextAr(proof)
+              +' فلتر MAC العام في هذا المودم لم يفصله عن '+(proof.ssidIndex||'شبكته الحالية')
+              +'، وحظر هذا الطراز على هذه الشبكة بهذا الطريق غير مدعوم/غير مثبت؛ إعادة المحاولة بنفس الطريق لن تغيّر شيئاً. الخطوة التالية من صف الجهاز: «إعادة التحقق» بعد فصل الجهاز وإعادة اتصاله بنفسه، أو «إلغاء الحظر» لإزالة الإدراج.'};
+        if(c.type==='block_device'&&proof&&proof.inList)
+          return{label:'⚠️ حظر غير مؤكد',cls:'amber',
+            explain:ngProofTextAr(proof)
+              +' فلا ندّعي أنه محظور. الخطوة التالية من صف الجهاز: «إعادة التحقق» أو «إلغاء الحظر» لإزالة الإدراج.'};
+        if(c.preflight==='agent_offline'||c.preflight==='agent_outdated'||resultAr)
+          return{label:'❌ لم يُنفَّذ',cls:'rose',
+            explain:(resultAr||'لم يُنفَّذ على المودم.')
+              +(evidenceAr&&resultAr.indexOf(evidenceAr)<0?' الدليل: '+evidenceAr:'')};
+        return{label:'❌ لم يُنفَّذ',cls:'rose',
+          explain:'انتهى دون تنفيذ على المودم ودون أي رد من مساعد المنزل. تأكد أن كمبيوتر البيت مشغّل ومتصل بشبكتك ومساعد المنزل يعمل، ثم أعد المحاولة.'};
+      }
       return{label:'⏳ بانتظار التنفيذ',cls:'amber',explain:'الطلب مسجل عندنا فقط ولم يصل المودم بعد. ننتظر مساعد المنزل داخل شبكتك لينفذه ويؤكد النتيجة.'};
     }
     function ngPendingCmdForDevice(d){
@@ -6658,7 +6767,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
             <div class="flex flex-wrap items-center justify-between gap-2"><strong class="text-xs text-white">${ngEsc(NG_CMD_LABEL[c.type]||c.type)}</strong>
             <span class="text-[11px] font-black px-2.5 py-0.5 rounded-full bg-${st.cls}-500/20 text-${st.cls}-300 border border-${st.cls}-500/40">${st.label}</span></div>
             <p class="text-[11px] text-slate-400">${ngEsc(c.time||'')} ${c.status==='pending'&&c.deadlineAt?'• نعلنه غير منفذ بعد '+Math.max(0,Math.ceil((c.deadlineAt-Date.now())/1000))+' ثانية إن لم يصل تأكيد':''}</p>
-            <p class="text-xs text-slate-300 leading-6">${ngEsc(st.explain)}${c.evidence?' الدليل: '+ngEsc(c.evidence):''}</p></div>`;}).join('')+
+            <p class="text-xs text-slate-300 leading-6">${ngEsc(st.explain)}</p></div>`;}).join('')+
         `</div>`).join('')
         :'<p class="text-sm text-slate-400">لا أحداث بعد. اضغط «حظر الجهاز» أو «فحص الشبكة» وسيظهر الطلب هنا فوراً بحالته.</p>')+'</details>';
     }
@@ -6776,7 +6885,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
                 <button type="button" data-ng2111-reject-dev="${esc(d.id)}" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-rose-300 border border-rose-500/50 text-sm font-black">✕ رفض وأرشفة</button>
               </div></div>`:''}
             ${bv.state==='pending'?`<div class="rounded-xl border border-amber-500/50 bg-amber-500/10 p-3"><p class="text-xs font-black text-amber-300">⏳ ${esc(bv.label)} — بدأ ${esc(ngFmtTime(new Date(bv.startedAt).toISOString()))}، متبقٍ ${bv.remainingSec} ثانية من المهلة</p><p class="text-[11px] text-slate-300 leading-6 mt-1">${esc(bv.detail)} لم يتغير وضع الجهاز بعد؛ لا نعلن نجاحاً إلا بدليل إعادة قراءة قائمة المودم.</p></div>`
-            :bv.state==='proven'?`<div class="rounded-xl border border-rose-500/40 bg-rose-500/10 p-3"><p class="text-xs font-black text-rose-300">🚫 محظور مثبت بقائمة المودم${bv.provenAt?' — وقت الإثبات: '+esc(ngFmtTime(bv.provenAt)):''}</p><p class="text-[11px] text-slate-300 leading-6 mt-1">${esc(bv.detail)}${bv.scope?' نطاق الفلتر: '+esc(ngMacFilterScopeText(bv.scope))+'.':''}${bv.evidence?' الدليل: '+esc(bv.evidence):''}</p></div>`
+            :bv.state==='proven'?`<div class="rounded-xl border border-rose-500/40 bg-rose-500/10 p-3"><p class="text-xs font-black text-rose-300">🚫 محظور مثبت بقائمة المودم${bv.provenAt?' — وقت الإثبات: '+esc(ngFmtTime(bv.provenAt)):''}</p><p class="text-[11px] text-slate-300 leading-6 mt-1">${esc(bv.detail)}${bv.scope?' نطاق الفلتر: '+esc(ngMacFilterScopeText(bv.scope))+'.':''}${bv.evidence?' الدليل: '+esc(ngEvidenceTextAr(bv.evidence)):''}</p></div>`
             :(bv.state==='failed'||bv.state==='coverage-failed')?`<div class="rounded-xl border border-rose-500/40 bg-rose-500/10 p-3"><p class="text-xs font-black text-rose-300">❌ ${esc(bv.label)}</p><p class="text-[11px] text-slate-300 leading-6 mt-1">${esc(bv.reason||'')}</p></div>`
             :(bv.state==='legacy-unproven'||bv.state==='unproven')?`<div class="rounded-xl border border-amber-500/50 bg-amber-500/10 p-3"><p class="text-xs font-black text-amber-300">⚠️ ${esc(bv.label)}</p><p class="text-[11px] text-slate-300 leading-6 mt-1">${esc(bv.reason||'')}</p></div>`:''}
             <div class="flex flex-wrap items-center gap-2">
@@ -6784,12 +6893,12 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
                 ?`<button type="button" disabled class="flex-1 py-2.5 rounded-xl text-xs font-bold bg-slate-800 text-amber-300 cursor-wait">⏳ ${bv.action==='unblock'?'إلغاء الحظر':'الحظر'} قيد التنفيذ — متبقٍ ${bv.remainingSec} ث</button>
                    <button type="button" data-close-block-dev="${esc(d.id)}" class="flex-1 py-2.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-200 border border-slate-600">إغلاق الطلب</button>`
                 :(bv.state==='legacy-unproven'||bv.state==='unproven')
-                ?`<button type="button" data-verify-block-dev="${esc(d.id)}" class="flex-1 py-2.5 rounded-xl text-xs font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">🔎 التحقق من قائمة المودم الآن</button>
+                ?`<button type="button" data-verify-block-dev="${esc(d.id)}" class="flex-1 py-2.5 rounded-xl text-xs font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">🔎 إعادة التحقق</button>
                    ${bv.inList?`<button type="button" data-toggle-dev="${esc(d.id)}" data-force-unblock="1" class="flex-1 py-2.5 rounded-xl text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">إلغاء الحظر (إزالة من القائمة)</button>`:''}
                    <button type="button" data-close-block-dev="${esc(d.id)}" class="flex-1 py-2.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-200 border border-slate-600">إغلاق الطلب</button>`
                 :bv.state==='coverage-failed'
-                ?`<button type="button" data-toggle-dev="${esc(d.id)}" class="flex-1 py-2.5 rounded-xl text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40">↻ إعادة تنفيذ الحظر</button>
-                   <button type="button" data-toggle-dev="${esc(d.id)}" data-force-unblock="1" class="flex-1 py-2.5 rounded-xl text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">إلغاء الحظر (إزالة من القائمة)</button>
+                ?`<button type="button" data-verify-block-dev="${esc(d.id)}" class="flex-1 py-2.5 rounded-xl text-xs font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">🔎 إعادة التحقق</button>
+                   <button type="button" data-toggle-dev="${esc(d.id)}" data-force-unblock="1" class="flex-1 py-2.5 rounded-xl text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">إلغاء الحظر (إزالة الإدراج)</button>
                    <button type="button" data-close-block-dev="${esc(d.id)}" class="flex-1 py-2.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-200 border border-slate-600">إغلاق الطلب</button>`
                 :!ngCanBlockDevice(d,sec).ok&&bv.state!=='proven'
                 ?`<button type="button" disabled class="flex-1 py-2.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-500 cursor-not-allowed">🚫 حظر الجهاز (معطّل — ${ngCanBlockDevice(d,sec).reason==='no-mac'?'MAC غير مقروء':'ساكن'})</button>
@@ -6886,6 +6995,9 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
           const bvNow=ngBlockView(dev,(state.gateway&&state.gateway.commands)||[],Date.now(),secNow);
           if(bvNow.state==='pending'){showToast('طلب '+(bvNow.action==='unblock'?'إلغاء الحظر':'الحظر')+' قيد التنفيذ، متبقٍ '+bvNow.remainingSec+' ثانية من المهلة. إن لم يصل دليل من قائمة المودم نعلنه فشلاً صريحاً ويرجع الجهاز لحالته السابقة 🌿','⏳ قيد التنفيذ');return;}
           const blocking=btn.dataset.forceUnblock?'':bvNow.state!=='proven';
+          if(blocking&&bvNow.state==='coverage-failed'){
+            showToast('هذا الجهاز مدرج أصلاً في قائمة حظر المودم لكنه يعمل الآن'+(bvNow.ssidIndex?' على '+bvNow.ssidIndex:'')+'، وفلتر MAC العام في هذا المودم لم يفصله. إعادة الحظر بنفس الطريق لن تغيّر شيئاً فمنعناها 🌿 الخطوة التالية: «إعادة التحقق» بعد فصل الجهاز وإعادة اتصاله بنفسه، أو «إلغاء الحظر» لإزالة الإدراج.','مدرج لكنه يعمل ❌');return;
+          }
           if(blocking){
             const canBlock=ngCanBlockDevice(dev,secNow);
             if(!canBlock.ok){showToast(canBlock.message,'الحظر على MAC فقط 🌿');return;}
@@ -9477,7 +9589,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
        home agent has no fresh heartbeat (e.g. home PC off) or is outdated,
        instead of queueing a pending command that only fails at the deadline.*/
     function ngBlockPreflight(agent,nowMs){
-      var FRESH_MS=60000,MIN_AGENT=14;
+      var FRESH_MS=60000,MIN_AGENT=15;
       var now=(typeof nowMs==='number')?nowMs:Date.now();
       function ts(v){if(!v)return 0;if(v.toDate)return v.toDate().getTime();var t=new Date(v).getTime();return isNaN(t)?0:t}
       var seen=agent?ts(agent.lastSeenAt||agent.heartbeatAt):0;
@@ -9487,7 +9599,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
       var m=String(agent.agentVersion||'').match(/home-agent-(\d+)/);
       var ver=m?Number(m[1]):0;
       if(ver<MIN_AGENT)return{ok:false,reason:'agent_outdated',
-        message:'مساعد المنزل متصل، لكن نسخته قديمة'+(agent.agentVersion?' ('+agent.agentVersion+')':'')+' ولا تنفّذ الحظر بثقة: النسخ الأقدم قد تعلن حظراً مثبتاً بنجاح أمر الكتابة وحده دون إثبات غياب الجهاز من عملاء المودم وعدم رده 🌿 حدّثه مرة واحدة من الزر الأخضر «تشغيل مساعد المنزل» ليصير home-agent-14 وافتح الملف الذي ينزّل، وبعدها يعمل وحده تلقائياً. لم ننشئ طلباً معلقاً، ورجع الجهاز إلى حالته السابقة؛ أعد المحاولة بعد التحديث.'};
+        message:'مساعد المنزل متصل، لكن نسخته قديمة'+(agent.agentVersion?' ('+agent.agentVersion+')':'')+' ولا تنفّذ الحظر بثقة: النسخ الأقدم قد تعلن حظراً مثبتاً بنجاح أمر الكتابة وحده دون إثبات غياب الجهاز من عملاء المودم وعدم رده 🌿 حدّثه مرة واحدة من الزر الأخضر «تشغيل مساعد المنزل» ليصير home-agent-15 وافتح الملف الذي ينزّل، وبعدها يعمل وحده تلقائياً. لم ننشئ طلباً معلقاً، ورجع الجهاز إلى حالته السابقة؛ أعد المحاولة بعد التحديث.'};
       return{ok:true,reason:'agent_ready',message:''};
     }
     window.ngBlockPreflight=ngBlockPreflight;
@@ -9504,7 +9616,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         const dl=ngCmdTimeMs(c.deadlineAt)||(created?created+timeout:0);
         if(!dl||now>dl){
           c.status='failed'; c.finishedAt=new Date(now).toISOString();
-          c.result='انتهت مهلة '+Math.round(timeout/1000)+' ثانية دون أي دليل تنفيذ من مساعد المنزل/قائمة المودم، فلم يُنفَّذ هذا الأمر على مودمك ولم ندّعِ نجاحه، ولن ينفّذه المساعد بعد المهلة. الخطوة التالية: تأكد أن كمبيوتر البيت مشغّل ومتصل بشبكة البيت ومساعد المنزل محدّث (home-agent-14)، ثم أعد المحاولة.';
+          c.result='انتهت مهلة '+Math.round(timeout/1000)+' ثانية دون أي دليل تنفيذ من مساعد المنزل/قائمة المودم، فلم يُنفَّذ هذا الأمر على مودمك ولم ندّعِ نجاحه، ولن ينفّذه المساعد بعد المهلة. الخطوة التالية: تأكد أن كمبيوتر البيت مشغّل ومتصل بشبكة البيت ومساعد المنزل محدّث (home-agent-15)، ثم أعد المحاولة.';
           if(isBlock)ngRevertFailedBlockCommand(c);
           expired.push(c);changed=true;
         }else if(!c.deadlineAt){c.deadlineAt=dl;changed=true;}
@@ -9670,7 +9782,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
                   <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-${stColor}-500/20 text-${stColor}-300">${stLabel}</span>
                 </div>
               </div>
-              <p class="text-slate-300">${c.result}${c.status==='pending'&&c.deadlineAt?` <strong class="text-amber-300">المهلة المتبقية: ${Math.max(0,Math.ceil((c.deadlineAt-Date.now())/1000))} ثانية.</strong>`:''}${c.evidence?` <span class="text-emerald-300">الدليل: ${c.evidence}</span>`:''}</p>
+              <p class="text-slate-300">${ngEsc(ngStripProofRaw(c.result||''))}${c.status==='pending'&&c.deadlineAt?` <strong class="text-amber-300">المهلة المتبقية: ${Math.max(0,Math.ceil((c.deadlineAt-Date.now())/1000))} ثانية.</strong>`:''}${c.evidence?` <span class="text-emerald-300">الدليل: ${ngEsc(ngEvidenceTextAr(c.evidence))}</span>`:''}</p>
             </div>
           `;
         }).join('') + `</div>`).join('');
@@ -10940,7 +11052,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
           });
       })();
       /*PODCAST_END*/
-      window.APP_VERSION='2.1.46';
+      window.APP_VERSION='2.1.47';
       document.querySelectorAll('[data-app-version]').forEach(el=>{el.textContent='v'+window.APP_VERSION;});
       // حقل كود الخصم فارغ دائماً رغم ملء المتصفح التلقائي
       (function(){ var touched=new WeakSet();
@@ -17743,7 +17855,7 @@ async function install(){
   try{
     var id=randomId();
     await db().collection('homeAgents').doc(id).set({uid:u.uid,email:u.email,status:'pending',desiredState:'running',consent:true,commandsJson:'[]',resultsJson:'[]',createdAt:firebase.firestore.FieldValue.serverTimestamp()});
-    var resp=await fetch('assistant/home-agent.bat?v=2.1.46', {cache:'no-store'});
+    var resp=await fetch('assistant/home-agent.bat?v=2.1.47', {cache:'no-store'});
     if(!resp.ok)throw new Error('download-template');
     var tpl=await resp.text();
     var apiKey='';try{apiKey=firebase.app().options.apiKey||''}catch(e){}
@@ -17808,7 +17920,7 @@ async function applyResults(){
         cmd.executedAt=cmd.finishedAt;
         cmd.result='وصل دليل مساعد المنزل متأخراً بعد إعلان انتهاء المهلة، فصححنا الحالة علناً بدليل قائمة المودم: '+(cleanAgentText(r.result||'','تم التنفيذ بدليل قائمة المودم.'));
         if(window.ngRevertFailedBlockCommand)window.ngRevertFailedBlockCommand(cmd);
-        toast(cmd.result+(cmd.evidence?' الدليل: '+cmd.evidence:''),'✅ تصحيح بدليل قائمة المودم');
+        toast(window.ngStripProofRaw?window.ngStripProofRaw(cmd.result):cmd.result,'✅ تصحيح بدليل قائمة المودم');
       }else{
         cmd.result=(cmd.result||'')+' وصل رد مساعد المنزل بعد انتهاء المهلة وسُجل دليله؛ الحالة المعلنة لم تتغير لأن الرد لم يثبت تنفيذاً على المودم.';
       }
@@ -17820,7 +17932,7 @@ async function applyResults(){
       cmd.finishedAt=r.finishedAt||new Date().toISOString();cmd.executedAt=cmd.finishedAt;
       if(window.ngRevertFailedBlockCommand)window.ngRevertFailedBlockCommand(cmd); /* v2.1.45: success writes proof, failure reverts */
       changed=true;
-      toast(cmd.result+(cmd.evidence?' الدليل: '+cmd.evidence:''),cmd.status==='failed'?'❌ لم يُنفَّذ':'✅ تم التنفيذ');
+      toast(window.ngStripProofRaw?window.ngStripProofRaw(cmd.result):cmd.result,cmd.status==='failed'?'❌ لم يُنفَّذ':'✅ تم التنفيذ');
     }
     if(r.scan&&!appliedScans[r.id]){
       appliedScans[r.id]=1;

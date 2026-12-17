@@ -11,10 +11,10 @@ const idx=fs.readFileSync(__dirname+'/../index.html','utf8');
 const bat=fs.readFileSync(__dirname+'/../assistant/home-agent.bat','utf8');
 let n=0;const ok=(c,m)=>{assert(c,m);n++;};
 
-ok(idx.includes("APP_VERSION='2.1.46'"),'portal 2.1.46');
-ok(bat.includes("agentVersion=(FsStr 'home-agent-14')"),'agent home-agent-14');
-ok(idx.includes('assistant/home-agent.bat?v=2.1.46'),'agent download v2.1.46');
-ok(idx.includes('MIN_AGENT=14'),'block acceptance requires home-agent-14');
+ok(idx.includes("APP_VERSION='2.1.47'"),'portal 2.1.47');
+ok(bat.includes("agentVersion=(FsStr 'home-agent-15')"),'agent home-agent-15');
+ok(idx.includes('assistant/home-agent.bat?v=2.1.47'),'agent download v2.1.47');
+ok(idx.includes('MIN_AGENT=15'),'block acceptance requires home-agent-15');
 ok(!bat.includes('CE:1A:88:D6:B3:52'),'phone MAC not seeded in agent');
 ok(!bat.includes('Zain-5G')&&!bat.includes('Zain-4G'),'SSIDs not seeded in agent');
 // Root-cause guards:
@@ -27,8 +27,9 @@ ok(bat.includes('Get-SsidIndexMapFromModemPage')&&bat.includes('WLANConfiguratio
   'SSID index->name only from explicit WLAN pairing');
 ok(bat.includes('Add\\s+to\\s+Blacklist')||bat.includes('Add to Blacklist'),
   'panel blacklist button state parsed');
-ok(bat.includes('blockProof=v1')&&bat.includes('clientAbsent=1;noReply=1'),
-  'agent emits structured triple proof');
+ok(bat.includes('blockProof=v1')&&bat.includes("';clientAbsent='+$absentLeg")
+  &&bat.includes("';noReply='+$noReplyLeg"),
+  'agent emits structured triple proof legs (v2.1.47 dynamic)');
 ok(bat.includes("panelDiag.error -ne 'panel-backoff'"),
   'stale backoff panel data is unreadable, never proof');
 
