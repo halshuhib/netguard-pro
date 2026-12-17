@@ -32,5 +32,5 @@ const agent=fs.readFileSync(root+'/assistant/home-agent.bat','utf8');
 assert(agent.split(marker,2)[1].trimStart().startsWith("$ErrorActionPreference='SilentlyContinue'"),'home-agent extraction first line'); checks++;
 const html=fs.readFileSync(root+'/index.html','utf8');
 assert(html.includes('2.1.41'),'portal version 2.1.39'); checks++;
-assert(html.includes('assistant/modem-check.bat?v=2.1.41'),'fresh modem-check download'); checks++;
+assert(html.includes('assistant/modem-check.bat?v=2.1.48'),'fresh modem-check download'); checks++;
 console.log('bat bootstrap regression OK: '+files.length+' files, '+checks+' checks');

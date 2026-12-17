@@ -626,18 +626,22 @@ service cloud.firestore {
     }
     // سجل «راوترات مطلوبة» وطلبات دعم طراز المودم: انظر modemSupportCreateOk.
 
-    // طلب دعم طراز مودم (v2.1.35/1.19.11): طراز وشركة وعائلة وبوابة محلية
+    // طلب دعم طراز مودم (v2.1.48): شركة وعائلة واجهة وطراز وبرنامج ومزود ودور حساب ووضع تشغيل وطبقات وبوابة محلية، وحالة دعم ثلاثية فقط
     // فقط — لا اسم مستخدم مودم ولا كلمة مرور ولا SSID ولا MAC ولا محتوى.
     // زائر بموافقة صريحة فقط، ومشترك تلقائياً بمعرّف حتمي يمنع التكرار،
     // وطلب اختبار المالك موسوم ولا يدخل عدّ العملاء. قراءة المالك أو صاحب
     // الطلب فقط، وتغيير حالة التطوير للمالك وحده، ولا حذف إطلاقاً.
     function modemSupportCreateOk(d) {
       return d.keys().hasOnly(['brand','model','family','gateway','supportLevel',
-               'status','archived','uid','email','source','consent','isOwnerTest',
-               'seenCount','isp','firmware','city','interfaces','notifiedAt',
+               'supportState','status','archived','uid','email','source','consent',
+               'isOwnerTest','seenCount','isp','firmware','city','interfaces',
+               'accountRole','operatingMode','notifiedAt',
                'createdAt','firstSeenAt','lastSeenAt','updatedAt'])
         && d.consent == true && d.archived == false && d.status == 'new'
         && d.supportLevel in ['unsupported','partial']
+        && d.supportState in ['supported-proven','known-unsupported','unknown']
+        && d.accountRole is string && d.accountRole.size() <= 40
+        && d.operatingMode is string && d.operatingMode.size() <= 40
         && d.brand is string && d.brand.size() <= 60
         && d.model is string && d.model.size() > 0 && d.model.size() <= 80
         && d.family is string && d.family.size() <= 60
@@ -675,8 +679,9 @@ service cloud.firestore {
             && resource.data.get('uid', '') == request.auth.uid);
       allow update: if (isOwner()
           && request.resource.data.keys().hasOnly(['brand','model','family','gateway',
-               'supportLevel','status','archived','archivedAt','uid','email','source',
-               'consent','isOwnerTest','seenCount','isp','firmware','city','interfaces',
+               'supportLevel','supportState','status','archived','archivedAt','uid',
+               'email','source','consent','isOwnerTest','seenCount','isp','firmware',
+               'city','interfaces','accountRole','operatingMode',
                'notifiedAt','createdAt','firstSeenAt','lastSeenAt','updatedAt']))
         || (isOwner()
           && request.resource.data.diff(resource.data).affectedKeys()

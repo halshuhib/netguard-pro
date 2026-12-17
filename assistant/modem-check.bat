@@ -6,13 +6,15 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command "$s=[IO.File]::ReadAllTex
 pause
 exit /b
 #PSSTART
-# فحص دعم المودم قبل الاشتراك: قراءة بصمة لوحة المودم فقط لتعرف الطراز.
-# لا يطلب اسم مستخدم ولا كلمة مرور، ولا يرسل محتوى تصفح ولا اسم الشبكة.
-# النتيجة تفتح البوابة برابط يحمل الطراز والشركة وعنوان البوابة المحلي فقط.
+# فحص دعم المودم قبل الاشتراك (v2.1.48): بصمة لوحة المودم فقط بأقل بيانات.
+# لا حساب ولا اسم مستخدم ولا كلمة مرور، ولا SSID ولا MAC ولا محتوى تصفح.
+# الشركة/عائلة الواجهة/الطراز/طبقات ONT-router-Mesh إن ظهرت، والبرنامج/
+# المزود/دور الحساب إن قُرئت دون دخول وإلا --. النتيجة ثلاثية فقط:
+# supported-proven (في نطاقه) / known-unsupported / unknown، ولا full.
 $Portal='https://halshuhib.github.io/netguard-pro/'
 Write-Host ''
 Write-Host '  فحص دعم مودمك قبل الاشتراك — مجاني ودون كلمة مرور' -ForegroundColor Cyan
-Write-Host '  يقرأ بصمة لوحة المودم فقط ليتعرف على الطراز، ولا يرسل محتوى تصفح.'
+Write-Host '  يقرأ بصمة لوحة المودم فقط بأقل بيانات ليتعرف على الطراز وطبقاته، ولا يرسل محتوى تصفح أو اسم شبكة.'
 Write-Host ''
 $gateway=''
 try{
@@ -20,6 +22,7 @@ try{
   if($cfg){ $gateway=($cfg.IPv4DefaultGateway | Select-Object -First 1).NextHop }
 }catch{}
 $brand=''; $model=''; $family=''; $level='unknown'; $reachable=$false
+$firmware=''; $provider=''; $accountRole=''; $operatingMode=''; $supportState='unknown'; $layers=@()
 if($gateway){
   # Unauthenticated /index.asp may be only a frameset/refresh shell;
   # follow same-gateway frame/meta/JS links and probe login paths.
@@ -44,9 +47,21 @@ if($gateway){
         try{ $sr=New-Object IO.StreamReader($resp.GetResponseStream()); $body=$sr.ReadToEnd(); $sr.Close() }catch{}
       }
       $reachable=$true; $requests++; $responses++; if($status -eq 403){ $forbidden++ }
-      if($body -match '(LG8245X6-10|LG8245X6|HG8245X6|EG8145X6|HG8145X6|HN8145X6)'){ $model=$Matches[1].ToUpper(); $brand='Huawei'; $family='OptiXstar'; $level='partial'; break }
-      if($body -match '(?i)optixstar|txt_Username|GetRandCount|safelogin|login\.cgi'){ $model='OptiXstar'; $brand='Huawei'; $family='OptiXstar'; $level='partial'; break }
-      if($body -match '(H155-381|H122-373|H112-372|H158-381|B535-235|B618s-22d|MC888|MC801A|F660|NX510v|Archer [A-Z0-9]+|Deco [A-Z0-9]+|G-2425G-A|Beacon 3|RT-AX[0-9]+U)'){ $model=$Matches[1] }
+      $decoded=$body -replace '(?i)\\x2d','-' -replace '(?i)%2d','-'
+      if(-not $firmware -and $decoded -match '(V\d{3}R\d{3}C\d{2}SPC\d{3})'){ $firmware=$Matches[1].ToUpper() }
+      if(-not $provider){
+        if($decoded -match '(?i)\bzain\b'){ $provider='Zain' }
+        elseif($decoded -match '(?i)\bstc\b'){ $provider='STC' }
+        elseif($decoded -match '(?i)mobily'){ $provider='Mobily' }
+        elseif($decoded -match '(?i)\bdu\b'){ $provider='du' }
+        elseif($decoded -match '(?i)etisalat'){ $provider='e&' }
+        elseif($decoded -match '(?i)ooredoo'){ $provider='Ooredoo' }
+        elseif($decoded -match '(?i)\bviva\b'){ $provider='VIVA' }
+      }
+      if($decoded -match '(LG8245X6-10|LG8245X6|DG8245W2|DG8245V|HG8245Q|HG8245T|HG8245W5|HG8245X6|EG8145X6|HG8145X6|HN8145X6)'){ $model=$Matches[1].ToUpper(); $brand='Huawei'; $family='OptiXstar ONT .asp'; $operatingMode='ont-router'; $level='partial'; break }
+      if($decoded -match '(G-240W-B|I-240W-A|G-2425G-A)'){ $model=$Matches[1].ToUpper(); $brand='Nokia'; $family='Nokia ONT'; $operatingMode='ont-router'; $level='unsupported'; break }
+      if($decoded -match '(?i)optixstar|txt_Username|GetRandCount|safelogin|login\.cgi'){ $model='OptiXstar'; $brand='Huawei'; $family='OptiXstar ONT .asp'; $operatingMode='ont-router'; $level='partial'; break }
+      if($decoded -match '(H155-381|H155-382|H155-383|H122-373|H112-372|H158-381|B535-235|B618s-22d|MC888|MC801A|F660|NX510v|Archer [A-Z0-9]+|Deco [A-Z0-9]+|Beacon 3|RT-AX[0-9]+U)'){ $model=$Matches[1] }
       if($body -match '(?i)huawei|brovi'){ $brand='Huawei'; if(-not $family){$family='HiLink'} }
       elseif($body -match '(?i)zte'){ $brand='ZTE'; $family='ZTE goform' }
       elseif($body -match '(?i)tp-link|tplink'){ $brand='TP-Link' }
@@ -71,15 +86,42 @@ if($gateway){
     }catch{}
   }
 }
-if($model -in @('H155-381','H122-373','H112-372')){ $level='full' }
-elseif($level -ne 'partial' -and $model){ $level='unsupported' }
-if(-not $reachable){ $level='unreachable' }
-elseif($level -eq 'unknown' -and $responses -gt 0 -and $forbidden -eq $responses){ $level='refused'; $model='طراز غير مؤكد — صفحات التعرّف مرفوضة 403' }
+# Three support states only; legacy level is kept solely so older portal
+# code can route a support request, and 'full' is never emitted.
+if($model -eq 'LG8245X6-10' -and $firmware -eq 'V500R022C10SPC200'){
+  $supportState='supported-proven'; $level='partial'
+}elseif($model -in @('LG8245X6','DG8245W2','DG8245V','HG8245Q','HG8245T','HG8245W5','G-240W-B','I-240W-A','H155-381','H155-382','H155-383')){
+  $supportState='known-unsupported'; $level='unsupported'
+}elseif($model -and $model -ne 'OptiXstar'){
+  $supportState='known-unsupported'; $level='unsupported'
+}else{
+  $supportState='unknown'; if($model){ $level='partial' }
+}
+if(-not $operatingMode){
+  if($model -match '^(Deco|Beacon|Orbi)'){ $operatingMode='mesh' }
+  elseif($model){ $operatingMode='router' }
+}
+if($operatingMode -eq 'ont-router'){
+  $layers=@([PSCustomObject]@{role='ont-router';vendor=$brand;model=$model;evidence='ONT and router combined by model family; extenders behind it are not read without sign-in'})
+}elseif($operatingMode -eq 'mesh'){
+  $layers=@([PSCustomObject]@{role='mesh';vendor=$brand;model=$model;evidence='Mesh node by model; other nodes are not read without sign-in'})
+}elseif($operatingMode -eq 'router'){
+  $layers=@([PSCustomObject]@{role='router';vendor=$brand;model=$model;evidence='Router/gateway by model; any ONT behind it is not read without sign-in'})
+}else{
+  $layers=@([PSCustomObject]@{role='unknown';vendor='';model='';evidence='ONT/router/Mesh layers not read without sign-in'})
+}
+if(-not $reachable){ $level='unreachable'; $supportState='unknown' }
+elseif($level -eq 'unknown' -and $responses -gt 0 -and $forbidden -eq $responses){ $level='refused'; $supportState='unknown'; $model='طراز غير مؤكد — صفحات التعرّف مرفوضة 403' }
 Write-Host ('  عنوان بوابة المودم: '+$(if($gateway){$gateway}else{'غير معروف'}))
 if($brand -or $model){ Write-Host ('  مودمك كما تعرفنا عليه: '+$brand+' '+$model) -ForegroundColor Green }
 else{ Write-Host '  تعذر التعرف على طراز المودم من هذا الكمبيوتر.' -ForegroundColor Yellow }
+Write-Host ('  البرنامج: '+$(if($firmware){$firmware}else{'--'})+' | المزود: '+$(if($provider){$provider}else{'--'})+' | دور الحساب: -- (لا دخول في هذا الفحص)')
+Write-Host ('  الطبقات: '+(($layers | ForEach-Object { $_.role }) -join ', ')+' | الحالة: '+$supportState)
+if($supportState -eq 'supported-proven'){ Write-Host '  مثبت في نطاق محدود فقط: SSID5 بمسار Wi-Fi Filtering لكل SSID؛ الشمول على الشبكتين والموسع غير مثبت بعد.' -ForegroundColor Yellow }
+elseif($supportState -eq 'known-unsupported'){ Write-Host '  معروف، لكن الحظر والتحكم غير مدعومين بعد؛ الخدمات المشتركة تعمل.' -ForegroundColor Yellow }
+else{ Write-Host '  غير معروف للحسم؛ لا ندعي دعمه أو عدمه.' -ForegroundColor Yellow }
 Write-Host '  نفتح البوابة الآن بالنتيجة الصريحة وخطوتك التالية...'
-$payload=@{brand=$brand;model=$model;family=$family;gateway=$gateway;supportLevel=$level;reachable=$reachable} | ConvertTo-Json -Compress
+$payload=@{brand=$brand;model=$model;family=$family;interfaceFamily=$family;gateway=$gateway;supportLevel=$level;supportState=$supportState;firmware=$firmware;provider=$provider;accountRole=$accountRole;operatingMode=$operatingMode;layers=@($layers);reachable=$reachable} | ConvertTo-Json -Depth 4 -Compress
 $b64=[Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($payload)).Replace('+','-').Replace('/','_').TrimEnd('=')
 Start-Process ($Portal+'#modemcheck='+$b64)
 Write-Host ''
