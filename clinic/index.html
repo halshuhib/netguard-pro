@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>عيادة الأنظمة 48 ساعة — من ملف Excel إلى نظام عربي</title>
+<meta name="description" content="تحويل ملف Excel واحد إلى نظام عربي بسيط خلال 48 ساعة بعد القبول والاعتماد. تسجيل اهتمام وطلب تشخيص فقط.">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,'Segoe UI',Tahoma,Arial,sans-serif;background:#0b2239;color:#f4f8fb;font-size:19px;line-height:1.8}
+.wrap{max-width:980px;margin:auto;padding:20px}
+.podcast-bar{background:#102f4d;border:1px solid #2a5a86;border-radius:16px;padding:14px 18px;margin:16px 0}
+.podcast-bar button{background:#f5a623;color:#10233a;border:0;border-radius:999px;padding:12px 22px;font-size:19px;font-weight:700;cursor:pointer}
+.podcast-bar audio{width:100%;margin-top:12px}
+a{color:#ffd27a}.hero{text-align:center;padding:44px 16px}
+h1{font-size:46px;line-height:1.3;margin:10px 0}h2{font-size:30px;margin-top:36px}
+.lead{font-size:23px;color:#d7e7f5}.card{background:#102f4d;border:1px solid #2a5a86;border-radius:18px;padding:20px;margin:16px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.price{font-size:34px;font-weight:800;color:#ffd27a}
+.notice{background:#4a3510;border:1px solid #f5a623;border-radius:16px;padding:16px 20px}
+.tag{display:inline-block;background:#f5a623;color:#10233a;border-radius:999px;padding:2px 14px;font-weight:700;font-size:16px}
+label{display:block;margin:14px 0 6px;font-weight:700}
+input,select,textarea{width:100%;padding:13px;border-radius:12px;border:1px solid #2a5a86;font-size:18px;font-family:inherit}
+.btn{display:inline-block;background:#f5a623;color:#10233a;border:0;border-radius:999px;padding:14px 28px;font-size:20px;font-weight:800;cursor:pointer;margin:8px 4px;text-decoration:none}
+.btn.secondary{background:#1b4a73;color:#fff}
+#formMsg{font-weight:700}footer{text-align:center;color:#b9cfe2;padding:30px 10px}
+@media(max-width:600px){h1{font-size:34px}body{font-size:18px}}
+</style></head><body><div class="wrap">
+
+<div class="podcast-bar">
+  <button id="podBtn" type="button" aria-expanded="false">▶ تك الخليج — أحدث حلقة</button>
+  <span id="podSub">أخبار التكنولوجيا اليومية: رقائق ووكلاء ومنافسة • 2026-12-17</span>
+  <div id="podPanel" hidden>
+    <audio id="podAudio" controls preload="none" src="https://anchor.fm/s/11b918a18/podcast/play/131630959/https%3A%2F%2Fd3ctxlq1ktw2nl.cloudfront.net%2Fstaging%2F2026-11-17%2F04701453-fa16-4ddf-999b-43ed8a205d77.mp3"></audio>
+    <p id="podStatus" role="status">جاهزة للتشغيل داخل الصفحة.</p>
+    <p><a href="https://open.spotify.com/show/3D14VK9Qz8P64oYqEnEoUB" target="_blank" rel="noopener">فتح برنامج «تك الخليج» في Spotify</a></p>
+  </div>
+</div>
+<script>
+(function(){var b=document.getElementById('podBtn'),p=document.getElementById('podPanel'),a=document.getElementById('podAudio'),s=document.getElementById('podStatus');
+b.addEventListener('click',function(){p.hidden=false;b.setAttribute('aria-expanded','true');
+ if(a.paused){s.textContent='جارٍ بدء التشغيل داخل الصفحة…';var pr=a.play();if(pr&&pr.catch)pr.catch(function(){s.textContent='تعذّر التشغيل الآن، تحقق من اتصالك ثم اضغط الزر مرة أخرى أو افتح Spotify من الرابط أسفل المشغل.';});}
+ else{a.pause();}});
+a.addEventListener('play',function(){b.textContent='⏸ تك الخليج — أحدث حلقة';s.textContent='يعمل الآن داخل الصفحة.';});
+a.addEventListener('pause',function(){b.textContent='▶ تك الخليج — أحدث حلقة';if(!a.ended)s.textContent='متوقف مؤقتاً — اضغط الزر للاستئناف.';});
+a.addEventListener('ended',function(){s.textContent='انتهت الحلقة.';});
+a.addEventListener('error',function(){s.textContent='تعذّر تشغيل الحلقة الآن، تحقق من اتصالك ثم حاول مرة أخرى أو افتح Spotify.';});})();
+</script>
+
+<header class="hero">
+<span class="tag">تسجيل اهتمام وطلب تشخيص فقط</span>
+<h1>عيادة الأنظمة 48 ساعة</h1>
+<p class="lead">نحوّل ملف <b>Excel</b> واحدًا تعتمد عليه في عملك إلى نظام عربي بسيط وواضح، خلال <b>48 ساعة</b> من قبول الطلب واعتماده واكتمال متطلباته.</p>
+<p><a class="btn" href="#diagnosis">اطلب تشخيص ملفك</a></p>
+</header>
+<div class="notice"><b>تنبيه مهم قبل أي خطوة:</b> هذه الصفحة لتسجيل الاهتمام وطلب التشخيص فقط. لا بيع ولا قبض ولا قبول نهائي لأي طلب إلا بعد اعتماد حسين والحسم النظامي. لا ترسل الآن أي ملف حساس أو بيانات شخصية أو مالية؛ صف المشكلة فقط، وسنطلب منك لاحقًا ما يلزم بطريقة آمنة إن قُبل الطلب.</div>
+
+<h2>كيف تعمل العيادة؟</h2>
+<div class="grid">
+<div class="card"><b>1) التشخيص</b><p>تصف ملفك الحالي والمشكلة التي تواجهك، فنراجع إمكانية تحويله ونحدد النطاق بوضوح قبل أي التزام.</p></div>
+<div class="card"><b>2) القبول والاعتماد</b><p>إن كان الملف مناسبًا، يصلك عرض واضح بالنطاق والسعر والمدة، ولا يبدأ العمل إلا بعد اعتماد حسين والحسم النظامي وموافقتك.</p></div>
+<div class="card"><b>3) البناء خلال 48 ساعة</b><p>نبني نظامًا عربيًا بسيطًا من ملف واحد: إدخال واضح، بحث، وتقارير أساسية، دون تعقيد لا تحتاجه.</p></div>
+<div class="card"><b>4) التسليم والتدريب</b><p>تستلم النظام مع شرح مبسط لطريقة الاستخدام، وخيار صيانة لاحق إن رغبت.</p></div>
+</div>
+
+<h2>أمثلة توضيحية</h2>
+<p>الأمثلة التالية <b>توضيحية فقط</b> لشرح الفكرة، وليست عملاء أو مشاريع منجزة:</p>
+<div class="grid">
+<div class="card"><span class="tag">مثال توضيحي</span><p><b>ملف متابعة طلبات</b> يتحول إلى نظام يسجل الطلب وحالته وتاريخه، مع بحث سريع وتنبيه للمتأخر.</p></div>
+<div class="card"><span class="tag">مثال توضيحي</span><p><b>ملف مخزون بسيط</b> يتحول إلى نظام يوضح الكميات والحركة، وينبهك قبل نفاد صنف مهم.</p></div>
+<div class="card"><span class="tag">مثال توضيحي</span><p><b>ملف مهام ومواعيد</b> يتحول إلى لوحة عربية واضحة: ما أُنجز، وما ينتظر، ومن المسؤول.</p></div>
+</div>
+
+<h2>الأسعار المقترحة</h2>
+<div class="grid">
+<div class="card"><b>تشخيص الملف</b><div class="price">299 ريال</div><p>يُخصم مبلغ التشخيص من قيمة التنفيذ إن قُبل الطلب ونُفّذ.</p></div>
+<div class="card"><b>أول 3 عملاء</b><div class="price">1,499 ريال</div><p>سعر إطلاق لأول ثلاثة طلبات مقبولة ومنفذة، مقابل ملف واحد ونطاق متفق عليه.</p></div>
+<div class="card"><b>بعد إثبات الخدمة</b><div class="price">2,999 ريال</div><p>السعر المستهدف بعد إثبات الخدمة بطلبات منجزة، لملف واحد ونطاق متفق عليه.</p></div>
+<div class="card"><b>الصيانة</b><div class="price">199 ريال</div><p>باقة صيانة اختيارية بعد التسليم، تُحدد تفاصيلها ودوريتها في العرض المعتمد.</p></div>
+</div>
+<div class="notice">الأسعار أعلاه مقترحة للعرض والتشخيص، ولا تُعد بيعًا ولا التزامًا. القبول والدفع لا يكونان إلا بعد اعتماد حسين والحسم النظامي واتفاق واضح على النطاق والسعر النهائي.</div>
+
+<h2 id="diagnosis">اطلب التشخيص</h2>
+<div class="card">
+<p>املأ الحقول التالية، ثم اختر تجهيز رسالة بريد أو واتساب. <b>لن تُرسل أي بيانات تلقائيًا</b>؛ ستُفتح الرسالة جاهزة عندك لتراجعها وترسلها بنفسك إن رغبت. لا تكتب بيانات حساسة ولا ترفق ملفات الآن.</p>
+<label for="fName">الاسم</label><input id="fName" autocomplete="name" placeholder="مثال: أبو فهد">
+<label for="fContact">وسيلة التواصل المفضلة</label><input id="fContact" placeholder="رقم جوال أو بريد إلكتروني">
+<label for="fType">نوع الملف أو العمل</label>
+<select id="fType"><option value="">اختر…</option><option>متابعة طلبات أو عملاء</option><option>مخزون أو مشتريات</option><option>مهام ومواعيد</option><option>مبيعات أو حسابات بسيطة</option><option>أخرى</option></select>
+<label for="fProblem">ما المشكلة التي تريد حلها؟</label><textarea id="fProblem" rows="4" placeholder="صف المشكلة باختصار دون بيانات حساسة"></textarea>
+<label for="fSize">حجم الملف تقريبًا (عدد الأوراق والمستخدمين)</label><input id="fSize" placeholder="مثال: ورقتان، ومستخدمان">
+<label><input type="checkbox" id="fAgree" style="width:auto"> أفهم أن هذا تسجيل اهتمام وطلب تشخيص فقط، وأن القبول والدفع بعد اعتماد حسين والحسم النظامي، ولن أرسل ملفات أو بيانات حساسة الآن.</label>
+<p id="formMsg" role="status"></p>
+<button class="btn" id="btnMail" type="button">تجهيز رسالة بريد</button>
+<button class="btn secondary" id="btnWa" type="button">تجهيز رسالة واتساب</button>
+<p>أو راسلنا مباشرة: <a href="mailto:halshuhib@gmail.com">halshuhib@gmail.com</a></p>
+</div>
+<script>
+function clinicMsg(){
+ var name=document.getElementById('fName').value.trim(),contact=document.getElementById('fContact').value.trim(),
+ type=document.getElementById('fType').value,problem=document.getElementById('fProblem').value.trim(),
+ size=document.getElementById('fSize').value.trim(),agree=document.getElementById('fAgree').checked,
+ msg=document.getElementById('formMsg');
+ if(!name||!contact||!type||!problem){msg.textContent='فضلًا أكمل الاسم ووسيلة التواصل ونوع الملف ووصف المشكلة أولًا.';return null;}
+ if(!agree){msg.textContent='فضلًا فعّل مربع الفهم والموافقة أولًا حتى نجهز الرسالة.';return null;}
+ msg.textContent='تم تجهيز رسالتك. راجعها في التطبيق الذي سيُفتح، ولن تُرسل إلا إذا أرسلتها بنفسك.';
+ return 'طلب تشخيص — عيادة الأنظمة 48 ساعة\nالاسم: '+name+'\nوسيلة التواصل: '+contact+'\nنوع الملف أو العمل: '+type+'\nالمشكلة: '+problem+(size?'\nحجم الملف تقريبًا: '+size:'')+'\nأفهم أن هذا تسجيل اهتمام وطلب تشخيص فقط، وأن القبول والدفع بعد اعتماد حسين والحسم النظامي.';
+}
+document.getElementById('btnMail').addEventListener('click',function(){var t=clinicMsg();if(t)location.href='mailto:halshuhib@gmail.com?subject='+encodeURIComponent('طلب تشخيص — عيادة الأنظمة 48 ساعة')+'&body='+encodeURIComponent(t);});
+document.getElementById('btnWa').addEventListener('click',function(){var t=clinicMsg();if(t)window.open('https://wa.me/966564982296?text='+encodeURIComponent(t),'_blank','noopener');});
+</script>
+<footer>عيادة الأنظمة 48 ساعة — من ملف Excel واحد إلى نظام عربي بسيط.<br>لا بيع ولا قبض من هذه الصفحة؛ القبول بعد اعتماد حسين والحسم النظامي.</footer>
+</div></body></html>
