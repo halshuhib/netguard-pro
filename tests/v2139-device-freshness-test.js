@@ -13,12 +13,12 @@ const bat=batBuf.toString('utf8');
 let n=0;const ok=(c,m)=>{assert(c,m);n++;};
 
 // versions + acceptance: block stays home-agent-9 (proven live), auto-scan needs 10
-ok(idx.includes("APP_VERSION='2.1.44'"),'portal 2.1.39');
-ok(idx.includes('assistant/home-agent.bat?v=2.1.41'),'fresh agent download');
-ok(bat.includes("agentVersion=(FsStr 'home-agent-12')"),'agent 10 heartbeat');
-ok((bat.match(/assistantVersion='home-agent-12'/g)||[]).length===2,'scan+support report agent 10');
-ok(idx.includes('MIN_AGENT=9'),'block acceptance unchanged at proven home-agent-9');
-ok(idx.includes('home-agent-12 فيقرأ قائمة أجهزة المودم نفسه'),'portal tells user update enables auto-scan');
+ok(idx.includes("APP_VERSION='2.1.45'"),'portal 2.1.39');
+ok(idx.includes('assistant/home-agent.bat?v=2.1.45'),'fresh agent download');
+ok(bat.includes("agentVersion=(FsStr 'home-agent-13')"),'agent 10 heartbeat');
+ok((bat.match(/assistantVersion='home-agent-13'/g)||[]).length===2,'scan+support report agent 10');
+ok(idx.includes('MIN_AGENT=13'),'block acceptance unchanged at proven home-agent-9');
+ok(idx.includes('home-agent-13 فيقرأ قائمة أجهزة المودم وقائمة فلترة MAC'),'portal tells user update enables auto-scan');
 ok(batBuf.toString('binary').split('\n').every((l,i,a)=>i===a.length-1||l.endsWith('\r')),'CRLF preserved');
 
 // agent: immediate first scan + periodic, honest presence, MAC dedupe, size trim
