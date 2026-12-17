@@ -146,7 +146,7 @@ function Scan-Network{
   }
   $gw=$devices|Where-Object{$_.role -eq 'gateway'}|Select-Object -First 1
   # Modem identity fingerprint is cached for an hour per gateway so the
-  # 5-minute auto-scan does not probe the modem panel every cycle.
+  # 3-minute auto-scan does not probe the modem panel every cycle.
   $mid=$null
   if($script:CachedModemId -and $script:CachedModemId.gateway -eq $net.gateway -and ((Get-Date)-$script:CachedModemId.at).TotalMinutes -lt 60){$mid=$script:CachedModemId.mid}
   else{$mid=Get-ModemIdentity $net.gateway;$script:CachedModemId=@{gateway=$net.gateway;at=(Get-Date);mid=$mid}}
@@ -789,14 +789,14 @@ while($true){
     # home-agent-10: scan immediately on the first cycle after start/update
     # (a fresh install used to heartbeat forever without ever scanning, so
     # the portal kept yesterday's pre-reset device list), then every
-    # 5 minutes. The scan rides resultsJson; no new Firestore fields.
-    $scanDue=(-not $script:LastScanAt) -or (((Get-Date)-$script:LastScanAt).TotalMinutes -ge 5)
+    # 3 minutes (unified policy with home-net). The scan rides resultsJson; no new Firestore fields.
+    $scanDue=(-not $script:LastScanAt) -or (((Get-Date)-$script:LastScanAt).TotalMinutes -ge 3)
     if($scanDue){
       try{
         $autoScan=Scan-Network; $script:LastScanAt=Get-Date
         $results += [PSCustomObject]@{id=('autoscan-'+(Get-Date).ToUniversalTime().ToString('yyyyMMddHHmmss'));status='succeeded';finishedAt=(Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ss.fffZ');result='مسح تلقائي دوري من مساعد المنزل: حدّثنا قائمة الأجهزة العاملة والساكنة.';evidence=('شبكة «'+$autoScan.ssid+'»، '+@($autoScan.devices).Count+' جهازاً في المسح، وقت الفحص '+$autoScan.scannedAt+'.');scan=($autoScan|ConvertTo-Json -Depth 6 -Compress)}
         $changed=$true; Log ('autoscan ok devices='+@($autoScan.devices).Count)
-      }catch{ $script:LastScanAt=(Get-Date).AddMinutes(-4); Log ('autoscan failed: '+$_.Exception.Message) }
+      }catch{ $script:LastScanAt=(Get-Date).AddMinutes(-2); Log ('autoscan failed: '+$_.Exception.Message) }
     }
     if($results.Count -gt 30){ $results=@($results|Select-Object -Last 30) }
     while($results.Count -gt 1 -and (($results|ConvertTo-Json -Depth 8 -Compress).Length -gt 55000)){

@@ -4,7 +4,7 @@
 // heartbeated and never scanned on start/periodically; the portal never
 // marked absent devices dormant; older scans in resultsJson could replay;
 // ARP dedupe kept the first (stale) IP per MAC; delete really deleted.
-// Fix: immediate + 5-minute auto-scan, تعمل الآن / ساكنة by MAC, modem row,
+// Fix: immediate + 3-minute auto-scan (unified policy), تعمل الآن / ساكنة by MAC, modem row,
 // expandable rows, archive+restore, refresh button with explicit failure.
 const fs=require('fs'),assert=require('assert'),vm=require('vm');
 const idx=fs.readFileSync(__dirname+'/../index.html','utf8');
@@ -23,7 +23,8 @@ ok(batBuf.toString('binary').split('\n').every((l,i,a)=>i===a.length-1||l.endsWi
 
 // agent: immediate first scan + periodic, honest presence, MAC dedupe, size trim
 ok(bat.includes('$script:LastScanAt=$null'),'first cycle scan due immediately');
-ok(bat.includes("TotalMinutes -ge 5"),'auto-scan every 5 minutes');
+ok(bat.includes("TotalMinutes -ge 3"),'auto-scan every 3 minutes unified');
+ok(idx.includes('(now-t)<=10*60000'),'freshness threshold 10 minutes unified');
 ok(bat.includes("'autoscan-'"),'autoscan rides resultsJson, no new Firestore fields');
 ok(bat.includes("presence=$presence")&&bat.includes("'arp-only'")&&bat.includes("'confirmed'"),'confirmed vs arp-only presence');
 ok(bat.includes('Get-NetNeighbor')&&bat.includes("'Reachable'"),'neighbor-cache Reachable confirms');

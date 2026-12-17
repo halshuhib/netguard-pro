@@ -5662,14 +5662,14 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
     /*DEVICE_IDENTITY_END*/
 
     /*DEVICE_FRESHNESS_START v2.1.39: تعمل الآن / ساكنة بهوية MAC.
-       تعمل الآن = ظهر في آخر مسح حديث (<=15 دقيقة) وردّ فعلياً (confirmed).
+       تعمل الآن = ظهر في آخر مسح حديث (<=10 دقائق، سياسة موحدة مع شبكتي) وردّ فعلياً (confirmed).
        ساكنة = معروف سابقاً وغير ظاهر في آخر مسح، أو ظهر في ذاكرة ARP دون
        رد، أو المسح نفسه قديم. لا يُعرض الساكن متصلاً أبداً. */
     function ngNormMac(m){return String(m||'').toUpperCase().replace(/-/g,':');}
     function ngScanFresh(lastScanAt,nowMs){
       var t=lastScanAt?new Date(lastScanAt).getTime():0;
       var now=(typeof nowMs==='number')?nowMs:Date.now();
-      return !!(t&&!isNaN(t)&&(now-t)<=15*60000&&(now-t)>=-60000);
+      return !!(t&&!isNaN(t)&&(now-t)<=10*60000&&(now-t)>=-60000);
     }
     function ngDeviceSection(d,lastScanAt,nowMs){
       if(!d||d.archived)return 'archived';
@@ -5775,7 +5775,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
             ${item('آخر مسح للأجهزة',lastScan?ngFmtTime(lastScan)+' ('+ngTimeAgo(lastScan)+')':'--')}
             ${item('الأجهزة',counts.working+' تعمل الآن • '+counts.dormant+' ساكنة'+(counts.archived?' • '+counts.archived+' مؤرشف':''))}
           </div>
-          <p class="text-[11px] text-slate-400 leading-6">المودم نفسه ليس عميلاً: لا زر حظر له ولا يدخل عدّ العملاء. ${agentOnline&&agentNum>0&&agentNum<10?'مساعدك '+esc(agentVer)+'؛ حدّثه مرة واحدة من الزر الأخضر ليصير home-agent-10 فيمسح فوراً عند التشغيل ثم كل 5 دقائق تلقائياً. ':''}${!agentOnline?'إن كان كمبيوتر البيت مطفأً تبقى البيانات كما هي موسومة قديمة، ولا ندّعي اتصالاً لحظياً.':''}</p>
+          <p class="text-[11px] text-slate-400 leading-6">المودم نفسه ليس عميلاً: لا زر حظر له ولا يدخل عدّ العملاء. ${agentOnline&&agentNum>0&&agentNum<10?'مساعدك '+esc(agentVer)+'؛ حدّثه مرة واحدة من الزر الأخضر ليصير home-agent-10 فيمسح فوراً عند التشغيل ثم كل 3 دقائق تلقائياً. ':''}${!agentOnline?'إن كان كمبيوتر البيت مطفأً تبقى البيانات كما هي موسومة قديمة، ولا ندّعي اتصالاً لحظياً.':''}</p>
           <div class="flex flex-wrap items-center gap-2">
             <button type="button" id="ngRefreshDevicesBtn" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-black">🔄 تحديث الأجهزة الآن</button>
             ${staleBadge}
