@@ -1,7 +1,7 @@
-# تحديث يومي مجاني لحلقة بودكاست «تك الخليج» في podcast/latest.json من RSS.
-# لتبديل المصدر إلى Spotify لاحقاً: غيّر قيمة RSS_URL في السطر أدناه فقط.
-# الحلقات الاجتماعية وحدها لا تدخل تلقائياً قبل جاهزية RSS، والسكربت
-# لا ينزّل أبداً لحلقة أقدم من الموجودة في latest.json.
+# تحديث يومي مجاني لحلقة بودكاست «تك الخليج» في podcast/latest.json
+# من خلاصة Spotify (Anchor) الرسمية؛ التشغيل داخل الصفحة من enclosure.
+# السكربت لا ينزّل أبداً لحلقة أقدم (مقارنة بالطابع الزمني الكامل)،
+# ويحدّث نفس اليوم إن أضاف المرشح صوتاً أو guid أحدث.
 name: podcast-latest
 on:
   schedule:
@@ -19,7 +19,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Fetch RSS and update latest.json only if newer
         env:
-          RSS_URL: https://muse.ai/podcasts/feed/1356937357509605/0ef4c0c6-f592-4e15-88a4-c6247f0f55b5
+          RSS_URL: https://anchor.fm/s/11b918a18/podcast/rss
         run: node podcast/update-latest.mjs
       - name: Commit if changed
         run: |
