@@ -8324,7 +8324,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
        home agent has no fresh heartbeat (e.g. home PC off) or is outdated,
        instead of queueing a pending command that only fails at the deadline.*/
     function ngBlockPreflight(agent,nowMs){
-      var FRESH_MS=60000,MIN_AGENT=8;
+      var FRESH_MS=60000,MIN_AGENT=9;
       var now=(typeof nowMs==='number')?nowMs:Date.now();
       function ts(v){if(!v)return 0;if(v.toDate)return v.toDate().getTime();var t=new Date(v).getTime();return isNaN(t)?0:t}
       var seen=agent?ts(agent.lastSeenAt||agent.heartbeatAt):0;
@@ -9648,7 +9648,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
         showToast(`تم إرسال الحملة الدعائية «${title}» بنجاح إلى ${matched.length} مشترك عبر (${channel}).`, 'تم إرسال الحملة');
       });
 
-      window.APP_VERSION='2.1.37';
+      window.APP_VERSION='2.1.38';
       document.querySelectorAll('[data-app-version]').forEach(el=>{el.textContent='v'+window.APP_VERSION;});
       // حقل كود الخصم فارغ دائماً رغم ملء المتصفح التلقائي
       (function(){ var touched=new WeakSet();
@@ -13062,7 +13062,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
     ['Huawei','هواوي','B535-235','5g','partial','4G CPE — بحسب واجهته'],
     ['Huawei','هواوي','B618s-22d','5g','partial','4G CPE — بحسب واجهته'],
     ['Huawei','هواوي','OptiXstar HG8245Q2','fiber','partial','جهاز ألياف — غالباً مقيد من شركة الاتصالات'],
-    ['Huawei','هواوي','OptiXstar LG8245X6-10','fiber','partial','دعم جزئي صريح: تعرّف الطراز وفحص دخول فعلي بحساب user من home-agent-8، والحظر لا يُعلن إلا بعد إعادة قراءة قائمة فلترة MAC من المودم؛ إن لم تتحها صلاحية الحساب يفشل صراحة دون ادعاء — جهاز ألياف غالباً مقيد من شركة الاتصالات'],
+    ['Huawei','هواوي','OptiXstar LG8245X6-10','fiber','partial','دعم جزئي صريح: تعرّف الطراز وفحص دخول فعلي بحساب user من home-agent-9، والحظر لا يُعلن إلا بعد إعادة قراءة قائمة فلترة MAC من المودم؛ إن لم تتحها صلاحية الحساب يفشل صراحة دون ادعاء — جهاز ألياف غالباً مقيد من شركة الاتصالات'],
     ['Huawei','هواوي','E5576','hotspot','partial','MiFi محمول — إعداد ومشاركة دون تحكم ويب'],
     ['ZTE','زد تي إي','MC888','5g','partial','5G CPE — بحسب واجهته'],
     ['ZTE','زد تي إي','MC801A','5g','partial','5G CPE — بحسب واجهته'],
@@ -14057,7 +14057,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
       }));
       /* modem guides */
       var s7=section(b,'📚 مكتبة أدلة المودمات');
-      var guides=[['Huawei (هواوي)','العنوان الشائع 192.168.8.1 أو 192.168.3.1، ولألياف OptiXstar مثل LG8245X6-10 غالباً 192.168.1.1 أو 192.168.100.1 كما على الملصق. LG8245X6-10 مدعوم جزئياً عندنا: مساعد المنزل home-agent-8 يتعرّف عليه ويفحص الدخول فعلياً بحساب user قبل حفظ كلمة المرور، والحظر لا يُعلن إلا بدليل إعادة قراءة قائمة فلترة MAC من المودم نفسه. بيانات الدخول على ملصق الجهاز. لتغيير كلمة الواي فاي: الإعدادات ← Wi-Fi ← كلمة المرور.'],
+      var guides=[['Huawei (هواوي)','العنوان الشائع 192.168.8.1 أو 192.168.3.1، ولألياف OptiXstar مثل LG8245X6-10 غالباً 192.168.1.1 أو 192.168.100.1 كما على الملصق. LG8245X6-10 مدعوم جزئياً عندنا: مساعد المنزل home-agent-9 يتعرّف عليه ويفحص الدخول فعلياً بحساب user قبل حفظ كلمة المرور، والحظر لا يُعلن إلا بدليل إعادة قراءة قائمة فلترة MAC من المودم نفسه. بيانات الدخول على ملصق الجهاز. لتغيير كلمة الواي فاي: الإعدادات ← Wi-Fi ← كلمة المرور.'],
         ['ZTE','العنوان الشائع 192.168.0.1 — الإعدادات ← الشبكة اللاسلكية. أعد التشغيل من الإدارة ← إعادة التشغيل.'],
         ['Nokia (نوكيا)','العنوان الشائع 192.168.1.1 — الشبكة ← Wi-Fi. فعّل شبكة الضيوف من قسم الضيوف إن توفر.'],
         ['TP-Link','العنوان الشائع 192.168.0.1 أو tplinkwifi.net — اللاسلكي ← الإعدادات. حدّث البرنامج الثابت من أدوات النظام.'],
@@ -14642,7 +14642,7 @@ body:not(.theme-light) #sidebar .ng-admin-sublabel{color:#F5C66B}
     /* توسعة تقنية للوثائق القائمة */
     function ext(id,secs){var d=DOCS.filter(function(x){return x.id===id;})[0];if(d)secs.forEach(function(x){d.sections.push(x);});}
     ext('arch',[['7. طبقات الكود','index.html طبقات متتابعة: هيكل HTML وتبويبات، سكربت رئيسي للحالة والتنقل والدفع، ثم سكربتات ميزات مستقلة مغلقة IIFE لكل دفعة (مؤسسي، بنرات، سرعة، ألياف، ذكاء، وثائق) تعرض دوال على window مثل ngOwnerDocs وngReloadRequests. innerHTML كله يمر بتنقية DOMPurify مغلقة عند غيابها.'],
-      ['8. مساعد ويندوز','assistant/hisn-assistant.bat ملف واحد بنقرتين دون تثبيت، عربي بأربع خطوات مرقمة (اتصال شبكة البيت، بحث الأجهزة، التعرف على المودم، إرسال النتيجة) وسؤال Enter واحد عند الحاجة فقط، دون سؤال حفظ بيانات دخول المودم في المسار الأساسي، ونتيجة نهائية عربية نجاح/لم يكتمل مع السبب والخطوة التالية ونافذة تبقى مفتوحة وCRLF. PowerShell مضمن يفحص SSID والإشارة والبوابة وARP والأجهزة ويتعرف على المودم قراءة فقط (Huawei OptiXstar LG8245X6-10 دعم جزئي: فحص دخول فعلي من مساعد المنزل home-agent-8 وحظر بدليل قائمة المودم فقط)، يكتب تقريراً عربياً وhisn-network.json، ويرسل بموافقة تقنية فقط عبر رمز ربط أو رابط نتيجة مضغوط. لا يتحكم بالمودم ولا يطلب كلمة مروره.'],
+      ['8. مساعد ويندوز','assistant/hisn-assistant.bat ملف واحد بنقرتين دون تثبيت، عربي بأربع خطوات مرقمة (اتصال شبكة البيت، بحث الأجهزة، التعرف على المودم، إرسال النتيجة) وسؤال Enter واحد عند الحاجة فقط، دون سؤال حفظ بيانات دخول المودم في المسار الأساسي، ونتيجة نهائية عربية نجاح/لم يكتمل مع السبب والخطوة التالية ونافذة تبقى مفتوحة وCRLF. PowerShell مضمن يفحص SSID والإشارة والبوابة وARP والأجهزة ويتعرف على المودم قراءة فقط (Huawei OptiXstar LG8245X6-10 دعم جزئي: فحص دخول فعلي من مساعد المنزل home-agent-9 وحظر بدليل قائمة المودم فقط)، يكتب تقريراً عربياً وhisn-network.json، ويرسل بموافقة تقنية فقط عبر رمز ربط أو رابط نتيجة مضغوط. لا يتحكم بالمودم ولا يطلب كلمة مروره.'],
       ['9. قياس السرعة','Cloudflare: إحماء مستبعد و4 اتصالات متوازية تنزيلاً ورفعاً واستبعاد أول 1.5 ثانية و3 نوافذ بمتوسط وأعلى وخادم نصي. المقارنة العادلة مع Speedtest على الجهاز والشبكة نفسيهما مباشرة.']]);
     ext('security',[['7. فحص أمني دوري','زائر دون دخول: لا بيانات مالك ولا لوحة. قراءة tenants وmessages وnotifications دون دخول 403. تجربة هدية ذاتية وكوبون باقة أخرى ودفع مكرر واعتماد منشئ يجب أن تُرفض. مراجعة قيود مفتاح API والنطاقات المعتمدة في Auth كل تغيير نطاق.'],
       ['8. أسرار','لا أسرار في المستودع: مفتاح Firebase ويب عام مقيد، كلمات مرور لا تُحفظ ولا تُرسل، بيانات مودم لا تُرفع سحابة، وروابط استعادة لا تُعاد استخدامها. أي كلمة ظهرت في لقطة أو محادثة يجب تغييرها من صاحبها.']]);
@@ -16366,7 +16366,7 @@ async function install(){
   try{
     var id=randomId();
     await db().collection('homeAgents').doc(id).set({uid:u.uid,email:u.email,status:'pending',desiredState:'running',consent:true,commandsJson:'[]',resultsJson:'[]',createdAt:firebase.firestore.FieldValue.serverTimestamp()});
-    var resp=await fetch('assistant/home-agent.bat?v=2.1.37', {cache:'no-store'});
+    var resp=await fetch('assistant/home-agent.bat?v=2.1.38', {cache:'no-store'});
     if(!resp.ok)throw new Error('download-template');
     var tpl=await resp.text();
     var apiKey='';try{apiKey=firebase.app().options.apiKey||''}catch(e){}
@@ -16599,7 +16599,7 @@ window.__homeAgentDaemon={install:install,stop:stopAgent,status:function(){retur
   </script>
 
   <script>
-  /* MODEM_SUPPORT_START v2.1.37/1.19.12: تعرّف الطراز، طلب دعم تلقائي للمشترك،
+  /* MODEM_SUPPORT_START v2.1.38/1.19.12: تعرّف الطراز، طلب دعم تلقائي للمشترك،
      وفحص زائر قبل الاشتراك دون حساب أو كلمة مرور مودم إطلاقاً. */
   (function(){
     var OWNER_EMAIL='halshuhiyb@gmail.com';
@@ -16615,6 +16615,13 @@ window.__homeAgentDaemon={install:install,stop:stopAgent,status:function(){retur
           lvl=clean(idn.supportLevel||idn.modemSupport,30).toLowerCase();
       var reachable=idn.reachable!==false&&lvl!=='unreachable';
       var name=(brand+' '+model).trim();
+      if(lvl==='refused')
+        return {category:'unsupported',brand:brand,model:model||'طراز غير مؤكد — صفحات التعرّف مرفوضة 403',family:family,gateway:gateway,
+          name:(brand+' '+(model||'طراز غير مؤكد — صفحات التعرّف مرفوضة 403')).trim(),
+          title:'المودم رفض صفحات التعرّف',
+          text:'استجاب مودمك لكنه رفض صفحات التعرّف من مساعد المنزل (403) وأغلق الاتصال، فلا ندّعي معرفة طرازه ولن نطلب منك اسمه. أرسلنا طلب دعم لمدير البوابة ببيانات تقنية فقط دون أي كلمة مرور، ولن تُحفظ كلمة مرور المودم حتى يتوفر الدعم المثبت. الخطوة التالية: افتح لوحة المودم من متصفح كمبيوتر البيت وتأكد أن صفحة الدخول تظهر ثم أعد الفحص.',
+          works:'إن اشتركت الآن تعمل مزايا المنصة الإدارية والتجربة وتنظيم الأجهزة والتنبيهات.',
+          wont:'لن يعمل حظر الأجهزة أو التحكم بالمودم من المنصة حتى يُطوَّر دعم هذا الرفض ويُثبت على مودمك فعلياً.'};
       if(!reachable||(!brand&&!model))
         return {category:'unknown',brand:brand,model:model,family:family,gateway:gateway,name:name,
           title:'تعذّر التعرّف على مودمك',
@@ -16786,7 +16793,7 @@ window.__homeAgentDaemon={install:install,stop:stopAgent,status:function(){retur
         +'<li>سيفتح هذه الصفحة بالنتيجة تلقائياً: مدعوم ومثبت للتحكم، أو معروف غير مدعوم بعد، أو تعذّر التعرّف.</li></ol>'
         +(user?'<p>أنت مسجل دخولك؛ إن كان طرازك غير مدعوم سيُرسل طلب دعم مرتبط بحسابك تلقائياً دون تكرار.</p>'
               :'<p>أنت زائر دون حساب؛ لن يُرسل تقرير طرازك لمدير البوابة إلا إن ضغطت بنفسك «أرسل طلب دعم هذا الطراز» بعد النتيجة.</p>')
-        +'<p><a id="modemCheckDownload" href="assistant/modem-check.bat?v=2.1.37" download="modem-check.bat" '
+        +'<p><a id="modemCheckDownload" href="assistant/modem-check.bat?v=2.1.38" download="modem-check.bat" '
         +'style="display:inline-block;background:#22c55e;color:#052e16;font-weight:900;padding:12px 18px;border-radius:14px;text-decoration:none">⬇️ نزّل ملف فحص المودم المجاني</a></p>'
         +'<p id="modemCheckWait">⏳ بانتظار نتيجة الفحص من كمبيوترك… إن لم يفتح الملف أو لم تظهر نتيجة، تأكد أن الكمبيوتر على شبكة البيت ثم أعد تشغيله؛ لن نعرض نتيجة افتراضية.</p>');
       var a=document.getElementById('modemCheckDownload');
