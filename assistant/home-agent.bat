@@ -186,7 +186,9 @@ function Get-DiscoveredSsidNetworks($net,$gatewayMac,$panelNetworks){
     ssidReadComplete=[bool]$complete;source=$source;apNodes=@($apNodes)}
 }
 function Scan-Network([bool]$DeepPanel=$false,$KnownMacs=@(),$KnownDevices=@()){
-  # home-agent-13: block-state honesty (deadline cutoff, per-SSID scope
+  # home-agent-14: triple block proof (fresh filter/blacklist list +
+  # absent from modem clients + no reply); write success alone is
+  # never proof. home-agent-13: block-state honesty (deadline cutoff, per-SSID scope
   # refusal, modem MAC-filter list read with every panel scan so the
   # portal reconciles proven/legacy block states against the modem).
   # home-agent-12 multi-source discovery. Root cause of "my phone on the
@@ -256,12 +258,12 @@ function Scan-Network([bool]$DeepPanel=$false,$KnownMacs=@(),$KnownDevices=@()){
     foreach($k in $neighbor2.Keys){$neighbor[$k]=$neighbor2[$k]}
   }
   $byMac=@{}
-  $addEntry={param($mac,$ip,$source,$confirmed,$ssid,$ap,$apMac,$apName,$devName)
+  $addEntry={param($mac,$ip,$source,$confirmed,$ssid,$ap,$apMac,$apName,$devName,$panelFields)
     $m=([string]$mac).ToUpper().Replace('-',':')
     if($m -notmatch '^([0-9A-F]{2}:){5}[0-9A-F]{2}$'){return}
     if($m -eq 'FF:FF:FF:FF:FF:FF' -or $m.StartsWith('01:00:5E') -or $m.StartsWith('33:33')){return}
     if(-not $byMac.ContainsKey($m)){
-      $byMac[$m]=[PSCustomObject]@{ip=[string]$ip;mac=$m;confirmed=[bool]$confirmed;panel=[bool]($source -eq 'modem-panel');sources=@($source);ssid=[string]$ssid;accessPoint=[string]$ap;accessPointMac=[string]$apMac;accessPointName=[string]$apName;panelName=[string]$devName}
+      $byMac[$m]=[PSCustomObject]@{ip=[string]$ip;mac=$m;confirmed=[bool]$confirmed;panel=[bool]($source -eq 'modem-panel');sources=@($source);ssid=[string]$ssid;accessPoint=[string]$ap;accessPointMac=[string]$apMac;accessPointName=[string]$apName;panelName=[string]$devName;ssidIndex=$(if($panelFields){[string]$panelFields.ssidIndex}else{''});panelOnline=$(if($panelFields){[string]$panelFields.panelOnline}else{''});panelDuration=$(if($panelFields){[string]$panelFields.panelDuration}else{''});panelBlacklist=$(if($panelFields){[string]$panelFields.panelBlacklist}else{''})}
       return
     }
     $e=$byMac[$m]
@@ -278,6 +280,12 @@ function Scan-Network([bool]$DeepPanel=$false,$KnownMacs=@(),$KnownDevices=@()){
     if($apMac){$e.accessPointMac=[string]$apMac}
     if($apName){$e.accessPointName=[string]$apName}
     if($devName -and -not $e.panelName){$e.panelName=[string]$devName}
+    if($panelFields){
+      if($panelFields.ssidIndex){$e.ssidIndex=[string]$panelFields.ssidIndex}
+      if($panelFields.panelOnline){$e.panelOnline=[string]$panelFields.panelOnline}
+      if($panelFields.panelDuration){$e.panelDuration=[string]$panelFields.panelDuration}
+      if($panelFields.panelBlacklist){$e.panelBlacklist=[string]$panelFields.panelBlacklist}
+    }
   }
   foreach($ip in $neighbor.Keys){
     $nb=$neighbor[$ip]
@@ -326,7 +334,15 @@ function Scan-Network([bool]$DeepPanel=$false,$KnownMacs=@(),$KnownDevices=@()){
     foreach($pd in @($panel.devices)){
       $pm=([string]$pd.mac).ToUpper().Replace('-',':')
       if($pm -and $pm -ne $gatewayMac -and -not $byMac.ContainsKey($pm)){$panelOnly++}
-      & $addEntry $pd.mac $pd.ip 'modem-panel' $false $pd.ssid $pd.accessPoint $pd.accessPointMac $pd.accessPointName $pd.name
+      if($pd.panelOnline -eq 'offline'){
+        # Listed Offline by the modem itself: record the panel facts
+        # on an already-seen device, never invent presence from it.
+        if($byMac.ContainsKey($pm)){ $oe=$byMac[$pm]; $oe.panelOnline='offline'
+          if($pd.ssidIndex){$oe.ssidIndex=[string]$pd.ssidIndex}
+          if($pd.panelBlacklist){$oe.panelBlacklist=[string]$pd.panelBlacklist} }
+        continue
+      }
+      & $addEntry $pd.mac $pd.ip 'modem-panel' $false $pd.ssid $pd.accessPoint $pd.accessPointMac $pd.accessPointName $pd.name $pd
     }
   }
   if($panel -and $panel.deviceMap){
@@ -352,7 +368,7 @@ function Scan-Network([bool]$DeepPanel=$false,$KnownMacs=@(),$KnownDevices=@()){
     $presence=if($e.confirmed){'confirmed'}elseif($e.panel){'modem-panel'}else{'arp-only'}
     $ssid=[string]$e.ssid
     if($role -eq 'this-pc' -and -not $ssid){$ssid=$net.ssid}
-    $dev=[PSCustomObject]@{ip=$e.ip;mac=$mac;name=$name;hostname=$name;role=$role;presence=$presence;sources=@($e.sources);ssid=$ssid;accessPoint=[string]$e.accessPoint;accessPointMac=[string]$e.accessPointMac;accessPointName=[string]$e.accessPointName;isExtender=$false;extenderSource='';extenderConfidence=''}
+    $dev=[PSCustomObject]@{ip=$e.ip;mac=$mac;name=$name;hostname=$name;role=$role;presence=$presence;sources=@($e.sources);ssid=$ssid;ssidIndex=[string]$e.ssidIndex;panelOnline=[string]$e.panelOnline;panelDuration=[string]$e.panelDuration;panelBlacklist=[string]$e.panelBlacklist;accessPoint=[string]$e.accessPoint;accessPointMac=[string]$e.accessPointMac;accessPointName=[string]$e.accessPointName;isExtender=$false;extenderSource='';extenderConfidence=''}
     if($role -ne 'gateway' -and $role -ne 'this-pc' -and $name -match '(?i)repeater|extender|mesh|deco|access[ -]?point|موسع'){
       $dev.isExtender=$true;$dev.role='extender';$dev.extenderSource='scan-hostname';$dev.extenderConfidence='scan-hint'
       $extenders+=@([PSCustomObject]@{name=$name;mac=$mac;ssid=$ssid;band='';source='scan-hostname';confidence='scan-hint';status='seen';isExtender=$true})
@@ -396,7 +412,7 @@ function Scan-Network([bool]$DeepPanel=$false,$KnownMacs=@(),$KnownDevices=@()){
   $knownCheckLog=@($knownIpChecks|ForEach-Object{'known ip='+$_.knownIp+' present='+$_.ipPresent+' ipMac='+$_.ipMac+' ipPresence='+$_.ipPresence+' knownMac='+$_.knownMac+' macPresent='+$_.macPresent+' macIp='+$_.macIp+' macPresence='+$_.macPresence+' sameDevice='+$_.sameDevice}) -join ' | '
   $pageDiag=@($panelDiag.pages|ForEach-Object{$_.path+'='+$_.status+'/len'+$_.length+'/dev'+$_.devices+$(if($_.reason){'/'+$_.reason}else{''})}) -join ','
   Log ('scan diag at='+$diag.scannedAt+' pc='+$net.myIp+' ssid='+$net.ssid+' gateway='+$net.gateway+' prefix='+$net.prefixLength+' subnets='+(@($diag.subnets) -join ',')+' pingAlive='+$diag.pingAlive+'/'+$pingTried+' pingNoMac='+$pingNoMac+' neighbor='+$neighbor.Count+'(reachable '+$diag.neighborReachable+') arp='+$arpRows.Count+' panelAttempted='+$panelDiag.attempted+' panelOk='+$panelDiag.ok+' panelDevices='+$panelDiag.deviceCount+' panelOnly='+$panelOnly+' pages=['+$pageDiag+'] panelError='+$panelDiag.error+' merged='+$devices.Count+' confirmed='+$diag.confirmedCount+' modemPanel='+$diag.panelCount+' arpOnly='+$diag.arpOnlyCount+' knownFound='+$knownFound.Count+'/'+$known.Count+$(if($knownMissing.Count -gt 0){' knownMissing='+(@($knownMissing) -join ',')}else{''})+' durationSec='+$diag.durationSec+$(if($knownCheckLog){' '+$knownCheckLog}else{''}))
-  return [PSCustomObject]@{format=$Format;version=3;assistantVersion='home-agent-13';modemBrand=$mid.brand;modemModel=$mid.model;modemFamily=$mid.family;modemSupport=$mid.supportLevel;modemReachable=$mid.reachable;scannedAt=$diag.scannedAt;ssid=$net.ssid;ssids=@($disc.ssids);ssidNetworks=@($disc.networks);secondSsidUnread=[bool]$disc.secondSsidUnread;ssidReadComplete=[bool]$disc.ssidReadComplete;ssidSource=$disc.source;extenders=@($extOut);macFilterScope=$(if($panel -and $panel.macFilterScope){$panel.macFilterScope}else{''});macFilter=$(if($panel -and $panel.macFilter){$panel.macFilter}else{[PSCustomObject]@{readable=$false;enabled=$false;mode='';scope='';entries=@();checkedAt='';error='no-panel'}});gatewayIp=$net.gateway;gatewayMac=$gatewayMac;myIp=$net.myIp;scanDiag=$diag;devices=@($devices)}
+  return [PSCustomObject]@{format=$Format;version=3;assistantVersion='home-agent-14';modemBrand=$mid.brand;modemModel=$mid.model;modemFamily=$mid.family;modemSupport=$mid.supportLevel;modemReachable=$mid.reachable;scannedAt=$diag.scannedAt;ssid=$net.ssid;ssids=@($disc.ssids);ssidNetworks=@($disc.networks);secondSsidUnread=[bool]$disc.secondSsidUnread;ssidReadComplete=[bool]$disc.ssidReadComplete;ssidSource=$disc.source;extenders=@($extOut);macFilterScope=$(if($panel -and $panel.macFilterScope){$panel.macFilterScope}else{''});macFilter=$(if($panel -and $panel.macFilter -and $panelDiag.error -ne 'panel-backoff'){$panel.macFilter}else{[PSCustomObject]@{readable=$false;enabled=$false;mode='';scope='';entries=@();checkedAt='';error=$(if($panelDiag.error){$panelDiag.error}else{'no-panel'})}});panelClients=$(if($panel -and $panel.clients -and $panelDiag.error -ne 'panel-backoff'){@($panel.clients)}else{@()});panelClientsReadable=[bool]($panel -and $panel.clientsReadable -and $panelDiag.error -ne 'panel-backoff');gatewayIp=$net.gateway;gatewayMac=$gatewayMac;myIp=$net.myIp;scanDiag=$diag;devices=@($devices)}
 }
 
 $CredFile=Join-Path $InstallDir 'modem-cred.txt'
@@ -499,11 +515,12 @@ function Read-RawHttpExact($stream,[int]$count){
   while($off -lt $count){ $n=$stream.Read($buf,$off,$count-$off); if($n -le 0){ throw 'modem closed connection mid-response' }; $off+=$n }
   return ,$buf
 }
-function Invoke-RawHttp($sess,$method,$path,$body,$cookie,$referer){
+function Invoke-RawHttp($sess,$method,$path,$body,$cookie,$referer,$extraHeaders){
   $bodyBytes=New-Object byte[] 0; if($null -ne $body){ $bodyBytes=[Text.Encoding]::UTF8.GetBytes([string]$body) }
   $lines=@(($method+' '+$path+' HTTP/1.1'),('Host: '+$sess.gateway),'Connection: keep-alive','User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36','Accept: text/html,application/xhtml+xml,*/*;q=0.8','Accept-Language: en','Accept-Encoding: gzip, deflate','Pragma: no-cache','Cache-Control: no-cache')
   if($referer){ $lines+=('Referer: '+$referer); $lines+=('Origin: http://'+$sess.gateway) }
   if($cookie){ $lines+=('Cookie: '+$cookie) }
+  if($extraHeaders){ foreach($hk in $extraHeaders.Keys){ $lines+=($hk+': '+$extraHeaders[$hk]) } }
   if($method -eq 'POST'){ $lines+='Content-Type: application/x-www-form-urlencoded'; $lines+=('Content-Length: '+$bodyBytes.Length) }
   $head=[Text.Encoding]::ASCII.GetBytes((($lines -join "`r`n")+"`r`n`r`n"))
   $sess.stream.Write($head,0,$head.Length)
@@ -864,6 +881,41 @@ function Get-DeviceAccessFromModemPage($body,$ssidNames,$extenders){
   return $map
 }
 
+function Get-PanelRecordFields($seg){
+  # LG8245X6-10 (V500R022C10SPC200, Zain) index.asp client table shows
+  # per device: SSID1/SSID5, Online/Offline, connection duration and an
+  # «Add to Blacklist» button. Read those facts from the SAME record
+  # that carries the MAC; never guess any of them.
+  $f=[PSCustomObject]@{ssidIndex='';online='';duration='';blacklist=''}
+  if($seg -match '(?i)\bSSID\s*([1-9])\b'){ $f.ssidIndex='SSID'+$Matches[1] }
+  if($seg -match '(?i)\bOffline\b|\bDisconnected\b'){ $f.online='offline' }
+  elseif($seg -match '(?i)\bOnline\b|\bConnected\b'){ $f.online='online' }
+  if($seg -match '(?i)Add\s+to\s+Blacklist'){ $f.blacklist='not-listed' }
+  elseif($seg -match '(?i)(Remove|Delete)\s+from\s+Blacklist|\bBlacklisted\b'){ $f.blacklist='listed' }
+  if($seg -match '(\d+\s*(?:h|hour|hours|ساعة|ساعات)\s*\d*\s*(?:m|min|minute|minutes|دقيقة|دقائق)?|\d{1,3}:\d{2}:\d{2})'){ $f.duration=$Matches[1].Trim() }
+  return $f
+}
+function Get-SsidIndexMapFromModemPage($body){
+  # Explicit SSID index -> name pairing only: a WLAN config record
+  # whose domain is ...WLANConfiguration.N and whose SSID field is the
+  # name (stWlan*(domain,?,ssid,...) on this firmware family), or an
+  # input named SSIDN carrying the name as its value. No pairing in
+  # the page = no mapping; the portal then shows SSID5 as-is.
+  $map=@{}
+  $decoded=([string]$body) -replace '(?i)\\x2d','-' -replace '(?i)\\x20',' '
+  foreach($m in [regex]::Matches($decoded,'(?is)stWlan\w*\(([^)]*)\)')){
+    $parts=@([regex]::Matches($m.Groups[1].Value,'"((?:[^"\\]|\\.)*)"') | ForEach-Object { $_.Groups[1].Value })
+    if($parts.Count -ge 3 -and $parts[0] -match 'WLANConfiguration\.(\d+)'){
+      $idx='SSID'+$Matches[1]; $name=([string]$parts[2]).Trim()
+      if($name -and $name.Length -le 32 -and $name -notmatch '[<>{}\\]|^SSID\d+$' -and -not $map.ContainsKey($idx)){ $map[$idx]=$name }
+    }
+  }
+  foreach($m in [regex]::Matches($decoded,'(?is)<input[^>]+(?:name|id)\s*=\s*["'']SSID([1-9])["''][^>]*value\s*=\s*["'']([^"'']{1,32})["'']')){
+    $idx='SSID'+$m.Groups[1].Value; $name=$m.Groups[2].Value.Trim()
+    if($name -and -not $map.ContainsKey($idx)){ $map[$idx]=$name }
+  }
+  return $map
+}
 function Get-DevicesFromModemPage($body,$ssidNames,$extenders,$gatewayIp){
   # Authenticated modem user-device records: one segment (stXxx(...) call
   # or table row) carrying BOTH a device MAC and its current IP. This is
@@ -875,7 +927,7 @@ function Get-DevicesFromModemPage($body,$ssidNames,$extenders,$gatewayIp){
   $out=@();$seen=@{}
   $decoded=([string]$body) -replace '(?i)\\x3a',':' -replace '(?i)\\x2d','-' -replace '(?i)&#0*58;',':' -replace '(?i)&#0*45;','-'
   $segments=@()
-  foreach($m in [regex]::Matches($decoded,'(?is)st[A-Za-z0-9_]+\([^)]*\)')){$segments+=$m.Value}
+  foreach($m in [regex]::Matches($decoded,'(?is)(?:st[A-Za-z0-9_]+|USERDeviceNew|USERDevice)\([^)]*\)')){$segments+=$m.Value}
   foreach($m in [regex]::Matches($decoded,'(?is)<tr[^>]*>.*?</tr>')){$segments+=$m.Value}
   $extMacs=@(@($extenders)|ForEach-Object{([string]$_.mac).ToUpper().Replace('-',':')})
   foreach($seg in $segments){
@@ -888,11 +940,12 @@ function Get-DevicesFromModemPage($body,$ssidNames,$extenders,$gatewayIp){
       $em=([string]$e.mac).ToUpper().Replace('-',':')
       if($em -and $macs -contains $em){$apMac=$em;$apName=$e.name;$ap='extender';break}
     }
+    $pf=Get-PanelRecordFields $seg
     $devName=''
     foreach($qm in [regex]::Matches($seg,'"([^"]{2,40})"')){
       $v=$qm.Groups[1].Value.Trim()
       if($v -match '^([0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}$' -or $v -match '^\d+\.\d+\.\d+\.\d+$'){continue}
-      if($v -match '(?i)internetgatewaydevice|domain|ssid|wlan|ethernet|online|offline|active|inactive|connected|disconnected'){continue}
+      if($v -match '(?i)internetgatewaydevice|domain|ssid|wlan|ethernet|online|offline|active|inactive|connected|disconnected|blacklist'){continue}
       if($ssidNames -contains $v){continue}
       if($v -match '[<>{}\\]'){continue}
       $devName=$v;break
@@ -907,10 +960,14 @@ function Get-DevicesFromModemPage($body,$ssidNames,$extenders,$gatewayIp){
         if(-not $prev.ssid -and $ssid){$prev.ssid=$ssid}
         if(-not $prev.accessPoint -and $ap){$prev.accessPoint=$ap;$prev.accessPointMac=$apMac;$prev.accessPointName=$apName}
         if(-not $prev.name -and $devName){$prev.name=$devName}
+        if(-not $prev.ssidIndex -and $pf.ssidIndex){$prev.ssidIndex=$pf.ssidIndex}
+        if($pf.online){$prev.panelOnline=$pf.online}
+        if(-not $prev.panelDuration -and $pf.duration){$prev.panelDuration=$pf.duration}
+        if($pf.blacklist){$prev.panelBlacklist=$pf.blacklist}
         continue
       }
       $seen[$mac]=$out.Count
-      $out+=@([PSCustomObject]@{mac=$mac;ip=$ip;name=$devName;ssid=$ssid;accessPoint=$ap;accessPointMac=$apMac;accessPointName=$apName;source='modem-panel'})
+      $out+=@([PSCustomObject]@{mac=$mac;ip=$ip;name=$devName;ssid=$ssid;accessPoint=$ap;accessPointMac=$apMac;accessPointName=$apName;source='modem-panel';ssidIndex=$pf.ssidIndex;panelOnline=$pf.online;panelDuration=$pf.duration;panelBlacklist=$pf.blacklist})
     }
   }
   return $out
@@ -939,7 +996,7 @@ function Get-OptiXstarPanelNetworks($gateway,$cred,$deep){
     return $cached
   }
   $diag=[PSCustomObject]@{attempted=$true;ok=$false;deviceCount=0;pages=@();error='';nextStep='';backoffMinutes=0}
-  $empty=[PSCustomObject]@{networks=@();extenders=@();deviceMap=@{};devices=@();macFilterScope='';macFilter=[PSCustomObject]@{readable=$false;enabled=$false;mode='';scope='';entries=@();checkedAt='';error='panel-unread'};diag=$diag}
+  $empty=[PSCustomObject]@{networks=@();extenders=@();deviceMap=@{};devices=@();clients=@();clientsReadable=$false;ssidIndexMap=@{};macFilterScope='';macFilter=[PSCustomObject]@{readable=$false;enabled=$false;mode='';scope='';entries=@();checkedAt='';error='panel-unread'};diag=$diag}
   $fp=Get-OptiXstarFingerprint $gateway
   if(-not $fp.isOptix){
     $diag.error='fingerprint-not-optixstar'
@@ -961,7 +1018,7 @@ function Get-OptiXstarPanelNetworks($gateway,$cred,$deep){
   }
   $sess=$conn.session
   try{
-    $ssidNames=@();$bodies=@();$pageRows=@()
+    $ssidNames=@();$bodies=@();$pageRows=@();$ssidIndexMap=@{};$clientsReadableFlag=$false
     # Authenticated / and /index.asp first: on this firmware / is the
     # 80KB app shell and /index.asp 403s unauthenticated, so the data
     # pages may need the authenticated frame established, and the shell
@@ -969,16 +1026,48 @@ function Get-OptiXstarPanelNetworks($gateway,$cred,$deep){
     # old /index.asp referer pointed at a 403 page). Every path logs
     # status + body length + extracted counts + zero reason; no raw
     # page content and no password ever reach the log.
-    foreach($path in @('/','/index.asp','/html/bbsp/userdevinfo/userdevinfo.asp','/html/amp/userdevinfo/userdevinfo.asp','/html/amp/wlanbasic/wlanbasic.asp','/html/bbsp/wlanbasic/wlanbasic.asp','/html/amp/wlan/wlan.asp','/html/bbsp/wlan/wlan.asp','/html/amp/wlanadv/wlanadv.asp','/html/bbsp/wlan/wlanbasic.asp')){
+    # home-agent-14 / LG8245X6-10 V500R022C10SPC200 (Zain): the client
+    # table behind index.asp (SSID1/SSID5, Online/Offline, duration,
+    # Add to Blacklist) is fed by POST-only user-device endpoints; a
+    # plain GET of userdevinfo answers 403 even authenticated, which
+    # is why the list stayed unread. WLAN basic pages (2.4/5GHz)
+    # carry the SSID index->name pairing. Same authenticated session,
+    # saved local credentials only; every page diagnosed, no content
+    # or password logged.
+    $panelPages=@(
+      [PSCustomObject]@{path='/';method='GET';referer=('/')}
+      [PSCustomObject]@{path='/index.asp';method='GET';referer=('/')}
+      [PSCustomObject]@{path='/html/bbsp/common/GetLanUserDevInfo.asp';method='POST';referer=('/CustomApp/mainpage.asp')}
+      [PSCustomObject]@{path='/html/bbsp/userdevinfo/getuserdevinfo.asp';method='POST';referer=('/html/bbsp/userdevinfo/userdevinfo1.asp')}
+      [PSCustomObject]@{path='/html/bbsp/userdevinfo/userdevinfo.asp';method='GET';referer=('/index.asp')}
+      [PSCustomObject]@{path='/html/bbsp/userdevinfo/userdevinfo1.asp';method='GET';referer=('/index.asp')}
+      [PSCustomObject]@{path='/html/amp/userdevinfo/userdevinfo.asp';method='GET';referer=('/index.asp')}
+      [PSCustomObject]@{path='/html/amp/wlanbasic/WlanBasic.asp';method='GET';referer=('/index.asp')}
+      [PSCustomObject]@{path='/html/amp/wlanbasic/WlanBasic5G.asp';method='GET';referer=('/index.asp')}
+      [PSCustomObject]@{path='/html/amp/wlanbasic/wlanbasic.asp';method='GET';referer=('/index.asp')}
+      [PSCustomObject]@{path='/html/amp/wlaninfo/WlanInfo.asp';method='GET';referer=('/index.asp')}
+      [PSCustomObject]@{path='/html/bbsp/wlanbasic/wlanbasic.asp';method='GET';referer=('/index.asp')}
+      [PSCustomObject]@{path='/html/amp/wlan/wlan.asp';method='GET';referer=('/index.asp')}
+      [PSCustomObject]@{path='/html/bbsp/wlan/wlan.asp';method='GET';referer=('/index.asp')}
+      [PSCustomObject]@{path='/html/amp/wlanadv/wlanadv.asp';method='GET';referer=('/index.asp')}
+      [PSCustomObject]@{path='/html/bbsp/wlan/wlanbasic.asp';method='GET';referer=('/index.asp')})
+    foreach($pg in $panelPages){
+      $path=$pg.path
       $row=[PSCustomObject]@{path=$path;status=0;length=0;devices=0;ssids=0;error='';reason=''}
       try{
-        $r=Invoke-RawHttp $sess 'GET' $path $null $sess.cookie ('http://'+$gateway+'/')
+        $r=Invoke-RawHttp $sess $pg.method $path $(if($pg.method -eq 'POST'){''}else{$null}) $sess.cookie ('http://'+$gateway+$pg.referer) $(if($pg.method -eq 'POST'){@{'X-Requested-With'='XMLHttpRequest'}}else{$null})
         $row.status=[int]$r.status; $row.length=[int]$r.bodyLength
         if($r.status -eq 200 -and [string]$r.body -notmatch 'txt_Username|txt_Password'){
+          if($pg.method -eq 'POST'){$clientsReadableFlag=$true}
           $bodies+=@([PSCustomObject]@{path=$path;body=[string]$r.body})
           $foundSsids=@(Get-SsidNamesFromModemPage $r.body)
           $row.ssids=$foundSsids.Count
           foreach($n in $foundSsids){if($ssidNames -notcontains $n){$ssidNames+=$n}}
+          $idxMap=Get-SsidIndexMapFromModemPage $r.body
+          foreach($k in $idxMap.Keys){
+            if(-not $ssidIndexMap.ContainsKey($k)){$ssidIndexMap[$k]=$idxMap[$k]}
+            if($ssidNames -notcontains $idxMap[$k]){$ssidNames+=$idxMap[$k]}
+          }
           if($foundSsids.Count -eq 0){$row.reason='no-ssid-pattern-match'}
         }elseif($r.status -eq 200){$row.error='login-page-returned';$row.reason='session-not-authenticated-on-this-path'}
         else{$row.reason='http-'+$r.status}
@@ -1004,12 +1093,20 @@ function Get-OptiXstarPanelNetworks($gateway,$cred,$deep){
           if(-not $prev.ssid -and $d.ssid){$prev.ssid=$d.ssid}
           if(-not $prev.accessPoint -and $d.accessPoint){$prev.accessPoint=$d.accessPoint;$prev.accessPointMac=$d.accessPointMac;$prev.accessPointName=$d.accessPointName}
           if(-not $prev.name -and $d.name){$prev.name=$d.name}
+          if(-not $prev.ssidIndex -and $d.ssidIndex){$prev.ssidIndex=$d.ssidIndex}
+          if($d.panelOnline){$prev.panelOnline=$d.panelOnline}
+          if(-not $prev.panelDuration -and $d.panelDuration){$prev.panelDuration=$d.panelDuration}
+          if($d.panelBlacklist){$prev.panelBlacklist=$d.panelBlacklist}
           continue
         }
         $devSeen[$d.mac]=$panelDevices.Count;$panelDevices+=$d
       }
     }
-    $userDevOk=@($pageRows|Where-Object{$_.path -match 'userdevinfo' -and $_.status -eq 200 -and -not $_.error}).Count -gt 0
+    foreach($d in $panelDevices){
+      if(-not $d.ssid -and $d.ssidIndex -and $ssidIndexMap.ContainsKey($d.ssidIndex)){$d.ssid=$ssidIndexMap[$d.ssidIndex]}
+    }
+    $networks=@($ssidNames | ForEach-Object { [PSCustomObject]@{name=$_;band='';status='configured';source='modem-panel'} })
+    $userDevOk=@($pageRows|Where-Object{$_.path -match 'userdevinfo|GetLanUserDevInfo' -and $_.status -eq 200 -and -not $_.error}).Count -gt 0
     $diag.pages=@($pageRows);$diag.deviceCount=$panelDevices.Count
     $diag.ok=[bool]($userDevOk -or $panelDevices.Count -gt 0)
     if(-not $diag.ok){
@@ -1029,7 +1126,8 @@ function Get-OptiXstarPanelNetworks($gateway,$cred,$deep){
       $macFilter=[PSCustomObject]@{readable=$true;enabled=[bool]$mf.enabled;mode=[string]$mf.mode;scope=[string]$mf.scope;entries=@($mf.entries | ForEach-Object { [PSCustomObject]@{mac=$_.mac;domain=$_.domain} });checkedAt=(Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ');error=''}
       Log ('mac filter list read enabled='+$mf.enabled+' mode='+$mf.mode+' scope='+$mf.scope+' entries='+@($mf.entries).Count)
     }catch{ $macFilter.error=$_.Exception.Message; Log ('mac filter list unread: '+$_.Exception.Message) }
-    $data=[PSCustomObject]@{networks=@($networks);extenders=@($extenders);deviceMap=$deviceMap;devices=@($panelDevices);macFilterScope=[string]$macFilter.scope;macFilter=$macFilter;diag=$diag}
+    $panelClients=@($panelDevices | ForEach-Object { [PSCustomObject]@{mac=$_.mac;ip=$_.ip;ssid=$_.ssid;ssidIndex=$_.ssidIndex;online=$(if($_.panelOnline -eq 'online'){$true}elseif($_.panelOnline -eq 'offline'){$false}else{$null});duration=$_.panelDuration;blacklist=$_.panelBlacklist} })
+    $data=[PSCustomObject]@{networks=@($networks);extenders=@($extenders);deviceMap=$deviceMap;devices=@($panelDevices);clients=@($panelClients);clientsReadable=[bool]($clientsReadableFlag -or $panelDevices.Count -gt 0);ssidIndexMap=$ssidIndexMap;macFilterScope=[string]$macFilter.scope;macFilter=$macFilter;diag=$diag}
     $script:CachedPanelNetworks=@{gateway=$gateway;at=(Get-Date);failed=$false;data=$data}
     if($diag.ok -and ($panelDevices.Count -gt 0 -or $networks.Count -gt 0)){
       $script:PanelFailStreak=0; $script:PanelBackoffUntil=$null
@@ -1070,6 +1168,48 @@ function Get-OptiXstarMacFilterState($sess){
   foreach($e in $entries){ if($e.domain -match 'WLANConfiguration'){ $scope='per-ssid-detected' } }
   return [PSCustomObject]@{enabled=$enabled;mode=$mode;token=$token;entries=$entries;body=$body;scope=$scope}
 }
+function Get-OptiXstarPanelClients($sess,$gateway){
+  # Fresh modem client list in an authenticated session: the POST
+  # user-device endpoints behind index.asp plus the info pages.
+  # readable only when an endpoint actually answered 200 with a
+  # non-login body; an empty-but-200 list is readable, a 403/login
+  # page is not. No page content or password is logged.
+  $clients=@();$seen=@{};$readable=$false
+  $pages=@(
+    [PSCustomObject]@{path='/html/bbsp/common/GetLanUserDevInfo.asp';method='POST';referer=('/CustomApp/mainpage.asp')}
+    [PSCustomObject]@{path='/html/bbsp/userdevinfo/getuserdevinfo.asp';method='POST';referer=('/html/bbsp/userdevinfo/userdevinfo1.asp')}
+    [PSCustomObject]@{path='/index.asp';method='GET';referer=('/')}
+    [PSCustomObject]@{path='/html/bbsp/userdevinfo/userdevinfo.asp';method='GET';referer=('/index.asp')}
+    [PSCustomObject]@{path='/html/bbsp/userdevinfo/userdevinfo1.asp';method='GET';referer=('/index.asp')})
+  foreach($pg in $pages){
+    try{
+      $r=Invoke-RawHttp $sess $pg.method $pg.path $(if($pg.method -eq 'POST'){''}else{$null}) $sess.cookie ('http://'+$gateway+$pg.referer) $(if($pg.method -eq 'POST'){@{'X-Requested-With'='XMLHttpRequest'}}else{$null})
+      if($r.status -ne 200 -or [string]$r.body -match 'txt_Username|txt_Password'){ continue }
+      if($pg.method -eq 'POST'){ $readable=$true }
+      foreach($d in @(Get-DevicesFromModemPage $r.body @() @() $gateway)){
+        if($seen.ContainsKey($d.mac)){
+          $prev=$clients[$seen[$d.mac]]
+          if($d.panelOnline){$prev.panelOnline=$d.panelOnline}
+          if($d.ssidIndex -and -not $prev.ssidIndex){$prev.ssidIndex=$d.ssidIndex}
+          if($d.panelBlacklist){$prev.panelBlacklist=$d.panelBlacklist}
+          if($d.ip -and -not $prev.ip){$prev.ip=$d.ip}
+          continue
+        }
+        $seen[$d.mac]=$clients.Count;$clients+=$d
+        $readable=$true
+      }
+    }catch{ Log ('panel clients page '+$pg.path+' failed: '+$_.Exception.Message) }
+  }
+  return [PSCustomObject]@{readable=[bool]$readable;clients=@($clients)}
+}
+function Test-DeviceReply($ip){
+  if(-not $ip -or $ip -notmatch '^\d+\.\d+\.\d+\.\d+$'){ return $null }
+  try{
+    $ping=New-Object Net.NetworkInformation.Ping
+    $r=$ping.Send($ip,1200)
+    return [bool]($r -and $r.Status -eq 'Success')
+  }catch{ return $null }
+}
 function Invoke-OptiXstarMacFilter($gateway,$cred,$mac,$block,$targetSsids,$targetExtenders){
   $fp=Get-OptiXstarFingerprint $gateway
   if(-not $fp.reachable){ throw ('تعذر الوصول إلى المودم ('+$gateway+') من هذا الكمبيوتر، فلم يُنفذ الحظر. تأكد أن الكمبيوتر متصل بشبكة البيت نفسها ثم أعد المحاولة') }
@@ -1089,6 +1229,13 @@ function Invoke-OptiXstarMacFilter($gateway,$cred,$mac,$block,$targetSsids,$targ
     }
     if($st.mode -eq '1'){ throw 'فلترة MAC في المودم مضبوطة على القائمة البيضاء (السماح للمدرجين فقط)، ولن نغيّر وضعها تلقائياً لأن ذلك يؤثر في كل أجهزة البيت. لم يتغير أي إعداد. الخطوة التالية: غيّر وضع الفلترة في لوحة المودم إلى Blacklist بنفسك إن كنت تقصد حظر أجهزة محددة، ثم أعد المحاولة' }
     $entry=$st.entries | Where-Object { $_.mac -eq $mac } | Select-Object -First 1
+    $preClient=$null
+    if($block){
+      try{
+        $pre=Get-OptiXstarPanelClients $sess $gateway
+        $preClient=@($pre.clients | Where-Object { $_.mac -eq $mac }) | Select-Object -First 1
+      }catch{ Log ('pre-block panel clients unread: '+$_.Exception.Message) }
+    }
     if($block){
       if(-not $entry){
         $form='x.SourceMACAddress='+[Uri]::EscapeDataString($mac)+'&x.DeviceAlias=&x.X_HW_Token='+$st.token
@@ -1107,7 +1254,37 @@ function Invoke-OptiXstarMacFilter($gateway,$cred,$mac,$block,$targetSsids,$targ
       $okEntry=$chk.entries | Where-Object { $_.mac -eq $mac } | Select-Object -First 1
       if(-not $chk.enabled -or $chk.mode -ne '0' -or -not $okEntry){ throw 'إعادة قراءة قائمة المودم لم تثبت الحظر (الفلترة مفعلة وقائمة سوداء والجهاز مدرج)، فلا نعلن نجاحه' }
       $list=@($chk.entries | ForEach-Object { $_.mac })
-      return 'أعدنا قراءة قائمة فلترة MAC في مودم LG8245X6-10 فوجدنا الجهاز مدرجاً والفلترة مفعّلة (قائمة سوداء). macFilterScope='+$chk.scope+'; الشبكتان المستهدفتان='+( @($targetSsids) -join '+')+'; الموسعات='+( @($targetExtenders) -join '+')+'; شمول الشبكة الثانية/خلف موسع بفلتر منفصل يُثبت بانقطاع فعلي على تلك الشبكة/النقطة ولا تثبته قائمة المودم وحدها؛ القائمة الآن: '+($list -join ', ')
+      # home-agent-14 triple proof: listing alone is NOT a block (live
+      # 22:15 false proof: listed per portal, Online on SSID5 in the
+      # modem panel with Add to Blacklist). Poll the modem client
+      # list + a real reply test for up to ~30s; only absent/offline
+      # AND no reply may succeed. Listed-but-working and unreadable
+      # fail explicitly with a structured marker, entry kept so the
+      # reverse «إلغاء الحظر» button removes exactly it.
+      $devIp=$(if($preClient -and $preClient.ip){[string]$preClient.ip}else{''})
+      $verdict='';$clientNow=$null;$clientsReadable=$false;$replies=$null
+      for($try=0;$try -lt 6;$try++){
+        if($try -gt 0){ Start-Sleep -Seconds 5 }
+        $pc=Get-OptiXstarPanelClients $sess $gateway
+        $clientsReadable=[bool]$pc.readable
+        $clientNow=@($pc.clients | Where-Object { $_.mac -eq $mac }) | Select-Object -First 1
+        if($clientNow -and $clientNow.ip){ $devIp=[string]$clientNow.ip }
+        $replies=Test-DeviceReply $devIp
+        $onlineNow=[bool]($clientNow -and $clientNow.panelOnline -eq 'online')
+        if($onlineNow -or $replies -eq $true){ $verdict='working'; continue }
+        if($clientsReadable -and (-not $clientNow -or $clientNow.panelOnline -eq 'offline') -and $replies -eq $false){ $verdict='proven'; break }
+        $verdict='unproven'
+      }
+      $checkedAt=(Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')
+      $markerBase='blockProof=v1;list=readable;inList=1;filterEnabled=1;checkedAt='+$checkedAt
+      if($verdict -eq 'working'){
+        $bl=$(if($clientNow -and $clientNow.panelBlacklist -eq 'not-listed'){';blacklist=not-listed'}else{''})
+        throw ('الجهاز مدرج في قائمة فلترة MAC في المودم لكنه ما زال يعمل الآن'+$(if($clientNow -and $clientNow.ssidIndex){' على '+$clientNow.ssidIndex}else{''})+$(if($clientNow -and $clientNow.panelBlacklist -eq 'not-listed'){' ولوحة المودم تعرض له زر Add to Blacklist أي غير مدرج في قائمة حظر اللوحة'}else{''})+'، فالحظر لا يشمله فعلياً على شبكته/نقطة اتصاله الحالية ولا ندّعي أنه محظور. أبقينا الإدراج كما هو لتزيله بزر «إلغاء الحظر» أو تعيد التنفيذ وهو على شبكته الحالية. '+$markerBase+';clientOnline=1;replies='+$(if($replies -eq $true){'1'}else{'0'})+$bl)
+      }
+      if($verdict -ne 'proven'){
+        throw ('أُدرج الجهاز في قائمة فلترة MAC في المودم، لكن إثبات الحظر ناقص: '+$(if(-not $clientsReadable){'قائمة عملاء المودم غير مقروءة فلا نثبت غيابه منها'}elseif(-not $devIp){'لا نعرف عنوانه الحالي لاختبار عدم رده'}else{'لم يثبت غيابه من عملاء المودم وعدم رده معاً'})+'، فالحظر غير مؤكد ولا ندّعي أنه مثبت. الخطوة التالية: «التحقق من قائمة المودم الآن» من المنصة وكمبيوتر البيت مشغّل على شبكة البيت، أو «إلغاء الحظر» لإزالته من القائمة. '+$markerBase+';clientAbsent=unknown;noReply=unknown')
+      }
+      return 'إثبات حظر مكتمل بقراءة فعلية حديثة من مودم LG8245X6-10: الجهاز مدرج في قائمة فلترة MAC والفلترة مفعّلة (قائمة سوداء)، وغائب من عملاء المودم، ولا يرد على الفحص. macFilterScope='+$chk.scope+'; الشبكتان المستهدفتان='+( @($targetSsids) -join '+')+'; الموسعات='+( @($targetExtenders) -join '+')+'; القائمة الآن: '+($list -join ', ')+'; '+$markerBase+';clientAbsent=1;noReply=1'
     }else{
       if($entry){
         $form=[Uri]::EscapeDataString($entry.domain)+'=&x.X_HW_Token='+$st.token
@@ -1116,13 +1293,15 @@ function Invoke-OptiXstarMacFilter($gateway,$cred,$mac,$block,$targetSsids,$targ
       $chk=Get-OptiXstarMacFilterState $sess
       if($chk.entries | Where-Object { $_.mac -eq $mac }){ throw 'إعادة قراءة قائمة المودم أظهرت الجهاز ما زال مدرجاً، فلا نعلن نجاح إلغاء الحظر' }
       $list=@($chk.entries | ForEach-Object { $_.mac })
-      return 'أعدنا قراءة قائمة فلترة MAC في مودم LG8245X6-10 فلم نجد الجهاز مدرجاً فيها، فإلغاء الحظر مثبت بقائمة المودم. macFilterScope='+$chk.scope+'; الشبكتان='+( @($targetSsids) -join '+')+'; القائمة الآن: '+($list -join ', ')
+      return 'أعدنا قراءة قائمة فلترة MAC في مودم LG8245X6-10 فلم نجد الجهاز مدرجاً فيها، فإلغاء الحظر مثبت بقائمة المودم. macFilterScope='+$chk.scope+'; الشبكتان='+( @($targetSsids) -join '+')+'; القائمة الآن: '+($list -join ', ')+'; unblockProof=v1;list=readable;inList=0;checkedAt='+(Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')
     }
   }catch{
     $err=$_.Exception.Message
-    # Roll back only what this command itself changed.
+    # Roll back only what this command itself changed. Triple-proof
+    # verdicts (listed-but-working / unproven) keep the entry so the
+    # portal reverse button removes exactly it; state stays honest.
     try{
-      if($added -or $enabledByUs){
+      if(($added -or $enabledByUs) -and $err -notmatch 'blockProof=v1'){
         $st2=Get-OptiXstarMacFilterState $sess
         $e2=$st2.entries | Where-Object { $_.mac -eq $mac } | Select-Object -First 1
         if($added -and $e2){
@@ -1209,7 +1388,13 @@ function Invoke-ModemBlock($cmd,$block){
   if(-not $fp.reachable){ throw ('المودم لا يستجب على عنوان بوابته ('+$net.gateway+') من هذا الكمبيوتر، فلم يُنفذ الحظر. تأكد أن الكمبيوتر متصل بشبكة البيت نفسها لا بشبكة أخرى، وأن المودم مشغّل، ثم أعد المحاولة') }
   $errors=@()
   foreach($fn in @('Invoke-HuaweiMacFilter','Invoke-ZteMacFilter')){
-    try{ return (& $fn $net.gateway $cred $mac $block) }catch{ $errors += ($fn+': '+$_.Exception.Message); Log ('modem adapter '+$fn+' failed: '+$_.Exception.Message) }
+    try{
+      $ev=& $fn $net.gateway $cred $mac $block
+      # No modem-client/reply verification on these adapters yet:
+      # listing alone must never read as proven in the portal.
+      if($block){ return ($ev+'; blockProof=v1;list=readable;inList=1;filterEnabled=1;clientAbsent=unknown;noReply=unknown;checkedAt='+(Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')) }
+      return ($ev+'; unblockProof=v1;list=readable;inList=0;checkedAt='+(Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ'))
+    }catch{ $errors += ($fn+': '+$_.Exception.Message); Log ('modem adapter '+$fn+' failed: '+$_.Exception.Message) }
   }
   throw ('تعذر تنفيذ الحظر على هذا المودم ('+$net.gateway+'). التفاصيل: '+($errors -join ' | ')+'. الخطوة التالية: تأكد من كلمة مرور المودم، وإن استمر الفشل فطراز المودم يحتاج محولاً خاصاً — أرسل اسم الطراز من ملصق المودم دون كلمة المرور')
 }
@@ -1226,7 +1411,7 @@ function Execute-Command($cmd){
   if($type -eq 'check_modem_support'){
     $net=Get-NetInfo; $mid=Get-ModemIdentity $net.gateway
     $disc=Get-DiscoveredSsidNetworks $net '' $null
-    $scan=[PSCustomObject]@{format=$Format;version=3;assistantVersion='home-agent-13';scannedAt=$now;ssid=$net.ssid;ssids=@($disc.ssids);ssidNetworks=@($disc.networks);secondSsidUnread=[bool]$disc.secondSsidUnread;ssidReadComplete=[bool]$disc.ssidReadComplete;extenders=@($disc.apNodes);gatewayIp=$net.gateway;modemBrand=$mid.brand;modemModel=$mid.model;modemFamily=$mid.family;modemSupport=$mid.supportLevel;modemReachable=$mid.reachable;devices=@()}
+    $scan=[PSCustomObject]@{format=$Format;version=3;assistantVersion='home-agent-14';scannedAt=$now;ssid=$net.ssid;ssids=@($disc.ssids);ssidNetworks=@($disc.networks);secondSsidUnread=[bool]$disc.secondSsidUnread;ssidReadComplete=[bool]$disc.ssidReadComplete;extenders=@($disc.apNodes);gatewayIp=$net.gateway;modemBrand=$mid.brand;modemModel=$mid.model;modemFamily=$mid.family;modemSupport=$mid.supportLevel;modemReachable=$mid.reachable;devices=@()}
     $label=($mid.brand+' '+$mid.model).Trim()
     return [PSCustomObject]@{id=[string]$cmd.id;status='succeeded';finishedAt=$now;result=$(if($label){'تعرّف مساعد المنزل على مودمك: '+$label+' (دون أي كلمة مرور).'}else{'تعذر تعرف مساعد المنزل على طراز المودم من هذا الكمبيوتر، دون أي كلمة مرور.'});evidence=('بصمة لوحة المودم قراءة فقط على بوابة '+$net.gateway+'، مستوى الدعم '+$mid.supportLevel+'.');scan=($scan|ConvertTo-Json -Depth 6 -Compress)}
   }
@@ -1240,7 +1425,9 @@ function Execute-Command($cmd){
       $verb=if($type -eq 'block_device'){'حُظر الجهاز فعلياً على المودم'}else{'أُلغي حظر الجهاز فعلياً على المودم'}
       return [PSCustomObject]@{id=[string]$cmd.id;status='succeeded';finishedAt=(Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ss.fffZ');result=($verb+' وتم التحقق من قائمة المودم بعد التنفيذ.');evidence=$ev}
     }catch{
-      return [PSCustomObject]@{id=[string]$cmd.id;status='failed';finishedAt=(Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ss.fffZ');result=('وصل الأمر إلى مساعد المنزل وهو يعمل، لكن الحظر لم يُنفذ على المودم. السبب: '+$_.Exception.Message);evidence=('استلم المساعد الأمر ونبضته حية في '+$now+'.')}
+      $msg=[string]$_.Exception.Message; $proofEv='استلم المساعد الأمر ونبضته حية في '+$now+'.'
+      if($msg -match '(blockProof=v1[^\s]*)'){ $proofEv=$Matches[1]; $msg=($msg -replace '\s*blockProof=v1[^\s]*','').Trim() }
+      return [PSCustomObject]@{id=[string]$cmd.id;status='failed';finishedAt=(Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ss.fffZ');result=('وصل الأمر إلى مساعد المنزل وهو يعمل، لكن الحظر لم يُثبت على المودم. السبب: '+$msg);evidence=$proofEv}
     }
   }
   return [PSCustomObject]@{id=[string]$cmd.id;status='failed';finishedAt=$now;result='وصل الأمر إلى مساعد المنزل المخفي وهو يعمل، لكن هذا النوع من الأوامر غير مدعوم بعد في محول المودم المحلي. لن ندعي تنفيذاً لم يحدث.';evidence=('استلم المساعد الأمر ونبضته حية في '+$now+'.')}
@@ -1333,7 +1520,7 @@ while($true){
       $kept=@(); for($ri=0;$ri -lt $results.Count;$ri++){ if($ri -ne $dropIdx){$kept+=$results[$ri]} }; $results=$kept
     }
     $net=Get-NetInfo; $now=(Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ss.fffZ')
-    $fields=@{agentStatus=(FsStr 'running');lastSeenAt=(FsTs $now);heartbeatAt=(FsTs $now);ssid=(FsStr $net.ssid);gatewayIp=(FsStr $net.gateway);agentVersion=(FsStr 'home-agent-13')}
+    $fields=@{agentStatus=(FsStr 'running');lastSeenAt=(FsTs $now);heartbeatAt=(FsTs $now);ssid=(FsStr $net.ssid);gatewayIp=(FsStr $net.gateway);agentVersion=(FsStr 'home-agent-14')}
     if($changed){ $fields.resultsJson=FsStr ($results|ConvertTo-Json -Depth 8 -Compress) }
     Patch-Agent $fields
   }catch{ Log ('loop error: '+$_.Exception.Message) }

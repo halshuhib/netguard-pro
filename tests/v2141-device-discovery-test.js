@@ -11,11 +11,11 @@ const one=fs.readFileSync(__dirname+'/../assistant/hisn-assistant.bat','utf8');
 let n=0;const ok=(c,m)=>{assert(c,m);n++;};
 
 // versions; block acceptance unchanged (proven home-agent-9)
-ok(idx.includes("APP_VERSION='2.1.45'"),'portal 2.1.44 (podcast in-page Spotify + honest presence, agent unchanged)');
-ok(idx.includes('assistant/home-agent.bat?v=2.1.45'),'fresh agent download');
-ok(bat.includes("agentVersion=(FsStr 'home-agent-13')"),'agent 12 heartbeat');
-ok((bat.match(/assistantVersion='home-agent-13'/g)||[]).length===2,'scan+support agent 12');
-ok(idx.includes('MIN_AGENT=13'),'block acceptance stays home-agent-9');
+ok(idx.includes("APP_VERSION='2.1.46'"),'portal 2.1.44 (podcast in-page Spotify + honest presence, agent unchanged)');
+ok(idx.includes('assistant/home-agent.bat?v=2.1.46'),'fresh agent download');
+ok(bat.includes("agentVersion=(FsStr 'home-agent-14')"),'agent 12 heartbeat');
+ok((bat.match(/assistantVersion='home-agent-14'/g)||[]).length===2,'scan+support agent 12');
+ok(idx.includes('MIN_AGENT=14'),'block acceptance stays home-agent-9');
 ok(one.includes('assistantVersion="2.1.41"'),'one-time assistant 2.1.41');
 ok(batBuf.toString('binary').split('\n').every((l,i,a)=>i===a.length-1||l.endsWith('\r')),'CRLF');
 ok(!idx.includes('Zain-4G')&&!bat.includes('Zain-5G')&&!one.includes('Zain-5G'),'SSID names not seeded');

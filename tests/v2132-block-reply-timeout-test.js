@@ -1,7 +1,7 @@
 const fs=require('fs'),assert=require('assert');
 const h=fs.readFileSync(__dirname+'/../index.html','utf8');
 const bat=fs.readFileSync(__dirname+'/../assistant/home-agent.bat','utf8');
-assert(h.includes("APP_VERSION='2.1.45'"));
+assert(h.includes("APP_VERSION='2.1.46'"));
 assert(h.includes("mirrored=''"),'mirror retries after failed write');
 assert(h.includes('ngExpireDiscoverCommands(true)'),'periodic deadline enforcement');
 assert(h.includes('lateResultNoted'),'late reply recorded');
