@@ -11,7 +11,7 @@ const one=fs.readFileSync(__dirname+'/../assistant/hisn-assistant.bat','utf8');
 let n=0;const ok=(c,m)=>{assert(c,m);n++;};
 
 // versions; block acceptance unchanged (proven home-agent-9)
-ok(idx.includes("APP_VERSION='2.1.42'"),'portal 2.1.42 (podcast bar, agent unchanged)');
+ok(idx.includes("APP_VERSION='2.1.43'"),'portal 2.1.42 (podcast bar, agent unchanged)');
 ok(idx.includes('assistant/home-agent.bat?v=2.1.41'),'fresh agent download');
 ok(bat.includes("agentVersion=(FsStr 'home-agent-12')"),'agent 12 heartbeat');
 ok((bat.match(/assistantVersion='home-agent-12'/g)||[]).length===2,'scan+support agent 12');
