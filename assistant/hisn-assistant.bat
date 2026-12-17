@@ -58,10 +58,12 @@ function Open-Page($target,$label){
   return $false
 }
 function Get-NetInfo {
-  $ssid=""; $signal=""; $radio=""; $rx=""; $tx=""
+  $ssid=""; $bssid=""; $band=""; $signal=""; $radio=""; $rx=""; $tx=""
   $wlan = netsh wlan show interfaces 2>$null
   foreach ($line in $wlan) {
     if ($line -match '^\s*SSID\s*:\s*(.+)$' -and $line -notmatch 'BSSID') { $ssid=$Matches[1].Trim() }
+    if ($line -match '^\s*BSSID\s*:\s*([0-9a-fA-F:]{17})') { $bssid=$Matches[1].ToUpper() }
+    if ($line -match '^\s*Band\s*:\s*(.+)$') { $band=$Matches[1].Trim() }
     if ($line -match '^\s*Signal\s*:\s*(.+)$') { $signal=$Matches[1].Trim() }
     if ($line -match '^\s*Radio type\s*:\s*(.+)$') { $radio=$Matches[1].Trim() }
     if ($line -match 'Receive rate.*:\s*(.+)$') { $rx=$Matches[1].Trim() }
@@ -74,7 +76,51 @@ function Get-NetInfo {
     $gateway=($cfg.IPv4DefaultGateway | Select-Object -First 1).NextHop
     $dns=($cfg.DNSServer.ServerAddresses -join ", ")
   }
-  return [PSCustomObject]@{ ssid=$ssid; signal=$signal; radio=$radio; rx=$rx; tx=$tx; myIp=$myIp; gateway=$gateway; dns=$dns }
+  return [PSCustomObject]@{ ssid=$ssid; bssid=$bssid; band=$band; signal=$signal; radio=$radio; rx=$rx; tx=$tx; myIp=$myIp; gateway=$gateway; dns=$dns }
+}
+
+function Test-BssidFamily($a,$b){
+  if(-not $a -or -not $b){return $false}
+  $aa=([string]$a).ToUpper().Replace('-',':');$bb=([string]$b).ToUpper().Replace('-',':')
+  if($aa -notmatch '^([0-9A-F]{2}:){5}[0-9A-F]{2}$' -or $bb -notmatch '^([0-9A-F]{2}:){5}[0-9A-F]{2}$'){return $false}
+  $pa=$aa.Split(':');$pb=$bb.Split(':')
+  if(($pa[0..4] -join ':') -eq ($pb[0..4] -join ':')){return $true}
+  if(($pa[0..3] -join ':') -eq ($pb[0..3] -join ':')){
+    return ([Math]::Abs([Convert]::ToInt32($pa[4]+$pa[5],16)-[Convert]::ToInt32($pb[4]+$pb[5],16)) -le 16)
+  }
+  return $false
+}
+function Get-DiscoveredSsidNetworks($net,$gatewayMac){
+  # Both modem SSIDs discovered automatically from visible networks
+  # matched to the modem BSSID family; neighbours never leave this PC.
+  # No password is asked here, so the panel list is home-agent's job and
+  # an unread second network is reported explicitly, never invented.
+  $networks=@();$seen=@{};$apNodes=@()
+  $anchors=@();if($net.bssid){$anchors+=$net.bssid};if($gatewayMac){$anchors+=$gatewayMac}
+  $cur=$null;$visible=@()
+  foreach($line in (netsh wlan show networks mode=bssid 2>$null)){
+    if($line -match '^SSID\s+\d+\s*:\s*(.*)$'){$cur=[PSCustomObject]@{name=$Matches[1].Trim();bssids=@()};if($cur.name){$visible+=$cur}}
+    elseif($cur -and $line -match '^\s*BSSID\s+\d+\s*:\s*([0-9a-fA-F:]{17})'){$cur.bssids+=@([PSCustomObject]@{bssid=$Matches[1].ToUpper();band=''})}
+    elseif($cur -and $cur.bssids.Count -gt 0 -and $line -match '^\s*Band\s*:\s*(.+)$'){$cur.bssids[$cur.bssids.Count-1].band=$Matches[1].Trim()}
+  }
+  if($net.ssid){$networks+=@([PSCustomObject]@{name=$net.ssid;band=$net.band;status='connected';source='netsh-connected'});$seen[$net.ssid.ToLower()]=$true}
+  if($anchors.Count -gt 0){
+    foreach($vis in $visible){
+      $family=@($vis.bssids | Where-Object { $b=$_; @($anchors | Where-Object { Test-BssidFamily $b.bssid $_ }).Count -gt 0 })
+      if($family.Count -eq 0){continue}
+      if(-not $seen.ContainsKey($vis.name.ToLower())){
+        $seen[$vis.name.ToLower()]=$true
+        $networks+=@([PSCustomObject]@{name=$vis.name;band=$family[0].band;status='visible';source='netsh-visible-bssid-family'})
+      }
+      if($family.Count -gt 1){
+        foreach($extra in $family[1..($family.Count-1)]){
+          $apNodes+=@([PSCustomObject]@{name='';mac=$extra.bssid;ssid=$vis.name;band=$extra.band;source='netsh-visible';confidence='visible-bssid-candidate';status='visible';isExtender=$true})
+        }
+      }
+    }
+  }
+  return [PSCustomObject]@{networks=@($networks);ssids=@($networks|ForEach-Object{$_.name});
+    secondSsidUnread=[bool]($networks.Count -lt 2);ssidReadComplete=$false;apNodes=@($apNodes)}
 }
 function Find-ModemModel($text){
   if (-not $text) { return "" }
@@ -91,7 +137,7 @@ function Find-ModemModel($text){
 }
 
 Write-Host ""
-Write-Host "أهلاً بك في مساعد حِصن الشبكة (الإصدار 2.1.18)" -ForegroundColor Cyan
+Write-Host "أهلاً بك في مساعد حِصن الشبكة (الإصدار 2.1.40)" -ForegroundColor Cyan
 Write-Host "سنربط شبكة بيتك بحسابك في أربع خطوات بسيطة:"
 Write-Host "  1) التأكد أن الكمبيوتر متصل بشبكة البيت"
 Write-Host "  2) البحث عن الأجهزة المتصلة"
@@ -161,6 +207,8 @@ elseif ($gateway) {
   }
 }
 if ($gatewayMac -eq "FF:FF:FF:FF:FF:FF" -or $gatewayMac -eq "00:00:00:00:00:00") { $gatewayMac="" }
+$disc=Get-DiscoveredSsidNetworks $net $gatewayMac
+if (@($disc.ssids).Count -gt 0) { Write-Host ("  [تم] شبكتا مودمك المكشوفتان تلقائياً: " + (@($disc.ssids) -join " + ") + $(if($disc.secondSsidUnread){" (الشبكة الثانية غير مقروءة بعد)"}else{""})) -ForegroundColor Green }
 # --- Device identity: only what devices/modem actually announce ---
 function Clean-DeviceName($v){
   $v=([string]$v).Trim()
@@ -354,9 +402,9 @@ $(if($modemSupportNote){"<br>$(Esc $modemSupportNote)"})<br>
 $report=Join-Path $env:TEMP "hisn-report.html"
 $html | Out-File -FilePath $report -Encoding UTF8
 $payload=@{
-  format="hisn-assistant"; version=2; assistantVersion="2.1.18"; scannedAt=$nowIso
+  format="hisn-assistant"; version=2; assistantVersion="2.1.40"; scannedAt=$nowIso
   diagnostics=@{ gatewayPingMs=$gatewayPingMs; modemHttpStatus=$modemHttpStatus; dnsServers=$dns; controlClaim="read-only" }
-  ssid=$ssid; signal=$signal; radio=$radio; gatewayIp=$gateway; gatewayMac=$gatewayMac; myIp=$myIp
+  ssid=$ssid; ssids=@($disc.ssids); ssidNetworks=@($disc.networks); secondSsidUnread=[bool]$disc.secondSsidUnread; ssidReadComplete=$false; extenders=@($disc.apNodes); signal=$signal; radio=$radio; gatewayIp=$gateway; gatewayMac=$gatewayMac; myIp=$myIp
   modemBrand=$modemBrand; modemModel=$modemModel; modemSupport=$modemSupport; modemSupportNote=$modemSupportNote
   devices=@($devices | ForEach-Object { @{ ip=$_.ip; mac=$_.mac; name=$_.name; hostname=$_.hostname; manufacturer=$_.manufacturer; deviceType=$_.deviceType; deviceModel=$_.deviceModel; nameSource=$_.nameSource; identityNote=$_.identityNote; randomizedMac=$_.randomizedMac; role=$_.role } })
 }
