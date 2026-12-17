@@ -1,17 +1,17 @@
-// 2.1.35: LG8245X6-10 (Huawei OptiXstar, Zain) login + MAC filter.
+// 2.1.37: LG8245X6-10 (Huawei OptiXstar, Zain) login + MAC filter.
 // Fixture simulation of the modem .asp interface, including the X6
 // behaviour where the one-time token is bound to the TCP connection
-// that requested it, plus static checks that home-agent-7 implements
+// that requested it, plus static checks that home-agent-8 implements
 // the same sequence and never saves an unverified password.
 const fs=require('fs'),assert=require('assert'),net=require('net');
 const idx=fs.readFileSync(__dirname+'/../index.html','utf8');
 const batBuf=fs.readFileSync(__dirname+'/../assistant/home-agent.bat');
 const bat=batBuf.toString('utf8');
-assert(idx.includes("APP_VERSION='2.1.35'"),'portal version');
-assert(idx.includes('assistant/home-agent.bat?v=2.1.35'),'fresh agent download');
-assert(idx.includes('MIN_AGENT=7'),'preflight requires home-agent-7');
-assert(bat.includes("agentVersion=(FsStr 'home-agent-7')"),'agent 7');
-assert(bat.includes('HomeAgent-v7'),'mutex v7');
+assert(idx.includes("APP_VERSION='2.1.37'"),'portal version');
+assert(idx.includes('assistant/home-agent.bat?v=2.1.37'),'fresh agent download');
+assert(idx.includes('MIN_AGENT=8'),'preflight requires home-agent-8');
+assert(bat.includes("agentVersion=(FsStr 'home-agent-8')"),'agent 8');
+assert(bat.includes('HomeAgent-v8'),'mutex v8');
 assert(batBuf.toString('binary').split('\n').every((l,i,a)=>i===a.length-1||l.endsWith('\r')),'CRLF preserved');
 for(const s of ['function Get-OptiXstarFingerprint','function Connect-OptiXstar','function Test-OptiXstarLogin',
   'function Invoke-OptiXstarMacFilter','function Get-OptiXstarMacFilterState',
@@ -98,7 +98,7 @@ const server=net.createServer(sock=>{
     }
   });
 });
-// Minimal raw client on ONE socket, mirroring home-agent-7.
+// Minimal raw client on ONE socket, mirroring home-agent-8.
 function rawClient(port){
   return new Promise((resolve,reject)=>{
     const sock=net.connect(port,'127.0.0.1');
@@ -158,5 +158,5 @@ async function loginAttempt(port,user,pass){
   a.c.close(); server.close();
   // Unreachable modem: connection refused is its own kind, never "wrong password".
   await assert.rejects(rawClient(port),'unreachable fixture refuses');
-  console.log('2.1.35 OptiXstar LG8245X6-10 fixture OK');
+  console.log('2.1.37 OptiXstar LG8245X6-10 fixture OK');
 })().catch(e=>{console.error(e);process.exit(1);});

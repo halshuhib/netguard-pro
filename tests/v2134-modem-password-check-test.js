@@ -1,4 +1,4 @@
-// v2.1.35: modem password is verified by a real login attempt BEFORE saving.
+// v2.1.37: modem password is verified by a real login attempt BEFORE saving.
 // Wrong password: never saved, previous saved one untouched, dialog stays
 // open with the result. Success: saved DPAPI-encrypted locally + ✅ message.
 // Unreachable/unknown model: distinct message, never claims password wrong.
@@ -6,11 +6,11 @@ const fs=require('fs'),assert=require('assert');
 const h=fs.readFileSync(__dirname+'/../index.html','utf8');
 const batBuf=fs.readFileSync(__dirname+'/../assistant/home-agent.bat');
 const bat=batBuf.toString('utf8');
-assert(h.includes("APP_VERSION='2.1.35'"),'version 2.1.35');
-assert(h.includes('assistant/home-agent.bat?v=2.1.35'),'fresh bat download url');
-assert(h.includes('MIN_AGENT=7'),'preflight requires verified-password agent');
-assert(bat.includes("agentVersion=(FsStr 'home-agent-7')"),'agent version 7');
-assert(bat.includes('HomeAgent-v7'),'new mutex so old copy cannot block');
+assert(h.includes("APP_VERSION='2.1.37'"),'version 2.1.37');
+assert(h.includes('assistant/home-agent.bat?v=2.1.37'),'fresh bat download url');
+assert(h.includes('MIN_AGENT=8'),'preflight requires verified-password agent');
+assert(bat.includes("agentVersion=(FsStr 'home-agent-8')"),'agent version 7');
+assert(bat.includes('HomeAgent-v8'),'new mutex so old copy cannot block');
 assert(!batBuf.includes(Buffer.from('\n'))||batBuf.toString('binary').split('\n').every((l,i,a)=>i===a.length-1||l.endsWith('\r')),'CRLF preserved');
 
 // Prompt: check runs before any save, save only inside the ok branch.
