@@ -7,10 +7,10 @@ const fs=require('fs'),assert=require('assert'),net=require('net');
 const idx=fs.readFileSync(__dirname+'/../index.html','utf8');
 const batBuf=fs.readFileSync(__dirname+'/../assistant/home-agent.bat');
 const bat=batBuf.toString('utf8');
-assert(idx.includes("APP_VERSION='2.1.45'"),'portal version');
-assert(idx.includes('assistant/home-agent.bat?v=2.1.45'),'fresh agent download');
-assert(idx.includes('MIN_AGENT=13'),'preflight requires home-agent-9');
-assert(bat.includes("agentVersion=(FsStr 'home-agent-13')"),'agent 9');
+assert(idx.includes("APP_VERSION='2.1.46'"),'portal version');
+assert(idx.includes('assistant/home-agent.bat?v=2.1.46'),'fresh agent download');
+assert(idx.includes('MIN_AGENT=14'),'preflight requires home-agent-9');
+assert(bat.includes("agentVersion=(FsStr 'home-agent-14')"),'agent 9');
 assert(bat.includes('HomeAgent-v8'),'mutex v8');
 assert(batBuf.toString('binary').split('\n').every((l,i,a)=>i===a.length-1||l.endsWith('\r')),'CRLF preserved');
 for(const s of ['function Get-OptiXstarFingerprint','function Connect-OptiXstar','function Test-OptiXstarLogin',

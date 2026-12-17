@@ -8,10 +8,10 @@ const idx=fs.readFileSync(__dirname+'/../index.html','utf8');
 const bat=fs.readFileSync(__dirname+'/../assistant/home-agent.bat','utf8');
 let n=0;const ok=(c,m)=>{assert(c,m);n++;};
 
-ok(idx.includes("APP_VERSION='2.1.45'"),'portal 2.1.45');
-ok(bat.includes("agentVersion=(FsStr 'home-agent-13')"),'agent home-agent-13');
-ok(idx.includes('assistant/home-agent.bat?v=2.1.45'),'agent download v2.1.45');
-ok(idx.includes('MIN_AGENT=13'),'block acceptance requires home-agent-13');
+ok(idx.includes("APP_VERSION='2.1.46'"),'portal 2.1.45');
+ok(bat.includes("agentVersion=(FsStr 'home-agent-14')"),'agent home-agent-13');
+ok(idx.includes('assistant/home-agent.bat?v=2.1.46'),'agent download v2.1.45');
+ok(idx.includes('MIN_AGENT=14'),'block acceptance requires home-agent-13');
 ok(!idx.includes('🚫 مطلوب حظره'),'red limbo badge gone');
 ok(!idx.includes('إن لم يظهر طلب معلق في سجل الأحداث فالحظر غير مؤكد'),
   'ambiguous banner gone');
@@ -89,34 +89,35 @@ ok(dormant.blockState.state==='legacy-unproven'&&dormant.status==='blocked',
   'dormant legacy not falsely closed');
 // Modem list readable and MAC absent -> closed with audit path.
 let outcome=ngReconcileMacFilter(dormant,
-  {readable:true,enabled:true,mode:'0',scope:'global-page-no-ssid-field',
-   entries:[{mac:'AA:BB:CC:00:00:99'}]},SCAN,'dormant',[]);
+  {readable:true,enabled:true,mode:'0',scope:'global-page-no-ssid-field',checkedAt:SCAN,
+   entries:[{mac:'AA:BB:CC:00:00:99'}]},SCAN,'dormant',[],{readable:true,clients:[]});
 ok(outcome==='closed'&&dormant.blockState.state==='failed'&&
   dormant.status==='stale','filter-list absence closes legacy');
 ok(dormant.blockState.reason.includes('لم يجد هذا الجهاز مدرجاً'),
   'closure reason from modem list');
-// Modem list contains MAC + enabled blacklist -> proven.
+// v2.1.46: list contains MAC + absent from clients + no reply -> proven.
 const inList={id:'x',name:'X',mac:'AA:BB:CC:00:00:10',status:'stale',
-  seenInLastScan:false,blockState:{state:'legacy-unproven'}};
+  presence:'absent',seenInLastScan:false,blockState:{state:'legacy-unproven'}};
 outcome=ngReconcileMacFilter(inList,
-  {readable:true,enabled:true,mode:'0',scope:'global-page-no-ssid-field',
-   entries:[{mac:'aa:bb:cc:00:00:10'}]},SCAN,'dormant',[]);
+  {readable:true,enabled:true,mode:'0',scope:'global-page-no-ssid-field',checkedAt:SCAN,
+   entries:[{mac:'aa:bb:cc:00:00:10'}]},SCAN,'dormant',[],{readable:true,clients:[]});
 ok(outcome==='proven'&&inList.status==='blocked'&&
-  inList.blockState.state==='proven','filter-list presence proves block');
+  inList.blockState.state==='proven','triple proof proves block');
 // Filter disabled -> not proven even if listed.
 const disabled={id:'y',name:'Y',mac:'AA:BB:CC:00:00:11',status:'blocked',
   seenInLastScan:true,blockState:{state:'proven',provenAt:SCAN}};
 outcome=ngReconcileMacFilter(disabled,
-  {readable:true,enabled:false,mode:'0',entries:[{mac:disabled.mac}]},
-  SCAN,'working',[]);
+  {readable:true,enabled:false,mode:'0',checkedAt:SCAN,entries:[{mac:disabled.mac}]},
+  SCAN,'working',[],{readable:true,clients:[]});
 ok(outcome==='closed'&&disabled.blockState.state==='failed',
   'disabled filter is not a block');
-// Unreadable list -> unchanged, no invention.
+// v2.1.46: unreadable list invalidates a claimed proof, never keeps it.
 const unread={id:'z',name:'Z',mac:'AA:BB:CC:00:00:12',status:'blocked',
-  blockState:{state:'legacy-unproven'}};
-ok(ngReconcileMacFilter(unread,{readable:false,entries:[]},SCAN,'dormant',[])
-  ==='unchanged'&&unread.blockState.state==='legacy-unproven',
-  'unreadable filter changes nothing');
+  presence:'absent',seenInLastScan:false,
+  blockState:{state:'proven',provenAt:SCAN}};
+ok(ngReconcileMacFilter(unread,{readable:false,entries:[],checkedAt:SCAN},SCAN,'dormant',[],{readable:false,clients:[]})
+  ==='invalidated'&&unread.blockState.state==='unproven'&&unread.status!=='blocked',
+  'unreadable filter invalidates proof');
 
 // --- Pending: start + deadline + countdown, one state ---
 const dev2={id:'d2',name:'Phone2',mac:'AA:BB:CC:00:00:20',status:'online',
@@ -158,9 +159,10 @@ const dev4={id:'d4',name:'BehindExtender',mac:'AA:BB:CC:00:00:30',
   blockState:{state:'pending',action:'block',cmdId:'c3'}};
 const okCmd={id:'c3',type:'block_device',status:'succeeded',
   payload:{mac:dev4.mac},finishedAt:'2026-12-17T22:01:00+03:00',
-  evidence:'أعدنا قراءة قائمة فلترة MAC في المودم فوجدنا الجهاز مدرجاً. '+
-    'macFilterScope=global-page-no-ssid-field; القائمة الآن: '+dev4.mac};
-ok(ngApplyBlockResult(dev4,okCmd,NOW,'working')===true,'apply success');
+  evidence:'إثبات مكتمل. macFilterScope=global-page-no-ssid-field; '+
+    'blockProof=v1;list=readable;inList=1;filterEnabled=1;clientAbsent=1;noReply=1;checkedAt='+SCAN};
+dev4.presence='absent';dev4.seenInLastScan=false;
+ok(ngApplyBlockResult(dev4,okCmd,NOW,'dormant')===true,'apply success');
 ok(dev4.blockState.state==='proven'&&dev4.status==='blocked',
   'proven only after modem-list proof');
 ok(dev4.blockState.provenAt==='2026-12-17T22:01:00+03:00','proof time kept');
@@ -168,13 +170,14 @@ ok(dev4.blockState.scope==='global-page-no-ssid-field','scope kept');
 view=ngBlockView(dev4,[okCmd],NOW,'dormant');
 ok(view.state==='proven'&&view.label.includes('مثبت بقائمة المودم'),
   'proven label');
-ok(view.detail.includes('خلف موسع'),'extender coverage honesty in detail');
+ok(view.detail.includes('غائب من عملاء المودم'),'triple detail named');
 
 // --- Proven but working again (second SSID / extender leak) ---
 const dev5={...dev4,id:'d5',mac:'AA:BB:CC:00:00:31',status:'blocked',
   lastConfirmedAt:'2026-12-17T22:05:00+03:00',ssid:'SecondNet',
   blockState:{state:'proven',action:'block',cmdId:'c4',
     provenAt:'2026-12-17T22:01:00+03:00',evidence:okCmd.evidence,
+    proof:{listReadable:true,inList:true,filterEnabled:true,clientAbsent:true,noReply:true},
     scope:'global-page-no-ssid-field'}};
 view=ngBlockView(dev5,[],Date.parse('2026-12-17T22:06:00+03:00'),'working');
 ok(view.state==='coverage-failed','proven+working = coverage failure');
@@ -187,12 +190,13 @@ sw=ngSweepBlockStates([dev5],cmds5,Date.parse('2026-12-17T22:06:00+03:00'),
 ok(dev5.blockState.state==='coverage-failed'&&dev5.status==='online',
   'coverage failure reverts status, keeps proof evidence');
 ok(sw.audit.length===1&&sw.audit[0].coverageFailed,'coverage audit kept');
-// Grace: reply within 60s of proof is not yet a leak.
+// v2.1.46: NO grace — working within 60s of proof is coverage failure
+// (the old grace was the 22:15 false proof).
 const dev5b={...dev5,id:'d5b',mac:'AA:BB:CC:00:00:32',
   lastConfirmedAt:'2026-12-17T22:01:30+03:00',
-  blockState:{state:'proven',action:'block',cmdId:'c4',provenAt:'2026-12-17T22:01:00+03:00',evidence:okCmd.evidence,scope:'global-page-no-ssid-field'}};
-ok(ngBlockView(dev5b,[],NOW,'working').state==='proven',
-  '60s disconnect grace respected');
+  blockState:{state:'proven',action:'block',cmdId:'c4',provenAt:'2026-12-17T22:01:00+03:00',evidence:okCmd.evidence,proof:{listReadable:true,inList:true,filterEnabled:true,clientAbsent:true,noReply:true},scope:'global-page-no-ssid-field'}};
+ok(ngBlockView(dev5b,[],NOW,'working').state==='coverage-failed',
+  'no grace: working defeats proof immediately');
 
 // --- Failed unblock keeps proven; succeeded unblock clears ---
 const dev6={id:'d6',name:'P6',mac:'AA:BB:CC:00:00:40',status:'blocked',
@@ -200,14 +204,15 @@ const dev6={id:'d6',name:'P6',mac:'AA:BB:CC:00:00:40',status:'blocked',
   blockState:{state:'pending',action:'unblock',cmdId:'c5'}};
 const failUnblock={id:'c5',type:'unblock_device',status:'failed',
   payload:{mac:dev6.mac,prevBlockState:{state:'proven',action:'block',
-    provenAt:SCAN,evidence:'list proof'}},
+    provenAt:SCAN,evidence:'triple proof',
+    proof:{listReadable:true,inList:true,filterEnabled:true,clientAbsent:true,noReply:true}}},
   result:'تعذر الوصول إلى المودم'};
 ngApplyBlockResult(dev6,failUnblock,NOW,'dormant');
 ok(dev6.blockState.state==='proven'&&dev6.status==='blocked',
   'failed unblock keeps proven block');
 const okUnblock={id:'c6',type:'unblock_device',status:'succeeded',
   payload:{mac:dev6.mac},finishedAt:SCAN,
-  evidence:'أعدنا قراءة القائمة فلم نجد الجهاز مدرجاً. macFilterScope=global-page-no-ssid-field'};
+  evidence:'أعدنا قراءة القائمة فلم نجد الجهاز مدرجاً. macFilterScope=global-page-no-ssid-field; unblockProof=v1;list=readable;inList=0;checkedAt='+SCAN};
 ngApplyBlockResult(dev6,okUnblock,NOW,'working');
 ok(dev6.blockState.state==='none'&&dev6.status==='online',
   'succeeded unblock clears to not-blocked');
