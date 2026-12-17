@@ -330,3 +330,38 @@ App Check غير منفذ؛ يحتاج مفتاح reCAPTCHA Enterprise ومرا�
 
 ## v2.1.41 / home-agent-12 — multi-source device discovery (2026-12-17)
 Live report: phone on second SSID not found; autoscan devices=8 vs working 6+modem/dormant 3, phone fresh lastSeen but dormant, panel read ssids=0 every ~28s, model LG8245X6 without -10. Root causes in code: devices built only from `arp -a`; modem panel map only annotated ARP devices; panel cached 60m on auto-scans; only PC /24 swept; a discover command was re-executed every loop after results trimming dropped its result (portal mirror kept completed commands forever), re-reading the panel every ~28s. Fix: merge by normalized MAC from active ping (gateway+PC /24, targeted retry), Windows neighbor cache as a source, ARP, and authenticated modem user-device pages read fresh with the 3-minute scan (saved local credentials only), backoff 3→6→12→24m cap 30 on repeated zero/failure (manual refresh bypasses once; rejected login backs off 60m). Presence: confirmed / modem-panel / arp-only = portal intermediate section «ظاهرة في الشبكة دون رد» (not dormant; block by fresh MAC allowed), absent in a partial scan = absent-unverified, empty/incomplete scan never brands known devices dormant. Safe diagnostics in home-agent.log + portal scanDiag (PC network/gateway/prefix, per-source counts, panel page path/HTTP status/body length/zero reason, known-device IP/MAC presence only; no passwords/raw pages). Model suffix decoded (`\x2d`) and never downgraded. Changed private MAC = new pending device, never force-merged. Block remains MAC-only, acceptance floor home-agent-9, scan 3m/freshness ≤10m unified. Fixture tests/v2141-device-discovery-test.js. No live proof until Hussein's screen.
+
+
+## تحديث v2.1.42 (2026-12-17) — زر بودكاست «تك الخليج» أعلى الصفحة
+- شريط بسيط أعلى الصفحة (فوق واجهة الزائر ولوحة التحكم، عربي RTL، خط
+  كبير): «▶ تك الخليج — أحدث حلقة» مع عنوان الحلقة وتاريخها صغيراً.
+  النقر يفتح لوحة أسفل الزر بعنوان الحلقة وتاريخها وزر «⏹ إيقاف
+  وإغلاق» واضح؛ لا تشغيل تلقائي أبداً.
+- مصدر مركزي `podcast/latest.json` تجلبه الصفحة same-origin؛ عند فشل
+  الجلب أو ملف أقدم تسقط للبيانات المضمنة نفسها مع رسالة صريحة، ولا
+  تُنزّل المعروض لحلقة أقدم. الحلقة الحالية 2026-12-17 «دفاع مقيد
+  وثغرة مفتوحة ورقائق عملاقة» برابطي إنستغرام/فيسبوك و`audioUrl` فارغ
+  بصدق (حلقة 17 لم تُرفع RSS؛ RSS Muse فيه 16 فقط، Spotify قيد
+  الإنشاء، Apple مسودة)، فتظهر أزرار «شاهد على…» لا مشغل وهمي. متى
+  وُجد `audioUrl` عام ظهر مشغل `<audio>` أصلي (`preload=none`).
+- تحديث تلقائي يومي مجاني دون إدخال يدوي: `.github/workflows/podcast-latest.yml`
+  (يومياً 06:15 UTC + تشغيل يدوي، صلاحية دنيا `contents:write` فقط)
+  يشغّل `podcast/update-latest.mjs` فيجلب RSS الحالي ويحدّث
+  `latest.json` فقط إن كانت الحلقة أحدث تاريخاً من الموجود (لا تنزيل
+  لحلقة 16)، بعنوان وتاريخ (بتوقيت الرياض) وenclosure `audioUrl`
+  وروابط مسموحة. تبديل رابط RSS إلى Spotify لاحقاً سطر `RSS_URL`
+  واحد في الـ workflow. حد صريح: الحلقات الاجتماعية وحدها لا تدخل
+  تلقائياً قبل جاهزية RSS. الـ workflow يعمل من `main` بعد الدمج
+  ويلتزم `latest.json` مباشرة عند التغيير فتنشره GitHub Pages.
+- أمان: `textContent` فقط (لا `innerHTML` في كتلة البودكاست)، قائمة
+  سماح https لإنستغرام/فيسبوك/muse.ai/spotify/apple (ترفض
+  `javascript:` وhttp والمضيف الشبيه وبيانات الاعتماد في الرابط)،
+  لا بيانات مستخدم. CSP أضيف لها `media-src 'self' https:` للمشغل
+  الخارجي، وقائمة السماح في JS هي البوابة الفعلية لتعيين `src`.
+- لا تغيير مساعد منزل (يبقى home-agent-12 وحد قبول الحظر 9) ولا
+  قواعد Firestore ولا مالية ولا تصميم بقية الصفحة.
+- اختبار `tests/v2142-podcast-test.js`: موضع الزر، فتح/إغلاق وإيقاف
+  الصوت، fallback عند فشل الجلب، رفض رابط خبيث وملف أقدم، صحة
+  `latest.json`، عدم تنزيل الـ workflow من 17 إلى 16 وقبول الأحدث،
+  وصلاحيات/جدولة الـ workflow. غير مؤكد حتى شاشة حسين بعد الدمج
+  والنشر، وأول تشغيل مجدول للـ workflow بعد الدمج.
