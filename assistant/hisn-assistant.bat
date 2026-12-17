@@ -137,7 +137,7 @@ function Find-ModemModel($text){
 }
 
 Write-Host ""
-Write-Host "أهلاً بك في مساعد حِصن الشبكة (الإصدار 2.1.40)" -ForegroundColor Cyan
+Write-Host "أهلاً بك في مساعد حِصن الشبكة (الإصدار 2.1.41)" -ForegroundColor Cyan
 Write-Host "سنربط شبكة بيتك بحسابك في أربع خطوات بسيطة:"
 Write-Host "  1) التأكد أن الكمبيوتر متصل بشبكة البيت"
 Write-Host "  2) البحث عن الأجهزة المتصلة"
@@ -176,23 +176,44 @@ Write-Host ""
 
 # --- الخطوة 2: البحث عن الأجهزة المتصلة ---
 Write-Host "الخطوة 2 من 4: البحث عن الأجهزة المتصلة بشبكتك، نحو عشر ثوانٍ ..." -ForegroundColor Cyan
-$devices=@()
-if ($myIp -match '^(\d+\.\d+\.\d+)\.') {
-  $base=$Matches[1]; $pings=@()
-  foreach ($i in 1..254) { $p=New-Object System.Net.NetworkInformation.Ping; $pings+=$p.SendPingAsync("$base.$i",700) }
-  [System.Threading.Tasks.Task]::WaitAll($pings,6000) | Out-Null
-  $seen=@{}
+$devices=@(); $scanDiag=$null
+# Multi-source (2.1.41): ping sweep of gateway + PC /24, Windows neighbor
+# cache AND arp -a merged by MAC. ARP-only used to be the only source, so
+# a sleeping phone on the second SSID vanished. Presence is honest:
+# confirmed = answered, arp-only = in network memory without a reply.
+$bases=@(); foreach($cand in @($gateway,$myIp)){ if($cand -match '^(\d+\.\d+\.\d+)\.' -and $bases -notcontains $Matches[1]){$bases+=$Matches[1]} }
+if ($bases.Count -gt 0) {
+  $alive=@{}; $tasks=@{}
+  foreach($base in $bases){ foreach ($i in 1..254) { $ip="$base.$i"; $p=New-Object System.Net.NetworkInformation.Ping; $tasks[$ip]=$p.SendPingAsync($ip,800) } }
+  try{[System.Threading.Tasks.Task]::WaitAll(@($tasks.Values),7000) | Out-Null}catch{}
+  foreach($ip in $tasks.Keys){ try{ if($tasks[$ip].IsCompleted -and $tasks[$ip].Result.Status -eq 'Success'){$alive[$ip]=$true} }catch{} }
+  $byMac=@{}; $neighborCount=0; $arpCount=0
+  $addDev={param($mac,$ip,$source,$confirmed)
+    $m=([string]$mac).ToUpper().Replace('-',':')
+    if($m -notmatch '^([0-9A-F]{2}:){5}[0-9A-F]{2}$' -or $m -eq 'FF:FF:FF:FF:FF:FF' -or $m.StartsWith('01:00:5E')){return}
+    if(-not $byMac.ContainsKey($m)){$byMac[$m]=[PSCustomObject]@{ip=$ip;mac=$m;confirmed=[bool]$confirmed;sources=@($source)};return}
+    $e=$byMac[$m]; if($e.sources -notcontains $source){$e.sources+=@($source)}
+    if($confirmed -or -not $e.confirmed){$e.ip=$ip}; if($confirmed){$e.confirmed=$true}
+  }
+  try{ foreach($nb in (Get-NetNeighbor -AddressFamily IPv4 -ErrorAction Stop)){
+    $ip=[string]$nb.IPAddress; $inBase=$false; foreach($b in $bases){if($ip -like "$b.*"){$inBase=$true}}
+    if($inBase -and $nb.LinkLayerAddress){ $neighborCount++; & $addDev $nb.LinkLayerAddress $ip 'neighbor' ([bool]$alive[$ip] -or [string]$nb.State -eq 'Reachable' -or $ip -eq $myIp) }
+  } }catch{}
   foreach ($line in (arp -a)) {
-    if ($line -match '^\s*(\d+\.\d+\.\d+\.\d+)\s+([0-9a-fA-F-]{17})\s+(\w+)') {
-      $ip=$Matches[1]; $mac=$Matches[2].ToUpper()
-      if ($ip -notlike "$base.*" -or $ip -like "*.255" -or $mac -eq "FF-FF-FF-FF-FF-FF") { continue }
-      if ($seen.ContainsKey($mac)) { continue }
-      $seen[$mac]=$true; $name=""
-      try { $t=[System.Net.Dns]::GetHostEntryAsync($ip); if ($t.Wait(600)) { $name=$t.Result.HostName } } catch {}
-      $role=""; if ($ip -eq $gateway) { $role="gateway" } elseif ($ip -eq $myIp) { $role="this-pc" }
-      $devices += [PSCustomObject]@{ ip=$ip; mac=($mac -replace '-',':'); name=$name; role=$role }
+    if ($line -match '^\s*(\d+\.\d+\.\d+\.\d+)\s+([0-9a-fA-F-]{17})\s+') {
+      $ip=$Matches[1]; $mac=$Matches[2]
+      $inBase=$false; foreach($b in $bases){if($ip -like "$b.*"){$inBase=$true}}
+      if (-not $inBase -or $ip -like "*.255") { continue }
+      $arpCount++; & $addDev $mac $ip 'arp' ([bool]$alive[$ip] -or $ip -eq $myIp)
     }
   }
+  foreach($mac in $byMac.Keys){
+    $e=$byMac[$mac]; $name=""
+    try { $t=[System.Net.Dns]::GetHostEntryAsync($e.ip); if ($t.Wait(500)) { $name=$t.Result.HostName } } catch {}
+    $role=""; if ($e.ip -eq $gateway) { $role="gateway" } elseif ($e.ip -eq $myIp) { $role="this-pc" }
+    $devices += [PSCustomObject]@{ ip=$e.ip; mac=$mac; name=$name; role=$role; presence=$(if($e.confirmed){'confirmed'}else{'arp-only'}); sources=@($e.sources) }
+  }
+  $scanDiag=@{ pcIp=$myIp; pcSsid=$ssid; gatewayIp=$gateway; subnets=@($bases|ForEach-Object{"$_.0/24"}); lanOk=$true; pingTried=$tasks.Count; pingAlive=@($alive.Keys).Count; neighborCount=$neighborCount; arpCount=$arpCount; panel=@{attempted=$false;ok=$false;deviceCount=0;pages=@();error='one-time-assistant-no-panel';nextStep='مساعد المنزل الدائم يقرأ قائمة أجهزة المودم نفسه ببيانات محفوظة محلياً.'}; mergedCount=$devices.Count; confirmedCount=@($devices|Where-Object{$_.presence -eq 'confirmed'}).Count; panelCount=0; arpOnlyCount=@($devices|Where-Object{$_.presence -eq 'arp-only'}).Count }
 }
 $devices=@($devices | Sort-Object { [version]$_.ip })
 # بصمة الشبكة: عنوان MAC الخاص بالمودم نفسه من جدول ARP.
@@ -402,11 +423,11 @@ $(if($modemSupportNote){"<br>$(Esc $modemSupportNote)"})<br>
 $report=Join-Path $env:TEMP "hisn-report.html"
 $html | Out-File -FilePath $report -Encoding UTF8
 $payload=@{
-  format="hisn-assistant"; version=2; assistantVersion="2.1.40"; scannedAt=$nowIso
+  format="hisn-assistant"; version=2; assistantVersion="2.1.41"; scannedAt=$nowIso
   diagnostics=@{ gatewayPingMs=$gatewayPingMs; modemHttpStatus=$modemHttpStatus; dnsServers=$dns; controlClaim="read-only" }
   ssid=$ssid; ssids=@($disc.ssids); ssidNetworks=@($disc.networks); secondSsidUnread=[bool]$disc.secondSsidUnread; ssidReadComplete=$false; extenders=@($disc.apNodes); signal=$signal; radio=$radio; gatewayIp=$gateway; gatewayMac=$gatewayMac; myIp=$myIp
   modemBrand=$modemBrand; modemModel=$modemModel; modemSupport=$modemSupport; modemSupportNote=$modemSupportNote
-  devices=@($devices | ForEach-Object { @{ ip=$_.ip; mac=$_.mac; name=$_.name; hostname=$_.hostname; manufacturer=$_.manufacturer; deviceType=$_.deviceType; deviceModel=$_.deviceModel; nameSource=$_.nameSource; identityNote=$_.identityNote; randomizedMac=$_.randomizedMac; role=$_.role } })
+  scanDiag=$scanDiag; devices=@($devices | ForEach-Object { @{ ip=$_.ip; mac=$_.mac; presence=$_.presence; sources=@($_.sources); name=$_.name; hostname=$_.hostname; manufacturer=$_.manufacturer; deviceType=$_.deviceType; deviceModel=$_.deviceModel; nameSource=$_.nameSource; identityNote=$_.identityNote; randomizedMac=$_.randomizedMac; role=$_.role } })
 }
 $desktop=[Environment]::GetFolderPath("Desktop")
 $jsonPath=Join-Path $desktop "hisn-network.json"

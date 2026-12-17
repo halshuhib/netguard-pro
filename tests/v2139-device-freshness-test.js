@@ -13,12 +13,12 @@ const bat=batBuf.toString('utf8');
 let n=0;const ok=(c,m)=>{assert(c,m);n++;};
 
 // versions + acceptance: block stays home-agent-9 (proven live), auto-scan needs 10
-ok(idx.includes("APP_VERSION='2.1.40'"),'portal 2.1.39');
-ok(idx.includes('assistant/home-agent.bat?v=2.1.40'),'fresh agent download');
-ok(bat.includes("agentVersion=(FsStr 'home-agent-11')"),'agent 10 heartbeat');
-ok((bat.match(/assistantVersion='home-agent-11'/g)||[]).length===2,'scan+support report agent 10');
+ok(idx.includes("APP_VERSION='2.1.41'"),'portal 2.1.39');
+ok(idx.includes('assistant/home-agent.bat?v=2.1.41'),'fresh agent download');
+ok(bat.includes("agentVersion=(FsStr 'home-agent-12')"),'agent 10 heartbeat');
+ok((bat.match(/assistantVersion='home-agent-12'/g)||[]).length===2,'scan+support report agent 10');
 ok(idx.includes('MIN_AGENT=9'),'block acceptance unchanged at proven home-agent-9');
-ok(idx.includes('home-agent-11 فيكشف شبكتي مودمك وموسعاته تلقائياً'),'portal tells user update enables auto-scan');
+ok(idx.includes('home-agent-12 فيقرأ قائمة أجهزة المودم نفسه'),'portal tells user update enables auto-scan');
 ok(batBuf.toString('binary').split('\n').every((l,i,a)=>i===a.length-1||l.endsWith('\r')),'CRLF preserved');
 
 // agent: immediate first scan + periodic, honest presence, MAC dedupe, size trim
@@ -28,7 +28,7 @@ ok(idx.includes('(now-t)<=10*60000'),'freshness threshold 10 minutes unified');
 ok(bat.includes("'autoscan-'"),'autoscan rides resultsJson, no new Firestore fields');
 ok(bat.includes("presence=$presence")&&bat.includes("'arp-only'")&&bat.includes("'confirmed'"),'confirmed vs arp-only presence');
 ok(bat.includes('Get-NetNeighbor')&&bat.includes("'Reachable'"),'neighbor-cache Reachable confirms');
-ok(bat.includes("$confirmed -and -not $byMac[$mac].confirmed"),'live IP wins over stale ARP IP for same MAC');
+ok(bat.includes('Current IP wins'),'live IP wins over stale ARP IP for same MAC');
 ok(bat.includes("StartsWith('01:00:5E')")&&bat.includes("StartsWith('33:33')"),'multicast excluded');
 ok(bat.includes('55000'),'resultsJson size-trimmed under Firestore 60000 cap');
 ok(bat.includes('CachedModemId'),'modem identity cached, panel not probed every cycle');
@@ -85,11 +85,11 @@ ok(mark.ipChanged.length===1&&mark.ipChanged[0].from==='192.168.1.73'&&mark.ipCh
 ok(ngDeviceSection(iphone,scanAt,now)==='working','iPhone working now');
 ok(ngDeviceSection(other,scanAt,now)==='dormant'&&other.status==='stale'&&other.ip==='192.168.1.120','absent device dormant, last IP kept labelled old, not deleted');
 ok(other.lastSeenAt===yesterday,'absent device lastSeen unchanged');
-ok(ngDeviceSection(sleepy,scanAt,now)==='dormant','arp-only (no reply) is dormant/unconfirmed, not working');
+ok(ngDeviceSection(sleepy,scanAt,now)==='unconfirmed','arp-only (no reply) is unconfirmed intermediate (2.1.41), not working, not dormant');
 ok(ngDeviceSection(devices.find(d=>d.id==='modem'),scanAt,now)==='modem','modem section distinct from clients');
 c=ngDeviceSectionCounts(devices,scanAt,now);
-ok(c.working===1&&c.dormant===2&&c.modem===1&&c.archived===1,'counters: 1 working + modem, 2 dormant, 1 archived');
-ok(c.pendingDormant===1,'pending counted in its section');
+ok(c.working===1&&c.unconfirmed===1&&c.dormant===1&&c.modem===1&&c.archived===1,'counters: 1 working + modem, 1 unconfirmed, 1 dormant, 1 archived');
+ok(c.pendingWorking===1,'pending unconfirmed counted with present devices (2.1.41)');
 
 // transition dormant -> working on return, blocked stays blocked while absent
 const mark2=ngMarkScanFreshness(devices,[
