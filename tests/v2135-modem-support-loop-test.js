@@ -28,7 +28,7 @@ assert(!/(?<!\r)\n/.test(check)&&check.endsWith('\r\n'),'check CRLF');
 assert(agent.includes('function Get-ModemIdentity'),'agent identity fn');
 assert(agent.includes("check_modem_support"),'agent support command');
 assert(agent.includes('modemBrand=$mid.brand')&&agent.includes('modemSupport=$mid.supportLevel'),'scan carries identity');
-const idFn=agent.slice(agent.indexOf('function Get-ModemIdentity'),agent.indexOf('function Get-OptiXstarMacFilterState'));
+const idFn=agent.slice(agent.indexOf('function Get-ModemIdentity'),agent.indexOf('function Get-SsidNamesFromModemPage'));
 assert(!/cred|password|Save-ModemCred/i.test(idFn.replace(/Never sends[^\n]*/,'')),'identity uses no credentials');
 
 // منطق التصنيف والطلب من الكود المشترك نفسه
@@ -43,25 +43,28 @@ const fakeDb={collection(name){return{
   where(){return{async get(){return{forEach(){}};}};}
 };}};
 const sandbox={console,localStorage:{_:{},getItem(k){return this._[k]||null;},setItem(k,v){this._[k]=v;}},
-  document:{readyState:'complete',addEventListener(){},createElement(){return{style:{},setAttribute(){},querySelector(){return{};}};},body:{appendChild(){}}},
+  document:{readyState:'complete',addEventListener(){},querySelectorAll(){return[];},querySelector(){return null;},getElementById(){return null;},createElement(){return{style:{},setAttribute(){},querySelector(){return{};}};},body:{appendChild(){}}},
   location:{hash:'',pathname:'/',search:''},history:{replaceState(){}},
   firebase:{auth:()=>({currentUser,onAuthStateChanged(){}}),firestore:Object.assign(()=>fakeDb,
     {FieldValue:{serverTimestamp:()=>'TS'}})}};
-sandbox.window=sandbox;vm.createContext(sandbox);vm.runInContext(shared,sandbox);
+sandbox.window=sandbox;vm.createContext(sandbox);
+const contract=html.slice(html.indexOf('/*ADAPTER_CAPABILITY_START'),html.indexOf('/*ADAPTER_CAPABILITY_END*/'));
+vm.runInContext(contract+'\n'+shared,sandbox);
 const MS=sandbox.window.ModemSupport;assert(MS,'ModemSupport exposed');
 
 // 1) مدعوم مثبت
 let v=MS.classify({brand:'Huawei',model:'H155-381',gateway:'192.168.1.1'});
-assert.strictEqual(v.category,'full');assert(v.text.includes('مدعوم ومثبت للتحكم'));
+assert.strictEqual(v.supportState,'known-unsupported');
+assert(v.category!=='full'&&v.text.includes('غير مدعوم'));
 // 2) LG8245X6-10 جزئي صريح، لا ادعاء حظر مثبت
-v=MS.classify({brand:'Huawei',model:'LG8245X6-10',family:'OptiXstar',gateway:'192.168.1.1',supportLevel:'partial'});
-assert.strictEqual(v.category,'partial');
-assert(v.text.includes('LG8245X6-10')&&v.text.includes('غير مثبت')&&v.text.includes('أرسلنا طلب دعم لمدير البوابة'));
+v=MS.classify({brand:'Huawei',model:'LG8245X6-10',family:'OptiXstar',gateway:'192.168.1.1',firmware:'V500R022C10SPC200',provider:'Zain',accountRole:'user'});
+assert.strictEqual(v.supportState,'supported-proven');
+assert(v.text.includes('LG8245X6-10')&&(v.text.includes('غير مثبت')||v.title.includes('لا شمول')));
 assert(v.wont.includes('لا نعدك'));
 // 3) معروف غير مدعوم بفيكستشر
 v=MS.classify({brand:'TP-Link',model:'Archer C6',gateway:'192.168.0.1',supportLevel:'unsupported'});
 assert.strictEqual(v.category,'unsupported');
-assert(v.text.includes('Archer C6')&&v.text.includes('غير مدعوم بعد')&&v.text.includes('لن تُحفظ كلمة مرور المودم'));
+assert(v.text.includes('Archer C6')&&v.text.includes('غير مدعوم')&&v.text.includes('لن تُحفظ كلمة مرور المودم'));
 // 4) مجهول / لا يستجب: لا ادعاء معرفة
 v=MS.classify({brand:'',model:'',gateway:'192.168.1.1',reachable:false});
 assert.strictEqual(v.category,'unknown');assert(v.text.includes('لا ندّعي معرفته'));

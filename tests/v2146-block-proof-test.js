@@ -11,10 +11,10 @@ const idx=fs.readFileSync(__dirname+'/../index.html','utf8');
 const bat=fs.readFileSync(__dirname+'/../assistant/home-agent.bat','utf8');
 let n=0;const ok=(c,m)=>{assert(c,m);n++;};
 
-ok(idx.includes("APP_VERSION='2.1.47'"),'portal 2.1.47');
-ok(bat.includes("agentVersion=(FsStr 'home-agent-15')"),'agent home-agent-15');
-ok(idx.includes('assistant/home-agent.bat?v=2.1.47'),'agent download v2.1.47');
-ok(idx.includes('MIN_AGENT=15'),'block acceptance requires home-agent-15');
+ok(idx.includes("APP_VERSION='2.1.48'"),'portal 2.1.47');
+ok(bat.includes("agentVersion=(FsStr 'home-agent-16')"),'agent home-agent-16');
+ok(idx.includes('assistant/home-agent.bat?v=2.1.48'),'agent download v2.1.47');
+ok(idx.includes('MIN_AGENT=16'),'block acceptance requires home-agent-15');
 ok(!bat.includes('CE:1A:88:D6:B3:52'),'phone MAC not seeded in agent');
 ok(!bat.includes('Zain-5G')&&!bat.includes('Zain-4G'),'SSIDs not seeded in agent');
 // Root-cause guards:
@@ -27,9 +27,9 @@ ok(bat.includes('Get-SsidIndexMapFromModemPage')&&bat.includes('WLANConfiguratio
   'SSID index->name only from explicit WLAN pairing');
 ok(bat.includes('Add\\s+to\\s+Blacklist')||bat.includes('Add to Blacklist'),
   'panel blacklist button state parsed');
-ok(bat.includes('blockProof=v1')&&bat.includes("';clientAbsent='+$absentLeg")
-  &&bat.includes("';noReply='+$noReplyLeg"),
-  'agent emits structured triple proof legs (v2.1.47 dynamic)');
+ok(bat.includes('blockProof=v1')&&bat.includes("'ssid'+$num+'List='")
+  &&bat.includes("'ssid'+$num+'NoReply='")&&bat.includes('comprehensive=1'),
+  'agent emits per-SSID triple proof legs (v2.1.48)');
 ok(bat.includes("panelDiag.error -ne 'panel-backoff'"),
   'stale backoff panel data is unreadable, never proof');
 
@@ -105,7 +105,7 @@ ok(outcome==='proven'&&gone.blockState.state==='proven'
   &&gone.status==='blocked','triple proof proves');
 ok(ngBlockProofTriple(gone.blockState.proof),'stored proof is triple');
 view=ngBlockView(gone,[],NOW,'dormant');
-ok(view.state==='proven'&&view.label==='محظور مثبت بقائمة المودم',
+ok(view.state==='proven'&&view.label.includes('محظور مثبت')&&view.label.includes('الشمول غير مثبت'),
   'proven label only with triple + dormant');
 // Same but client list unreadable -> unproven, never proven.
 const gone2={...gone,status:'stale',blockState:{state:'unproven',inList:true}};
@@ -209,8 +209,8 @@ ok(outcome==='closed'&&notListed.blockState.state==='failed'
 // Agent fixture strings: polling, no rollback on verdict, reverse kept.
 ok(bat.includes('Get-OptiXstarPanelClients'),'agent reads panel clients');
 ok(bat.includes('Test-DeviceReply'),'agent tests real reply');
-ok(bat.includes("$err -notmatch 'blockProof=v1'"),
-  'no rollback erasing listed-but-working entry');
+ok(bat.includes('Invoke-WifiFilterRollback')&&bat.includes('rollback='),
+  'rollback before proof, explicit marker (v2.1.48)');
 ok(bat.includes('panelClientsReadable'),'scan carries client-list readability');
 ok(!/Log[^\n]*\$cred\.pass/.test(bat),'no password in agent log lines');
 

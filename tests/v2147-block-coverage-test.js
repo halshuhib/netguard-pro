@@ -13,10 +13,10 @@ const idx=fs.readFileSync(__dirname+'/../index.html','utf8');
 const bat=fs.readFileSync(__dirname+'/../assistant/home-agent.bat','utf8');
 let n=0;const ok=(c,m)=>{assert(c,m);n++;};
 
-ok(idx.includes("APP_VERSION='2.1.47'"),'portal 2.1.47');
-ok(bat.includes("agentVersion=(FsStr 'home-agent-15')"),'agent home-agent-15');
-ok(idx.includes('assistant/home-agent.bat?v=2.1.47'),'agent download v2.1.47');
-ok(idx.includes('MIN_AGENT=15'),'block acceptance requires home-agent-15');
+ok(idx.includes("APP_VERSION='2.1.48'"),'portal 2.1.47');
+ok(bat.includes("agentVersion=(FsStr 'home-agent-16')"),'agent home-agent-16');
+ok(idx.includes('assistant/home-agent.bat?v=2.1.48'),'agent download v2.1.47');
+ok(idx.includes('MIN_AGENT=16'),'block acceptance requires home-agent-15');
 ok(!bat.includes('CE:1A:88:D6:B3:52'),'phone MAC not seeded in agent');
 ok(!bat.includes('Zain-5G')&&!bat.includes('Zain-4G'),'SSIDs not seeded in agent');
 // Agent: positional USERDevice, MAC-bound reply, precise legs.
@@ -26,9 +26,9 @@ ok(bat.includes("new\\s+USERDevice\\("),'USERDevice records split on constructor
 ok(bat.includes('Test-DeviceReplyMac')&&bat.includes('Get-NeighborMacForIp')
   &&bat.includes('ip-now-other-mac')&&bat.includes('reply-unbound-to-mac'),
   'reply test bound to MAC via neighbor table');
-ok(bat.includes('clientsReadable=')&&bat.includes('clientPresent=')
-  &&bat.includes('ssidIndex=')&&bat.includes('reason=listed-but-working'),
-  'marker carries actual legs + reason code');
+ok(bat.includes('clientsReadable=')&&bat.includes("'ssid'+$num+'Absent='")
+  &&bat.includes("'ssid'+$num+'Online='")&&bat.includes('listed-but-working-or-unproven'),
+  'marker carries per-SSID legs + reason code');
 ok(!/throw \([^)]*clientAbsent=unknown;noReply=unknown/.test(bat),
   'OptiXstar verdict never hardcodes unknown/unknown');
 ok(bat.includes('no-userdevice-records')&&bat.includes('panel clients read readable='),
@@ -39,8 +39,8 @@ ok(idx.includes('ngEvidenceTextAr')&&idx.includes('ngStripProofRaw'),
 ok(!idx.includes("c.evidence?' الدليل: '+ngEsc(c.evidence)"),'events never show raw evidence');
 ok(!idx.includes('↻ إعادة تنفيذ الحظر</button>\n                   <button type="button" data-toggle-dev="${esc(d.id)}" data-force-unblock="1"'),
   'coverage state has no same-path re-block button');
-ok(idx.includes('إعادة الحظر بنفس الطريق لن تغيّر شيئاً فمنعناها'),
-  'futile retry prevented with explanation');
+ok(idx.includes('حظر لكل SSID')&&idx.includes('الفلتر العام'),
+  'coverage now offers per-SSID path, global filter rejected');
 ok(!/Log[^\n]*\$cred\.pass/.test(bat),'no password in agent log lines');
 
 const fresh=idx.slice(idx.indexOf('/*DEVICE_FRESHNESS_START'),
@@ -90,7 +90,7 @@ ok(dev.blockState.state==='coverage-failed',
 let view=ngBlockView(dev,[],NOW,'working');
 ok(view.label.includes('مدرج في قائمة حظر المودم لكنه يعمل الآن'),
   'coverage label: '+view.label);
-ok(view.reason.includes('غير مدعوم/غير مثبت')&&view.reason.includes('إلغاء الحظر')
+ok(view.reason.includes('معروف غير مدعوم للفصل')&&view.reason.includes('غير مثبت شاملاً')&&view.reason.includes('إلغاء الحظر')
   &&view.reason.includes('إعادة التحقق'),'coverage reason honest + buttons');
 ok(!view.reason.includes('blockProof'),'coverage reason no raw marker');
 
@@ -103,7 +103,7 @@ txt=ngProofTextAr(proof);
 ok(txt.includes('يعمل الآن على SSID5')&&txt.includes('Online'),'online translated: '+txt);
 st=ngCmdState({type:'block_device',status:'failed',evidence:ONLINE_EV,result:''});
 ok(st.label.includes('مدرج لكنه يعمل')&&st.explain.includes('SSID5')
-  &&st.explain.includes('غير مدعوم/غير مثبت'),'event = listed-but-working SSID5');
+  &&(st.explain.includes('غير مدعوم')||st.explain.includes('غير مثبت')),'event = listed-but-working SSID5');
 ok(!st.explain.includes('blockProof')&&!st.explain.includes('شغّل مساعد المنزل'),
   'online event clean');
 const dev2={...dev,id:'iphone2',blockState:{state:'pending',action:'block',cmdId:'c2'}};

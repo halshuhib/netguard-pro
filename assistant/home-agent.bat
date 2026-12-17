@@ -186,6 +186,8 @@ function Get-DiscoveredSsidNetworks($net,$gatewayMac,$panelNetworks){
     ssidReadComplete=[bool]$complete;source=$source;apNodes=@($apNodes)}
 }
 function Scan-Network([bool]$DeepPanel=$false,$KnownMacs=@(),$KnownDevices=@()){
+  # home-agent-16: per-SSID Wi-Fi Filtering adapter (discovered page,
+  # SSID1+SSID5 rules, triple proof per SSID, rollback before proof).
   # home-agent-15: triple block proof (fresh filter/blacklist list +
   # absent from modem clients + no reply); write success alone is
   # never proof. home-agent-13: block-state honesty (deadline cutoff, per-SSID scope
@@ -321,6 +323,12 @@ function Scan-Network([bool]$DeepPanel=$false,$KnownMacs=@(),$KnownDevices=@()){
       $panelDiag.attempted=$true
       try{$panel=Get-OptiXstarPanelNetworks $net.gateway $cred $DeepPanel}catch{ Log ('panel devices failed: '+$_.Exception.Message); $panelDiag.error=$_.Exception.Message }
       if($panel -and $panel.diag){$panelDiag=$panel.diag}
+      if($panel){
+        if($panel.firmware -and -not $mid.firmware){$mid.firmware=$panel.firmware}
+        if($panel.provider -and -not $mid.provider){$mid.provider=$panel.provider}
+        if($panel.accountRole -and -not $mid.accountRole){$mid.accountRole=$panel.accountRole}
+        $mid=Complete-ModemIdentity $mid
+      }
     }else{
       $panelDiag.error='no-saved-credentials'
       $panelDiag.nextStep='شغّل ملف مساعد المنزل بنقرتين مرة واحدة وأدخل بيانات دخول المودم؛ تُفحص قبل الحفظ وتُحفظ مشفرة على الكمبيوتر فقط، وبعدها تُقرأ قائمة أجهزة المودم في كل مسح.'
@@ -412,7 +420,7 @@ function Scan-Network([bool]$DeepPanel=$false,$KnownMacs=@(),$KnownDevices=@()){
   $knownCheckLog=@($knownIpChecks|ForEach-Object{'known ip='+$_.knownIp+' present='+$_.ipPresent+' ipMac='+$_.ipMac+' ipPresence='+$_.ipPresence+' knownMac='+$_.knownMac+' macPresent='+$_.macPresent+' macIp='+$_.macIp+' macPresence='+$_.macPresence+' sameDevice='+$_.sameDevice}) -join ' | '
   $pageDiag=@($panelDiag.pages|ForEach-Object{$_.path+'='+$_.status+'/len'+$_.length+'/dev'+$_.devices+$(if($_.reason){'/'+$_.reason}else{''})}) -join ','
   Log ('scan diag at='+$diag.scannedAt+' pc='+$net.myIp+' ssid='+$net.ssid+' gateway='+$net.gateway+' prefix='+$net.prefixLength+' subnets='+(@($diag.subnets) -join ',')+' pingAlive='+$diag.pingAlive+'/'+$pingTried+' pingNoMac='+$pingNoMac+' neighbor='+$neighbor.Count+'(reachable '+$diag.neighborReachable+') arp='+$arpRows.Count+' panelAttempted='+$panelDiag.attempted+' panelOk='+$panelDiag.ok+' panelDevices='+$panelDiag.deviceCount+' panelOnly='+$panelOnly+' pages=['+$pageDiag+'] panelError='+$panelDiag.error+' merged='+$devices.Count+' confirmed='+$diag.confirmedCount+' modemPanel='+$diag.panelCount+' arpOnly='+$diag.arpOnlyCount+' knownFound='+$knownFound.Count+'/'+$known.Count+$(if($knownMissing.Count -gt 0){' knownMissing='+(@($knownMissing) -join ',')}else{''})+' durationSec='+$diag.durationSec+$(if($knownCheckLog){' '+$knownCheckLog}else{''}))
-  return [PSCustomObject]@{format=$Format;version=3;assistantVersion='home-agent-15';modemBrand=$mid.brand;modemModel=$mid.model;modemFamily=$mid.family;modemSupport=$mid.supportLevel;modemReachable=$mid.reachable;scannedAt=$diag.scannedAt;ssid=$net.ssid;ssids=@($disc.ssids);ssidNetworks=@($disc.networks);secondSsidUnread=[bool]$disc.secondSsidUnread;ssidReadComplete=[bool]$disc.ssidReadComplete;ssidSource=$disc.source;extenders=@($extOut);macFilterScope=$(if($panel -and $panel.macFilterScope){$panel.macFilterScope}else{''});macFilter=$(if($panel -and $panel.macFilter -and $panelDiag.error -ne 'panel-backoff'){$panel.macFilter}else{[PSCustomObject]@{readable=$false;enabled=$false;mode='';scope='';entries=@();checkedAt='';error=$(if($panelDiag.error){$panelDiag.error}else{'no-panel'})}});panelClients=$(if($panel -and $panel.clients -and $panelDiag.error -ne 'panel-backoff'){@($panel.clients)}else{@()});panelClientsReadable=[bool]($panel -and $panel.clientsReadable -and $panelDiag.error -ne 'panel-backoff');gatewayIp=$net.gateway;gatewayMac=$gatewayMac;myIp=$net.myIp;scanDiag=$diag;devices=@($devices)}
+  return [PSCustomObject]@{format=$Format;version=3;assistantVersion='home-agent-16';modemBrand=$mid.brand;modemModel=$mid.model;modemFamily=$mid.family;modemSupport=$mid.supportLevel;modemSupportState=$mid.supportState;modemFirmware=$mid.firmware;firmware=$mid.firmware;modemProvider=$mid.provider;provider=$mid.provider;modemAccountRole=$mid.accountRole;modemOperatingMode=$mid.operatingMode;modemLayers=@($mid.layers);adapterCapability=$mid.capability;modemReachable=$mid.reachable;scannedAt=$diag.scannedAt;ssid=$net.ssid;ssids=@($disc.ssids);ssidNetworks=@($disc.networks);secondSsidUnread=[bool]$disc.secondSsidUnread;ssidReadComplete=[bool]$disc.ssidReadComplete;ssidSource=$disc.source;extenders=@($extOut);macFilterScope=$(if($panel -and $panel.macFilterScope){$panel.macFilterScope}else{''});macFilter=$(if($panel -and $panel.macFilter -and $panelDiag.error -ne 'panel-backoff'){$panel.macFilter}else{[PSCustomObject]@{readable=$false;enabled=$false;mode='';scope='per-ssid-unproven';entries=@();perSsid=$null;checkedAt='';error=$(if($panelDiag.error){$panelDiag.error}else{'no-panel'})}});panelClients=$(if($panel -and $panel.clients -and $panelDiag.error -ne 'panel-backoff'){@($panel.clients)}else{@()});panelClientsReadable=[bool]($panel -and $panel.clientsReadable -and $panelDiag.error -ne 'panel-backoff');gatewayIp=$net.gateway;gatewayMac=$gatewayMac;myIp=$net.myIp;scanDiag=$diag;devices=@($devices)}
 }
 
 $CredFile=Join-Path $InstallDir 'modem-cred.txt'
@@ -787,36 +795,132 @@ function Test-ModemLogin($cred){
   Log ('modem login check unknown: huawei='+$h.detail+' zte='+$z.detail)
   return [PSCustomObject]@{ok=$false;kind='unsupported';message=('⚠️ استجاب جهاز البوابة ('+$net.gateway+') لكن طرازه غير مدعوم بعد في مساعد المنزل، فلم نتحقق من كلمة المرور ولم تُحفظ ولا نقول إنها خاطئة. أرسل اسم الطراز كما يظهر في لوحة المودم أو ملصقه دون أي كلمة مرور لنضيف دعمه، أو تخطَّ الآن.')}
 }
+function New-AdapterCapability($vendor,$interfaceFamily,$model,$firmware,$provider,$accountRole,$operatingMode,$scope,$effect,$coverage,$listLimit,$disconnect,$supportState,$provenScope,$note){
+  # home-agent-16 / v2.1.48 Saudi-Gulf phase 1: ONE capability contract.
+  # supportState has exactly three values; no full/partial claim.
+  if(@('supported-proven','known-unsupported','unknown') -notcontains $supportState){ $supportState='unknown' }
+  if(@('per-ssid','band','global','parental') -notcontains $scope){ $scope='per-ssid' }
+  if(@('association-denied','internet-only','unproven') -notcontains $effect){ $effect='unproven' }
+  if(@('immediate','reconnect','unproven') -notcontains $disconnect){ $disconnect='unproven' }
+  $cov=[ordered]@{}
+  foreach($k in @('2.4','5','6','guest','ethernet','mesh-extender','ipv6')){
+    $v=$null; if($coverage -and $coverage.ContainsKey($k)){ $v=$coverage[$k] }
+    $cov[$k]=$(if($v -eq $true -or $v -eq 'proven'){'proven'}else{'unproven'})
+  }
+  return [PSCustomObject]@{
+    vendor=[string]$vendor;interfaceFamily=[string]$interfaceFamily
+    model=[string]$model;firmware=[string]$firmware;provider=[string]$provider
+    accountRole=[string]$accountRole;operatingMode=[string]$operatingMode
+    scope=$scope;effect=$effect;coverage=$cov
+    listLimit=$(if($listLimit -and [int]$listLimit -gt 0){[int]$listLimit}else{$null})
+    disconnect=$disconnect;supportState=$supportState
+    provenScope=[string]$provenScope;comprehensiveProven=$false
+    note=[string]$note}
+}
+function Get-P0SupportMatrix{
+  $rows=@()
+  $rows+=New-AdapterCapability 'Huawei' 'OptiXstar ONT .asp' 'LG8245X6-10' 'V500R022C10SPC200' 'Zain' 'user' 'ont-router' 'per-ssid' 'association-denied' @{'5'='proven'} $null 'unproven' 'supported-proven' 'SSID5 association only' 'Proven partially only: per-SSID Wi-Fi Filtering made the device Offline on SSID5, then it joined the second SSID. SSID1/extender/guest/ethernet/IPv6 unproven; not comprehensive.'
+  $rows+=New-AdapterCapability 'Huawei' 'OptiXstar ONT .asp' 'LG8245X6-10' 'V500R022C10SPC200' 'Zain' 'user' 'ont-router' 'global' 'unproven' @{} $null 'unproven' 'known-unsupported' '' 'Global X_HW_Security.MacFilter listed the device but it stayed Online on SSID5 with working internet; never used by home-agent-16.'
+  $rows+=New-AdapterCapability 'Huawei' 'OptiXstar ONT .asp' 'LG8245X6-10' 'V500R022C10SPC200' 'Zain' 'user' 'ont-router' 'per-ssid' 'unproven' @{} $null 'unproven' 'unknown' '' 'Comprehensive SSID1+SSID5+extender: per-SSID adapter implemented, unproven until live test on both SSIDs and extender.'
+  foreach($m in @('LG8245X6','DG8245W2','DG8245V','HG8245Q','HG8245T','HG8245W5')){
+    $rows+=New-AdapterCapability 'Huawei' 'OptiXstar/EchoLife ONT' $m '' '' '' 'ont-router' 'per-ssid' 'unproven' @{} $null 'unproven' 'known-unsupported' '' 'Saudi/Gulf P0: recognised, no proven control adapter yet; shared services work.'
+  }
+  foreach($m in @('G-240W-B','I-240W-A')){
+    $rows+=New-AdapterCapability 'Nokia' 'Nokia ONT' $m '' '' '' 'ont-router' 'per-ssid' 'unproven' @{} $null 'unproven' 'known-unsupported' '' 'Saudi/Gulf P0: recognised, no proven control adapter yet; shared services work.'
+  }
+  foreach($m in @('H155-381','H155-382','H155-383')){
+    $rows+=New-AdapterCapability 'Huawei' 'HiLink CPE' $m '' '' '' 'router' 'per-ssid' 'unproven' @{} $null 'unproven' 'known-unsupported' '' 'Saudi/Gulf P0: recognised, no proven control adapter yet (former full claim corrected); shared services work.'
+  }
+  return $rows
+}
+function Resolve-AdapterCapability($brand,$model,$family,$firmware,$provider,$accountRole,$operatingMode){
+  $m=([string]$model).ToUpper().Trim()
+  $fw=([string]$firmware).ToUpper().Trim()
+  if($m -eq 'LG8245X6-10' -and $fw -eq 'V500R022C10SPC200'){
+    return (Get-P0SupportMatrix)[0]
+  }
+  if($m -eq 'LG8245X6-10'){
+    return New-AdapterCapability 'Huawei' 'OptiXstar ONT .asp' $m $fw $provider $accountRole 'ont-router' 'per-ssid' 'unproven' @{} $null 'unproven' 'unknown' '' 'Exact firmware unread or different from V500R022C10SPC200; SSID5 proof is not attributed to this unit.'
+  }
+  foreach($row in @(Get-P0SupportMatrix)){
+    if($row.model -eq $m -and $m){ return $row }
+  }
+  if($m){
+    return New-AdapterCapability $brand $family $model $fw $provider $accountRole $operatingMode 'per-ssid' 'unproven' @{} $null 'unproven' 'known-unsupported' '' 'Recognised model, no proven control adapter yet.'
+  }
+  return New-AdapterCapability $brand $family '' $fw $provider $accountRole $operatingMode 'per-ssid' 'unproven' @{} $null 'unproven' 'unknown' '' 'Model not identified.'
+}
+function Get-FirmwareFromBody($body){
+  $t=[string]$body -replace '(?i)\\x2d','-' -replace '(?i)%2d','-'
+  if($t -match '(V\d{3}R\d{3}C\d{2}SPC\d{3})'){ return $Matches[1].ToUpper() }
+  return ''
+}
+function Get-ProviderFromBody($body){
+  $t=[string]$body
+  if($t -match '(?i)\bzain\b'){ return 'Zain' }
+  if($t -match '(?i)\bstc\b'){ return 'STC' }
+  if($t -match '(?i)mobily'){ return 'Mobily' }
+  if($t -match '(?i)ooredoo'){ return 'Ooredoo' }
+  if($t -match '(?i)etisalat'){ return 'e&' }
+  return ''
+}
+function Get-ModemLayers($brand,$model,$operatingMode){
+  if($operatingMode -eq 'ont-router'){
+    return @([PSCustomObject]@{role='ont-router';vendor=[string]$brand;model=[string]$model;evidence='ONT and router combined by model family; extenders behind it are not read without sign-in'})
+  }
+  if($operatingMode -eq 'mesh'){
+    return @([PSCustomObject]@{role='mesh';vendor=[string]$brand;model=[string]$model;evidence='Mesh node by model; other nodes are not read without sign-in'})
+  }
+  if($operatingMode -eq 'router'){
+    return @([PSCustomObject]@{role='router';vendor=[string]$brand;model=[string]$model;evidence='Router/gateway by model; any ONT behind it is not read without sign-in'})
+  }
+  return @([PSCustomObject]@{role='unknown';vendor='';model='';evidence='ONT/router/Mesh layers not read without sign-in'})
+}
+function Complete-ModemIdentity($id){
+  $cap=Resolve-AdapterCapability $id.brand $id.model $id.family $id.firmware $id.provider $id.accountRole $id.operatingMode
+  $id | Add-Member -NotePropertyName supportState -NotePropertyValue $cap.supportState -Force
+  $id | Add-Member -NotePropertyName capability -NotePropertyValue $cap -Force
+  $id | Add-Member -NotePropertyName layers -NotePropertyValue @(Get-ModemLayers $id.brand $id.model $id.operatingMode) -Force
+  # Legacy supportLevel only routes a support request; never 'full'.
+  $id.supportLevel=$(if($cap.supportState -eq 'known-unsupported'){'unsupported'}elseif($id.model){'partial'}else{'unknown'})
+  return $id
+}
 function Get-ModemIdentity($gateway){
   # Read-only modem identity for the support loop: brand/model/family/gateway
   # and support level only. Never sends or returns a username or password,
   # SSID, MAC address, or browsing content.
-  $id=[PSCustomObject]@{brand='';model='';family='';gateway=[string]$gateway;supportLevel='unknown';reachable=$false}
-  if(-not $gateway){ $id.supportLevel='unreachable'; return $id }
+  $id=[PSCustomObject]@{brand='';model='';family='';gateway=[string]$gateway;supportLevel='unknown';supportState='unknown';firmware='';provider='';accountRole='';operatingMode='';layers=@();capability=$null;reachable=$false}
+  if(-not $gateway){ $id.supportLevel='unreachable'; return (Complete-ModemIdentity $id) }
   $fp=Get-OptiXstarFingerprint $gateway
   Log ('modem identity fingerprint diag: '+($fp.diagnostics -join ' | '))
   if($fp.isOptix){
     $id.brand='Huawei'; $id.model=$(if($fp.model){$fp.model}else{'OptiXstar'})
-    $id.family='OptiXstar'; $id.supportLevel='partial'; $id.reachable=$true
-    Close-RawHttpSession $fp.session; return $id
+    $id.family='OptiXstar ONT .asp'; $id.operatingMode='ont-router'
+    $id.firmware=Get-FirmwareFromBody $fp.body
+    $id.provider=Get-ProviderFromBody $fp.body
+    $id.reachable=$true
+    Close-RawHttpSession $fp.session; return (Complete-ModemIdentity $id)
   }
-  if($fp.refused){ $id.supportLevel='refused'; $id.reachable=$true; return $id }
-  if(-not $fp.reachable){ $id.supportLevel='unreachable'; return $id }
+  if($fp.refused){ $id.supportLevel='refused'; $id.reachable=$true; $done=Complete-ModemIdentity $id; $done.supportLevel='refused'; return $done }
+  if(-not $fp.reachable){ $id.supportLevel='unreachable'; $done=Complete-ModemIdentity $id; $done.supportLevel='unreachable'; return $done }
   $id.reachable=$true; $body=[string]$fp.body
+  $modelRe='(LG8245X6-10|LG8245X6|DG8245W2|DG8245V|HG8245Q|HG8245T|HG8245W5|G-240W-B|I-240W-A|H155-381|H155-382|H155-383|H122-373|H112-372|H158-381|B535-235|B618s-22d|MC888|MC801A|F660|NX510v|Archer [A-Z0-9]+|Deco [A-Z0-9]+|G-2425G-A|Beacon 3|RT-AX[0-9]+U)'
   foreach($path in @('/','/html/home.html')){
-    if($body -match '(H155-381|H122-373|H112-372|H158-381|B535-235|B618s-22d|MC888|MC801A|F660|NX510v|Archer [A-Z0-9]+|Deco [A-Z0-9]+|G-2425G-A|Beacon 3|RT-AX[0-9]+U)'){ $id.model=$Matches[1]; break }
+    if($body -match $modelRe){ $id.model=$Matches[1]; break }
     try{ $r=Invoke-WebRequest -Uri ('http://'+$gateway+$path) -UseBasicParsing -TimeoutSec 4 -MaximumRedirection 3; $body=[string]$r.Content }catch{ continue }
   }
-  if($body -match '(H155-381|H122-373|H112-372|H158-381|B535-235|B618s-22d|MC888|MC801A|F660|NX510v|Archer [A-Z0-9]+|Deco [A-Z0-9]+|G-2425G-A|Beacon 3|RT-AX[0-9]+U)'){ $id.model=$Matches[1] }
-  if($body -match '(?i)huawei|brovi|hilink'){ $id.brand='Huawei'; $id.family='HiLink' }
-  elseif($body -match '(?i)zte|goform'){ $id.brand='ZTE'; $id.family='ZTE goform' }
-  elseif($body -match '(?i)tp-link|tplink'){ $id.brand='TP-Link' }
-  elseif($body -match '(?i)nokia'){ $id.brand='Nokia' }
-  elseif($body -match '(?i)netgear'){ $id.brand='Netgear' }
-  elseif($body -match '(?i)asus'){ $id.brand='ASUS' }
-  if($id.model -in @('H155-381','H122-373','H112-372')){ $id.supportLevel='full' }
-  elseif($id.model){ $id.supportLevel='unsupported' }
-  return $id
+  if($body -match $modelRe){ $id.model=$Matches[1] }
+  $id.firmware=Get-FirmwareFromBody $body
+  $id.provider=Get-ProviderFromBody $body
+  if($id.model -match '^(LG8245|DG8245|HG8245)'){ $id.brand='Huawei'; $id.family='OptiXstar ONT .asp'; $id.operatingMode='ont-router' }
+  elseif($id.model -match '^(G-240W|I-240W|G-2425)'){ $id.brand='Nokia'; $id.family='Nokia ONT'; $id.operatingMode='ont-router' }
+  elseif($body -match '(?i)huawei|brovi|hilink'){ $id.brand='Huawei'; $id.family='HiLink CPE'; $id.operatingMode='router' }
+  elseif($body -match '(?i)zte|goform'){ $id.brand='ZTE'; $id.family='ZTE goform'; $id.operatingMode='router' }
+  elseif($body -match '(?i)tp-link|tplink'){ $id.brand='TP-Link'; $id.operatingMode=$(if($id.model -match '^Deco'){'mesh'}else{'router'}) }
+  elseif($body -match '(?i)nokia'){ $id.brand='Nokia'; $id.operatingMode=$(if($id.model -match '^Beacon'){'mesh'}else{'router'}) }
+  elseif($body -match '(?i)netgear'){ $id.brand='Netgear'; $id.operatingMode='router' }
+  elseif($body -match '(?i)asus'){ $id.brand='ASUS'; $id.operatingMode='router' }
+  return (Complete-ModemIdentity $id)
 }
 
 function Get-SsidNamesFromModemPage($body){
@@ -1147,17 +1251,20 @@ function Get-OptiXstarPanelNetworks($gateway,$cred,$deep){
       if($row.status -eq 200 -and -not $row.error -and $row.devices -eq 0 -and $row.ssids -eq 0 -and -not $row.reason){$row.reason='no-device-or-ssid-pattern-match'}
       elseif($row.status -eq 200 -and -not $row.error -and $row.devices -eq 0 -and $row.path -match 'userdevinfo'){$row.reason='userdevinfo-no-mac-ip-records'}
     }
-    # home-agent-13: read the modem's own MAC-filter list in this same
-    # authenticated session (no extra login) so every scan carries
-    # ground truth for block reconciliation. Failure is explicit.
-    $macFilter=[PSCustomObject]@{readable=$false;enabled=$false;mode='';scope='';entries=@();checkedAt=(Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ');error=''}
+    # home-agent-16: read per-SSID Wi-Fi Filtering in this same
+    # authenticated session, discovered from session links (cached
+    # discovered path reused). The global filter list is never read as
+    # proof: it listed a device that stayed Online on SSID5.
+    $macFilter=[PSCustomObject]@{readable=$false;enabled=$false;mode='';scope='per-ssid-unproven';entries=@();perSsid=$null;checkedAt=(Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ');error=''}
     try{
-      $mf=Get-OptiXstarMacFilterState $sess
-      $macFilter=[PSCustomObject]@{readable=$true;enabled=[bool]$mf.enabled;mode=[string]$mf.mode;scope=[string]$mf.scope;entries=@($mf.entries | ForEach-Object { [PSCustomObject]@{mac=$_.mac;domain=$_.domain} });checkedAt=(Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ');error=''}
-      Log ('mac filter list read enabled='+$mf.enabled+' mode='+$mf.mode+' scope='+$mf.scope+' entries='+@($mf.entries).Count)
-    }catch{ $macFilter.error=$_.Exception.Message; Log ('mac filter list unread: '+$_.Exception.Message) }
+      $wfPage=Discover-WifiFilteringPage $sess $gateway $conn.indexBody
+      if(-not $wfPage.found){ throw 'wifi-filtering-page-not-proven-from-session-links' }
+      $mf=Read-WifiFilteringState $sess $gateway $wfPage
+      $macFilter=[PSCustomObject]@{readable=$true;enabled=[bool]$mf.enabled;mode=[string]$mf.mode;scope='per-ssid';entries=@($mf.entries);perSsid=$mf.perSsid;checkedAt=$mf.checkedAt;error=''}
+      Log ('wifi filtering list read enabled='+$mf.enabled+' scope=per-ssid entries='+@($mf.entries).Count)
+    }catch{ $macFilter.error=$_.Exception.Message; Log ('wifi filtering list unread: '+$_.Exception.Message) }
     $panelClients=@($panelDevices | ForEach-Object { [PSCustomObject]@{mac=$_.mac;ip=$_.ip;ssid=$_.ssid;ssidIndex=$_.ssidIndex;online=$(if($_.panelOnline -eq 'online'){$true}elseif($_.panelOnline -eq 'offline'){$false}else{$null});duration=$_.panelDuration;blacklist=$_.panelBlacklist} })
-    $data=[PSCustomObject]@{networks=@($networks);extenders=@($extenders);deviceMap=$deviceMap;devices=@($panelDevices);clients=@($panelClients);clientsReadable=[bool]($clientsReadableFlag -or $panelDevices.Count -gt 0);ssidIndexMap=$ssidIndexMap;macFilterScope=[string]$macFilter.scope;macFilter=$macFilter;diag=$diag}
+    $data=[PSCustomObject]@{firmware=(Get-FirmwareFromBody $conn.indexBody);provider=(Get-ProviderFromBody $conn.indexBody);accountRole=[string]$cred.user;networks=@($networks);extenders=@($extenders);deviceMap=$deviceMap;devices=@($panelDevices);clients=@($panelClients);clientsReadable=[bool]($clientsReadableFlag -or $panelDevices.Count -gt 0);ssidIndexMap=$ssidIndexMap;macFilterScope=[string]$macFilter.scope;macFilter=$macFilter;diag=$diag}
     $script:CachedPanelNetworks=@{gateway=$gateway;at=(Get-Date);failed=$false;data=$data}
     if($diag.ok -and ($panelDevices.Count -gt 0 -or $networks.Count -gt 0)){
       $script:PanelFailStreak=0; $script:PanelBackoffUntil=$null
@@ -1173,30 +1280,6 @@ function Get-OptiXstarPanelNetworks($gateway,$cred,$deep){
   }finally{
     Disconnect-OptiXstar $sess $conn.indexBody
   }
-}
-function Get-OptiXstarMacFilterState($sess){
-  $r=Invoke-RawHttp $sess 'GET' '/html/bbsp/macfilter/macfilter.asp' $null $sess.cookie ('http://'+$sess.gateway+'/index.asp')
-  $body=[string]$r.body
-  if($r.status -ne 200 -or $body -match 'txt_Username|txt_Password' -or $body -notmatch 'enableFilter' -or $body -notmatch 'hwonttoken'){
-    throw 'نجح الدخول إلى مودم LG8245X6-10، لكن صفحة فلترة MAC غير متاحة لحسابك الحالي أو غير مثبتة لهذا الطراز، فلم يتغير أي إعداد ولم ندّعِ تنفيذ الحظر. الخطوة التالية: افتح في لوحة المودم Advanced ثم Security ثم Wi-Fi MAC Filtering إن وجدت، وأرسل لقطة تلك الصفحة فقط دون أي كلمة مرور'
-  }
-  $enabled=$false; if($body -match "var enableFilter = '(\d)'"){ $enabled=($Matches[1] -eq '1') }
-  $mode='0'; if($body -match "var Mode = '(\d)'"){ $mode=$Matches[1] }
-  $token=''; if($body -match 'id="hwonttoken"\s+value="([0-9a-fA-F]+)"'){ $token=$Matches[1] }
-  $entries=@()
-  foreach($m in [regex]::Matches($body,'stMacFilter\(([^)]*)\)')){
-    $parts=@([regex]::Matches($m.Groups[1].Value,'"((?:[^"\\]|\\.)*)"') | ForEach-Object { $_.Groups[1].Value -replace '\\x2d','-' -replace '\\x3a',':' })
-    if($parts.Count -ge 2){ $entries += [PSCustomObject]@{domain=$parts[0];mac=$parts[1].ToUpper()} }
-  }
-  # Scope audit: the proven add form posts only SourceMACAddress to the
-  # global X_HW_Security.MacFilter list. If this firmware page carries
-  # an SSID selector, filtering may be per-SSID and coverage of the
-  # second SSID/extender must not be claimed without live proof.
-  $scope=if($body -match '(?is)<select[^>]*(ssid|wlan)|name\s*=\s*["''][^"'']*(SSID|WlanName)[^"'']*["'']'){'per-ssid-detected'}else{'global-page-no-ssid-field'}
-  # Entry domains naming a WLANConfiguration instance also mean the
-  # filter is scoped per SSID, whatever the form looks like.
-  foreach($e in $entries){ if($e.domain -match 'WLANConfiguration'){ $scope='per-ssid-detected' } }
-  return [PSCustomObject]@{enabled=$enabled;mode=$mode;token=$token;entries=$entries;body=$body;scope=$scope}
 }
 function Get-OptiXstarPanelClients($sess,$gateway){
   # Fresh modem client list in an authenticated session: the POST
@@ -1308,191 +1391,529 @@ function Test-DeviceReply($ip){
     return [bool]($r -and $r.Status -eq 'Success')
   }catch{ return $null }
 }
-function Invoke-OptiXstarMacFilter($gateway,$cred,$mac,$block,$targetSsids,$targetExtenders){
-  $fp=Get-OptiXstarFingerprint $gateway
-  if(-not $fp.reachable){ throw ('تعذر الوصول إلى المودم ('+$gateway+') من هذا الكمبيوتر، فلم يُنفذ الحظر. تأكد أن الكمبيوتر متصل بشبكة البيت نفسها ثم أعد المحاولة') }
-  if($fp.refused){ throw 'المودم استجاب لكنه رفض صفحات التعرّف من مساعد المنزل (403) وأغلق الاتصال، فلم يُنفذ الحظر ولم يتغير أي إعداد. الخطوة التالية: افتح لوحة المودم من متصفح كمبيوتر البيت وتأكد أن صفحة الدخول تظهر ثم أعد المحاولة' }
-  if(-not $fp.isOptix){ throw 'هذا المودم ليس من طراز OptiXstar المتوقع، فلم يُنفذ الحظر بمحول LG8245X6-10' }
-  $conn=Connect-OptiXstar $gateway $cred $fp.session
+function Get-ModemMenuLinks($body,$current,$gateway){
+  # Links + labels from the AUTHENTICATED session page itself (anchors,
+  # frames, meta/JS redirects, menu script paths, option values).
+  # Discovery never blind-guesses a Wi-Fi Filtering path.
+  $out=@(); $seen=@{}
+  $addLink={
+    param($href,$label)
+    $p=Resolve-ModemPath $current ([string]$href) $gateway
+    if(-not $p){ return }
+    $lab=([string]$label -replace '<[^>]+>',' ' -replace '\s+',' ').Trim()
+    if($seen.ContainsKey($p)){
+      $prev=$script:__menuLinks[$seen[$p]]
+      if($lab -and $prev.label -notlike ('*'+$lab+'*')){ $prev.label=($prev.label+' '+$lab).Trim() }
+      return
+    }
+    $seen[$p]=$script:__menuLinks.Count
+    $script:__menuLinks+=@([PSCustomObject]@{path=$p;label=$lab})
+  }
+  $script:__menuLinks=@()
+  $text=[string]$body
+  foreach($m in [regex]::Matches($text,'(?is)<a[^>]+href\s*=\s*["'']([^"'']+)["''][^>]*>(.*?)</a>')){
+    & $addLink $m.Groups[1].Value $m.Groups[2].Value
+  }
+  foreach($m in [regex]::Matches($text,'(?is)<(?:frame|iframe|script)[^>]+src\s*=\s*["'']([^"'']+)["'']')){
+    & $addLink $m.Groups[1].Value ''
+  }
+  foreach($m in [regex]::Matches($text,'(?is)<meta[^>]+http-equiv\s*=\s*["'']?refresh["'']?[^>]+content\s*=\s*["''][^"'']*?url\s*=\s*([^"''\s>]+)')){
+    & $addLink $m.Groups[1].Value ''
+  }
+  foreach($m in [regex]::Matches($text,'(?is)(?:window\.location(?:\.href)?|location\.href|location\.replace|document\.location)\s*(?:=|\()\s*["'']([^"'']+)["'']')){
+    & $addLink $m.Groups[1].Value ''
+  }
+  foreach($m in [regex]::Matches($text,'(?is)<option[^>]+value\s*=\s*["'']([^"'']+\.(?:asp|html?)(?:\?[^"'']*)?)["''][^>]*>(.*?)</option>')){
+    & $addLink $m.Groups[1].Value $m.Groups[2].Value
+  }
+  # Quoted .asp/.html paths in menu scripts, with a label window around
+  # each occurrence so scoring uses the menu's own words.
+  foreach($m in [regex]::Matches($text,'(?is)["'']([^"'']+\.(?:asp|html?)(?:\?[^"'']*)?)["'']')){
+    $start=[Math]::Max(0,$m.Index-160)
+    $len=[Math]::Min(320,$text.Length-$start)
+    $window=$text.Substring($start,$len)
+    & $addLink $m.Groups[1].Value $window
+  }
+  $links=@($script:__menuLinks); $script:__menuLinks=$null
+  return $links
+}
+function Get-WifiFilterLinkScore($link){
+  $hay=([string]$link.path+' '+[string]$link.label).ToLower()
+  if($hay -match 'logout|delete|reboot|restart|factory|reset|upgrade|backup|restore'){ return -1 }
+  $score=0
+  if($hay -match 'wi-?fi|wlan'){ $score+=4 }
+  if($hay -match 'filter'){ $score+=5 }
+  if($hay -match 'mac'){ $score+=4 }
+  if($hay -match 'security|parental|access control'){ $score+=3 }
+  if($hay -match 'advanced|network|lan'){ $score+=1 }
+  if($hay -match 'menu|main|index|status|device info|version'){ $score+=1 }
+  if($link.path -match '\.js(\?|$)'){ $score+=1 }
+  return $score
+}
+function Get-WifiFilterFormModel($body,$path){
+  # Prove the per-SSID form from the page itself. Anything missing =
+  # unproven and the caller must not write. The global MacFilter page
+  # (no SSID selector / no WLANConfiguration entries) is rejected here.
+  $text=[string]$body
+  $token=''
+  if($text -match 'id="hwonttoken"\s+value="([0-9a-fA-F]+)"'){ $token=$Matches[1] }
+  elseif($text -match 'name="x\.X_HW_Token"\s+value="([0-9a-fA-F]+)"'){ $token=$Matches[1] }
+  elseif($text -match 'X_HW_Token[^0-9a-fA-F]{0,40}([0-9a-fA-F]{16,})'){ $token=$Matches[1] }
+  $inputs=@()
+  foreach($m in [regex]::Matches($text,'(?is)<input[^>]*>')){
+    $tag=$m.Value; $name=''; $value=''; $type=''
+    if($tag -match '(?is)name\s*=\s*["'']([^"'']+)["'']'){ $name=$Matches[1] }
+    if($tag -match '(?is)value\s*=\s*["'']([^"'']*)["'']'){ $value=$Matches[1] }
+    if($tag -match '(?is)type\s*=\s*["'']([^"'']+)["'']'){ $type=$Matches[1] }
+    if($name){ $inputs+=@([PSCustomObject]@{name=$name;value=$value;type=$type}) }
+  }
+  $selects=@()
+  foreach($m in [regex]::Matches($text,'(?is)<select[^>]*name\s*=\s*["'']([^"'']+)["''][^>]*>(.*?)</select>')){
+    $opts=@()
+    foreach($o in [regex]::Matches($m.Groups[2].Value,'(?is)<option[^>]+value\s*=\s*["'']([^"'']*)["''][^>]*>(.*?)</option>')){
+      $opts+=@([PSCustomObject]@{value=$o.Groups[1].Value;label=(($o.Groups[2].Value -replace '<[^>]+>',' ').Trim())})
+    }
+    $selects+=@([PSCustomObject]@{name=$m.Groups[1].Value;options=@($opts)})
+  }
+  $actions=@()
+  foreach($m in [regex]::Matches($text,'(?is)<form[^>]+action\s*=\s*["'']([^"'']+)["'']')){
+    if($actions -notcontains $m.Groups[1].Value){ $actions+=$m.Groups[1].Value }
+  }
+  foreach($m in [regex]::Matches($text,'(?is)["'']([^"'']+\.cgi(?:\?[^"'']*)?)["'']')){
+    if($actions -notcontains $m.Groups[1].Value){ $actions+=$m.Groups[1].Value }
+  }
+  $entries=@()
+  foreach($m in [regex]::Matches($text,'(?is)st[A-Za-z0-9_]+\(([^)]*)\)')){
+    $parts=@([regex]::Matches($m.Groups[1].Value,'"((?:[^"\\]|\\.)*)"') | ForEach-Object { $_.Groups[1].Value -replace '\\x2d','-' -replace '\\x3a',':' })
+    if($parts.Count -lt 2){ continue }
+    $domain=[string]$parts[0]
+    $mac=''
+    foreach($part in $parts){ if([string]$part -match '^([0-9a-fA-F]{2}[:-]){5}[0-9a-fA-F]{2}$'){ $mac=([string]$part).ToUpper().Replace('-',':') } }
+    if(-not $mac){ continue }
+    $ssidIndex=''
+    if($domain -match 'WLANConfiguration\.(\d+)'){ $ssidIndex='SSID'+$Matches[1] }
+    elseif($domain -match '(SSID\d+)'){ $ssidIndex=$Matches[1].ToUpper() }
+    $entries+=@([PSCustomObject]@{domain=$domain;mac=$mac;ssidIndex=$ssidIndex})
+  }
+  $ssidIndexes=@()
+  foreach($m in [regex]::Matches($text,'(?i)WLANConfiguration\.(\d+)')){
+    $v='SSID'+$m.Groups[1].Value; if($ssidIndexes -notcontains $v){ $ssidIndexes+=$v }
+  }
+  foreach($m in [regex]::Matches($text,'(?i)\b(SSID[15])\b')){
+    $v=$m.Groups[1].Value.ToUpper(); if($ssidIndexes -notcontains $v){ $ssidIndexes+=$v }
+  }
+  $macField=''
+  foreach($inp in $inputs){
+    if($inp.name -match '(?i)SourceMACAddress|MacAddress|MACAddress|FilterMac'){ $macField=$inp.name; break }
+  }
+  $selector=$null
+  foreach($sel in $selects){
+    $hay=($sel.name+' '+(($sel.options | ForEach-Object { $_.value+' '+$_.label }) -join ' '))
+    if($hay -match '(?i)ssid|wlan'){ $selector=$sel; break }
+  }
+  $addAction=''; $setAction=''; $delAction=''
+  foreach($a in $actions){
+    if($a -match '(?i)add\.cgi' -and -not $addAction){ $addAction=$a }
+    elseif($a -match '(?i)set\.cgi' -and -not $setAction){ $setAction=$a }
+    elseif($a -match '(?i)del\.cgi' -and -not $delAction){ $delAction=$a }
+  }
+  if(-not $addAction -and $actions.Count -gt 0){ $addAction=$actions[0] }
+  $enabled=$null; $mode=''
+  if($text -match "var enableFilter\s*=\s*'(\d)'"){ $enabled=($Matches[1] -eq '1') }
+  if($text -match "var Mode\s*=\s*'(\d)'"){ $mode=$Matches[1] }
+  $perSsid=@{}
+  foreach($idx in @('SSID1','SSID5')){
+    $num=$idx.Substring(4)
+    $en=$enabled; $md=$mode
+    foreach($inp in $inputs){
+      if($inp.name -match ('WLANConfiguration\.'+$num) -and $inp.name -match '(?i)MacFilterRight|FilterEnable|Enable'){
+        $en=($inp.value -eq '1')
+      }
+      if($inp.name -match ('WLANConfiguration\.'+$num) -and $inp.name -match '(?i)MacFilterPolicy|FilterMode|Mode'){
+        $md=[string]$inp.value
+      }
+    }
+    $perSsid[$idx]=[PSCustomObject]@{enabled=$en;mode=$md}
+  }
+  $hasPerSsidEntries=@($entries | Where-Object { $_.ssidIndex }).Count -gt 0
+  $actionPerSsid=[bool](($addAction+' '+$setAction+' '+$delAction) -match 'WLANConfiguration')
+  $selectorBoth=$false
+  if($selector){
+    $vals=(($selector.options | ForEach-Object { $_.value+' '+$_.label }) -join ' ')
+    $selectorBoth=[bool]($vals -match '(?i)SSID1|WLANConfiguration\.1' -and $vals -match '(?i)SSID5|WLANConfiguration\.5')
+  }
+  $bothIndexes=[bool](($ssidIndexes -contains 'SSID1') -and ($ssidIndexes -contains 'SSID5'))
+  $proven=[bool]($token -and $macField -and $addAction -and $bothIndexes -and ($hasPerSsidEntries -or $actionPerSsid -or $selectorBoth))
+  $reason=''
+  if(-not $proven){
+    $missing=@()
+    if(-not $token){ $missing+='token' }
+    if(-not $macField){ $missing+='mac-field' }
+    if(-not $addAction){ $missing+='add-action' }
+    if(-not $bothIndexes){ $missing+='ssid1-ssid5-indexes' }
+    if(-not ($hasPerSsidEntries -or $actionPerSsid -or $selectorBoth)){ $missing+='per-ssid-evidence' }
+    $reason='unproven-form:'+($missing -join ',')
+  }
+  return [PSCustomObject]@{
+    path=[string]$path;proven=$proven;reason=$reason;token=$token
+    inputs=@($inputs);selects=@($selects);selector=$selector
+    actions=@($actions);addAction=$addAction;setAction=$setAction;delAction=$delAction
+    entries=@($entries);ssidIndexes=@($ssidIndexes);macField=$macField
+    enabled=$enabled;mode=$mode;perSsid=$perSsid
+    listLimit=$null}
+}
+function Discover-WifiFilteringPage($sess,$gateway,$indexBody){
+  # BFS over candidate links from the authenticated session only.
+  # GET only, same gateway, max 40 pages, dangerous actions excluded.
+  $visited=@{}; $queue=@(); $firmware=''; $provider=''
+  $seedBody=[string]$indexBody
+  $seedModel=Get-WifiFilterFormModel $seedBody '/index.asp'
+  if($seedModel.proven){
+    return [PSCustomObject]@{found=$true;path='/index.asp';body=$seedBody;model=$seedModel;visited=0;firmware=(Get-FirmwareFromBody $seedBody);provider=(Get-ProviderFromBody $seedBody);reason=''}
+  }
+  $seedLinks=@(Get-ModemMenuLinks $seedBody '/index.asp' $gateway |
+    ForEach-Object { [PSCustomObject]@{path=$_.path;label=$_.label;score=(Get-WifiFilterLinkScore $_)} } |
+    Where-Object { $_.score -gt 0 } | Sort-Object score -Descending)
+  foreach($l in $seedLinks){ $queue+=@($l) }
+  if($script:WifiFilterPath){
+    $queue=@([PSCustomObject]@{path=$script:WifiFilterPath;label='cached-discovered';score=99})+@($queue)
+  }
+  $count=0
+  while($queue.Count -gt 0 -and $count -lt 40){
+    $link=$queue[0]
+    if($queue.Count -gt 1){ $queue=@($queue[1..($queue.Count-1)]) }else{ $queue=@() }
+    if($visited.ContainsKey($link.path)){ continue }
+    $visited[$link.path]=$true; $count++
+    try{
+      $r=Invoke-RawHttp $sess 'GET' $link.path $null $sess.cookie ('http://'+$gateway+'/index.asp')
+      $body=[string]$r.body
+      if(-not $firmware){ $firmware=Get-FirmwareFromBody $body }
+      if(-not $provider){ $provider=Get-ProviderFromBody $body }
+      $isLogin=[bool]($body -match 'txt_Username|txt_Password')
+      $model=Get-WifiFilterFormModel $body $link.path
+      Log ('wifi-filter discovery path='+$link.path+' status='+$r.status+' len='+$r.bodyLength+' score='+$link.score+' proven='+$model.proven+' reason='+$model.reason)
+      if($r.status -eq 200 -and -not $isLogin -and $model.proven){
+        $script:WifiFilterPath=$link.path
+        return [PSCustomObject]@{found=$true;path=$link.path;body=$body;model=$model;visited=$count;firmware=$firmware;provider=$provider;reason=''}
+      }
+      if($r.status -eq 200 -and -not $isLogin){
+        $next=@(Get-ModemMenuLinks $body $link.path $gateway |
+          ForEach-Object { [PSCustomObject]@{path=$_.path;label=$_.label;score=(Get-WifiFilterLinkScore $_)} } |
+          Where-Object { $_.score -gt 0 -and -not $visited.ContainsKey($_.path) } |
+          Sort-Object score -Descending)
+        $queue=@($next)+@($queue)
+      }
+    }catch{
+      Log ('wifi-filter discovery path='+$link.path+' error='+$_.Exception.Message)
+    }
+  }
+  return [PSCustomObject]@{found=$false;path='';body='';model=$null;visited=$count;firmware=$firmware;provider=$provider;reason='wifi-filtering-page-not-proven-from-session-links'}
+}
+function Read-WifiFilteringState($sess,$gateway,$page){
+  $r=Invoke-RawHttp $sess 'GET' $page.path $null $sess.cookie ('http://'+$gateway+'/index.asp')
+  $body=[string]$r.body
+  if($r.status -ne 200 -or $body -match 'txt_Username|txt_Password'){
+    throw ('تعذرت إعادة قراءة صفحة Wi-Fi Filtering المكتشفة من جلسة المودم (HTTP '+$r.status+')، فلا إثبات ولا كتابة إضافية')
+  }
+  $model=Get-WifiFilterFormModel $body $page.path
+  if(-not $model.proven){
+    throw ('صفحة Wi-Fi Filtering المكتشفة لم تعد تثبت نموذجاً لكل SSID ('+$model.reason+')، فتوقفنا دون كتابة إضافية')
+  }
+  $anyEnabled=$false
+  foreach($idx in @('SSID1','SSID5')){
+    if($model.perSsid[$idx].enabled -eq $true){ $anyEnabled=$true }
+  }
+  return [PSCustomObject]@{
+    readable=$true;enabled=$anyEnabled;mode=[string]$model.mode
+    scope='per-ssid';entries=@($model.entries | ForEach-Object {
+      [PSCustomObject]@{mac=$_.mac;domain=$_.domain;ssidIndex=$_.ssidIndex} })
+    perSsid=$model.perSsid;checkedAt=(Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')
+    error='';model=$model;path=$page.path;body=$body}
+}
+function Resolve-WifiFilterAction($action,$ssidIndex,$gateway){
+  $num=$ssidIndex.Substring(4)
+  $a=[string]$action
+  $a=$a -replace 'WLANConfiguration\.\d+',('WLANConfiguration.'+$num)
+  $a=$a -replace 'SSID[15]',$ssidIndex
+  if($a -match '^https?://'){ return $a }
+  if(-not $a.StartsWith('/')){ $a='/'+$a }
+  return $a
+}
+function Build-WifiFilterForm($model,$ssidIndex,$mac,$kind,$entryDomain){
+  # Form fields come from the discovered page inputs only.
+  $fields=[ordered]@{}
+  foreach($inp in @($model.inputs)){
+    if($inp.type -eq 'hidden' -and $inp.name -notmatch '(?i)token'){
+      $fields[$inp.name]=[string]$inp.value
+    }
+  }
+  $num=$ssidIndex.Substring(4)
+  if($kind -eq 'add'){
+    $fields[$model.macField]=[string]$mac
+    foreach($inp in @($model.inputs)){
+      if($inp.name -match '(?i)DeviceAlias|Alias|Remark'){ $fields[$inp.name]='' }
+    }
+  }
+  if($kind -eq 'del' -and $entryDomain){
+    $fields[[string]$entryDomain]=''
+  }
+  if($kind -eq 'enable' -or $kind -eq 'disable'){
+    $rightName=''; $policyName=''
+    foreach($inp in @($model.inputs)){
+      if($inp.name -match '(?i)MacFilterRight'){ $rightName=$inp.name }
+      if($inp.name -match '(?i)MacFilterPolicy'){ $policyName=$inp.name }
+    }
+    if(-not $rightName){ $rightName='x.MacFilterRight' }
+    if(-not $policyName){ $policyName='x.MacFilterPolicy' }
+    $rightName=$rightName -replace 'WLANConfiguration\.\d+',('WLANConfiguration.'+$num)
+    $policyName=$policyName -replace 'WLANConfiguration\.\d+',('WLANConfiguration.'+$num)
+    $fields[$rightName]=$(if($kind -eq 'enable'){'1'}else{'0'})
+    $fields[$policyName]='0'
+  }
+  if($model.selector){
+    $selValue=''
+    foreach($opt in @($model.selector.options)){
+      $hay=([string]$opt.value+' '+[string]$opt.label)
+      if($hay -match ('(?i)'+$ssidIndex+'|WLANConfiguration\.'+$num+'\b')){
+        $selValue=[string]$opt.value; break
+      }
+    }
+    if($selValue){ $fields[$model.selector.name]=$selValue }
+  }
+  $tokenName='x.X_HW_Token'
+  foreach($inp in @($model.inputs)){
+    if($inp.name -match '(?i)X_HW_Token|hwonttoken'){ $tokenName=$inp.name; break }
+  }
+  $fields[$tokenName]=[string]$model.token
+  $pairs=@()
+  foreach($k in $fields.Keys){
+    $pairs+=([Uri]::EscapeDataString([string]$k)+'='+[Uri]::EscapeDataString([string]$fields[$k]))
+  }
+  return ($pairs -join '&')
+}
+function Invoke-OptiXstarWifiFiltering($net,$cred,$mac,$unblock,$payload){
+  # home-agent-16 / v2.1.48: ONLY LG8245X6-10 + V500R022C10SPC200 +
+  # user account, ONLY per-SSID Wi-Fi Filtering discovered from the
+  # authenticated session links. The global MacFilter path listed the
+  # device but did not disconnect SSID5, so it is never used here.
+  # SSID5 association is proven partially; comprehensive SSID1+SSID5+
+  # extender stays unproven until the live test on both SSIDs/extender.
+  $fp=Get-OptiXstarFingerprint $net.gateway
+  if(-not $fp.isOptix -or $fp.model -ne 'LG8245X6-10'){
+    $m=$(if($fp.model){$fp.model}else{'غير معروف'})
+    throw ('لا محول تحكم مثبتاً لهذا المودم ('+$m+') اليوم: الحالة known-unsupported أو unknown، والخدمات المشتركة تعمل. لم نكتب شيئاً في المودم. blockProof=v1;adapterScope=per-ssid;supportState=unknown;comprehensive=0;rollback=not-needed;reason=no-proven-adapter')
+  }
+  if([string]$cred.user -ne 'user'){
+    throw ('محول LG8245X6-10 مثبت جزئياً بحساب user فقط، والحساب المحفوظ مختلف، فالحالة unknown ولا نعمم ولا نكتب. احفظ بيانات حساب user محلياً ثم أعد المحاولة. blockProof=v1;adapterScope=per-ssid;supportState=unknown;comprehensive=0;rollback=not-needed;reason=account-role-unproven')
+  }
+  $conn=Connect-OptiXstar $net.gateway $cred $fp.session
   if(-not $conn.ok){
     Close-RawHttpSession $conn.session
-    if($conn.kind -eq 'rejected'){ throw 'كلمة مرور المودم المحفوظة لم تعد صحيحة لمودم LG8245X6-10، فلم يُنفذ الحظر. الخطوة التالية: شغّل ملف مساعد المنزل بنقرتين وأدخل اسم المستخدم user وكلمة المرور الصحيحة؛ ستُفحص قبل الحفظ' }
+    if($conn.kind -eq 'rejected'){ throw 'كلمة مرور المودم المحفوظة لم تعد صحيحة لمودم LG8245X6-10، فلم يُنفذ الحظر ولم نكتب شيئاً. الخطوة التالية: شغّل ملف مساعد المنزل بنقرتين وأدخل اسم المستخدم user وكلمة المرور الصحيحة؛ ستُفحص قبل الحفظ' }
     throw 'تعذر إثبات الدخول إلى مودم LG8245X6-10، فلم يُنفذ الحظر ولم يتغير أي إعداد'
   }
-  $sess=$conn.session; $added=$false; $enabledByUs=$false; $origEnabled=$false
+  $sess=$conn.session
   try{
-    $st=Get-OptiXstarMacFilterState $sess; $origEnabled=$st.enabled
-    if($block -and $st.scope -eq 'per-ssid-detected'){
-      throw 'صفحة فلترة MAC في هذا المودم مضبوطة لكل شبكة SSID على حدة، فإضافة الجهاز إلى قائمة واحدة قد لا تشمل شبكته الحالية (الشبكة الثانية أو خلف موسع) ولا ندّعي حظراً شاملاً. لم يتغير أي إعداد ولم يُحظر الجهاز. الخطوة التالية: أرسل لقطة صفحة Wi-Fi MAC Filtering في لوحة المودم فقط دون أي كلمة مرور حتى نضيف دعم كل شبكة على حدة'
+    $page=Discover-WifiFilteringPage $sess $net.gateway $conn.indexBody
+    $firmware=Get-FirmwareFromBody $conn.indexBody
+    if(-not $firmware){ $firmware=[string]$page.firmware }
+    if($firmware -ne 'V500R022C10SPC200'){
+      $shown=$(if($firmware){$firmware}else{'--'})
+      throw ('برنامج المودم المقروء '+$shown+' لا يطابق V500R022C10SPC200 المثبت جزئياً على SSID5، فالحالة unknown ولا ننسب الإثبات لهذا الجهاز ولا نكتب. blockProof=v1;adapterScope=per-ssid;supportState=unknown;comprehensive=0;rollback=not-needed;reason=firmware-unproven')
     }
-    if($st.mode -eq '1'){ throw 'فلترة MAC في المودم مضبوطة على القائمة البيضاء (السماح للمدرجين فقط)، ولن نغيّر وضعها تلقائياً لأن ذلك يؤثر في كل أجهزة البيت. لم يتغير أي إعداد. الخطوة التالية: غيّر وضع الفلترة في لوحة المودم إلى Blacklist بنفسك إن كنت تقصد حظر أجهزة محددة، ثم أعد المحاولة' }
-    $entry=$st.entries | Where-Object { $_.mac -eq $mac } | Select-Object -First 1
-    $preClient=$null
-    if($block){
-      try{
-        $pre=Get-OptiXstarPanelClients $sess $gateway
-        $preClient=@($pre.clients | Where-Object { $_.mac -eq $mac }) | Select-Object -First 1
-      }catch{ Log ('pre-block panel clients unread: '+$_.Exception.Message) }
+    if(-not $page.found){
+      throw ('تعذر إثبات صفحة Wi-Fi Filtering لكل SSID من روابط وقوائم جلسة المودم المصادقة، فتوقفنا دون أي كتابة ودون تخمين مسار. الخطوة التالية: افتح لوحة المودم بنفسك وتأكد أن قائمة Wi-Fi Filtering ظاهرة لحساب user، ثم حدّث المساعد وأعد المحاولة. blockProof=v1;adapterScope=per-ssid;supportState=unknown;comprehensive=0;rollback=not-needed;reason=wifi-filtering-page-unproven')
     }
-    if($block){
-      if(-not $entry){
-        $form='x.SourceMACAddress='+[Uri]::EscapeDataString($mac)+'&x.DeviceAlias=&x.X_HW_Token='+$st.token
-        Invoke-RawHttp $sess 'POST' '/html/bbsp/macfilter/add.cgi?x=InternetGatewayDevice.X_HW_Security.MacFilter&RequestFile=html/bbsp/macfilter/macfilter.asp' $form $sess.cookie ('http://'+$gateway+'/html/bbsp/macfilter/macfilter.asp') | Out-Null
-        $added=$true
-        $st=Get-OptiXstarMacFilterState $sess
-        $entry=$st.entries | Where-Object { $_.mac -eq $mac } | Select-Object -First 1
-        if(-not $entry){ throw 'المودم لم يُظهر الجهاز في قائمة فلترة MAC بعد الإضافة، فلا نعلن نجاح الحظر' }
+    $macsBySsid=@{}
+    if($payload -and $payload.macsBySsid){
+      foreach($idx in @('SSID1','SSID5')){
+        $v=[string]$payload.macsBySsid.$idx
+        if($v -match '^([0-9a-fA-F]{2}[:-]){5}[0-9a-fA-F]{2}$'){
+          $macsBySsid[$idx]=$v.ToUpper().Replace('-',':')
+        }
       }
-      if(-not $st.enabled){
-        $form='x.MacFilterRight=1&x.MacFilterPolicy=0&x.X_HW_Token='+$st.token
-        Invoke-RawHttp $sess 'POST' '/html/bbsp/macfilter/set.cgi?x=InternetGatewayDevice.X_HW_Security&RequestFile=html/bbsp/macfilter/macfilter.asp' $form $sess.cookie ('http://'+$gateway+'/html/bbsp/macfilter/macfilter.asp') | Out-Null
-        $enabledByUs=$true
-      }
-      $chk=Get-OptiXstarMacFilterState $sess
-      $okEntry=$chk.entries | Where-Object { $_.mac -eq $mac } | Select-Object -First 1
-      if(-not $chk.enabled -or $chk.mode -ne '0' -or -not $okEntry){ throw 'إعادة قراءة قائمة المودم لم تثبت الحظر (الفلترة مفعلة وقائمة سوداء والجهاز مدرج)، فلا نعلن نجاحه' }
-      $list=@($chk.entries | ForEach-Object { $_.mac })
-      # home-agent-15 triple proof with precise legs. Live 22:34:
-      # inList=1 + filterEnabled=1 + iPhone Online on SSID5 with
-      # working internet, yet the verdict collapsed to
-      # clientAbsent=unknown;noReply=unknown. Now every poll reads
-      # the panel client list (POST USERDevice records: PortID
-      # SSID5, Status Online/Offline) AND tests reply bound to this
-      # MAC (ping + neighbor table), and the marker always carries
-      # the actual legs: clientsReadable/clientPresent/clientOnline/
-      # ssidIndex/replies + a reason code. Listed-but-Online is a
-      # coverage failure on that SSID (the global MAC filter did not
-      # disconnect it; no proven per-SSID/kick mechanism on this
-      # model), never unknown and never proven. Entry is kept so
-      # the reverse «إلغاء الحظر» removes exactly it.
-      $devIp=$(if($preClient -and $preClient.ip){[string]$preClient.ip}else{''})
-      $verdict='';$clientNow=$null;$clientsReadable=$false;$clientsReason=''
-      $replyVerdict='unknown';$replyReason='not-tested'
-      for($try=0;$try -lt 6;$try++){
-        if($try -gt 0){ Start-Sleep -Seconds 5 }
-        $pc=Get-OptiXstarPanelClients $sess $gateway
-        $clientsReadable=[bool]$pc.readable; $clientsReason=[string]$pc.reason
-        $clientNow=@($pc.clients | Where-Object { $_.mac -eq $mac }) | Select-Object -First 1
-        if($clientNow -and $clientNow.ip){ $devIp=[string]$clientNow.ip }
-        $rt=Test-DeviceReplyMac $devIp $mac
-        $replyVerdict=[string]$rt.verdict; $replyReason=[string]$rt.reason
-        if($rt.ip){ $devIp=[string]$rt.ip }
-        $onlineNow=[bool]($clientNow -and $clientNow.panelOnline -eq 'online')
-        Log ('block proof poll '+($try+1)+' clientsReadable='+$clientsReadable+' present='+[bool]$clientNow+' online='+$onlineNow+' ssidIndex='+$(if($clientNow){$clientNow.ssidIndex}else{''})+' reply='+$replyVerdict+'/'+$replyReason)
-        if($onlineNow -or $replyVerdict -eq 'replies'){ $verdict='working'; continue }
-        if($clientsReadable -and (-not $clientNow -or $clientNow.panelOnline -eq 'offline') -and $replyVerdict -eq 'no-reply'){ $verdict='proven'; break }
-        $verdict='unproven'
-      }
-      $checkedAt=(Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')
-      $ssidIdx=$(if($clientNow -and $clientNow.ssidIndex){[string]$clientNow.ssidIndex}else{''})
-      $presentLeg=$(if(-not $clientsReadable){'unknown'}elseif($clientNow){'1'}else{'0'})
-      $onlineLeg=$(if($clientNow -and $clientNow.panelOnline -eq 'online'){'1'}elseif($clientNow -and $clientNow.panelOnline -eq 'offline'){'0'}elseif($clientsReadable -and -not $clientNow){'0'}else{'unknown'})
-      $absentLeg=$(if($clientsReadable -and (-not $clientNow -or $clientNow.panelOnline -eq 'offline')){'1'}elseif($clientNow -and $clientNow.panelOnline -eq 'online'){'0'}else{'unknown'})
-      $repliesLeg=$(if($replyVerdict -eq 'replies'){'1'}elseif($replyVerdict -eq 'no-reply'){'0'}else{'unknown'})
-      $noReplyLeg=$(if($replyVerdict -eq 'no-reply'){'1'}elseif($replyVerdict -eq 'replies'){'0'}else{'unknown'})
-      $markerBase='blockProof=v1;list=readable;inList=1;filterEnabled=1;checkedAt='+$checkedAt+';clientsReadable='+$(if($clientsReadable){'1'}else{'0'})+';clientPresent='+$presentLeg+';clientOnline='+$onlineLeg+';clientAbsent='+$absentLeg+';replies='+$repliesLeg+';noReply='+$noReplyLeg+$(if($ssidIdx){';ssidIndex='+$ssidIdx}else{''})
-      if($verdict -eq 'working'){
-        $bl=$(if($clientNow -and $clientNow.panelBlacklist -eq 'not-listed'){';blacklist=not-listed'}else{''})
-        throw ('الجهاز مدرج في قائمة فلترة MAC في المودم والفلترة مفعلة، لكنه ما زال يعمل الآن'+$(if($ssidIdx){' على '+$ssidIdx}else{''})+$(if($onlineLeg -eq '1'){' وOnline في لوحة المودم'}else{''})+$(if($replyVerdict -eq 'replies'){' ويرد على فحص الشبكة بنفس MAC'}else{''})+$(if($clientNow -and $clientNow.panelBlacklist -eq 'not-listed'){' ولوحة المودم تعرض له زر Add to Blacklist أي غير مدرج في قائمة حظر اللوحة'}else{''})+'، ففلتر MAC العام في هذا المودم لم يفصله ولم يمنع إنترنته على شبكته الحالية، وحظر هذا الطراز على '+$(if($ssidIdx){$ssidIdx}else{'شبكته الحالية'})+' بهذا الطريق غير مدعوم/غير مثبت ولا ندّعي أنه محظور. أبقينا الإدراج كما هو لتزيله بزر «إلغاء الحظر» أو تعيد التحقق بعد فصل الجهاز وإعادة اتصاله بنفسه؛ إعادة الحظر بنفس الطريق لن تغيّر شيئاً. '+$markerBase+';reason=listed-but-working'+$bl)
-      }
-      if($verdict -ne 'proven'){
-        $why=''
-        if(-not $clientsReadable){ $why='قائمة عملاء لوحة المودم لم تُقرأ ('+$clientsReason+') فلا نثبت غيابه منها' }
-        elseif($clientNow -and $onlineLeg -eq 'unknown'){ $why='ظهر في قائمة عملاء المودم'+$(if($ssidIdx){' على '+$ssidIdx}else{''})+' لكن حالة Online/Offline لم تُقرأ من بيانات اللوحة' }
-        elseif($replyVerdict -eq 'unknown'){ $why='تعذر فحص رده بنفس MAC ('+$replyReason+')' }
-        else{ $why='لم يثبت غيابه من عملاء المودم وعدم رده معاً' }
-        throw ('أُدرج الجهاز في قائمة فلترة MAC في المودم والفلترة مفعلة، لكن إثبات الحظر ناقص: '+$why+'، فالحظر غير مؤكد ولا ندّعي أنه مثبت. الخطوة التالية: «إعادة التحقق» من صف الجهاز في المنصة، أو «إلغاء الحظر» لإزالة الإدراج من القائمة. '+$markerBase+';reason='+$replyReason)
-      }
-      return 'إثبات حظر مكتمل بقراءة فعلية حديثة من مودم LG8245X6-10: الجهاز مدرج في قائمة فلترة MAC والفلترة مفعّلة (قائمة سوداء)، وغائب من عملاء المودم، ولا يرد على فحص مرتبط بنفس MAC. macFilterScope='+$chk.scope+'; الشبكتان المستهدفتان='+( @($targetSsids) -join '+')+'; الموسعات='+( @($targetExtenders) -join '+')+'; القائمة الآن: '+($list -join ', ')+'; '+$markerBase+';reason=triple-proof'
-    }else{
-      if($entry){
-        $form=[Uri]::EscapeDataString($entry.domain)+'=&x.X_HW_Token='+$st.token
-        Invoke-RawHttp $sess 'POST' '/html/bbsp/macfilter/del.cgi?x=InternetGatewayDevice.X_HW_Security.MacFilter&RequestFile=html/bbsp/macfilter/macfilter.asp' $form $sess.cookie ('http://'+$gateway+'/html/bbsp/macfilter/macfilter.asp') | Out-Null
-      }
-      $chk=Get-OptiXstarMacFilterState $sess
-      if($chk.entries | Where-Object { $_.mac -eq $mac }){ throw 'إعادة قراءة قائمة المودم أظهرت الجهاز ما زال مدرجاً، فلا نعلن نجاح إلغاء الحظر' }
-      $list=@($chk.entries | ForEach-Object { $_.mac })
-      return 'أعدنا قراءة قائمة فلترة MAC في مودم LG8245X6-10 فلم نجد الجهاز مدرجاً فيها، فإلغاء الحظر مثبت بقائمة المودم. macFilterScope='+$chk.scope+'; الشبكتان='+( @($targetSsids) -join '+')+'; القائمة الآن: '+($list -join ', ')+'; unblockProof=v1;list=readable;inList=0;checkedAt='+(Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')
     }
-  }catch{
-    $err=$_.Exception.Message
-    # Roll back only what this command itself changed. Triple-proof
-    # verdicts (listed-but-working / unproven) keep the entry so the
-    # portal reverse button removes exactly it; state stays honest.
+    $preClients=Get-OptiXstarPanelClients $sess $net.gateway
+    if($preClients.readable){
+      foreach($c in @($preClients.clients)){
+        if($c.ssidIndex -in @('SSID1','SSID5') -and [string]$c.mac -eq [string]$mac){
+          $macsBySsid[[string]$c.ssidIndex]=[string]$mac
+        }
+      }
+    }
+    $knownMacs=@()
+    foreach($idx in @('SSID1','SSID5')){
+      if($macsBySsid.ContainsKey($idx) -and $knownMacs -notcontains $macsBySsid[$idx]){
+        $knownMacs+=$macsBySsid[$idx]
+      }
+    }
+    if($knownMacs -notcontains [string]$mac){ $knownMacs+=@([string]$mac) }
+    $state=Read-WifiFilteringState $sess $net.gateway $page
+    if($unblock){
+      $targets=@($state.entries | Where-Object { $knownMacs -contains $_.mac })
+      if($targets.Count -eq 0){
+        return ('الجهاز غير مدرج في Wi-Fi Filtering لكل SSID أصلاً، فلا حظر قائماً بهذا المسار. أي إدراج عام قديم إن وجد لا يفصل الجهاز ولا يزيله هذا المحول. unblockProof=v1;adapterScope=per-ssid;supportState=supported-proven;inList=0;reason=not-listed-per-ssid')
+      }
+      if(-not $state.model.delAction){
+        throw ('الجهاز مدرج لكل SSID لكن نموذج الحذف غير مثبت في الصفحة المكتشفة، فتوقفنا دون كتابة. blockProof=v1;adapterScope=per-ssid;supportState=unknown;comprehensive=0;rollback=not-needed;reason=del-form-unproven')
+      }
+      foreach($entry in $targets){
+        $action=Resolve-WifiFilterAction $state.model.delAction $entry.ssidIndex $net.gateway
+        $form=Build-WifiFilterForm $state.model $entry.ssidIndex $entry.mac 'del' $entry.domain
+        $r=Invoke-RawHttp $sess 'POST' $action $form $sess.cookie ('http://'+$net.gateway+$page.path)
+        Log ('wifi-filter del ssid='+$entry.ssidIndex+' status='+$r.status+' len='+$r.bodyLength)
+      }
+      $after=Read-WifiFilteringState $sess $net.gateway $page
+      $left=@($after.entries | Where-Object { $knownMacs -contains $_.mac })
+      if($left.Count -gt 0){
+        throw ('طلب إلغاء الحظر أُرسل لكن الجهاز ما زال مدرجاً في Wi-Fi Filtering عند إعادة القراءة، فلا ندعي الإلغاء. أعد المحاولة أو أزله من لوحة المودم. blockProof=v1;adapterScope=per-ssid;supportState=supported-proven;comprehensive=0;rollback=not-needed;inList=1;reason=unblock-unproven')
+      }
+      return ('أُلغي حظر الجهاز من Wi-Fi Filtering لكل SSID وتأكد غيابه عند إعادة القراءة. صل الجهاز بالواي فاي من جديد إن لم يتصل تلقائياً. unblockProof=v1;adapterScope=per-ssid;supportState=supported-proven;inList=0;reason=removed-per-ssid')
+    }
+    $targetSsids=@()
+    foreach($idx in @('SSID1','SSID5')){
+      if($macsBySsid.ContainsKey($idx)){ $targetSsids+=$idx }
+    }
+    if($targetSsids.Count -eq 0){
+      throw ('لا نعرف على أي SSID ظهر هذا الجهاز، فلا نكتب قاعدة على شبكة مخمنة. صل الجهاز بإحدى الشبكتين ثم حدّث الأجهزة في البوابة ليتعلم النظام MAC كل شبكة، ثم أعد الحظر لكل SSID. blockProof=v1;adapterScope=per-ssid;supportState=supported-proven;comprehensive=0;rollback=not-needed;reason=ssid-mac-unknown')
+    }
+    foreach($idx in $targetSsids){
+      if([string]$state.perSsid[$idx].mode -eq '1'){
+        throw ('فلترة '+$idx+' في وضع القائمة البيضاء، وتغييرها قد يفصل كل أجهزة البيت، فتوقفنا دون أي كتابة. راجع وضع الفلترة في لوحة المودم بنفسك. blockProof=v1;adapterScope=per-ssid;supportState=supported-proven;comprehensive=0;rollback=not-needed;reason=whitelist-mode')
+      }
+    }
+    $added=@(); $enabledByUs=@(); $originalEnabled=@{}
     try{
-      if(($added -or $enabledByUs) -and $err -notmatch 'blockProof=v1'){
-        $st2=Get-OptiXstarMacFilterState $sess
-        $e2=$st2.entries | Where-Object { $_.mac -eq $mac } | Select-Object -First 1
-        if($added -and $e2){
-          $form=[Uri]::EscapeDataString($e2.domain)+'=&x.X_HW_Token='+$st2.token
-          Invoke-RawHttp $sess 'POST' '/html/bbsp/macfilter/del.cgi?x=InternetGatewayDevice.X_HW_Security.MacFilter&RequestFile=html/bbsp/macfilter/macfilter.asp' $form $sess.cookie ('http://'+$gateway+'/html/bbsp/macfilter/macfilter.asp') | Out-Null
-          $st2=Get-OptiXstarMacFilterState $sess
+      foreach($idx in $targetSsids){
+        $originalEnabled[$idx]=$state.perSsid[$idx].enabled
+        if($state.perSsid[$idx].enabled -ne $true){
+          if(-not $state.model.setAction){
+            throw ('فلترة '+$idx+' مطفأة ونموذج تفعيلها غير مثبت في الصفحة المكتشفة، فلا نكتب قاعدة لا تعمل. blockProof=v1;adapterScope=per-ssid;supportState=unknown;comprehensive=0;rollback=not-needed;reason=enable-form-unproven')
+          }
+          $action=Resolve-WifiFilterAction $state.model.setAction $idx $net.gateway
+          $form=Build-WifiFilterForm $state.model $idx $macsBySsid[$idx] 'enable' ''
+          $r=Invoke-RawHttp $sess 'POST' $action $form $sess.cookie ('http://'+$net.gateway+$page.path)
+          Log ('wifi-filter enable ssid='+$idx+' status='+$r.status+' len='+$r.bodyLength)
+          $enabledByUs+=$idx
+          $state=Read-WifiFilteringState $sess $net.gateway $page
+          if($state.perSsid[$idx].enabled -ne $true){
+            throw ('طلب تفعيل فلترة '+$idx+' أُرسل لكن إعادة القراءة لا تثبت التفعيل، فرجعنا عما أضفناه. blockProof=v1;adapterScope=per-ssid;supportState=supported-proven;comprehensive=0;reason=enable-unproven')
+          }
         }
-        if($enabledByUs -and -not $origEnabled){
-          $form='x.MacFilterRight=0&x.MacFilterPolicy=0&x.X_HW_Token='+$st2.token
-          Invoke-RawHttp $sess 'POST' '/html/bbsp/macfilter/set.cgi?x=InternetGatewayDevice.X_HW_Security&RequestFile=html/bbsp/macfilter/macfilter.asp' $form $sess.cookie ('http://'+$gateway+'/html/bbsp/macfilter/macfilter.asp') | Out-Null
+        $exists=@($state.entries | Where-Object { $_.ssidIndex -eq $idx -and $_.mac -eq $macsBySsid[$idx] }).Count -gt 0
+        if(-not $exists){
+          $action=Resolve-WifiFilterAction $state.model.addAction $idx $net.gateway
+          $form=Build-WifiFilterForm $state.model $idx $macsBySsid[$idx] 'add' ''
+          $r=Invoke-RawHttp $sess 'POST' $action $form $sess.cookie ('http://'+$net.gateway+$page.path)
+          Log ('wifi-filter add ssid='+$idx+' status='+$r.status+' len='+$r.bodyLength)
+          $added+=@([PSCustomObject]@{ssidIndex=$idx;mac=$macsBySsid[$idx]})
+          $state=Read-WifiFilteringState $sess $net.gateway $page
         }
       }
-    }catch{ Log ('optixstar rollback error: '+$_.Exception.Message) }
-    throw $err
+    }catch{
+      $msg=$_.Exception.Message
+      $rb=Invoke-WifiFilterRollback $sess $net.gateway $page $added $enabledByUs $originalEnabled
+      if($msg -notmatch 'blockProof=v1'){
+        $msg=$msg+' blockProof=v1;adapterScope=per-ssid;supportState=supported-proven;comprehensive=0;reason=write-failed'
+      }
+      throw ($msg+';rollback='+$rb)
+    }
+    $legs=@{}
+    foreach($idx in @('SSID1','SSID5')){
+      $legs[$idx]=[PSCustomObject]@{list=$false;absent=$false;noReply=$false;online=$false}
+    }
+    $replyByMac=@{}
+    for($i=0;$i -lt 6;$i++){
+      if($i -gt 0){ Start-Sleep -Seconds 5 }
+      $state=Read-WifiFilteringState $sess $net.gateway $page
+      $clientsNow=Get-OptiXstarPanelClients $sess $net.gateway
+      foreach($idx in $targetSsids){
+        $m=$macsBySsid[$idx]
+        $legs[$idx].list=[bool](@($state.entries | Where-Object { $_.ssidIndex -eq $idx -and $_.mac -eq $m }).Count -gt 0 -and $state.perSsid[$idx].enabled -eq $true)
+        if($clientsNow.readable){
+          $onlineHere=@($clientsNow.clients | Where-Object {
+            $_.mac -eq $m -and $_.ssidIndex -eq $idx -and $_.panelOnline -eq 'online' })
+          $legs[$idx].online=[bool]($onlineHere.Count -gt 0)
+          $legs[$idx].absent=[bool]($onlineHere.Count -eq 0)
+        }
+        if(-not $replyByMac.ContainsKey($m)){
+          $devIp=''
+          $rec=@($clientsNow.clients | Where-Object { $_.mac -eq $m }) | Select-Object -First 1
+          if($rec -and $rec.ip){ $devIp=[string]$rec.ip }
+          $replyByMac[$m]=Test-DeviceReplyMac $devIp $m
+        }
+        $legs[$idx].noReply=[bool]($replyByMac[$m].verdict -eq 'no-reply')
+      }
+      $allProven=$true
+      foreach($idx in $targetSsids){
+        if(-not ($legs[$idx].list -and $legs[$idx].absent -and $legs[$idx].noReply)){ $allProven=$false }
+      }
+      Log ('wifi-filter proof poll='+$i+' targets='+($targetSsids -join ',')+' allProven='+$allProven)
+      if($allProven){ break }
+      $replyByMac=@{}
+    }
+    $markerParts=@('blockProof=v1','adapterScope=per-ssid','supportState=supported-proven')
+    foreach($idx in @('SSID1','SSID5')){
+      $num=$idx.Substring(4)
+      $markerParts+=('ssid'+$num+'List='+$(if($legs[$idx].list){'1'}else{'0'}))
+      $markerParts+=('ssid'+$num+'Absent='+$(if($legs[$idx].absent){'1'}else{'0'}))
+      $markerParts+=('ssid'+$num+'NoReply='+$(if($legs[$idx].noReply){'1'}else{'0'}))
+      $markerParts+=('ssid'+$num+'Online='+$(if($legs[$idx].online){'1'}else{'0'}))
+    }
+    $provenSsids=@()
+    foreach($idx in $targetSsids){
+      if($legs[$idx].list -and $legs[$idx].absent -and $legs[$idx].noReply){ $provenSsids+=$idx }
+    }
+    if($targetSsids.Count -eq 2 -and $provenSsids.Count -eq 2){
+      $markerParts+=@('comprehensive=1','inList=1','list=readable','filterEnabled=1','clientsReadable=1','clientAbsent=1','noReply=1','online=0','rollback=not-needed','reason=per-ssid-triple-proof')
+      return ('ممنوع من SSID1 وSSID5 بإثبات ثلاثي لكل شبكة: القاعدة مقروءة ومفعلة، والجهاز غائب من عملاء اللوحة على الشبكتين، ولا رد منه. خلف الموسع ما زال غير مثبت حتى اختباره حياً، والشمول لا يُدعى قبل ذلك. '+($markerParts -join ';'))
+    }
+    if($provenSsids.Count -eq 1){
+      $one=$provenSsids[0]
+      $other=$(if($one -eq 'SSID1'){'SSID5'}else{'SSID1'})
+      $markerParts+=@('comprehensive=0',('singleSsid='+$one),'inList=1','list=readable','filterEnabled=1','clientsReadable=1','clientAbsent=1','noReply=1','rollback=not-needed','reason=single-ssid-only')
+      throw ('الجهاز ممنوع من '+$one+' فقط بإثبات ثلاثي عليها، وغير مؤكد على '+$other+' والموسع. الخطوة التالية: صل الجهاز بشبكة '+$other+' مرة واحدة ثم حدّث الأجهزة ليتعلم النظام MAC تلك الشبكة، ثم أعد «حظر لكل SSID»؛ أو ألغِ الحظر. '+($markerParts -join ';'))
+    }
+    $rb=Invoke-WifiFilterRollback $sess $net.gateway $page $added $enabledByUs $originalEnabled
+    $markerParts+=@('comprehensive=0','rollback='+$rb,'reason=listed-but-working-or-unproven')
+    if($rb -eq 'done'){ $markerParts+='inList=0' }else{ $markerParts+='inList=1' }
+    throw ('أُدرج الجهاز في Wi-Fi Filtering لكن الإثبات الثلاثي لكل SSID لم يكتمل: بقي ظاهراً متصلاً أو يرد أو تعذرت قراءة العملاء، فلا ندعي الحظر. رجعنا تلقائياً عما أضافه هذا الأمر ('+$rb+'). أعد المحاولة بعد تحديث الأجهزة، وإن تكرر فهذا النطاق غير مثبت على جهازك. '+($markerParts -join ';'))
   }finally{
-    Disconnect-OptiXstar $sess $conn.indexBody
+    if($sess){ Disconnect-OptiXstar $sess $conn.indexBody }
   }
 }
-function Invoke-HuaweiMacFilter($gateway,$cred,$mac,$block){
-  $base='http://'+$gateway; $sess=New-Object Microsoft.PowerShell.Commands.WebRequestSession
-  $tokInfo=Invoke-RestMethod -Uri ($base+'/api/webserver/SesTokInfo') -WebSession $sess -TimeoutSec 6 -ErrorAction Stop
-  $token=[string]$tokInfo.response.TokInfo
-  $pwd=B64 (Sha256Hex ($cred.user + (B64 (Sha256Hex $cred.pass)) + $token))
-  $loginXml='<?xml version="1.0" encoding="UTF-8"?><request><Username>'+$cred.user+'</Username><Password>'+$pwd+'</Password><password_type>4</password_type></request>'
-  $lr=Invoke-RestMethod -Method Post -Uri ($base+'/api/user/login') -Body $loginXml -ContentType 'text/xml' -WebSession $sess -Headers @{'__RequestVerificationToken'=$token} -TimeoutSec 6 -ErrorAction Stop
-  if([string]$lr.response -ne 'OK'){ throw 'Huawei login rejected' }
-  $tokInfo=Invoke-RestMethod -Uri ($base+'/api/webserver/SesTokInfo') -WebSession $sess -TimeoutSec 6 -ErrorAction Stop
-  $token=[string]$tokInfo.response.TokInfo
-  $cur=Invoke-RestMethod -Uri ($base+'/api/wlan/mac-filter') -WebSession $sess -TimeoutSec 6 -ErrorAction Stop
-  $macs=@(); for($i=0;$i -lt 10;$i++){ $v=[string]$cur.response.('WifiMacFilterMac'+$i); if($v){$macs+=$v.ToUpper()} }
-  if($block){ if($macs -notcontains $mac){ if($macs.Count -ge 10){throw 'Huawei MAC filter list is full (10)'}; $macs+=$mac } }
-  else{ $macs=@($macs | Where-Object { $_ -ne $mac }) }
-  $status=if($macs.Count -gt 0){2}else{0}
-  $slots=''; for($i=0;$i -lt 10;$i++){ $v=if($i -lt $macs.Count){$macs[$i]}else{''}; $slots+='<WifiMacFilterMac'+$i+'>'+$v+'</WifiMacFilterMac'+$i+'>' }
-  $xml='<?xml version="1.0" encoding="UTF-8"?><request><WifiMacFilterStatus>'+$status+'</WifiMacFilterStatus>'+$slots+'</request>'
-  $pr=Invoke-RestMethod -Method Post -Uri ($base+'/api/wlan/mac-filter') -Body $xml -ContentType 'text/xml' -WebSession $sess -Headers @{'__RequestVerificationToken'=$token} -TimeoutSec 6 -ErrorAction Stop
-  if([string]$pr.response -ne 'OK'){ throw 'Huawei MAC filter update rejected' }
-  $chk=Invoke-RestMethod -Uri ($base+'/api/wlan/mac-filter') -WebSession $sess -TimeoutSec 6 -ErrorAction Stop
-  $after=@(); for($i=0;$i -lt 10;$i++){ $v=[string]$chk.response.('WifiMacFilterMac'+$i); if($v){$after+=$v.ToUpper()} }
-  $ok=if($block){ $after -contains $mac }else{ $after -notcontains $mac }
-  if(-not $ok){ throw 'Huawei verification failed: MAC list does not match' }
-  return 'Huawei HiLink MAC filter verified by re-reading the modem list; macFilterScope=unknown-hilink-wlan; live coverage of both SSIDs/extender is proven only by testing on this modem; list now: '+($after -join ', ')
-}
-function Invoke-ZteMacFilter($gateway,$cred,$mac,$block){
-  $base='http://'+$gateway; $sess=New-Object Microsoft.PowerShell.Commands.WebRequestSession
-  $headers=@{Referer=($base+'/')}
-  $ld=''; try{ $g=Invoke-RestMethod -Uri ($base+'/goform/goform_get_cmd_process?isTest=false&cmd=LD') -WebSession $sess -Headers $headers -TimeoutSec 6 -ErrorAction Stop; $ld=[string]$g.LD }catch{}
-  $passEnc=if($ld){ Sha256Hex ((Sha256Hex $cred.pass)+$ld) }else{ B64 $cred.pass }
-  $login=Invoke-RestMethod -Method Post -Uri ($base+'/goform/goform_set_cmd_process') -Body @{isTest='false';goformId='LOGIN';password=$passEnc} -WebSession $sess -Headers $headers -TimeoutSec 6 -ErrorAction Stop
-  if([string]$login.result -ne '0' -and [string]$login.result -ne 'success'){ throw 'ZTE login rejected' }
-  $mode=if($block){'1'}else{'0'}
-  $attempts=@(
-    @{goformId='SET_WIFI_MAC_FILTER';wifi_mac_filter=$mode;mac_address=$mac},
-    @{goformId='WIFI_MAC_FILTER';enabled=$mode;mac=$mac},
-    @{goformId='SET_MAC_FILTER';mac_filter_enabled=$mode;mac_address=$mac}
-  )
-  $lastErr=''
-  foreach($a in $attempts){
-    try{
-      $body=@{isTest='false'}; foreach($k in $a.Keys){$body[$k]=$a[$k]}
-      $r=Invoke-RestMethod -Method Post -Uri ($base+'/goform/goform_set_cmd_process') -Body $body -WebSession $sess -Headers $headers -TimeoutSec 6 -ErrorAction Stop
-      $txt=$r|ConvertTo-Json -Compress
-      if($txt -match '"result"\s*:\s*"?(0|success)'){
-        $verify=Invoke-RestMethod -Uri ($base+'/goform/goform_get_cmd_process?isTest=false&multi_data=1&cmd=wifi_mac_filter,mac_filter_list,queryAccessPointInfo') -WebSession $sess -Headers $headers -TimeoutSec 6 -ErrorAction Stop
-        $vtxt=$verify|ConvertTo-Json -Depth 6 -Compress
-        if($block -and $vtxt.ToUpper().Contains($mac)){ return 'ZTE MAC filter verified by re-reading the modem list for '+$mac+'; macFilterScope=unknown-zte; live coverage of both SSIDs/extender is proven only by testing on this modem' }
-        if(-not $block -and -not $vtxt.ToUpper().Contains($mac)){ return 'ZTE MAC filter removal verified by re-reading the modem list for '+$mac+'; macFilterScope=unknown-zte' }
-        $lastErr='ZTE accepted command but verification did not confirm'
-      } else { $lastErr='ZTE rejected '+$a.goformId+': '+$txt }
-    }catch{ $lastErr=$_.Exception.Message }
+function Invoke-WifiFilterRollback($sess,$gateway,$page,$added,$enabledByUs,$originalEnabled){
+  # Undo only what this command added/enabled, then re-read to verify.
+  try{
+    $state=Read-WifiFilteringState $sess $gateway $page
+    foreach($a in @($added)){
+      $entry=@($state.entries | Where-Object { $_.ssidIndex -eq $a.ssidIndex -and $_.mac -eq $a.mac }) | Select-Object -First 1
+      if($entry -and $state.model.delAction){
+        $action=Resolve-WifiFilterAction $state.model.delAction $a.ssidIndex $gateway
+        $form=Build-WifiFilterForm $state.model $a.ssidIndex $a.mac 'del' $entry.domain
+        $r=Invoke-RawHttp $sess 'POST' $action $form $sess.cookie ('http://'+$gateway+$page.path)
+        Log ('wifi-filter rollback del ssid='+$a.ssidIndex+' status='+$r.status)
+      }
+    }
+    foreach($idx in @($enabledByUs)){
+      if($originalEnabled[$idx] -ne $true -and $state.model.setAction){
+        $action=Resolve-WifiFilterAction $state.model.setAction $idx $gateway
+        $form=Build-WifiFilterForm $state.model $idx '' 'disable' ''
+        $r=Invoke-RawHttp $sess 'POST' $action $form $sess.cookie ('http://'+$gateway+$page.path)
+        Log ('wifi-filter rollback disable ssid='+$idx+' status='+$r.status)
+      }
+    }
+    $after=Read-WifiFilteringState $sess $gateway $page
+    foreach($a in @($added)){
+      if(@($after.entries | Where-Object { $_.ssidIndex -eq $a.ssidIndex -and $_.mac -eq $a.mac }).Count -gt 0){
+        return 'failed'
+      }
+    }
+    return 'done'
+  }catch{
+    Log ('wifi-filter rollback error='+$_.Exception.Message)
+    return 'failed'
   }
-  throw $lastErr
 }
 function Invoke-ModemBlock($cmd,$block){
   $mac=''; if($cmd.payload -and $cmd.payload.mac){ $mac=([string]$cmd.payload.mac).ToUpper().Replace('-',':') }
@@ -1501,21 +1922,11 @@ function Invoke-ModemBlock($cmd,$block){
   if(-not $cred){ throw 'بيانات دخول المودم غير مهيأة محلياً بعد. الخطوة التالية: شغّل ملف مساعد المنزل بنقرتين مرة واحدة وأدخل اسم مستخدم المودم وكلمة مروره في النافذة العربية؛ تُحفظ مشفرة على الكمبيوتر فقط ولا تُرسل للسحابة، ثم أعد ضغط الحظر' }
   $net=Get-NetInfo; if(-not $net.gateway){ throw 'لم يُعرف عنوان بوابة المودم من الشبكة الحالية؛ تأكد أن الكمبيوتر متصل بشبكة البيت نفسها' }
   $fp=Get-OptiXstarFingerprint $net.gateway
-  $targetSsids=@();if($cmd.payload -and $cmd.payload.ssids){$targetSsids=@($cmd.payload.ssids)}
-  $targetExtenders=@();if($cmd.payload -and $cmd.payload.extenders){$targetExtenders=@($cmd.payload.extenders | ForEach-Object { $_.name })}
-  if($fp.isOptix){ return (Invoke-OptiXstarMacFilter $net.gateway $cred $mac $block $targetSsids $targetExtenders) }
-  if(-not $fp.reachable){ throw ('المودم لا يستجب على عنوان بوابته ('+$net.gateway+') من هذا الكمبيوتر، فلم يُنفذ الحظر. تأكد أن الكمبيوتر متصل بشبكة البيت نفسها لا بشبكة أخرى، وأن المودم مشغّل، ثم أعد المحاولة') }
-  $errors=@()
-  foreach($fn in @('Invoke-HuaweiMacFilter','Invoke-ZteMacFilter')){
-    try{
-      $ev=& $fn $net.gateway $cred $mac $block
-      # No modem-client/reply verification on these adapters yet:
-      # listing alone must never read as proven in the portal.
-      if($block){ return ($ev+'; blockProof=v1;list=readable;inList=1;filterEnabled=1;clientsReadable=0;clientPresent=unknown;clientOnline=unknown;clientAbsent=unknown;replies=unknown;noReply=unknown;reason=adapter-no-client-reply-check;checkedAt='+(Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')) }
-      return ($ev+'; unblockProof=v1;list=readable;inList=0;checkedAt='+(Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ'))
-    }catch{ $errors += ($fn+': '+$_.Exception.Message); Log ('modem adapter '+$fn+' failed: '+$_.Exception.Message) }
-  }
-  throw ('تعذر تنفيذ الحظر على هذا المودم ('+$net.gateway+'). التفاصيل: '+($errors -join ' | ')+'. الخطوة التالية: تأكد من كلمة مرور المودم، وإن استمر الفشل فطراز المودم يحتاج محولاً خاصاً — أرسل اسم الطراز من ملصق المودم دون كلمة المرور')
+  if(-not $fp.reachable -and -not $fp.isOptix){ throw ('المودم لا يستجب على عنوان بوابته ('+$net.gateway+') من هذا الكمبيوتر، فلم يُنفذ الحظر. تأكد أن الكمبيوتر متصل بشبكة البيت نفسها لا بشبكة أخرى، وأن المودم مشغّل، ثم أعد المحاولة') }
+  # home-agent-16: one proven-scope adapter only. Every other model is
+  # known-unsupported/unknown for control today; no blind attempts on
+  # unproven Huawei HiLink/ZTE paths and no global-filter fallback.
+  return (Invoke-OptiXstarWifiFiltering $net $cred $mac (-not $block) $cmd.payload)
 }
 
 function Execute-Command($cmd){
@@ -1530,9 +1941,9 @@ function Execute-Command($cmd){
   if($type -eq 'check_modem_support'){
     $net=Get-NetInfo; $mid=Get-ModemIdentity $net.gateway
     $disc=Get-DiscoveredSsidNetworks $net '' $null
-    $scan=[PSCustomObject]@{format=$Format;version=3;assistantVersion='home-agent-15';scannedAt=$now;ssid=$net.ssid;ssids=@($disc.ssids);ssidNetworks=@($disc.networks);secondSsidUnread=[bool]$disc.secondSsidUnread;ssidReadComplete=[bool]$disc.ssidReadComplete;extenders=@($disc.apNodes);gatewayIp=$net.gateway;modemBrand=$mid.brand;modemModel=$mid.model;modemFamily=$mid.family;modemSupport=$mid.supportLevel;modemReachable=$mid.reachable;devices=@()}
+    $scan=[PSCustomObject]@{format=$Format;version=3;assistantVersion='home-agent-16';scannedAt=$now;ssid=$net.ssid;ssids=@($disc.ssids);ssidNetworks=@($disc.networks);secondSsidUnread=[bool]$disc.secondSsidUnread;ssidReadComplete=[bool]$disc.ssidReadComplete;extenders=@($disc.apNodes);gatewayIp=$net.gateway;modemBrand=$mid.brand;modemModel=$mid.model;modemFamily=$mid.family;modemSupport=$mid.supportLevel;modemSupportState=$mid.supportState;modemFirmware=$mid.firmware;firmware=$mid.firmware;modemProvider=$mid.provider;provider=$mid.provider;modemAccountRole=$mid.accountRole;modemOperatingMode=$mid.operatingMode;modemLayers=@($mid.layers);adapterCapability=$mid.capability;modemReachable=$mid.reachable;devices=@()}
     $label=($mid.brand+' '+$mid.model).Trim()
-    return [PSCustomObject]@{id=[string]$cmd.id;status='succeeded';finishedAt=$now;result=$(if($label){'تعرّف مساعد المنزل على مودمك: '+$label+' (دون أي كلمة مرور).'}else{'تعذر تعرف مساعد المنزل على طراز المودم من هذا الكمبيوتر، دون أي كلمة مرور.'});evidence=('بصمة لوحة المودم قراءة فقط على بوابة '+$net.gateway+'، مستوى الدعم '+$mid.supportLevel+'.');scan=($scan|ConvertTo-Json -Depth 6 -Compress)}
+    return [PSCustomObject]@{id=[string]$cmd.id;status='succeeded';finishedAt=$now;result=$(if($label){'تعرّف مساعد المنزل على مودمك: '+$label+' (دون أي كلمة مرور).'}else{'تعذر تعرف مساعد المنزل على طراز المودم من هذا الكمبيوتر، دون أي كلمة مرور.'});evidence=('بصمة لوحة المودم قراءة فقط على بوابة '+$net.gateway+'، حالة الدعم '+$mid.supportState+' في نطاقها فقط، دون كلمة مرور.');scan=($scan|ConvertTo-Json -Depth 6 -Compress)}
   }
   if($type -eq 'ping_agent' -or $type -eq 'heartbeat'){
     $net=Get-NetInfo
@@ -1639,7 +2050,7 @@ while($true){
       $kept=@(); for($ri=0;$ri -lt $results.Count;$ri++){ if($ri -ne $dropIdx){$kept+=$results[$ri]} }; $results=$kept
     }
     $net=Get-NetInfo; $now=(Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ss.fffZ')
-    $fields=@{agentStatus=(FsStr 'running');lastSeenAt=(FsTs $now);heartbeatAt=(FsTs $now);ssid=(FsStr $net.ssid);gatewayIp=(FsStr $net.gateway);agentVersion=(FsStr 'home-agent-15')}
+    $fields=@{agentStatus=(FsStr 'running');lastSeenAt=(FsTs $now);heartbeatAt=(FsTs $now);ssid=(FsStr $net.ssid);gatewayIp=(FsStr $net.gateway);agentVersion=(FsStr 'home-agent-16')}
     if($changed){ $fields.resultsJson=FsStr ($results|ConvertTo-Json -Depth 8 -Compress) }
     Patch-Agent $fields
   }catch{ Log ('loop error: '+$_.Exception.Message) }

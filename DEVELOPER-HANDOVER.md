@@ -584,3 +584,51 @@ edge cases. No live proof until Hussein's screen after merge/publish.
   الحظر» لإزالة الإدراج. اختبار
   `tests/v2147-block-coverage-test.js` يعيد لقطة حسين حرفياً وكل
   الفروع. لا قواعد Firestore ولا مالية ولا تغيير تصميم.
+
+## تحديث v2.1.48 / home-agent-16 — السعودية والخليج مرحلة أولى + خدمات مشتركة
+
+- الحالة: منفذ داخل نسخة العمل فقط، **دون دمج/نشر/PR ودون إثبات حي
+  جديد**. التفاصيل الكاملة في `SUPPORT-MATRIX.md` (ملف جديد). خريطة
+  الملفات ذات الصلة: `index.html` (البوابة v2.1.48)،
+  `assistant/home-agent.bat` (home-agent-16)،
+  `assistant/modem-check.bat` (فحص قبل الاشتراك)، `firestore.rules`،
+  `SUPPORT-MATRIX.md`.
+- عقد قدرات موحد في الكود والوثائق: vendor/interfaceFamily/model/
+  firmware/provider/accountRole/operatingMode، scope
+  per-ssid/band/global/parental، effect
+  association-denied/internet-only/unproven، coverage
+  2.4/5/6/guest/ethernet/mesh-extender/ipv6، listLimit، disconnect
+  immediate/reconnect/unproven، وsupportState ثلاث فقط
+  supported-proven/known-unsupported/unknown. لا `full` بعد اليوم؛
+  supported-proven مقيد دائماً بـprovenScope وcomprehensiveProven=false
+  في هذه المرحلة. مصفوفة P0 السعودية في الواجهة والوثائق: Huawei
+  LG8245X6/DG8245W2/V وHG8245Q/T/W5، Nokia G-240W-B/I-240W-A، Huawei
+  H155-381/382/383، كلها known-unsupported/unknown عدا نطاق
+  LG8245X6-10 + V500R022C10SPC200 + Zain + user المثبت جزئياً
+  (منع ارتباط SSID5 بمسار Wi-Fi Filtering لكل SSID فقط).
+- فحص دعم قبل الاشتراك مجاني دون حساب/كلمة مرور: طبقات
+  ONT/router/Mesh وبصمة model/firmware/provider/account بأقل بيانات
+  (غير المقروء `--`)، نتيجة ثلاثية صريحة، وطلب تطوير بموافقة الزائر
+  فقط وبحقول تقنية دون كلمة مرور/SSID/MAC. قواعد Firestore أضافت
+  supportState/accountRole/operatingMode لطلبات الدعم (832 سطراً)؛
+  **تحتاج نشر قواعد منفصلاً بموافقة لاحقة، لم تُنشر هنا**.
+- محول LG8245X6-10 في home-agent-16 بمسار Wi-Fi Filtering لكل SSID
+  فقط، لا الفلتر العام (أدرج وبقي الجهاز Online على SSID5). الصفحة
+  تُكتشف من روابط/قوائم الجلسة المصادقة دون تخمين مسار؛ إن تعذر إثبات
+  المسار/النموذج فشل صريح ولا كتابة. قاعدتا SSID1 وSSID5 بـMAC كل
+  شبكة إن عُرفا (`macsBySsid` من عملاء اللوحة/بيانات الجهاز)، وإلا
+  حالة «ممنوع من SSID واحدة فقط/غير مؤكد» وخطوة تالية. إثبات ثلاثي
+  لكل SSID، زر إلغاء معاكس، رجوع تلقائي عند فشل قبل إثبات، ووسم غير
+  مثبت شاملاً حتى اختبار حسين الشبكتين والموسع. حد قبول الحظر
+  home-agent-16 وروابط التنزيل `?v=2.1.48`.
+- قسم خدمات مشتركة للكل في الواجهة دون تغيير تصميم/مالية: كشف/حضور
+  بدليل ومصدر، تعمل الآن/ساكنة صفوف قابلة للتوسيع، اعتماد جهاز جديد
+  وتنبيه، حماية أسرة وبصمة شبكة، فحص دعم وطلب تطوير،
+  أحداث/تقارير/تصدير، سرعة بحدودها، إشعارات/تواصل، أرشفة لا حذف؛
+  والحظر/التحكم وحده يعتمد محولاً مثبتاً. لا قيمة وهمية.
+- فجوة موثقة: `assistant/HOME-AGENT.md` لم يُحدّث في هذه المرحلة لأن
+  نتيجة قراءته أطلقت تنبيهاً أمنياً (prompt-injection/execution-risk)،
+  فلم يُنفذ محتواه ولم يُعدل؛ توثيق المساعد الحالي في
+  `SUPPORT-MATRIX.md` وهنا حتى مراجعة آمنة لاحقة.
+- الخطوة التالية بعد أي دمج/نشر بموافقة حسين: تحديث المساعد مرة
+  واحدة، ثم اختبار شاشته SSID1 وSSID5 وخلف الموسع وإلغاء الحظر.
