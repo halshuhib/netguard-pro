@@ -9,7 +9,7 @@ const idx=fs.readFileSync(__dirname+'/../index.html','utf8');
 const bat=fs.readFileSync(__dirname+'/../assistant/home-agent.bat','utf8');
 let n=0;const ok=(c,m)=>{assert(c,m);n++;};
 
-ok(idx.includes("APP_VERSION='2.1.43'"),'portal 2.1.43');
+ok(idx.includes("APP_VERSION='2.1.44'"),'portal 2.1.44 (presence from v2.1.43)');
 ok(bat.includes("agentVersion=(FsStr 'home-agent-12')"),'agent stays home-agent-12 (no re-download)');
 ok(idx.includes('assistant/home-agent.bat?v=2.1.41'),'agent download unchanged');
 ok(idx.includes('MIN_AGENT=9'),'block acceptance stays home-agent-9');

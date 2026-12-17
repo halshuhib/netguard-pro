@@ -13,7 +13,7 @@ const bat=batBuf.toString('utf8');
 let n=0;const ok=(c,m)=>{assert(c,m);n++;};
 
 // versions + acceptance: block stays home-agent-9 (proven live), auto-scan needs 10
-ok(idx.includes("APP_VERSION='2.1.43'"),'portal 2.1.39');
+ok(idx.includes("APP_VERSION='2.1.44'"),'portal 2.1.39');
 ok(idx.includes('assistant/home-agent.bat?v=2.1.41'),'fresh agent download');
 ok(bat.includes("agentVersion=(FsStr 'home-agent-12')"),'agent 10 heartbeat');
 ok((bat.match(/assistantVersion='home-agent-12'/g)||[]).length===2,'scan+support report agent 10');
