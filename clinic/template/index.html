@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>عيادة الأنظمة 48 ساعة — قالب اشتراكات وتجديد (نموذج تجريبي)</title>
+<meta name="description" content="نموذج تجريبي لقالب اشتراكات وتجديد عربي: استيراد Excel على دفعات، لوحة تجديدات، واتساب جاهز دون إرسال تلقائي، تصدير ونسخة احتياطية.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,'Segoe UI',Tahoma,Arial,sans-serif;background:#0b2239;color:#f4f8fb;font-size:19px;line-height:1.75}
+.wrap{max-width:1080px;margin:auto;padding:18px}
+h1{font-size:36px;line-height:1.35;margin:8px 0}
+h2{font-size:26px;margin:28px 0 10px}
+a{color:#ffd27a}
+.card{background:#102f4d;border:1px solid #2a5a86;border-radius:18px;padding:18px;margin:14px 0}
+.notice{background:#4a3510;border:1px solid #f5a623;border-radius:16px;padding:14px 18px;margin:14px 0}
+.tag{display:inline-block;background:#f5a623;color:#10233a;border-radius:999px;padding:2px 14px;font-weight:800;font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
+.stat{cursor:pointer;text-align:center}
+.stat .num{font-size:40px;font-weight:900;color:#ffd27a;line-height:1.2}
+.stat.active{outline:3px solid #f5a623}
+button,.btn{display:inline-block;background:#f5a623;color:#10233a;border:0;border-radius:999px;padding:11px 24px;font-size:18px;font-weight:800;cursor:pointer;margin:5px 3px;text-decoration:none;font-family:inherit}
+button.secondary,.btn.secondary{background:#1b4a73;color:#f4f8fb;border:1px solid #2a5a86}
+button.danger{background:#7a2b2b;color:#fff}
+button:disabled{opacity:.45;cursor:not-allowed}
+input,select,textarea{width:100%;padding:12px;border-radius:12px;border:1px solid #2a5a86;font-size:18px;font-family:inherit;background:#fff;color:#10233a}
+label{display:block;margin:12px 0 5px;font-weight:700}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.row>div{flex:1;min-width:200px}
+table{width:100%;border-collapse:collapse;font-size:17px}
+th,td{border-bottom:1px solid #2a5a86;padding:9px 8px;text-align:right;vertical-align:top}
+tr.clickable{cursor:pointer}
+tr.clickable:hover{background:#143a5e}
+.badge{display:inline-block;border-radius:999px;padding:1px 12px;font-size:15px;font-weight:800;background:#1b4a73}
+.badge.warn{background:#7a4a10}.badge.bad{background:#7a2b2b}.badge.ok{background:#14532d}
+progress{width:100%;height:22px}
+dialog{border:1px solid #2a5a86;border-radius:18px;background:#102f4d;color:#f4f8fb;max-width:640px;width:94%;font-size:19px}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+.small{font-size:16px;color:#c9ddef}
+.empty{text-align:center;padding:28px;color:#c9ddef}
+#toast{position:fixed;bottom:18px;right:18px;left:18px;max-width:560px;margin:auto;background:#14532d;color:#fff;border-radius:14px;padding:14px 18px;display:none;z-index:50;font-weight:700}
+#toast.err{background:#7a2b2b}
+@media(max-width:640px){h1{font-size:29px}table{font-size:15px}th,td{padding:7px 4px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <span class="tag">نموذج تجريبي — عيادة الأنظمة 48 ساعة</span>
+  <h1>اشتراكات وتجديد</h1>
+  <p>ابحث عن مشترك، أو جدّد اشتراكه، أو ارفع قائمة المشتركين من Excel. لن يتغير شيء نهائيًا قبل أن تضغط تأكيد، ويمكنك التراجع.</p>
+  <div class="notice"><strong>تنبيه صادق:</strong> هذا نموذج تجريبي يعمل داخل متصفحك فقط ويحفظ في جهازك. البيانات التجريبية موسومة وليست بيانات عميل. لا بيع ولا قبض ولا إرسال واتساب تلقائي من هنا؛ رسالة واتساب مسودة تراجعها وترسلها بنفسك. الصلاحيات هنا تجريبية لعرض الأدوار، وليست دخولًا حقيقيًا بحسابات.</div>
+
+  <div class="card">
+    <div class="row">
+      <div>
+        <label for="role">دورك في النموذج (صلاحيات تجريبية)</label>
+        <select id="role">
+          <option value="owner">مالك — كل شيء</option>
+          <option value="employee">موظف — تجديد ودفعات وتجهيز استيراد</option>
+          <option value="viewer">مشاهدة فقط — لا تعديل</option>
+        </select>
+      </div>
+      <div>
+        <label>النسخ والتراجع</label>
+        <button id="backupBtn" class="secondary">حفظ نسخة احتياطية الآن</button>
+        <button id="undoBtn" class="secondary">التراجع عن آخر إجراء</button>
+        <label class="small" for="restoreFile">استرجاع نسخة احتياطية (JSON)</label>
+        <input type="file" id="restoreFile" accept=".json,application/json">
+      </div>
+    </div>
+    <p class="small" id="roleHint"></p>
+  </div>
+
+  <h2>لوحة اليوم</h2>
+  <div class="grid" id="stats"></div>
+
+  <h2>رفع قائمة المشتركين من Excel</h2>
+  <div class="card">
+    <p>الملف المطلوب فيه أعمدة: الاسم، رقم الجوال، الباقة، تاريخ البدء، تاريخ الانتهاء، المبلغ، المدفوع، الحالة. سنعاين أولًا ولن يُحفظ شيء قبل تأكيدك، وتُحفظ نسخة احتياطية قبل الإضافة.</p>
+    <div class="row">
+      <div><label for="importFile">اختر ملف Excel (.xlsx) أو CSV</label>
+      <input type="file" id="importFile" accept=".xlsx,.csv,text/csv"></div>
+      <div><label>أو جرّب ببيانات موسومة</label>
+      <button id="demoBtn">تحميل بيانات الأكاديمية التجريبية (60 صفًا)</button>
+      <button id="sampleBtn" class="secondary">تنزيل ملف مثال جاهز</button></div>
+    </div>
+    <div id="importProgress" hidden><p id="importProgressText"></p><progress id="importBar" max="100" value="0"></progress></div>
+    <div id="preview"></div>
+  </div>
+
+  <h2>المشتركون</h2>
+  <div class="card">
+    <div class="row">
+      <div><label for="q">بحث بالاسم أو رقم الجوال</label><input id="q" type="search" placeholder="مثال: عمر أو 0522"></div>
+      <div><label for="statusFilter">الحالة</label>
+        <select id="statusFilter"><option value="">كل الحالات</option><option>نشط</option><option>مجمّد</option><option>منتهي</option><option>موقوف</option></select></div>
+      <div><label for="planFilter">الباقة</label><select id="planFilter"><option value="">كل الباقات</option></select></div>
+      <div><label for="showArchived">المؤرشفون</label>
+        <select id="showArchived"><option value="no">إخفاء المؤرشفين</option><option value="yes">إظهار المؤرشفين</option></select></div>
+    </div>
+    <p id="listInfo" class="small"></p>
+    <div style="overflow-x:auto"><table>
+      <thead><tr><th>المشترك</th><th>الجوال</th><th>الباقة</th><th>الانتهاء</th><th>المتبقي</th><th>الحالة</th></tr></thead>
+      <tbody id="tbody"></tbody>
+    </table></div>
+    <div id="pager"></div>
+    <hr style="border-color:#2a5a86">
+    <button id="exportBtn" class="secondary">تنزيل قائمة المشتركين في Excel</button>
+    <button id="reportBtn" class="secondary">تنزيل تقرير الشهر في Excel</button>
+    <p class="small">التنزيل لا يغيّر البيانات الموجودة هنا. الملف يحتوي أرقام جوال، فلا ترسله إلا لمن يحتاجه في العمل.</p>
+  </div>
+
+  <h2>سجل التدقيق — من فعل ماذا ومتى</h2>
+  <div class="card" id="auditBox"></div>
+
+  <p class="small">عيادة الأنظمة 48 ساعة — قالب اشتراكات وتجديد. قبل عميل حقيقي يلزم: حسابات دخول حقيقية وصلاحيات من قاعدة البيانات، استضافة باسم العميل، اتفاق بيانات مكتوب، وحسم نظامي قبل أي بيع أو قبض.</p>
+</div>
+
+<dialog id="memberDialog"></dialog>
+<div id="toast" role="status"></div>
+
+<script src="core.js"></script>
+<script src="demo-data.js"></script>
+<script>
+(function(){
+'use strict';
+var C = window.ClinicCore;
+var params = new URLSearchParams(location.search);
+var TODAY = params.get('today') || C.todayISO();
+var KEY = 'clinic-template-subscriptions-v1';
+var state = load() || { members: [], audit: [], seq: 0 };
+var undoStack = [];
+var bucket = '';
+var page = 1, PAGE_SIZE = 10;
+var pendingImport = null;
+
+function load(){ try { return JSON.parse(localStorage.getItem(KEY)); } catch(e){ return null; } }
+function save(){ localStorage.setItem(KEY, JSON.stringify(state)); }
+function role(){ return document.getElementById('role').value; }
+function roleName(){ return {owner:'المالك', employee:'الموظف', viewer:'مشاهدة فقط'}[role()]; }
+function can(action){
+  var r = role();
+  if (r === 'owner') return true;
+  if (r === 'viewer') return false;
+  return ['renew','payment','freeze','unfreeze','prepareImport','whatsapp'].indexOf(action) >= 0;
+}
+function toast(msg, err){
+  var t = document.getElementById('toast');
+  t.textContent = msg; t.className = err ? 'err' : ''; t.style.display = 'block';
+  setTimeout(function(){ t.style.display = 'none'; }, 4500);
+}
+function esc(s){ return String(s==null?'--':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function snapshot(label){
+  undoStack.push({ label: label, state: JSON.stringify(state) });
+  if (undoStack.length > 20) undoStack.shift();
+}
+function commit(label, auditEntry){
+  if (auditEntry) state.audit.unshift(auditEntry);
+  save(); render();
+  toast(label);
+}
+function download(name, blob){
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+}
+function backupDownload(){
+  var payload = { app:'clinic-template-subscriptions', version:1, exportedAt:new Date().toISOString(), today:TODAY, state:state };
+  download('نسخة-احتياطية-اشتراكات-' + TODAY + '.json', new Blob([JSON.stringify(payload,null,2)], {type:'application/json'}));
+}
+
+function render(){
+  document.getElementById('roleHint').textContent =
+    role()==='owner' ? 'المالك يستطيع الاستيراد والاعتماد والتجديد والتجميد والأرشفة والتصدير والاسترجاع.' :
+    role()==='employee' ? 'الموظف يجهّز الاستيراد ويسجل التجديد والدفعات والتجميد، واعتماد الاستيراد والأرشفة والتصدير للمالك.' :
+    'مشاهدة فقط: البحث والعرض دون أي تعديل.';
+  var d = C.dashboard(state.members, TODAY);
+  var cards = [
+    ['', 'كل المشتركين', d.total],
+    ['soon', 'ينتهي خلال 7 أيام', d.soon],
+    ['expired', 'انتهى اشتراكهم', d.expired],
+    ['late', 'متأخر سداد', d.latePayment],
+    ['', 'موقوف مؤقتًا (مجمّد)', d.frozen],
+    ['', 'مبالغ متبقية متوقعة (ريال)', d.expected]
+  ];
+  document.getElementById('stats').innerHTML = cards.map(function(c){
+    var clickable = c[0] !== '' || c[1] === 'كل المشتركين';
+    return '<div class="card stat' + (bucket===c[0] && clickable ? ' active':'') + '"' +
+      (clickable ? ' data-bucket="'+c[0]+'" title="اضغط للفلترة"' : '') +
+      '><div class="num">' + (state.members.length ? c[2] : '--') + '</div><div>' + c[1] + '</div></div>';
+  }).join('');
+  document.querySelectorAll('.stat[data-bucket]').forEach(function(el){
+    el.addEventListener('click', function(){ bucket = el.getAttribute('data-bucket'); page = 1; render(); });
+  });
+  var plans = Array.from(new Set(state.members.map(function(m){return m.plan;}))).sort();
+  var pf = document.getElementById('planFilter'), cur = pf.value;
+  pf.innerHTML = '<option value="">كل الباقات</option>' + plans.map(function(p){ return '<option'+(p===cur?' selected':'')+'>'+esc(p)+'</option>'; }).join('');
+
+  var list = C.filterMembers(state.members, {
+    query: document.getElementById('q').value,
+    status: document.getElementById('statusFilter').value,
+    plan: pf.value, bucket: bucket, today: TODAY,
+    showArchived: document.getElementById('showArchived').value === 'yes'
+  });
+  var pages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+  if (page > pages) page = pages;
+  var slice = list.slice((page-1)*PAGE_SIZE, page*PAGE_SIZE);
+  document.getElementById('listInfo').textContent = state.members.length
+    ? 'يظهر ' + list.length + ' مشتركًا' + (bucket ? ' في فلتر اللوحة المختار' : '') + ' — اضغط أي صف لفتح بطاقته.'
+    : 'لا مشتركين بعد. ارفع ملف Excel أو حمّل البيانات التجريبية الموسومة.';
+  document.getElementById('tbody').innerHTML = slice.length ? slice.map(function(m){
+    var days = C.daysBetween(TODAY, m.end);
+    var badge = m.archived ? '<span class="badge">مؤرشف</span>'
+      : m.status === 'مجمّد' ? '<span class="badge warn">موقوف مؤقتًا</span>'
+      : m.status === 'موقوف' ? '<span class="badge bad">موقوف</span>'
+      : days < 0 ? '<span class="badge bad">منتهي قبل ' + (-days) + ' يومًا</span>'
+      : days <= 7 ? '<span class="badge warn">ينتهي بعد ' + days + ' يومًا</span>'
+      : '<span class="badge ok">نشط</span>';
+    var due = m.amount - m.paid;
+    return '<tr class="clickable" data-id="'+m.id+'"><td><strong>'+esc(m.name)+'</strong></td><td dir="ltr">'+esc(m.phone)+'</td><td>'+esc(m.plan)+'</td><td>'+esc(m.end)+'</td><td>'+(due>0?due+' ريال':'مسدد')+'</td><td>'+badge+'</td></tr>';
+  }).join('') : '<tr><td colspan="6" class="empty">لا نتائج مطابقة — جرّب بحثًا آخر أو ألغِ الفلتر.</td></tr>';
+  document.querySelectorAll('tr.clickable').forEach(function(tr){
+    tr.addEventListener('click', function(){ openMember(+tr.getAttribute('data-id')); });
+  });
+  document.getElementById('pager').innerHTML =
+    '<button class="secondary" id="prevPage" '+(page<=1?'disabled':'')+'>السابق</button>' +
+    '<span> صفحة ' + page + ' من ' + pages + ' </span>' +
+    '<button class="secondary" id="nextPage" '+(page>=pages?'disabled':'')+'>التالي</button>';
+  var prev = document.getElementById('prevPage'), next = document.getElementById('nextPage');
+  if (prev) prev.onclick = function(){ page--; render(); };
+  if (next) next.onclick = function(){ page++; render(); };
+
+  document.getElementById('auditBox').innerHTML = state.audit.length
+    ? '<div style="overflow-x:auto"><table><thead><tr><th>التاريخ</th><th>من</th><th>الإجراء</th><th>المشترك</th><th>التفاصيل</th></tr></thead><tbody>' +
+      state.audit.slice(0,30).map(function(a){ return '<tr><td>'+esc(a.at)+'</td><td>'+esc(a.actor)+'</td><td>'+esc(a.action)+'</td><td>'+esc(a.member)+'</td><td>'+esc(a.detail||'')+'</td></tr>'; }).join('') +
+      '</tbody></table></div>'
+    : '<p class="empty">لا إجراءات مسجلة بعد — أي استيراد أو تجديد أو تجميد أو أرشفة سيظهر هنا.</p>';
+  document.getElementById('undoBtn').disabled = !undoStack.length;
+  document.getElementById('exportBtn').disabled = !can('export');
+  document.getElementById('reportBtn').disabled = !can('export');
+}
+
+/* ---------- الاستيراد: معاينة ثم اعتماد ---------- */
+function previewImport(rows, sourceLabel){
+  if (!can('prepareImport')) { toast('دور المشاهدة فقط لا يستطيع الاستيراد. بدّل الدور أولًا.', true); return; }
+  var box = document.getElementById('importProgress');
+  var bar = document.getElementById('importBar'), txt = document.getElementById('importProgressText');
+  box.hidden = false;
+  C.importInBatches(rows, state.members, 200, function(done, total){
+    bar.value = total ? Math.round(done/total*100) : 100;
+    txt.textContent = 'نفحص الصفوف على دفعات: ' + done + ' من ' + total + '… لم يُحفظ شيء بعد.';
+  }).then(function(res){
+    box.hidden = true;
+    if (!res.ok) { toast(res.error, true); return; }
+    pendingImport = res;
+    var html = '<div class="notice"><strong>معاينة قبل الحفظ — لم يُحفظ شيء بعد.</strong><br>' +
+      'وجدنا في ' + esc(sourceLabel) + ': ' + res.total + ' صفًا. جاهز للإضافة: <strong>' + res.accepted.length + '</strong>، ' +
+      'يحتاج تصحيحًا ولن يُضاف: <strong>' + res.quarantined.length + '</strong>' +
+      (res.empty ? '، صفوف فارغة تُركت: ' + res.empty : '') + '.</div>';
+    if (res.quarantined.length) {
+      html += '<div style="overflow-x:auto"><table><thead><tr><th>رقم الصف</th><th>الاسم كما ورد</th><th>ماذا تصحح؟</th></tr></thead><tbody>' +
+        res.quarantined.map(function(q){ return '<tr><td>'+q.row+'</td><td>'+esc(q.name)+'</td><td>'+esc(q.errors.join('؛ '))+'</td></tr>'; }).join('') +
+        '</tbody></table></div><button id="errReportBtn" class="secondary">تنزيل تقرير الأخطاء في Excel</button>';
+    }
+    html += '<p>عند الاعتماد: تُحفظ نسخة احتياطية أولًا، ثم يُضاف الجاهز فقط، ويمكنك التراجع عن آخر إجراء.</p>' +
+      '<button id="confirmImportBtn" ' + (can('approveImport') ? '' : 'disabled') + '>نعم، أضف ' + res.accepted.length + ' مشتركًا</button>' +
+      (can('approveImport') ? '' : '<span class="small"> اعتماد الاستيراد للمالك فقط — بدّل الدور للمالك للاعتماد.</span>') +
+      '<button id="cancelImportBtn" class="secondary">إلغاء والعودة</button>';
+    document.getElementById('preview').innerHTML = html;
+    var errBtn = document.getElementById('errReportBtn');
+    if (errBtn) errBtn.onclick = function(){
+      download('تقرير-أخطاء-الاستيراد-' + TODAY + '.xlsx',
+        new Blob([C.buildXlsx(C.errorReportRows(pendingImport.quarantined), 'أخطاء الاستيراد')],
+          {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+    };
+    document.getElementById('cancelImportBtn').onclick = function(){
+      pendingImport = null; document.getElementById('preview').innerHTML = '';
+      toast('أُلغي الاستيراد ولم يتغير شيء.');
+    };
+    document.getElementById('confirmImportBtn').onclick = function(){
+      if (!pendingImport) return;
+      backupDownload();
+      snapshot('استيراد');
+      pendingImport.accepted.forEach(function(m){ m.id = ++state.seq; state.members.push(m); });
+      var n = pendingImport.accepted.length, bad = pendingImport.quarantined.length;
+      pendingImport = null;
+      document.getElementById('preview').innerHTML = '';
+      commit('تمت إضافة ' + n + ' مشتركًا، وبقي ' + bad + ' صفًا يحتاج تصحيحًا في ملفك.',
+        { at: TODAY, actor: roleName(), action: 'اعتماد استيراد', member: '--', detail: 'أُضيف ' + n + '، حُجز ' + bad + ' بخطأ' });
+    };
+  }).catch(function(e){ box.hidden = true; toast(e.message || 'تعذر قراءة الملف', true); });
+}
+
+document.getElementById('importFile').addEventListener('change', function(ev){
+  var f = ev.target.files[0]; if (!f) return;
+  if (/\.csv$/i.test(f.name)) {
+    f.text().then(function(t){ previewImport(C.parseCsv(t), 'ملف ' + f.name); });
+  } else {
+    f.arrayBuffer().then(function(b){ return C.parseXlsx(b); })
+      .then(function(rows){ previewImport(rows, 'ملف ' + f.name); })
+      .catch(function(e){ toast(e.message, true); });
+  }
+  ev.target.value = '';
+});
+document.getElementById('demoBtn').onclick = function(){
+  previewImport(window.CLINIC_DEMO_ROWS, 'بيانات الأكاديمية التجريبية الموسومة');
+};
+document.getElementById('sampleBtn').onclick = function(){
+  var rows = [['اسم الطالب','جوال ولي الأمر','الباقة','تاريخ البدء','تاريخ الانتهاء','المبلغ','المدفوع','الحالة','ملاحظات'],
+              ['مثال توضيحي — احذفه واكتب بياناتك','0500000000','شهرية',TODAY,C.addMonths(TODAY,1),300,300,'نشط','']];
+  download('ملف-مثال-المشتركين.xlsx', new Blob([C.buildXlsx(rows,'المشتركون')],
+    {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+};
+
+/* ---------- بطاقة المشترك ---------- */
+function openMember(id){
+  var m = state.members.find(function(x){ return x.id === id; });
+  if (!m) return;
+  var dlg = document.getElementById('memberDialog');
+  var due = m.amount - m.paid;
+  var days = C.daysBetween(TODAY, m.end);
+  var wa = C.whatsappLink(m);
+  dlg.innerHTML =
+    '<h2 style="margin-top:0">' + esc(m.name) + (m.archived ? ' <span class="badge">مؤرشف</span>' : '') + '</h2>' +
+    '<p>الجوال: <span dir="ltr">' + esc(m.phone) + '</span> — الباقة: ' + esc(m.plan) + '<br>' +
+    'الاشتراك من ' + esc(m.start) + ' إلى ' + esc(m.end) +
+    (days >= 0 ? ' (تبقّى ' + days + ' يومًا)' : ' (انتهى قبل ' + (-days) + ' يومًا)') + '<br>' +
+    'المبلغ ' + m.amount + ' ريال، المدفوع ' + m.paid + '، المتبقي ' + due + ' ريال — الحالة: ' + esc(m.status) + '</p>' +
+    '<h3>سجل الدفعات</h3>' +
+    (m.payments && m.payments.length
+      ? '<ul>' + m.payments.map(function(p){ return '<li>' + esc(p.date) + ' — ' + esc(p.kind) + ': ' + p.amount + ' ريال</li>'; }).join('') + '</ul>'
+      : '<p class="small">لا دفعات مسجلة داخل النظام بعد؛ المدفوع أعلاه كما ورد في ملف الاستيراد.</p>') +
+    '<div class="row"><div><label for="renewMonths">مدة التجديد</label>' +
+    '<select id="renewMonths"><option value="1">شهر واحد</option><option value="3">3 أشهر</option><option value="6">6 أشهر</option><option value="12">سنة واحدة</option></select></div>' +
+    '<div><label for="renewPaid">المبلغ المدفوع الآن (ريال)</label><input id="renewPaid" type="number" min="0" value="0"></div></div>' +
+    '<p class="small" id="renewHint"></p>' +
+    '<button id="renewBtn" ' + (can('renew') && !m.archived ? '' : 'disabled') + '>تجديد الاشتراك</button>' +
+    '<div class="row"><div><label for="payAmount">تسجيل دفعة (ريال)</label><input id="payAmount" type="number" min="0" placeholder="مثال: 150"></div></div>' +
+    '<button id="payBtn" class="secondary" ' + (can('payment') && !m.archived ? '' : 'disabled') + '>تسجيل الدفعة</button>' +
+    '<hr style="border-color:#2a5a86">' +
+    (m.status === 'مجمّد'
+      ? '<button id="unfreezeBtn" class="secondary" ' + (can('unfreeze') ? '' : 'disabled') + '>إعادة تشغيل الاشتراك</button>'
+      : '<button id="freezeBtn" class="secondary" ' + (can('freeze') && !m.archived ? '' : 'disabled') + '>إيقاف مؤقت (تجميد)</button>') +
+    (m.status !== 'موقوف' ? '<button id="stopBtn" class="secondary" ' + (can('archive') && !m.archived ? '' : 'disabled') + '>إيقاف الاشتراك</button>' : '') +
+    (m.archived
+      ? '<button id="restoreBtn" class="secondary" ' + (can('archive') ? '' : 'disabled') + '>إعادة المشترك إلى القائمة</button>'
+      : '<button id="archiveBtn" class="secondary" ' + (can('archive') ? '' : 'disabled') + '>إخفاؤه من القائمة الحالية (أرشفة)</button>') +
+    '<h3>مسودة رسالة واتساب — لن تُرسل تلقائيًا</h3>' +
+    '<textarea id="waText" rows="4">' + esc(C.whatsappDraft(m)) + '</textarea>' +
+    '<button id="copyWaBtn" class="secondary">نسخ الرسالة</button>' +
+    (wa ? '<a class="btn secondary" target="_blank" rel="noopener" href="' + wa + '">فتح واتساب بنفسي لإرسالها</a>' : '<span class="small">لا رقم جوال صحيح لفتح واتساب.</span>') +
+    '<hr style="border-color:#2a5a86"><button id="closeDlg" class="secondary">إغلاق</button>';
+
+  function renewHint(){
+    var months = +document.getElementById('renewMonths').value;
+    var from = m.end >= TODAY ? m.end : TODAY;
+    document.getElementById('renewHint').textContent =
+      'اشتراك ' + m.name + ' ينتهي في ' + m.end + '. بعد التجديد سينتهي في ' + C.addMonths(from, months) + '، ولن تضيع الأيام المتبقية.';
+  }
+  document.getElementById('renewMonths').onchange = renewHint; renewHint();
+
+  function apply(result, successMsg){
+    if (!result.ok) { toast(result.error, true); return; }
+    snapshot(result.audit.action);
+    var i = state.members.findIndex(function(x){ return x.id === id; });
+    state.members[i] = result.member;
+    dlg.close();
+    commit(successMsg, result.audit);
+  }
+  var rb = document.getElementById('renewBtn');
+  if (rb) rb.onclick = function(){
+    var months = +document.getElementById('renewMonths').value;
+    var paidNow = +document.getElementById('renewPaid').value || 0;
+    if (!confirm('تأكيد تجديد اشتراك ' + m.name + '؟ سيصبح تاريخ الانتهاء ' +
+      C.addMonths(m.end >= TODAY ? m.end : TODAY, months) + '.')) return;
+    apply(C.renew(m, months, paidNow, TODAY, roleName()), 'تم تجديد اشتراك ' + m.name + '.');
+  };
+  var pb = document.getElementById('payBtn');
+  if (pb) pb.onclick = function(){
+    apply(C.addPayment(m, +document.getElementById('payAmount').value || 0, TODAY, roleName()),
+      'سُجلت الدفعة لـ' + m.name + '.');
+  };
+  var fb = document.getElementById('freezeBtn');
+  if (fb) fb.onclick = function(){
+    if (!confirm('إيقاف اشتراك ' + m.name + ' مؤقتًا؟ سيتوقف احتساب الأيام وتبقى المتبقية محفوظة، ولن يُحذف.')) return;
+    apply(C.freeze(m, TODAY, roleName()), 'أُوقف اشتراك ' + m.name + ' مؤقتًا وأيامه محفوظة.');
+  };
+  var ub = document.getElementById('unfreezeBtn');
+  if (ub) ub.onclick = function(){ apply(C.unfreeze(m, TODAY, roleName()), 'أُعيد تشغيل اشتراك ' + m.name + '.'); };
+  var sb = document.getElementById('stopBtn');
+  if (sb) sb.onclick = function(){
+    if (!confirm('إيقاف اشتراك ' + m.name + '؟ يبقى في القائمة بحالة موقوف ويمكن تجديده لاحقًا.')) return;
+    apply(C.stop(m, TODAY, roleName()), 'أُوقف اشتراك ' + m.name + '.');
+  };
+  var ab = document.getElementById('archiveBtn');
+  if (ab) ab.onclick = function(){
+    if (!confirm('سيختفي اسم ' + m.name + ' من قائمة المشتركين الحاليين، لكن بياناته تبقى محفوظة ويمكنك إعادته في أي وقت. هل تريد المتابعة؟')) return;
+    apply(C.setArchived(m, true, TODAY, roleName()), 'نُقل ' + m.name + ' إلى الأرشيف دون حذف.');
+  };
+  var rsb = document.getElementById('restoreBtn');
+  if (rsb) rsb.onclick = function(){ apply(C.setArchived(m, false, TODAY, roleName()), 'أُعيد ' + m.name + ' إلى القائمة.'); };
+  document.getElementById('copyWaBtn').onclick = function(){
+    var t = document.getElementById('waText');
+    t.select();
+    if (navigator.clipboard) navigator.clipboard.writeText(t.value);
+    else document.execCommand('copy');
+    toast('تم نسخ الرسالة. الصقها بنفسك في واتساب إذا رغبت في إرسالها.');
+  };
+  document.getElementById('closeDlg').onclick = function(){ dlg.close(); };
+  dlg.showModal();
+}
+
+/* ---------- تصدير وتقرير ونسخ ---------- */
+document.getElementById('exportBtn').onclick = function(){
+  if (!state.members.length) { toast('لا مشتركين لتنزيلهم بعد.', true); return; }
+  download('مشتركو-الأكاديمية-' + TODAY + '.xlsx',
+    new Blob([C.buildXlsx(C.exportRows(state.members), 'المشتركون')],
+      {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+  toast('تم تنزيل الملف. ستجده في مجلد التنزيلات في جهازك.');
+};
+document.getElementById('reportBtn').onclick = function(){
+  if (!state.members.length) { toast('لا بيانات لتقرير بعد.', true); return; }
+  var d = C.dashboard(state.members, TODAY);
+  var rows = [['تقرير اشتراكات — عيادة الأنظمة 48 ساعة (نموذج تجريبي)'], ['تاريخ التقرير', TODAY], [],
+    ['كل المشتركين (غير المؤرشفين)', d.total],
+    ['ينتهي خلال 7 أيام', d.soon],
+    ['انتهى اشتراكهم', d.expired],
+    ['متأخر سداد', d.latePayment],
+    ['موقوف مؤقتًا (مجمّد)', d.frozen],
+    ['مؤرشفون', d.archived],
+    ['إجمالي المدفوع المسجل (ريال)', d.collected],
+    ['مبالغ متبقية متوقعة (ريال)', d.expected]];
+  download('تقرير-اشتراكات-' + TODAY + '.xlsx',
+    new Blob([C.buildXlsx(rows, 'التقرير')], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+  toast('تم تنزيل التقرير. ستجده في مجلد التنزيلات في جهازك.');
+};
+document.getElementById('backupBtn').onclick = function(){ backupDownload(); toast('حُفظت النسخة الاحتياطية في مجلد التنزيلات.'); };
+document.getElementById('restoreFile').addEventListener('change', function(ev){
+  var f = ev.target.files[0]; if (!f) return;
+  if (!can('restore')) { toast('الاسترجاع للمالك فقط.', true); ev.target.value=''; return; }
+  f.text().then(function(t){
+    var payload = JSON.parse(t);
+    if (!payload || payload.app !== 'clinic-template-subscriptions' || !payload.state) throw new Error('هذا الملف ليس نسخة احتياطية من هذا القالب.');
+    if (!confirm('استرجاع النسخة سيستبدل البيانات الحالية في هذا المتصفح. هل تريد المتابعة؟')) return;
+    snapshot('استرجاع نسخة');
+    state = payload.state;
+    commit('استرجعت النسخة الاحتياطية، ويمكنك التراجع عن آخر إجراء.',
+      { at: TODAY, actor: roleName(), action: 'استرجاع نسخة احتياطية', member: '--', detail: f.name });
+  }).catch(function(e){ toast(e.message, true); });
+  ev.target.value = '';
+});
+document.getElementById('undoBtn').onclick = function(){
+  var last = undoStack.pop();
+  if (!last) { toast('لا إجراء للتراجع عنه.', true); return; }
+  state = JSON.parse(last.state);
+  save(); render();
+  toast('تراجعنا عن آخر إجراء: ' + last.label + '.');
+};
+
+['q','statusFilter','planFilter','showArchived','role'].forEach(function(id){
+  document.getElementById(id).addEventListener('input', function(){ page = 1; render(); });
+  document.getElementById(id).addEventListener('change', function(){ page = 1; render(); });
+});
+render();
+})();
+</script>
+</body>
+</html>
